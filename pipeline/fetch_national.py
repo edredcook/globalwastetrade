@@ -372,7 +372,9 @@ class WebSocket:
         head, self.buf = self.buf.split(b"\r\n\r\n", 1)
         status = head.split(b"\r\n")[0].decode("latin-1")
         if " 101 " not in status:
-            raise RuntimeError(f"websocket refused: {status}")
+            hdrs = [h for h in head.split(b"\r\n")[1:] if not h.lower().startswith(b"set-cookie")]
+            raise RuntimeError(f"websocket refused: {status}; headers {b' | '.join(hdrs)[:500]!r}; "
+                               f"body {self.buf[:300]!r}")
 
     def _read(self, n):
         while len(self.buf) < n:
@@ -465,7 +467,11 @@ def tuik_connect():
     except urllib.error.HTTPError as e:
         print(f"TurkStat: no csrf token ({e.code}), trying without")
     cookie = "; ".join(f"{c.name}={c.value}" for c in jar)
-    url = f"wss://bi.tuik.gov.tr/app/{TUIK_APP}" + (f"?qlik-csrf-token={token}" if token else "")
+    print(f"TurkStat: cookies {[c.name for c in jar]}, csrf token {'yes' if token else 'no'}")
+    q = {"reloadUri": TUIK_MASHUP}
+    if token:
+        q["qlik-csrf-token"] = token
+    url = f"wss://bi.tuik.gov.tr/app/{TUIK_APP}?" + urllib.parse.urlencode(q)
     ws = WebSocket(url, {**ua, "Origin": TUIK, "Cookie": cookie})
     eng = QlikEngine(ws)
     doc = eng.call(-1, "OpenDoc", [TUIK_APP])["qReturn"]["qHandle"]
