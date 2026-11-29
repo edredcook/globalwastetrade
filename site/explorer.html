@@ -226,6 +226,10 @@ html.fslock,html.fslock body{overflow:hidden}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35;z-index:40}
 .tip b{font-weight:600}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
+.rmpop{position:fixed;z-index:60;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #0003}
+.rmpop dl{margin:0}.rmpop dt{font-weight:600;margin-top:10px}.rmpop dt.on::before{content:"\25B8 ";color:var(--res)}.rmpop dd{margin:2px 0 0}
+.rmpop .ex{color:var(--muted);margin:0}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
+.rmpop .x{float:right;margin-left:8px;font-size:12px}
 .linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--out);cursor:pointer;padding:0;text-decoration:underline}
 .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .save .lab{margin-right:4px}
@@ -537,9 +541,9 @@ footer b{color:var(--ink);font-weight:600}
       <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span>
       <div class="seg" id="hk"><button data-h="sep" aria-pressed="true">Separate</button><button data-h="cn" aria-pressed="false">Part of China</button></div></div>
-    <div class="ctl" id="resmethodbox"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's figures for the same route are combined into one.">Resolve by</span>
+    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's figures for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of figures">
-        <option value="mean">Average where both report</option>
+        <option value="mean">Mean of exporter's and importer's reports</option>
         <option value="imp">Prefer importer's figure</option>
         <option value="exp">Prefer exporter's figure</option>
         <option value="max">Take the larger figure</option>
@@ -733,6 +737,7 @@ footer b{color:var(--ink);font-weight:600}
 </main>
 
 <div class="tip" id="tip" hidden></div>
+<div class="rmpop" id="rmpop" role="dialog" aria-label="How each method works" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/d3-7.8.5.min.js"></script>
@@ -751,7 +756,7 @@ let OECD={};
 const VIEWS=["exporters' reports","importers' reports","resolved figures"];
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
-const RMETH={mean:"average where both report",imp:"importer's figure preferred",exp:"exporter's figure preferred",max:"larger figure"};
+const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer's figure preferred",exp:"exporter's figure preferred",max:"larger figure"};
 let VERSION="UN Comtrade";
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
@@ -1988,6 +1993,29 @@ $("#dlcopy").onclick=async()=>{const rows=dlRows(),keys=dlKeys(),txt=S.fmt==="js
 function segment(sel,attr,fn){const btns=[...document.querySelectorAll(sel+" button")];btns.forEach(b=>b.addEventListener("click",()=>{if(b.disabled||b.dataset[attr]===undefined)return;btns.forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));fn(b.dataset[attr])}))}
 segment("#imp","i",v=>{S.imp=v==="1";const u=new URL(location.href);if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");history.replaceState(null,"",u);resolve();render();hpRefresh()});
 pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
+// How each Resolve by method works: a pop-out with the same worked example for every method, and its sources.
+{const SRCS=[["Gaulier, G. and Zignago, S. (2010) BACI: international trade database at the product-level. The 1994–2007 version. CEPII Working Paper 2010-23.","https://www.cepii.fr/PDF_PUB/wp/2010/wp2010-23.pdf"],
+  ["Bustos, S. et al. (2025) Tackling discrepancies in trade data: the Harvard Growth Lab international trade datasets. Growth Lab Working Paper 251. Harvard Kennedy School.","https://growthlab.hks.harvard.edu/wp-content/uploads/2025/10/2025-07-glwp-251-tackling-discrepancies-in-trade-data.pdf"],
+  ["Feenstra, R.C., Lipsey, R.E., Deng, H., Ma, A.C. and Mo, H. (2005) World trade flows: 1962–2000. NBER Working Paper 11040.","https://www.nber.org/papers/w11040"],
+  ["Park, B.C., Brown, A., Laubinger, F. and Börkey, P. (2024) Monitoring trade in plastic waste and scrap. OECD Environment Working Papers No. 233.","https://doi.org/10.1787/013bcfdd-en"],
+  ["Wang, C., Zhao, L., Lim, M.K., Chen, W.-Q. and Sutherland, J.W. (2020) Structure of the global plastic waste trade network and the impact of China's import ban. Resources, Conservation and Recycling 153, 104591.","https://doi.org/10.1016/j.resconrec.2019.104591"]];
+ const HOW=[["mean","Mean of exporter's and importer's reports","The two figures for the same route, added and halved. Where only one side reports, that report is used.","80 t",[1,2]],
+  ["imp","Prefer importer's figure","The importer's figure where both report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[3]],
+  ["exp","Prefer exporter's figure","The exporter's figure where both report, otherwise the one report.","100 t",[4]],
+  ["max","Take the larger figure","The larger of the two figures, on the view that both sides under-report. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
+ const pop=$("#rmpop"),btn=$("#rmhelp"),sel=$("#resmethod");
+ for(const h of HOW){const o=sel.querySelector(`option[value="${h[0]}"]`);if(o)o.title=h[2]}
+ const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
+ const open=()=>{const cur=sel.value;
+  pop.innerHTML=`<button type="button" class="linkbtn x" aria-label="Close">Close</button><p class="ex">Example: country A reports 100 t sent to country B, and B reports 60 t received.</p><dl>`+
+   HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${h[3]}</b>. <sup>${h[4].join(",")}</sup></dd>`).join("")+
+   `</dl><ol>${SRCS.map(s=>`<li>${esc(s[0])} <a href="${s[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`;
+  pop.hidden=false;btn.setAttribute("aria-expanded","true");const r=btn.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
+  pop.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+"px";pop.style.top=Math.max(16,Math.min(r.bottom+6,innerHeight-hh-16))+"px";pop.querySelector(".x").onclick=close};
+ btn.onclick=e=>{e.stopPropagation();pop.hidden?open():close()};
+ document.addEventListener("click",e=>{if(!pop.hidden&&!pop.contains(e.target))close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){close();btn.focus()}});
+ addEventListener("resize",close)}
 segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk",v)}catch(e){}const u=new URL(location.href);if(v==="cn")u.searchParams.set("hk","cn");else u.searchParams.delete("hk");
   if(S.sel)u.searchParams.set("c",v==="cn"&&S.sel==="344"?"156":S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");location.href=u.toString()});
 $("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
