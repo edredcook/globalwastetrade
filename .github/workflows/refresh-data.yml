@@ -6,8 +6,17 @@ on:
         description: Years to download, separated by spaces (blank means the last three years)
         default: ""
         required: false
+      annual_only:
+        description: Annual returns only (skip the monthly modelling and national downloads)
+        type: boolean
+        default: false
   schedule:
-    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of each month
+    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of each month: the last three years
+    # Every January, every earlier year again (Comtrade revises old years too), spread over
+    # three days to stay inside the daily Comtrade call limit. Annual returns only.
+    - cron: "0 6 2 1 *"
+    - cron: "0 6 3 1 *"
+    - cron: "0 6 4 1 *"
 permissions:
   contents: write
   pull-requests: write
@@ -19,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       YEARS: ${{ github.event.inputs.years }}
+      SCHEDULE: ${{ github.event.schedule }}
+      ANNUAL_ONLY: ${{ github.event.inputs.annual_only }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +49,14 @@ jobs:
           # Downloads: one per group, or one shared by several (build_site_data.raw_names)
           codes() { python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(','.join(b.raw_codes('$1')))"; }
           RAWS=$(python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(' '.join(b.raw_names()))")
-          if [ -z "$YEARS" ]; then Y=$(date -u +%Y); YEARS="$((Y-3)) $((Y-2)) $((Y-1))"; fi
+          Y=$(date -u +%Y)
+          # January back-runs: 2008-2013, 2014-2019, then 2020 up to the year before the last three
+          case "$SCHEDULE" in
+            "0 6 2 1 *") YEARS="$(seq -s ' ' 2008 2013)"; ANNUAL_ONLY=true ;;
+            "0 6 3 1 *") YEARS="$(seq -s ' ' 2014 2019)"; ANNUAL_ONLY=true ;;
+            "0 6 4 1 *") YEARS="$(seq -s ' ' 2020 $((Y-4)))"; ANNUAL_ONLY=true ;;
+          esac
+          if [ -z "$YEARS" ]; then YEARS="$((Y-3)) $((Y-2)) $((Y-1))"; fi
           echo "YEARS=$YEARS" >> "$GITHUB_ENV"
           : > failed.txt
           # Every code the site uses, checked against Comtrade's code list for each HS edition
@@ -64,44 +82,45 @@ jobs:
               python pipeline/build_site_data.py --year "$y" --material "$m" || echo "$y $m: build stopped, see the report" >> failed.txt
             done
           done
-          # Last year and the current year: annual returns where filed, the rest modelled
-          # from the months published so far (each needs the year before's months too).
-          Y=$(date -u +%Y)
-          for y in $((Y-2)) $((Y-1)) $Y; do
-            python pipeline/fetch_comtrade.py --year "$y" --monthly || echo "$y: no monthly download" >> failed.txt
-            python pipeline/fetch_comtrade.py --year "$y" --monthly --name mixed --cmd "$MIXED" \
-              || echo "$y: no monthly download of the mixed streams" >> failed.txt
-            for r in $RAWS; do
-              python pipeline/fetch_comtrade.py --year "$y" --monthly --name "$r" --cmd "$(codes $r)" \
-                || echo "$y: no monthly download of $r" >> failed.txt
+          if [ "$ANNUAL_ONLY" != "true" ]; then
+            # Last year and the current year: annual returns where filed, the rest modelled
+            # from the months published so far (each needs the year before's months too).
+            for y in $((Y-2)) $((Y-1)) $Y; do
+              python pipeline/fetch_comtrade.py --year "$y" --monthly || echo "$y: no monthly download" >> failed.txt
+              python pipeline/fetch_comtrade.py --year "$y" --monthly --name mixed --cmd "$MIXED" \
+                || echo "$y: no monthly download of the mixed streams" >> failed.txt
+              for r in $RAWS; do
+                python pipeline/fetch_comtrade.py --year "$y" --monthly --name "$r" --cmd "$(codes $r)" \
+                  || echo "$y: no monthly download of $r" >> failed.txt
+              done
             done
-          done
-          # Months not yet in Comtrade, from national statistics offices (provisional)
-          NOW=$(date -u +%Y%m); MONTHS=""
-          for y in $((Y-1)) $Y; do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do
-            [ "$y$m" -lt "$NOW" ] && MONTHS="$MONTHS --month $y-$m"
-          done; done
-          python pipeline/fetch_national.py --source all $MONTHS || echo "national data: some months not fetched" >> failed.txt
-          for y in $((Y-1)) $Y; do
-            # Polymer shares for reporters with no annual return yet, from their months so far
-            if python pipeline/fetch_comtrade.py --year "$y" --monthly --name poly --cmd "$POLY"; then
-              [ -f "pipeline/raw/comtrade_poly_${y}.json" ] || python pipeline/fetch_comtrade.py --year "$y" --name poly --cmd "$POLY" || true
-              python pipeline/build_site_data.py --year "$y" --polymers || echo "$y polymers (months): build stopped" >> failed.txt
-            else
-              echo "$y: no monthly download of HS 3915 by polymer" >> failed.txt
-            fi
-            if python pipeline/model_part_year.py --year "$y" && python pipeline/model_part_year.py --year "$y" --name mixed; then
-              python pipeline/build_site_data.py --year "$y" || echo "$y (modelled): build stopped, see the report" >> failed.txt
-            else
-              echo "$y (modelled): not modelled" >> failed.txt
-            fi
-            for r in $RAWS; do
-              python pipeline/model_part_year.py --year "$y" --name "$r" || echo "$y $r (modelled): not modelled" >> failed.txt
+            # Months not yet in Comtrade, from national statistics offices (provisional)
+            NOW=$(date -u +%Y%m); MONTHS=""
+            for y in $((Y-1)) $Y; do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do
+              [ "$y$m" -lt "$NOW" ] && MONTHS="$MONTHS --month $y-$m"
+            done; done
+            python pipeline/fetch_national.py --source all $MONTHS || echo "national data: some months not fetched" >> failed.txt
+            for y in $((Y-1)) $Y; do
+              # Polymer shares for reporters with no annual return yet, from their months so far
+              if python pipeline/fetch_comtrade.py --year "$y" --monthly --name poly --cmd "$POLY"; then
+                [ -f "pipeline/raw/comtrade_poly_${y}.json" ] || python pipeline/fetch_comtrade.py --year "$y" --name poly --cmd "$POLY" || true
+                python pipeline/build_site_data.py --year "$y" --polymers || echo "$y polymers (months): build stopped" >> failed.txt
+              else
+                echo "$y: no monthly download of HS 3915 by polymer" >> failed.txt
+              fi
+              if python pipeline/model_part_year.py --year "$y" && python pipeline/model_part_year.py --year "$y" --name mixed; then
+                python pipeline/build_site_data.py --year "$y" || echo "$y (modelled): build stopped, see the report" >> failed.txt
+              else
+                echo "$y (modelled): not modelled" >> failed.txt
+              fi
+              for r in $RAWS; do
+                python pipeline/model_part_year.py --year "$y" --name "$r" || echo "$y $r (modelled): not modelled" >> failed.txt
+              done
+              for m in $MATERIALS; do
+                python pipeline/build_site_data.py --year "$y" --material "$m" || echo "$y $m (modelled): build stopped, see the report" >> failed.txt
+              done
             done
-            for m in $MATERIALS; do
-              python pipeline/build_site_data.py --year "$y" --material "$m" || echo "$y $m (modelled): build stopped, see the report" >> failed.txt
-            done
-          done
+          fi
           python pipeline/build_trends.py
           python pipeline/build_flags.py
           python pipeline/build_validation.py
