@@ -87,7 +87,7 @@ function drawWorld(v){
   var W=Math.max(320,el.clientWidth),H=Math.round(Math.min(420,Math.max(260,W*0.42)));
   var m={t:12,r:16,b:28,l:46},w=W-m.l-m.r,h=H-m.t-m.b;
   var yrs=v.world.years,out=css("--out"),inn=css("--in"),ink=css("--ink");
-  var pts=v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"});
+  var pts=v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"});
   var x=d3.scaleLinear().domain(d3.extent(yrs)).range([0,w]);
   var ymax=d3.max(v.world.x.concat(v.world.m,pts.map(function(c){return Math.max(c.published,c.larger||0)})));
   var y=d3.scaleLinear().domain([0,ymax*1.05]).nice().range([h,0]);

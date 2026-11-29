@@ -535,6 +535,8 @@ footer b{color:var(--ink);font-weight:600}
       </div></div>
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="trends.html#reported">Who reported</a></div>
       <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
+    <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span>
+      <div class="seg" id="hk"><button data-h="sep" aria-pressed="true">Separate</button><button data-h="cn" aria-pressed="false">Part of China</button></div></div>
     <div class="ctl" id="resmethodbox"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's figures for the same route are combined into one.">Resolve by</span>
       <select id="resmethod" aria-label="How to resolve the two sets of figures">
         <option value="mean">Average where both report</option>
@@ -922,6 +924,9 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   for(const k of ks)sv.streams[HS[k].sk]=HON[k];try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
 const S={imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"mean",rank:"exp",rankSort:null,fmt:"csv"};
+// Hong Kong: "sep" keeps it as its own economy (the default); "cn" counts it as part of mainland China.
+// From the page address if given, otherwise the reader's last choice (shared with the Trends page).
+const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk")==="cn"?"cn":"sep"}catch(e){return "sep"}})(),HKCN=HKM==="cn";
 S.scrap=GROUPS.includes("plastic");
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
@@ -934,8 +939,20 @@ let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Pro
 const yearsOf=gs=>{let y=null;for(const g of gs){const a=g==="plastic"?MAN.years:(MAN.materials||{})[g]||[];y=y?y.filter(x=>a.includes(x)):a.slice()}return y||[]};
 // Trend series of several streams added together (same years in every file).
 function mergeTR(list,wt){if(!list.length)return null;const n=list[0].years.length,z=()=>new Array(n).fill(0),o={years:list[0].years,world:{},countries:{}};
-  list.forEach((T,j)=>{const m=wt?wt[j]:1;for(const v in T.world){const w=o.world[v]||(o.world[v]={t:z(),usd:z()});T.world[v].t.forEach((x,i)=>w.t[i]+=x*m);T.world[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
+  list.forEach((T,j)=>{const m=wt?wt[j]:1;if(T.hkcn)for(const v in T.hkcn){const w=(o.hkcn||(o.hkcn={}))[v]||(o.hkcn[v]={t:z(),usd:z()});T.hkcn[v].t.forEach((x,i)=>w.t[i]+=x*m);T.hkcn[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
+    for(const v in T.world){const w=o.world[v]||(o.world[v]={t:z(),usd:z()});T.world[v].t.forEach((x,i)=>w.t[i]+=x*m);T.world[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
     for(const c in T.countries)for(const v in T.countries[c]){const dst=(o.countries[c]||(o.countries[c]={}))[v]||(o.countries[c][v]={});for(const k in T.countries[c][v]){const a=dst[k]||(dst[k]=z());T.countries[c][v][k].forEach((x,i)=>a[i]+=x*m)}}});
+  return o}
+// Trend series with Hong Kong counted as part of China: trade between the two comes out of the world
+// totals and of China's sent and received, and Hong Kong's other trade joins China's.
+function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},countries:{...T.countries}};delete o.hkcn;
+  for(const v in T.world)o.world[v]={t:T.world[v].t.map((x,i)=>x-(h[v]?h[v].t[i]:0)),usd:T.world[v].usd.map((x,i)=>x-(h[v]?h[v].usd[i]:0))};
+  const a=T.countries["156"]||{},b=T.countries["344"];
+  if(b){const c={};for(const v of new Set([...Object.keys(a),...Object.keys(b)])){const s={};
+      for(const k of new Set([...Object.keys(a[v]||{}),...Object.keys(b[v]||{})])){const x=(a[v]||{})[k],y=(b[v]||{})[k],sub=h[v]?(k.endsWith("_usd")?h[v].usd:h[v].t):null;
+        s[k]=(x||y).map((_,i)=>(x?x[i]:0)+(y?y[i]:0)-(sub?sub[i]:0))}
+      c[v]=s}
+    o.countries["156"]=c;delete o.countries["344"]}
   return o}
 try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()};MAN=await fetch("data/manifest.json",{cache:"no-cache"}).then(ok);
   if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
@@ -955,6 +972,17 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()};MAN=await f
   else [data,world,TR,IMP]=await Promise.all([fetch(PLAS?`data/plastic_${yr}.json`:`data/${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok),fetch("data/world-110m.json").then(ok),getTR.catch(()=>null),fetch(PLAS?`data/imputed_${yr}.json`:`data/imputed_${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null)]);}
 catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";return;}
 PD=await getPD;
+// Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
+// one side's with the other's), and routes between the two drop out.
+if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;const m=new Map();
+    for(const r of rows){const ex=String(r[1])===H?CN:r[1],rc=String(r[2])===H?CN:r[2];if(String(ex)===String(rc))continue;
+      const k=r[0]+"|"+ex+"|"+rc,o=m.get(k);if(!o){const c=r.slice();c[1]=ex;c[2]=rc;m.set(k,c)}else for(let j=3;j<r.length;j++)o[j]=j<n?o[j]+r[j]:Math.max(o[j],r[j])}
+    return [...m.values()]};
+  data.routes=mg(data.routes,5);for(const k in data.hidden)data.hidden[k]=mg(data.hidden[k],5);if(IMP)for(const k in IMP)IMP[k]=mg(IMP[k],5);if(PD&&PD.routes)PD.routes=mg(PD.routes,11);
+  data.countries={...data.countries};delete data.countries[H];if(data.countries[CN]){data.countries[CN]=data.countries[CN].slice();data.countries[CN][1]="China incl. Hong Kong"}for(const sc in data.schemes){data.schemes[sc]={...data.schemes[sc]};delete data.schemes[sc][H]}
+  if(data.aliases){data.aliases={...data.aliases};delete data.aliases[H]}
+  if(data.reporting){const rp=data.reporting;data.reporting={...rp,X:(rp.X||[]).filter(c=>c!==H),M:(rp.M||[]).filter(c=>c!==H),universe:Object.fromEntries(Object.entries(rp.universe||{}).filter(([c])=>c!==H))}}
+  TR=hkTR(TR);TRCORE=hkTR(TRCORE)}
 
 const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (modelled)":PMODY.has(y)?" (part modelled)":"");
 const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,MOD=!!data.meta.modelled,YL=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (modelled)"):String(YEAR);
@@ -962,8 +990,8 @@ $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y==
 const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash;u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");location.href=u.toString()};
 $("#year").onchange=e=>goYear(e.target.value);
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
-VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(data.meta.built?` · built ${data.meta.built}`:"");
-$("#srcline").textContent=`UN Comtrade ${YL}${NATL} · ${CODE} · ${data.meta.desc}`;
+VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong counted as part of China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
+$("#srcline").textContent=`UN Comtrade ${YL}${NATL} · ${CODE} · ${data.meta.desc}`+(HKCN?" · Hong Kong counted as part of China":"");
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],basis:r[0]===0?"exporter report":"importer report"}));
 const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]})).filter(r=>C[r.ex]&&C[r.rc]);
 const IMPHOW={1:"from partner reports",2:"straight line between reported years",3:"trend from nearest reported year"};
@@ -1883,7 +1911,8 @@ function buildDL(){
   $("#dlsum").innerHTML=`<div><dt>File</dt><dd>${d3.format(",")(rows.length)} rows<small>${esc(dlFile(rows.length,S.fmt))}</small></dd></div>
     <div><dt>Year and countries</dt><dd>${YL}<small>${mode==="all"?"All countries":mode==="map"?"Map filters: "+esc(mapDesc()):DLC?esc(name(DLC))+", all its partners":"Choose a country"}</small></dd></div>
     ${per||`<div><dt>Reporter type</dt><dd>None ticked</dd></div>`}
-    <div><dt>Data gaps</dt><dd>${S.imp?"Imputed":"As reported"}<small>${S.imp?d3.format(",")(imp)+" imputed rows":"Reported rows only"}</small></dd></div>`;
+    <div><dt>Data gaps</dt><dd>${S.imp?"Imputed":"As reported"}<small>${S.imp?d3.format(",")(imp)+" imputed rows":"Reported rows only"}</small></dd></div>
+    <div><dt>Hong Kong</dt><dd>${HKCN?"Part of China":"Separate"}</dd></div>`;
   const head=keys.map(k=>DLCOLS.find(c=>c[0]===k)[1]);
   $("#dlprev").innerHTML=rows.length&&keys.length?`<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,6).map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k]??"")}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${!views.length?"Tick a reporter type.":mode==="sel"&&!DLC?"Choose a country.":!keys.length?"Tick at least one column.":"No rows match."}</td></tr></tbody>`;
 }
@@ -1958,7 +1987,10 @@ $("#dlcopy").onclick=async()=>{const rows=dlRows(),keys=dlKeys(),txt=S.fmt==="js
 // ---------- CONTROLS ----------
 function segment(sel,attr,fn){const btns=[...document.querySelectorAll(sel+" button")];btns.forEach(b=>b.addEventListener("click",()=>{if(b.disabled||b.dataset[attr]===undefined)return;btns.forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));fn(b.dataset[attr])}))}
 segment("#imp","i",v=>{S.imp=v==="1";const u=new URL(location.href);if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");history.replaceState(null,"",u);resolve();render();hpRefresh()});
-pressed("#imp","i",S.imp?"1":"0");$("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
+pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
+segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk",v)}catch(e){}const u=new URL(location.href);if(v==="cn")u.searchParams.set("hk","cn");else u.searchParams.delete("hk");
+  if(S.sel)u.searchParams.set("c",v==="cn"&&S.sel==="344"?"156":S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");location.href=u.toString()});
+$("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
 $("#resmethod").onchange=e=>{S.resolve=e.target.value;resolve();render();hpRefresh()};
 segment("#measure","m",v=>{S.measure=v;render()});
@@ -2066,7 +2098,7 @@ function hpRefresh(){
 const TRP={};let TR0;
 async function polyTR(){if(!HASP)return;if(TR0===undefined)TR0=TR;let T=TR0;
   if(!polyAll()&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))));
-    if(fs.every(Boolean)){const P=mergeTR(fs);T=TRCORE?mergeTR([P,TRCORE]):P}}
+    if(fs.every(Boolean)){const P=hkTR(mergeTR(fs));T=TRCORE?mergeTR([P,TRCORE]):P}}
   else if(!polyOn().length)T=TRCORE;
   if(T&&T!==TR){TR=T;drawTrend()}}
 function setPoly(){S.scrap=polyOn().length>0;applyPoly();hpApply();polyTR()}
@@ -2181,7 +2213,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(tr
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
 function render(){hideTip();side();drawMap();drawChart();rank();buildDL()}
 fillRegions();setType("sankey");render();
-{const qc=new URLSearchParams(location.search).get("c");if(qc&&C[qc])select(qc)}
+{let qc=new URLSearchParams(location.search).get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
 if(location.hash.length>1){const t=document.getElementById(location.hash.slice(1));if(t)requestAnimationFrame(()=>t.scrollIntoView())}
 })();
 </script>
