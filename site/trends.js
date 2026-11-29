@@ -408,7 +408,7 @@ function caption(c){const p=[];
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.ts)p.push(`Top ${TOPS[S.ts]} senders.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} receivers.`);
-    if(S.xr)p.push(`Trade within a region left out (${SCHEMES[S.sch]}).`);if(S.xi)p.push("Trade within an income group left out.");if(S.xm)p.push("Trade among middle- and low-income countries left out.");if(S.xe)p.push("Trade among OECD countries left out (membership by year).");if(S.hk==="cn")p.push("Hong Kong counted as part of China.");
+    if(S.xr)p.push(`Trade within a region excluded (${SCHEMES[S.sch]}).`);if(S.xi)p.push("Trade within an income group excluded.");if(S.xm)p.push("Trade among middle- and low-income countries excluded.");if(S.xe)p.push("Trade among OECD countries excluded (membership by year).");if(S.hk==="cn")p.push("Hong Kong counted as part of China.");
     const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" modelled.")}
   p.push(`Source: UN Comtrade${c==="W"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
 const TITLE={A:()=>"Total",B:()=>$("#hB").textContent,C:()=>"From high-income to middle- and low-income countries",E:()=>$("#hE").textContent,W:()=>"Who reported plastic scrap trade",F:()=>$("#hF").textContent,G:()=>`Compare ${S.ya} and ${S.yb}`};
