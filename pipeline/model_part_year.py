@@ -34,7 +34,8 @@ from build_site_data import is_total, select
 RAW = Path(__file__).resolve().parent / "raw"
 NAT = RAW / "national"
 SOURCE_NAMES = {"comext": "Eurostat Comext", "hmrc": "UK HMRC", "census": "US Census Bureau",
-                "estat": "Japan Customs (e-Stat)", "kcs": "Korea Customs Service"}
+                "estat": "Japan Customs (e-Stat)", "kcs": "Korea Customs Service",
+                "tuik": "TurkStat"}
 
 
 def load(p):
