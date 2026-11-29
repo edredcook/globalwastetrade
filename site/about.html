@@ -31,7 +31,7 @@ body{margin:0}
   --panel:#ffffff; --raise:#eef3f5;
   --out:#e0531f;  /* sent / exports: container orange */
   --in:#0f7f86;   /* received / imports: harbour teal */
-  --res:#6b4fb3;  /* resolved figures */
+  --res:#6b4fb3;  /* resolved */
   --warn:#b7791f; --ok:#2f7d4f; --hi:#ffd9c4;
   --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5; --g-ns:#8a979e;
   --display:"Archivo","Arial Narrow",system-ui,sans-serif;
@@ -136,40 +136,40 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
     <h2>Licence</h2>
     <div class="lic"><a class="badge" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license"><b>CC</b><span>BY 4.0</span></a></div>
     <p>Text, charts and data presented on this site are open access under a <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">Creative Commons Attribution 4.0 International licence</a>. Anyone may copy, share and adapt them for any purpose, as long as they cite the site using the citation stated above and explain any additional processing or amendments made.</p>
-    <p>The source data keep their own terms. Figures derived from UN Comtrade should also carry "Source: UN Comtrade". The UN Comtrade licence covers re-use of its original records.</p>
+    <p>The source data keep their own terms. Data derived from UN Comtrade should also carry "Source: UN Comtrade". The UN Comtrade licence covers re-use of its original records.</p>
   </section>
 
   <section class="card sec method" id="method">
-    <h2>How the figures were created</h2>
+    <h2>How the data were created</h2>
 
     <h3>Trade records</h3>
     <p>Annual trade for each waste code, 2008 to 2025, comes from the UN Comtrade database. Exporters' and importers' reports of the same trade often differ, so they are shown as separate views and never added together. A third, 'resolved' view uses the mean where both sides of the transaction have reported, and the one available report otherwise.</p>
 
-    <h3>One figure per route</h3>
+    <h3>One report per route</h3>
     <p>For each reporter, partner and direction, the total across all customs procedures and transport modes is used, taken from the partner-2 'World' record where there is one and otherwise from the sum of the detail.</p>
 
     <h3>Cleaning</h3>
     <dl class="rules">
       <div><dt>Rule A</dt><dd>Missing weights are filled from the partner's report of the same trade or, failing that, from the value at the median price per tonne for that code.</dd></div>
-      <div><dt>Rule B</dt><dd>Weights whose price per tonne is more than ten times above or below the median for that code are replaced by the partner's figure, where that figure is in range.</dd></div>
+      <div><dt>Rule B</dt><dd>Weights whose price per tonne is more than ten times above or below the median for that code are replaced by the partner's report, where that report is in range.</dd></div>
       <div><dt>Rule C</dt><dd>Other odd records are left as reported and flagged.</dd></div>
-      <div><dt>Rule D</dt><dd>Where there is no usable partner figure and the price is more than 100 times above or below the median, the weight is estimated from the value. This is not applied to refuse-derived fuel, which can move at a gate fee.</dd></div>
-      <div><dt>Rule E</dt><dd>Weights that UN Comtrade estimated for a short list of reporters and years, where the estimate is clearly wrong, are replaced by the partner's figure or by the reporter's own price per tonne in nearby years.</dd></div>
+      <div><dt>Rule D</dt><dd>Where there is no usable partner report and the price is more than 100 times above or below the median, the weight is estimated from the value. This is not applied to refuse-derived fuel, which can move at a gate fee.</dd></div>
+      <div><dt>Rule E</dt><dd>Weights that UN Comtrade estimated for a short list of reporters and years, where the estimate is clearly wrong, are replaced by the partner's report or by the reporter's own price per tonne in nearby years.</dd></div>
     </dl>
 
     <h3>Imputation</h3>
     <p>'Imputed' is shown by default and can be switched off by selecting 'As reported'. Where a country has not filed for a particular year, its trade is imputed separately in each view, in this order:</p>
     <ol class="steps">
-      <li>from its partners' records, scaled by the gap between its own and its partners' figures in its nearest reporting years (limited to between half and double);</li>
+      <li>from its partners' records, scaled by the gap between its own and its partners' reports in its nearest reporting years (limited to between half and double);</li>
       <li>for a gap of one or two years inside a run of its own reports, on a straight line between the years either side;</li>
       <li>from its nearest own report up to three years away, moved by the change among countries that reported in both years.</li>
     </ol>
-    <p>Each imputed route is labelled with the method used. Territories inside another country's customs figures (such as San Marino in Italy's) are not counted as missing.</p>
+    <p>Each imputed route is labelled with the method used. Territories inside another country's customs reports (such as San Marino in Italy's) are not counted as missing.</p>
 
     <h3>Modelled years</h3>
     <p>Many countries do not submit data to UN Comtrade consistently, and there is often a time lag before a reliable global dataset becomes available. The Global Waste Trade Data Hub therefore models recent data to give a complete and up-to-date picture of the international trade, acknowledging the shortcomings of modelled data.</p>
     <p>The current year is shown before annual returns exist. Each country's monthly returns so far (UN Comtrade monthly data) are scaled to a full year by its own pattern in the previous year, then gaps are imputed as above. Months that EU members and the UK have not yet sent to UN Comtrade are taken from Eurostat and HM Revenue &amp; Customs, converted to US dollars at the rate implied by months both sources hold.</p>
-    <p>These figures are provisional. The site opens by default on the most recent year in which coverage is more or less complete.</p>
+    <p>These reports are provisional. The site opens by default on the most recent year in which coverage is more or less complete.</p>
 
     <h3>Income groups</h3>
     <p>Income groups follow the World Bank's classification for the year in which the trade takes place, so a country that moves group is counted in the group it was in at the time.</p>
@@ -220,14 +220,14 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
       <li>Bostock, M. (no date) <i>World Atlas TopoJSON</i>, version 2. Available at: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">https://github.com/topojson/world-atlas</a> (Accessed: 25 November 2026).<span class="use">Used for: the country outlines of the map, built from Natural Earth.</span></li>
       <li>Bostock, M., Ogievetsky, V. and Heer, J. (2011) 'D3: Data-Driven Documents', <i>IEEE Transactions on Visualization and Computer Graphics</i>, 17(12), pp. 2301–2309. Available at: <a href="https://doi.org/10.1109/TVCG.2011.185" target="_blank" rel="noopener">https://doi.org/10.1109/TVCG.2011.185</a>.<span class="use">Used for: drawing every map and chart.</span></li>
       <li>Eurostat (2026) <i>EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)</i>. Luxembourg: Eurostat. Available at: <a href="https://ec.europa.eu/eurostat/web/international-trade-in-goods/database" target="_blank" rel="noopener">https://ec.europa.eu/eurostat/web/international-trade-in-goods/database</a> (Accessed: 25 November 2026).<span class="use">Used for: monthly trade of EU members not yet in UN Comtrade, for the modelled years (provisional).</span></li>
-      <li>Gaulier, G. and Zignago, S. (2010) <i>BACI: International Trade Database at the Product-Level. The 1994–2007 Version</i>. CEPII Working Paper 2010-23. Paris: CEPII.<span class="use">Used for: checking the 2023 tonnages of the wastes that carry plastic, and as a model for the cleaning rules. BACI figures appear only on the Validation page.</span></li>
+      <li>Gaulier, G. and Zignago, S. (2010) <i>BACI: International Trade Database at the Product-Level. The 1994–2007 Version</i>. CEPII Working Paper 2010-23. Paris: CEPII.<span class="use">Used for: checking the 2023 tonnages of the wastes that carry plastic, and as a model for the cleaning rules. BACI data appear only on the Validation page.</span></li>
       <li>Gerassimidou, S., Velis, C.A., Williams, P.T. and Komilis, D. (2020) 'Characterisation and composition identification of waste-derived fuels obtained from municipal solid waste using thermogravimetry: a review', <i>Waste Management &amp; Research</i>, 38(9), pp. 942–965. Available at: <a href="https://doi.org/10.1177/0734242X20941085" target="_blank" rel="noopener">https://doi.org/10.1177/0734242X20941085</a>.<span class="use">Used for: the plastic and textile content of refuse-derived fuel.</span></li>
       <li>HM Revenue &amp; Customs (2026) <i>UK Trade Info: overseas trade statistics</i>. London: HMRC. Available at: <a href="https://www.uktradeinfo.com" target="_blank" rel="noopener">https://www.uktradeinfo.com</a> (Accessed: 25 November 2026).<span class="use">Used for: monthly UK trade not yet in UN Comtrade, for the modelled years (provisional).</span></li>
       <li id="src-naturalearth">Natural Earth (no date) <i>1:110m Cultural Vectors: Admin 0 – Countries</i>. Available at: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">https://www.naturalearthdata.com</a> (Accessed: 25 November 2026).<span class="use">Used for: the map, through World Atlas TopoJSON. Natural Earth is in the public domain.</span></li>
       <li>OECD (2022) <i>Global Plastics Outlook: Economic Drivers, Environmental Impacts and Policy Options</i>. Paris: OECD Publishing. Available at: <a href="https://doi.org/10.1787/de747aef-en" target="_blank" rel="noopener">https://doi.org/10.1787/de747aef-en</a>.<span class="use">Used for: the tonnage of plastic in e-waste in 2022, the numerator of the e-waste plastic share.</span></li>
       <li>OECD (no date) <i>Members and partners</i>. Available at: <a href="https://www.oecd.org/en/about/members-partners.html" target="_blank" rel="noopener">https://www.oecd.org/en/about/members-partners.html</a> (Accessed: 25 November 2026).<span class="use">Used for: the OECD / non-OECD region grouping.</span></li>
       <li>Textile Exchange (2023) <i>Materials Market Report 2023</i>. Textile Exchange.<span class="use">Used for: the synthetic share of fibre, applied to worn clothing and rags.</span></li>
-      <li id="src-comtrade">United Nations (2026) <i>UN Comtrade Database</i>. New York: United Nations Statistics Division. Available at: <a href="https://comtradeplus.un.org" target="_blank" rel="noopener">https://comtradeplus.un.org</a> (Accessed: 25 November 2026).<span class="use">Used for: every trade figure on the site, for HS 3915 and for the wastes that carry plastic, 2008 to 2025, and the monthly returns behind the modelled current year. Downloaded through the UN Comtrade API and refreshed monthly.</span></li>
+      <li id="src-comtrade">United Nations (2026) <i>UN Comtrade Database</i>. New York: United Nations Statistics Division. Available at: <a href="https://comtradeplus.un.org" target="_blank" rel="noopener">https://comtradeplus.un.org</a> (Accessed: 25 November 2026).<span class="use">Used for: every trade report on the site, for HS 3915 and for the wastes that carry plastic, 2008 to 2025, and the monthly returns behind the modelled current year. Downloaded through the UN Comtrade API and refreshed monthly.</span></li>
       <li>United Nations Statistics Division (no date) <i>Standard Country or Area Codes for Statistical Use (M49)</i>. Available at: <a href="https://unstats.un.org/unsd/methodology/m49/" target="_blank" rel="noopener">https://unstats.un.org/unsd/methodology/m49/</a> (Accessed: 25 November 2026).<span class="use">Used for: the UN regions and sub-regions.</span></li>
       <li id="src-wb-income">World Bank (2026) <i>World Bank Country and Lending Groups: Historical Classification by Income</i>. Washington, DC: World Bank. Available at: <a href="https://ddh-openapi.worldbank.org/resources/DR0095334/download" target="_blank" rel="noopener">https://ddh-openapi.worldbank.org/resources/DR0095334/download</a> (Accessed: 25 November 2026).<span class="use">Used for: each country's income group in each year. The World Bank regions follow the World Bank's current country classification.</span></li>
       <li>World Customs Organization (2022) <i>Harmonized Commodity Description and Coding System</i>, 2022 edn. Brussels: World Customs Organization.<span class="use">Used for: the definitions of the waste codes. The e-waste codes under heading 8549 exist only from the 2022 edition.</span></li>

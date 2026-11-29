@@ -556,7 +556,7 @@ def report(year, raw_meta, rows, selected, routes, countries, new, prev, warn, c
              f"({raw_meta.get('records', len(rows)):,} raw records). Built {dt.date.today().isoformat()}.", ""]
     if warn:
         lines += ["## Warnings", ""] + [f"- {w}" for w in warn] + [""]
-    lines += ["## Totals", "", "| Figures | Routes | Tonnes | US$ | Weight estimated | Change in tonnes vs previous file |",
+    lines += ["## Totals", "", "| Reporter type | Routes | Tonnes | US$ | Weight estimated | Change in tonnes vs previous file |",
               "|---|---:|---:|---:|---:|---:|"]
     for v in (0, 1):
         n, w, usd, est = t[v]
@@ -691,7 +691,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
              f"Built {dt.date.today().isoformat()}.", ""]
     if warn:
         lines += ["## Warnings", ""] + [f"- {w}" for w in warn] + [""]
-    lines += ["## Totals of this group's own streams", "", "| Figures | Tonnes | Change vs previous file |", "|---|---:|---:|"]
+    lines += ["## Totals of this group's own streams", "", "| Reporter type | Tonnes | Change vs previous file |", "|---|---:|---:|"]
     for v, lab in ((0, "Exporters' reports"), (1, "Importers' reports")):
         ch = f"{own_t[v] / prev[v] - 1:+.1%}" if prev and prev[v] else ""
         lines.append(f"| {lab} | {own_t[v]:,.0f} | {ch} |")
