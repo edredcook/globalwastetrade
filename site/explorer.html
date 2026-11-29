@@ -226,6 +226,10 @@ html.fslock,html.fslock body{overflow:hidden}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35;z-index:40}
 .tip b{font-weight:600}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
+.rmpop{position:fixed;z-index:60;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #0003}
+.rmpop dl{margin:0}.rmpop dt{font-weight:600;margin-top:10px}.rmpop dt.on::before{content:"\25B8 ";color:var(--res)}.rmpop dd{margin:2px 0 0}
+.rmpop .ex{color:var(--muted);margin:0}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
+.rmpop .x{float:right;margin-left:8px;font-size:12px}
 .linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--out);cursor:pointer;padding:0;text-decoration:underline}
 .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .save .lab{margin-right:4px}
@@ -535,9 +539,11 @@ footer b{color:var(--ink);font-weight:600}
       </div></div>
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="trends.html#reported">Who reported</a></div>
       <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
-    <div class="ctl" id="resmethodbox"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's figures for the same route are combined into one.">Resolve by</span>
+    <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span>
+      <div class="seg" id="hk"><button data-h="sep" aria-pressed="true">Separate</button><button data-h="cn" aria-pressed="false">Part of China</button></div></div>
+    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's figures for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of figures">
-        <option value="mean">Average where both report</option>
+        <option value="mean">Mean of exporter's and importer's reports</option>
         <option value="imp">Prefer importer's figure</option>
         <option value="exp">Prefer exporter's figure</option>
         <option value="max">Take the larger figure</option>
@@ -731,6 +737,7 @@ footer b{color:var(--ink);font-weight:600}
 </main>
 
 <div class="tip" id="tip" hidden></div>
+<div class="rmpop" id="rmpop" role="dialog" aria-label="How each method works" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/d3-7.8.5.min.js"></script>
@@ -749,7 +756,7 @@ let OECD={};
 const VIEWS=["exporters' reports","importers' reports","resolved figures"];
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
-const RMETH={mean:"average where both report",imp:"importer's figure preferred",exp:"exporter's figure preferred",max:"larger figure"};
+const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer's figure preferred",exp:"exporter's figure preferred",max:"larger figure"};
 let VERSION="UN Comtrade";
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
@@ -922,6 +929,9 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   for(const k of ks)sv.streams[HS[k].sk]=HON[k];try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
 const S={imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"mean",rank:"exp",rankSort:null,fmt:"csv"};
+// Hong Kong: "sep" keeps it as its own economy (the default); "cn" counts it as part of mainland China.
+// From the page address if given, otherwise the reader's last choice (shared with the Trends page).
+const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk")==="cn"?"cn":"sep"}catch(e){return "sep"}})(),HKCN=HKM==="cn";
 S.scrap=GROUPS.includes("plastic");
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
@@ -934,8 +944,20 @@ let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Pro
 const yearsOf=gs=>{let y=null;for(const g of gs){const a=g==="plastic"?MAN.years:(MAN.materials||{})[g]||[];y=y?y.filter(x=>a.includes(x)):a.slice()}return y||[]};
 // Trend series of several streams added together (same years in every file).
 function mergeTR(list,wt){if(!list.length)return null;const n=list[0].years.length,z=()=>new Array(n).fill(0),o={years:list[0].years,world:{},countries:{}};
-  list.forEach((T,j)=>{const m=wt?wt[j]:1;for(const v in T.world){const w=o.world[v]||(o.world[v]={t:z(),usd:z()});T.world[v].t.forEach((x,i)=>w.t[i]+=x*m);T.world[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
+  list.forEach((T,j)=>{const m=wt?wt[j]:1;if(T.hkcn)for(const v in T.hkcn){const w=(o.hkcn||(o.hkcn={}))[v]||(o.hkcn[v]={t:z(),usd:z()});T.hkcn[v].t.forEach((x,i)=>w.t[i]+=x*m);T.hkcn[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
+    for(const v in T.world){const w=o.world[v]||(o.world[v]={t:z(),usd:z()});T.world[v].t.forEach((x,i)=>w.t[i]+=x*m);T.world[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
     for(const c in T.countries)for(const v in T.countries[c]){const dst=(o.countries[c]||(o.countries[c]={}))[v]||(o.countries[c][v]={});for(const k in T.countries[c][v]){const a=dst[k]||(dst[k]=z());T.countries[c][v][k].forEach((x,i)=>a[i]+=x*m)}}});
+  return o}
+// Trend series with Hong Kong counted as part of China: trade between the two comes out of the world
+// totals and of China's sent and received, and Hong Kong's other trade joins China's.
+function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},countries:{...T.countries}};delete o.hkcn;
+  for(const v in T.world)o.world[v]={t:T.world[v].t.map((x,i)=>x-(h[v]?h[v].t[i]:0)),usd:T.world[v].usd.map((x,i)=>x-(h[v]?h[v].usd[i]:0))};
+  const a=T.countries["156"]||{},b=T.countries["344"];
+  if(b){const c={};for(const v of new Set([...Object.keys(a),...Object.keys(b)])){const s={};
+      for(const k of new Set([...Object.keys(a[v]||{}),...Object.keys(b[v]||{})])){const x=(a[v]||{})[k],y=(b[v]||{})[k],sub=h[v]?(k.endsWith("_usd")?h[v].usd:h[v].t):null;
+        s[k]=(x||y).map((_,i)=>(x?x[i]:0)+(y?y[i]:0)-(sub?sub[i]:0))}
+      c[v]=s}
+    o.countries["156"]=c;delete o.countries["344"]}
   return o}
 try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()};MAN=await fetch("data/manifest.json",{cache:"no-cache"}).then(ok);
   if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
@@ -955,6 +977,17 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()};MAN=await f
   else [data,world,TR,IMP]=await Promise.all([fetch(PLAS?`data/plastic_${yr}.json`:`data/${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok),fetch("data/world-110m.json").then(ok),getTR.catch(()=>null),fetch(PLAS?`data/imputed_${yr}.json`:`data/imputed_${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null)]);}
 catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";return;}
 PD=await getPD;
+// Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
+// one side's with the other's), and routes between the two drop out.
+if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;const m=new Map();
+    for(const r of rows){const ex=String(r[1])===H?CN:r[1],rc=String(r[2])===H?CN:r[2];if(String(ex)===String(rc))continue;
+      const k=r[0]+"|"+ex+"|"+rc,o=m.get(k);if(!o){const c=r.slice();c[1]=ex;c[2]=rc;m.set(k,c)}else for(let j=3;j<r.length;j++)o[j]=j<n?o[j]+r[j]:Math.max(o[j],r[j])}
+    return [...m.values()]};
+  data.routes=mg(data.routes,5);for(const k in data.hidden)data.hidden[k]=mg(data.hidden[k],5);if(IMP)for(const k in IMP)IMP[k]=mg(IMP[k],5);if(PD&&PD.routes)PD.routes=mg(PD.routes,11);
+  data.countries={...data.countries};delete data.countries[H];if(data.countries[CN]){data.countries[CN]=data.countries[CN].slice();data.countries[CN][1]="China incl. Hong Kong"}for(const sc in data.schemes){data.schemes[sc]={...data.schemes[sc]};delete data.schemes[sc][H]}
+  if(data.aliases){data.aliases={...data.aliases};delete data.aliases[H]}
+  if(data.reporting){const rp=data.reporting;data.reporting={...rp,X:(rp.X||[]).filter(c=>c!==H),M:(rp.M||[]).filter(c=>c!==H),universe:Object.fromEntries(Object.entries(rp.universe||{}).filter(([c])=>c!==H))}}
+  TR=hkTR(TR);TRCORE=hkTR(TRCORE)}
 
 const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (modelled)":PMODY.has(y)?" (part modelled)":"");
 const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,MOD=!!data.meta.modelled,YL=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (modelled)"):String(YEAR);
@@ -962,8 +995,8 @@ $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y==
 const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash;u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");location.href=u.toString()};
 $("#year").onchange=e=>goYear(e.target.value);
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
-VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(data.meta.built?` · built ${data.meta.built}`:"");
-$("#srcline").textContent=`UN Comtrade ${YL}${NATL} · ${CODE} · ${data.meta.desc}`;
+VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong counted as part of China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
+$("#srcline").textContent=`UN Comtrade ${YL}${NATL} · ${CODE} · ${data.meta.desc}`+(HKCN?" · Hong Kong counted as part of China":"");
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],basis:r[0]===0?"exporter report":"importer report"}));
 const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]})).filter(r=>C[r.ex]&&C[r.rc]);
 const IMPHOW={1:"from partner reports",2:"straight line between reported years",3:"trend from nearest reported year"};
@@ -1883,7 +1916,8 @@ function buildDL(){
   $("#dlsum").innerHTML=`<div><dt>File</dt><dd>${d3.format(",")(rows.length)} rows<small>${esc(dlFile(rows.length,S.fmt))}</small></dd></div>
     <div><dt>Year and countries</dt><dd>${YL}<small>${mode==="all"?"All countries":mode==="map"?"Map filters: "+esc(mapDesc()):DLC?esc(name(DLC))+", all its partners":"Choose a country"}</small></dd></div>
     ${per||`<div><dt>Reporter type</dt><dd>None ticked</dd></div>`}
-    <div><dt>Data gaps</dt><dd>${S.imp?"Imputed":"As reported"}<small>${S.imp?d3.format(",")(imp)+" imputed rows":"Reported rows only"}</small></dd></div>`;
+    <div><dt>Data gaps</dt><dd>${S.imp?"Imputed":"As reported"}<small>${S.imp?d3.format(",")(imp)+" imputed rows":"Reported rows only"}</small></dd></div>
+    <div><dt>Hong Kong</dt><dd>${HKCN?"Part of China":"Separate"}</dd></div>`;
   const head=keys.map(k=>DLCOLS.find(c=>c[0]===k)[1]);
   $("#dlprev").innerHTML=rows.length&&keys.length?`<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,6).map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k]??"")}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${!views.length?"Tick a reporter type.":mode==="sel"&&!DLC?"Choose a country.":!keys.length?"Tick at least one column.":"No rows match."}</td></tr></tbody>`;
 }
@@ -1958,7 +1992,33 @@ $("#dlcopy").onclick=async()=>{const rows=dlRows(),keys=dlKeys(),txt=S.fmt==="js
 // ---------- CONTROLS ----------
 function segment(sel,attr,fn){const btns=[...document.querySelectorAll(sel+" button")];btns.forEach(b=>b.addEventListener("click",()=>{if(b.disabled||b.dataset[attr]===undefined)return;btns.forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));fn(b.dataset[attr])}))}
 segment("#imp","i",v=>{S.imp=v==="1";const u=new URL(location.href);if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");history.replaceState(null,"",u);resolve();render();hpRefresh()});
-pressed("#imp","i",S.imp?"1":"0");$("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
+pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
+// How each Resolve by method works: a pop-out with the same worked example for every method, and its sources.
+{const SRCS=[["Gaulier, G. and Zignago, S. (2010) BACI: international trade database at the product-level. The 1994–2007 version. CEPII Working Paper 2010-23.","https://www.cepii.fr/PDF_PUB/wp/2010/wp2010-23.pdf"],
+  ["Bustos, S. et al. (2025) Tackling discrepancies in trade data: the Harvard Growth Lab international trade datasets. Growth Lab Working Paper 251. Harvard Kennedy School.","https://growthlab.hks.harvard.edu/wp-content/uploads/2025/10/2025-07-glwp-251-tackling-discrepancies-in-trade-data.pdf"],
+  ["Feenstra, R.C., Lipsey, R.E., Deng, H., Ma, A.C. and Mo, H. (2005) World trade flows: 1962–2000. NBER Working Paper 11040.","https://www.nber.org/papers/w11040"],
+  ["Park, B.C., Brown, A., Laubinger, F. and Börkey, P. (2024) Monitoring trade in plastic waste and scrap. OECD Environment Working Papers No. 233.","https://doi.org/10.1787/013bcfdd-en"],
+  ["Wang, C., Zhao, L., Lim, M.K., Chen, W.-Q. and Sutherland, J.W. (2020) Structure of the global plastic waste trade network and the impact of China's import ban. Resources, Conservation and Recycling 153, 104591.","https://doi.org/10.1016/j.resconrec.2019.104591"]];
+ const HOW=[["mean","Mean of exporter's and importer's reports","The two figures for the same route, added and halved. Where only one side reports, that report is used.","80 t",[1,2]],
+  ["imp","Prefer importer's figure","The importer's figure where both report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[3]],
+  ["exp","Prefer exporter's figure","The exporter's figure where both report, otherwise the one report.","100 t",[4]],
+  ["max","Take the larger figure","The larger of the two figures, on the view that both sides under-report. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
+ const pop=$("#rmpop"),btn=$("#rmhelp"),sel=$("#resmethod");
+ for(const h of HOW){const o=sel.querySelector(`option[value="${h[0]}"]`);if(o)o.title=h[2]}
+ const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
+ const open=()=>{const cur=sel.value;
+  pop.innerHTML=`<button type="button" class="linkbtn x" aria-label="Close">Close</button><p class="ex">Example: country A reports 100 t sent to country B, and B reports 60 t received.</p><dl>`+
+   HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${h[3]}</b>. <sup>${h[4].join(",")}</sup></dd>`).join("")+
+   `</dl><ol>${SRCS.map(s=>`<li>${esc(s[0])} <a href="${s[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`;
+  pop.hidden=false;btn.setAttribute("aria-expanded","true");const r=btn.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
+  pop.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+"px";pop.style.top=Math.max(16,Math.min(r.bottom+6,innerHeight-hh-16))+"px";pop.querySelector(".x").onclick=close};
+ btn.onclick=e=>{e.stopPropagation();pop.hidden?open():close()};
+ document.addEventListener("click",e=>{if(!pop.hidden&&!pop.contains(e.target))close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){close();btn.focus()}});
+ addEventListener("resize",close)}
+segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk",v)}catch(e){}const u=new URL(location.href);if(v==="cn")u.searchParams.set("hk","cn");else u.searchParams.delete("hk");
+  if(S.sel)u.searchParams.set("c",v==="cn"&&S.sel==="344"?"156":S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");location.href=u.toString()});
+$("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
 $("#resmethod").onchange=e=>{S.resolve=e.target.value;resolve();render();hpRefresh()};
 segment("#measure","m",v=>{S.measure=v;render()});
@@ -2066,7 +2126,7 @@ function hpRefresh(){
 const TRP={};let TR0;
 async function polyTR(){if(!HASP)return;if(TR0===undefined)TR0=TR;let T=TR0;
   if(!polyAll()&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))));
-    if(fs.every(Boolean)){const P=mergeTR(fs);T=TRCORE?mergeTR([P,TRCORE]):P}}
+    if(fs.every(Boolean)){const P=hkTR(mergeTR(fs));T=TRCORE?mergeTR([P,TRCORE]):P}}
   else if(!polyOn().length)T=TRCORE;
   if(T&&T!==TR){TR=T;drawTrend()}}
 function setPoly(){S.scrap=polyOn().length>0;applyPoly();hpApply();polyTR()}
@@ -2181,7 +2241,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(tr
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
 function render(){hideTip();side();drawMap();drawChart();rank();buildDL()}
 fillRegions();setType("sankey");render();
-{const qc=new URLSearchParams(location.search).get("c");if(qc&&C[qc])select(qc)}
+{let qc=new URLSearchParams(location.search).get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
 if(location.hash.length>1){const t=document.getElementById(location.hash.slice(1));if(t)requestAnimationFrame(()=>t.scrollIntoView())}
 })();
 </script>

@@ -128,12 +128,11 @@
    "year": 2014,
    "published": 15990000,
    "source": "wang2020",
-   "rule": "larger",
    "measure": {
     "from": "*",
     "to": "*"
    },
-   "why": "Taking the larger report for each route gives more than the study, because the two sides often book the same shipment to different partners, such as Hong Kong re-exports. The study's total sits between the site's exporters' and importers' figures."
+   "why": "Within 3%. The study's yearly totals are the countries' own reports; only its network takes the larger report per route."
   },
   {
    "group": "World",
@@ -176,12 +175,60 @@
    "year": 2017,
    "published": 13690000,
    "source": "wang2020",
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1% of importers' figures."
+  },
+  {
+   "group": "World",
+   "label": "World trade, 2008–2017 total",
+   "years": [
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017
+   ],
+   "agg": "sum",
+   "published": 146280000,
+   "source": "wang2020",
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1% of exporters' figures."
+  },
+  {
+   "group": "World",
+   "label": "World trade in the study's network, 2008–2017 total",
+   "years": [
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017
+   ],
+   "agg": "sum",
+   "published": 177890000,
+   "source": "wang2020",
    "rule": "larger",
    "measure": {
     "from": "*",
     "to": "*"
    },
-   "why": "As for 2014. The study's total is within 1% of the site's importers' figures."
+   "why": "22% above the study's own 2008–2017 total. Its network takes the larger report per route, which counts the same tonnes twice where the exporter books a shipment to Hong Kong and China's customs book it to the country of origin. The site's larger-report total is within 5%."
   },
   {
    "group": "World",
@@ -956,8 +1003,8 @@
   },
   {
    "title": "Hong Kong re-exports",
-   "status": "Same as the published studies.",
-   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way."
+   "status": "Same as the published studies. Part of China removes it.",
+   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way. With Hong Kong counted as part of China, the resolved world total for 2014 is 14.0 Mt instead of 16.2 Mt."
   },
   {
    "title": "Larger of the two reports",
