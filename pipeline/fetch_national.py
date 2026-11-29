@@ -42,8 +42,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw" / "national"
 CODES = json.loads((HERE / "reference" / "national_codes.json").read_text(encoding="utf-8"))
-# TurkStat partner names (Turkish) to the English names used in CODES["names"].
-TUIK_NAMES = CODES.get("tuik_names", {})
+# TurkStat partner names (Turkish) to ISO3. Turkish free zones, "Gizli Ülke" (confidential)
+# and unknown destinations have no ISO3 and are kept by name only.
+TUIK_ISO = CODES.get("tuik_iso", {})
 # Plastic waste plus every waste stream the site shows, and tyres, then the main codes
 # of the other material groups (metals, textiles, e-waste; paper is HS 4707). HS4 or HS6 prefixes.
 WASTE_CODES = ["3915", "550510", "6309", "6310", "854931", "854939", "854991", "854999",
@@ -507,7 +508,7 @@ def tuik_countries():
     try:
         for code, name, _ in sorted(tuik_cube(eng, doc, ["ULKE_KODU", "ULKE_ADI"], ["Count(ULKE_KODU)"]),
                                  key=lambda r: int(r[0]) if r[0].isdigit() else 0):
-            mapped = iso3_from_name(TUIK_NAMES.get(name, name))
+            mapped = TUIK_ISO.get(name)
             print(f"TUIKCOUNTRY|{code}|{name}|{mapped or ''}")
     finally:
         ws.close()
@@ -526,7 +527,7 @@ def tuik(month):
                          [f"Sum({sel} MIKTAR_1)", f"Sum({sel} DOLAR)"])
     finally:
         ws.close()
-    missing = sorted({r[2] for r in rows if not iso3_from_name(TUIK_NAMES.get(r[2], r[2]))})
+    missing = sorted({r[2] for r in rows if not TUIK_ISO.get(r[2])})
     if missing:
         print(f"TurkStat {month}: partners with no ISO code: " + "; ".join(missing))
     acc, units = {}, defaultdict(float)
@@ -535,8 +536,7 @@ def tuik(month):
         if not flow:
             continue
         units[unit] += kg or 0
-        name = TUIK_NAMES.get(partner, partner)
-        add(acc, "tuik", "TUR", iso3_from_name(name), partner, flow, hs6, period, kg, usd, "USD")
+        add(acc, "tuik", "TUR", TUIK_ISO.get(partner), partner, flow, hs6, period, kg, usd, "USD")
     print(f"TurkStat {month}: quantity 1 by unit label (t): " +
           ", ".join(f"{u} {v / 1000:,.0f}" for u, v in sorted(units.items())))
     return rows_from(acc)

@@ -46,3 +46,17 @@ class Rows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TurkStat(unittest.TestCase):
+    def test_partner_names_map_to_iso3(self):
+        for name, iso in (("Almanya", "DEU"), ("Birleşik Krallık", "GBR"), ("ABD", "USA"),
+                          ("Hollanda", "NLD"), ("BAE", "ARE"), ("Güney Kore", "KOR")):
+            self.assertEqual(n.TUIK_ISO.get(name), iso)
+
+    def test_free_zones_and_confidential_have_no_iso3(self):
+        self.assertIsNone(n.TUIK_ISO.get("Gizli Ülke"))
+        self.assertIsNone(n.TUIK_ISO.get("Mersin Serbest Bölgesi"))
+
+    def test_flows(self):
+        self.assertEqual(n.TUIK_FLOW, {"İhracat": "X", "İthalat": "M"})
