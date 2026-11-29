@@ -157,3 +157,8 @@ jobs:
             --title "Data refresh: plastics and other materials, ${YEARS}" \
             --body-file pr-body.md \
             || echo "::warning::Branch $BR pushed, but the PR could not be opened. Allow Actions to create pull requests in Settings > Actions > General, or open it by hand."
+                      # Merge the data PR at once when nothing failed (tests passed above).
+          if [ ! -s failed.txt ]; then
+            gh pr ready "$BR" && gh pr merge "$BR" --squash --delete-branch \
+              || echo "::warning::The data PR could not be merged automatically; merge it by hand."
+          fi
