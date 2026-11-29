@@ -18,11 +18,18 @@ Sources and what they need:
     census  US Census international trade API, HS6. Needs CENSUS_API_KEY (free).
     estat   Japan Customs via e-Stat. Needs ESTAT_APP_ID (free registration).
     kcs     Korea Customs Service via data.go.kr. Needs KCS_SERVICE_KEY (free).
+    tuik    Türkiye (TurkStat), special trade system, by HS 12-digit and country. No key:
+            read from the public Qlik Sense app behind TurkStat's foreign trade query pages.
 """
 import argparse
+import base64
 import datetime as dt
+import http.cookiejar
 import json
 import os
+import socket
+import ssl
+import struct
 import sys
 import time
 import unicodedata
@@ -35,6 +42,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw" / "national"
 CODES = json.loads((HERE / "reference" / "national_codes.json").read_text(encoding="utf-8"))
+# TurkStat partner names (Turkish) to the English names used in CODES["names"].
+TUIK_NAMES = CODES.get("tuik_names", {})
 # Plastic waste plus every waste stream the site shows, and tyres, then the main codes
 # of the other material groups (metals, textiles, e-waste; paper is HS 4707). HS4 or HS6 prefixes.
 WASTE_CODES = ["3915", "550510", "6309", "6310", "854931", "854939", "854991", "854999",
@@ -331,6 +340,187 @@ def estat(month):
     return rows_from(acc)
 
 
+# ---------- Türkiye, TurkStat (anonymous Qlik Sense engine) ----------
+# TurkStat's foreign trade query pages (biruni.tuik.gov.tr/disticaretapp) are a front end
+# for a public Qlik Sense app. Its engine speaks JSON-RPC over a websocket, so the query
+# is sent straight to the engine. Fields: YIL year, AY month, IHRITH İhracat/İthalat,
+# TARIFE6 HS6, ULKE_ADI partner (Turkish name), MIKTAR_1 quantity 1 (kg), DOLAR US$.
+TUIK = "https://bi.tuik.gov.tr"
+TUIK_MASHUP = TUIK + "/extensions/tuik-mashup/index.html?report_type=2"
+TUIK_APP = os.environ.get("TUIK_APP", "8db826a9-59f2-4a33-a91e-88ca417dddf9")  # DT_OZEL_TR
+
+
+class WebSocket:
+    """Just enough of RFC 6455 for text messages (the standard library has no client)."""
+
+    def __init__(self, url, headers):
+        u = urllib.parse.urlsplit(url)
+        raw = socket.create_connection((u.hostname, u.port or 443), timeout=300)
+        self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=u.hostname)
+        key = base64.b64encode(os.urandom(16)).decode()
+        path = u.path + ("?" + u.query if u.query else "")
+        lines = [f"GET {path} HTTP/1.1", f"Host: {u.hostname}", "Upgrade: websocket",
+                 "Connection: Upgrade", f"Sec-WebSocket-Key: {key}", "Sec-WebSocket-Version: 13"]
+        lines += [f"{k}: {v}" for k, v in headers.items()]
+        self.sock.sendall(("\r\n".join(lines) + "\r\n\r\n").encode())
+        self.buf = b""
+        while b"\r\n\r\n" not in self.buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise RuntimeError("websocket closed during handshake")
+            self.buf += chunk
+        head, self.buf = self.buf.split(b"\r\n\r\n", 1)
+        status = head.split(b"\r\n")[0].decode("latin-1")
+        if " 101 " not in status:
+            raise RuntimeError(f"websocket refused: {status}")
+
+    def _read(self, n):
+        while len(self.buf) < n:
+            chunk = self.sock.recv(1 << 16)
+            if not chunk:
+                raise RuntimeError("websocket closed")
+            self.buf += chunk
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def _frame(self, op, data):
+        n = len(data)
+        head = bytearray([0x80 | op])
+        if n < 126:
+            head.append(0x80 | n)
+        elif n < 65536:
+            head.append(0x80 | 126)
+            head += struct.pack(">H", n)
+        else:
+            head.append(0x80 | 127)
+            head += struct.pack(">Q", n)
+        mask = os.urandom(4)
+        body = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+        self.sock.sendall(bytes(head) + mask + body)
+
+    def send(self, text):
+        self._frame(0x1, text.encode("utf-8"))
+
+    def recv(self):
+        msg = b""
+        while True:
+            b1, b2 = self._read(2)
+            op, n = b1 & 0x0F, b2 & 0x7F
+            if n == 126:
+                n = struct.unpack(">H", self._read(2))[0]
+            elif n == 127:
+                n = struct.unpack(">Q", self._read(8))[0]
+            mask = self._read(4) if b2 & 0x80 else None
+            data = self._read(n)
+            if mask:
+                data = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+            if op == 0x9:
+                self._frame(0xA, data)
+                continue
+            if op == 0x8:
+                raise RuntimeError("websocket closed by server")
+            if op == 0xA:
+                continue
+            msg += data
+            if b1 & 0x80:
+                return msg.decode("utf-8")
+
+    def close(self):
+        try:
+            self._frame(0x8, b"")
+            self.sock.close()
+        except OSError:
+            pass
+
+
+class QlikEngine:
+    def __init__(self, ws):
+        self.ws, self.n = ws, 0
+
+    def call(self, handle, method, params):
+        self.n += 1
+        self.ws.send(json.dumps({"jsonrpc": "2.0", "id": self.n, "handle": handle,
+                                 "method": method, "params": params}))
+        while True:
+            msg = json.loads(self.ws.recv())
+            if msg.get("id") == self.n:
+                if "error" in msg:
+                    raise RuntimeError(f"Qlik {method}: {msg['error']}")
+                return msg["result"]
+
+
+def tuik_connect():
+    """Open an anonymous session the way the public query page does."""
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    ua = {"User-Agent": "Mozilla/5.0 (globalwastetrade-pipeline)"}
+    opener.open(urllib.request.Request(TUIK_MASHUP, headers=ua), timeout=120).read()
+    xrf = "abcdefghijklmnop"
+    token = None
+    try:
+        r = opener.open(urllib.request.Request(f"{TUIK}/qps/csrftoken?xrfkey={xrf}",
+                                               headers={**ua, "X-Qlik-Xrfkey": xrf}), timeout=60)
+        token = r.headers.get("qlik-csrf-token")
+        r.read()
+    except urllib.error.HTTPError as e:
+        print(f"TurkStat: no csrf token ({e.code}), trying without")
+    cookie = "; ".join(f"{c.name}={c.value}" for c in jar)
+    url = f"wss://bi.tuik.gov.tr/app/{TUIK_APP}" + (f"?qlik-csrf-token={token}" if token else "")
+    ws = WebSocket(url, {**ua, "Origin": TUIK, "Cookie": cookie})
+    eng = QlikEngine(ws)
+    doc = eng.call(-1, "OpenDoc", [TUIK_APP])["qReturn"]["qHandle"]
+    return ws, eng, doc
+
+
+def tuik_cube(eng, doc, dims, measures, page=2000):
+    width = len(dims) + len(measures)
+    obj = eng.call(doc, "CreateSessionObject", [{
+        "qInfo": {"qType": "gwt-cube"},
+        "qHyperCubeDef": {"qDimensions": [{"qDef": {"qFieldDefs": [d]}} for d in dims],
+                          "qMeasures": [{"qDef": {"qDef": m}} for m in measures],
+                          "qSuppressZero": True, "qSuppressMissing": True}}])["qReturn"]["qHandle"]
+    size = eng.call(obj, "GetLayout", [])["qLayout"]["qHyperCube"]["qSize"]
+    rows = []
+    for top in range(0, size["qcy"], page):
+        res = eng.call(obj, "GetHyperCubeData", ["/qHyperCubeDef", [
+            {"qTop": top, "qLeft": 0, "qWidth": width, "qHeight": min(page, size["qcy"] - top)}]])
+        for p in res["qDataPages"]:
+            for cells in p["qMatrix"]:
+                rows.append([c["qText"] for c in cells[:len(dims)]] +
+                            [c.get("qNum") for c in cells[len(dims):]])
+    eng.call(doc, "DestroySessionObject", [eng.call(obj, "GetLayout", [])["qLayout"]["qInfo"]["qId"]])
+    return rows
+
+
+TUIK_FLOW = {"İhracat": "X", "İthalat": "M"}
+
+
+def tuik(month):
+    period = month.replace("-", "")
+    year, mon = int(month[:4]), int(month[5:7])
+    ws, eng, doc = tuik_connect()
+    try:
+        latest = tuik_cube(eng, doc, [], ["Max(YIL*100+AY)"])
+        print(f"TurkStat: latest month in the app {latest[0][0] if latest else '?'}")
+        codes = ",".join(f'"{h}*"' for h in HS4)
+        sel = f"{{<YIL={{{year}}},AY={{{mon}}},TARIFE6={{{codes}}}>}}"
+        rows = tuik_cube(eng, doc, ["IHRITH", "TARIFE6", "ULKE_ADI", "OLCU_ADI"],
+                         [f"Sum({sel} MIKTAR_1)", f"Sum({sel} DOLAR)"])
+    finally:
+        ws.close()
+    acc, units = {}, defaultdict(float)
+    for flow_tr, hs6, partner, unit, kg, usd in rows:
+        flow = TUIK_FLOW.get(flow_tr)
+        if not flow:
+            continue
+        units[unit] += kg or 0
+        name = TUIK_NAMES.get(partner, partner)
+        add(acc, "tuik", "TUR", iso3_from_name(name), partner, flow, hs6, period, kg, usd, "USD")
+    print(f"TurkStat {month}: quantity 1 by unit label (t): " +
+          ", ".join(f"{u} {v / 1000:,.0f}" for u, v in sorted(units.items())))
+    return rows_from(acc)
+
+
 def needs_key(var, what):
     def run(month):
         if not os.environ.get(var):
@@ -346,6 +536,7 @@ SOURCES = {
     "estat": estat,
     "kcs": needs_key("KCS_SERVICE_KEY", "Korea Customs Service"),
 }
+# Türkiye (tuik) is written but not switched on until Ed agrees to query TurkStat's app.
 
 
 def months_back(n, today=None):
@@ -362,7 +553,7 @@ def months_back(n, today=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--source", default="all", help="comext, hmrc, census, estat, kcs or all")
+    ap.add_argument("--source", default="all", help="comext, hmrc, census, estat, kcs, tuik or all")
     ap.add_argument("--month", action="append", help="YYYY-MM; repeat for several")
     ap.add_argument("--latest", type=int, default=0, help="also try the last N complete months")
     args = ap.parse_args()
