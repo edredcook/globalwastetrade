@@ -41,6 +41,8 @@ jobs:
           if [ -z "$YEARS" ]; then Y=$(date -u +%Y); YEARS="$((Y-3)) $((Y-2)) $((Y-1))"; fi
           echo "YEARS=$YEARS" >> "$GITHUB_ENV"
           : > failed.txt
+          # Every code the site uses, checked against Comtrade's code list for each HS edition
+          python pipeline/check_hs_editions.py || echo "HS codes: problems, see pipeline/reports/hs_editions.md" >> failed.txt
           for y in $YEARS; do
             if ! python pipeline/fetch_comtrade.py --year "$y"; then
               echo "$y: no download" >> failed.txt; continue

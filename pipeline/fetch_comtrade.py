@@ -28,8 +28,8 @@ KEEP = [
     "reporterCode", "reporterISO", "reporterDesc", "flowCode",
     "partnerCode", "partnerISO", "partnerDesc", "partner2Code",
     "customsCode", "mosCode", "motCode", "cmdCode",
-    "netWgt", "isNetWgtEstimated", "qty", "qtyUnitAbbr",
-    "primaryValue", "isReported", "isAggregate", "period",
+    "netWgt", "isNetWgtEstimated", "qty", "qtyUnitAbbr", "qtyUnitCode", "isQtyEstimated",
+    "primaryValue", "cifvalue", "fobvalue", "classificationCode", "isReported", "isAggregate", "period",
 ]
 RAW = Path(__file__).resolve().parent / "raw"
 

@@ -15,6 +15,7 @@ Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for
 | `pipeline/build_trends.py` | Summarises every year into the trend and flow files, for plastic waste and each mixed stream. |
 | `pipeline/build_flags.py` | Lists every record the cleaning changed or flagged, with the rule, review group and decision, in `site/data/flagged_records.csv`. |
 | `pipeline/build_validation.py` | Compares the site's figures with published studies and official statistics listed in `pipeline/reference/validation_sources.json`, and writes `site/data/validation.json` for the Validation page (`validation.html`). Uses reported routes only, never imputed routes or modelled years. |
+| `pipeline/check_hs_editions.py` | Checks every HS code the site uses against Comtrade's code list for each HS edition (HS 1992 to HS 2022) and writes `pipeline/reports/hs_editions.md`: codes in no edition, streams with no code in an edition reporters still use, and codes that overlap within one edition. The refresh workflow runs it first. |
 | `pipeline/income_history.py` | Turns the World Bank's historical income classification (OGHIST.xlsx) into `pipeline/reference/income_history.json`. |
 | `pipeline/reference/` | Country names, income groups (the World Bank group for each year), region schemes, and BACI 2023 figures kept only to check the Comtrade figures for plastic traded amongst other materials. |
 | `render.yaml` | Render Blueprint for hosting. |
@@ -24,6 +25,7 @@ Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for
 - Exporter-reported and importer-reported figures are kept apart and never added together. The page can also show a resolved figure, which is one number per route.
 - Each year uses the World Bank income group based on that year's GNI. Economies the World Bank left unclassified that year show as not classified.
 - Wastes that carry plastic amongst other materials (worn clothing, rags, synthetic fibre, e-waste, municipal waste, paper) come from Comtrade with the same rules, code by code, and keep exporters' and importers' figures apart. E-waste codes (HS 8549) start in 2022.
+- Comtrade's HS data are as reported, so one year mixes HS editions (in 2023, 26 reporters were still on HS 2017 or earlier). Each stream lists the code of every edition in use since 2008, where an older edition has a code for the same waste; a reporter files a year in one edition, so nothing is counted twice. Each check report lists the editions reporters used, and the importers that value imports FOB rather than CIF.
 - One record per reporter, flow and partner. Use the partner-2 World total where the reporter gives one, otherwise sum the partner-2 detail.
 - Customs procedure and transport mode totals only (C00, mode 0).
 - Trade with World, and a country's trade with itself, are left out.
