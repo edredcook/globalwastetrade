@@ -10,5 +10,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python pipeline/fetch_national.py --source tuik --month 2026-09 --month 2025-09
+      - run: python pipeline/fetch_national.py --tuik-countries
+      - run: python pipeline/fetch_national.py --source tuik --month 2026-09
       - run: python -c "import json;r=json.load(open('pipeline/raw/national/tuik_202609.json'));[print(x) for x in sorted(r,key=lambda x:-x['kg'])[:25]]"

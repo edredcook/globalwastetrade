@@ -501,6 +501,18 @@ def tuik_cube(eng, doc, dims, measures, page=2000):
 TUIK_FLOW = {"İhracat": "X", "İthalat": "M"}
 
 
+def tuik_countries():
+    """Print TurkStat's partner list, to keep reference/national_codes.json in step."""
+    ws, eng, doc = tuik_connect()
+    try:
+        for code, name in sorted(tuik_cube(eng, doc, ["ULKE_KODU", "ULKE_ADI"], ["Count(ULKE_KODU)"]),
+                                 key=lambda r: int(r[0]) if r[0].isdigit() else 0):
+            mapped = iso3_from_name(TUIK_NAMES.get(name, name))
+            print(f"TUIKCOUNTRY|{code}|{name}|{mapped or ''}")
+    finally:
+        ws.close()
+
+
 def tuik(month):
     period = month.replace("-", "")
     year, mon = int(month[:4]), int(month[5:7])
@@ -514,6 +526,9 @@ def tuik(month):
                          [f"Sum({sel} MIKTAR_1)", f"Sum({sel} DOLAR)"])
     finally:
         ws.close()
+    missing = sorted({r[2] for r in rows if not iso3_from_name(TUIK_NAMES.get(r[2], r[2]))})
+    if missing:
+        print(f"TurkStat {month}: partners with no ISO code: " + "; ".join(missing))
     acc, units = {}, defaultdict(float)
     for flow_tr, hs6, partner, unit, kg, usd in rows:
         flow = TUIK_FLOW.get(flow_tr)
@@ -562,7 +577,11 @@ def main():
     ap.add_argument("--source", default="all", help="comext, hmrc, census, estat, kcs, tuik or all")
     ap.add_argument("--month", action="append", help="YYYY-MM; repeat for several")
     ap.add_argument("--latest", type=int, default=0, help="also try the last N complete months")
+    ap.add_argument("--tuik-countries", action="store_true", help="list TurkStat partner names and stop")
     args = ap.parse_args()
+    if args.tuik_countries:
+        tuik_countries()
+        return 0
     months = list(args.month or []) + months_back(args.latest)
     if not months:
         ap.error("give --month or --latest")
