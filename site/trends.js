@@ -40,7 +40,7 @@ const GC={H:"--g-hic",U:"--g-umc",M:"--g-lmc",L:"--g-lic",N:"--g-ns"};
 const GN={H:"High income",U:"Upper-middle income",M:"Lower-middle income",L:"Low income",N:"Not classified"};
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd2:"OECD members / non-OECD",oecd:"OECD regions"};
 const REGPAL=["#4e79a7","#f28e2b","#59a14f","#e15759","#76b7b2","#edc948","#b07aa1","#ff9da7","#9c755f","#8cd17d","#499894","#d37295","#a0cbe8","#bab0ac","#86bcb6","#f1ce63"];
-const VN=["exporters' reports","importers' reports","resolved figures"];
+const VN=["exporters' reports","importers' reports","resolved reports"];
 // Who-reported charts have no resolved view: they show the exporters' side then.
 const WV=()=>S.v===2?0:S.v;
 const TOPS=[0,100,50,30,20,10,5,3,1];
@@ -211,7 +211,7 @@ function chartB(){const el=$("#cB");$("#hB").textContent=BTITLE[S.split];const s
   let keys=[...sp.keys()].filter(k=>d3.sum(sl(sp.get(k)))>0);
   keys=inc?GL.filter(g=>g!=="N"&&keys.includes(g)):mt?STREAMS.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||d3.sum(sl(sp.get(b)))-d3.sum(sl(sp.get(a))));
   ROWS.B=null;if(!keys.length)return empty(el,$("#lB"));
-  {const u=unit(),gl=$("#split").selectedOptions[0].textContent.replace(/^By /,"");ROWS.B=()=>[["year","figures",gl,u,"share"],Y.flatMap((y,i)=>{const t=d3.sum(keys,k=>sp.get(k)[I0+i]);return keys.map(k=>{const v=sp.get(k)[I0+i];return {year:y,figures:VN[S.v],[gl]:lab(k),[u]:rnd(v),share:t?+(v/t).toFixed(4):""}})})]}
+  {const u=unit(),gl=$("#split").selectedOptions[0].textContent.replace(/^By /,"");ROWS.B=()=>[["year","reporter_type",gl,u,"share"],Y.flatMap((y,i)=>{const t=d3.sum(keys,k=>sp.get(k)[I0+i]);return keys.map(k=>{const v=sp.get(k)[I0+i];return {year:y,reporter_type:VN[S.v],[gl]:lab(k),[u]:rnd(v),share:t?+(v/t).toFixed(4):""}})})]}
   const col=k=>inc?css(GC[k]):mt?MATCOL[k]:regCol(k),lab=k=>inc?GN[k]:mt?nmShare(k):k;
   const f=frame(el,280,{l:60,r:12,t:30,b:28});const {svg,x}=f;
   const rows=Y.map((yr,i)=>{const o={yr},t=d3.sum(keys,k=>sp.get(k)[I0+i]);keys.forEach(k=>{const v=sp.get(k)[I0+i];o[k]=S.bmode==="s"?(t?v/t:0):v});o._t=t;return o});
@@ -225,7 +225,7 @@ function chartB(){const el=$("#cB");$("#hB").textContent=BTITLE[S.split];const s
 
 function chartC(){const el=$("#cC");const hl=Y.map((yr,i)=>[cur().hl[I0+i],cur().hAll[I0+i]]);
   ROWS.C=null;if(!d3.max(hl,d=>d[1]))return empty(el,$("#lC"));
-  {const u=unit();ROWS.C=()=>[["year","figures","to_middle_and_low_income_"+u,"all_high_income_exports_"+u,"share"],Y.map((y,i)=>({year:y,figures:VN[S.v],["to_middle_and_low_income_"+u]:rnd(hl[i][0]),["all_high_income_exports_"+u]:rnd(hl[i][1]),share:hl[i][1]?+(hl[i][0]/hl[i][1]).toFixed(4):""}))]}
+  {const u=unit();ROWS.C=()=>[["year","reporter_type","to_middle_and_low_income_"+u,"all_high_income_exports_"+u,"share"],Y.map((y,i)=>({year:y,reporter_type:VN[S.v],["to_middle_and_low_income_"+u]:rnd(hl[i][0]),["all_high_income_exports_"+u]:rnd(hl[i][1]),share:hl[i][1]?+(hl[i][0]/hl[i][1]).toFixed(4):""}))]}
   const f=frame(el,280,{l:60,r:48,t:30,b:28});const {svg,x,W,H,m}=f;
   const y=d3.scaleLinear().domain([0,(d3.max(hl,d=>d[0])||1)*1.1]).nice().range([H-m.b,m.t]),y2=d3.scaleLinear().domain([0,1]).range([H-m.b,m.t]);
   axes(f,y,fAx);
@@ -350,7 +350,7 @@ function cmpRows(){const ia=D.years.indexOf(S.ya),ib=D.years.indexOf(S.yb),NY=D.
   if(S.csort==="pct"||S.csort==="pctf")rows=rows.filter(r=>r.a>0&&r.b>0);
   return rows.sort((p,q)=>key(p)-key(q)).slice(0,S.cn)}
 function chartG(){const el=$("#cG");el.innerHTML="";$("#cnv").textContent=S.cn;const rows=cmpRows();
-  {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u;ROWS.G=rows.length?()=>[[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp],"figures",a,b,"change_"+u,"change_pct"],rows.map(r=>({[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp]]:r.lab,figures:VN[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
+  {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u;ROWS.G=rows.length?()=>[[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp],"reporter_type",a,b,"change_"+u,"change_pct"],rows.map(r=>({[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp]]:r.lab,reporter_type:VN[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
   $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span>`;
   if(!rows.length)return empty(el,$("#lG"));
   (S.cchart==="slope"?slope:dumbbell)(el,rows)}
@@ -392,7 +392,7 @@ const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://g
 const ROWS={};
 const unit=()=>S.m==="usd"?"usd":"t";
 const rnd=v=>v==null?"":Math.round(v);
-const wide=(list,who)=>[[who,"iso3","figures",...Y.map(String)],list.map(d=>Object.assign({[who]:name(d.j),iso3:D.names[d.j][0],figures:VN[S.v]},Object.fromEntries(Y.map((y,i)=>[String(y),rnd(d.s[i])]))))];
+const wide=(list,who)=>[[who,"iso3","reporter_type",...Y.map(String)],list.map(d=>Object.assign({[who]:name(d.j),iso3:D.names[d.j][0],reporter_type:VN[S.v]},Object.fromEntries(Y.map((y,i)=>[String(y),rnd(d.s[i])]))))];
 const csvCell=v=>{const t=v==null?"":String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
 const toCSV=(keys,rows)=>[keys.map(csvCell).join(","),...rows.map(r=>keys.map(k=>csvCell(r[k])).join(","))].join("\n");
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
@@ -404,7 +404,7 @@ function matDesc(){if(S.mats.includes("all"))return "All plastic: Plastic scrap 
   return S.mats.map(k=>`${S.count==="plastic"?nmShare(k):nm(k)} (${MATC[k]})`).join(", ")}
 function caption(c){const p=[];
   if(c==="W")p.push(`Plastic scrap (HS 3915). ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
-  else{p.push(matDesc()+".",(S.v===2?"Resolved figures (mean of exporter's and importer's reports).":`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":"Tonnes.");
+  else{p.push(matDesc()+".",(S.v===2?"Resolved reports (mean of exporter's and importer's reports).":`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":"Tonnes.");
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.ts)p.push(`Top ${TOPS[S.ts]} senders.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} receivers.`);

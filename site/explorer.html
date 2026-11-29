@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Waste trade map and data explorer · Global Waste Trade Data Hub</title>
-<meta name="description" content="Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' figures side by side. Download as CSV or JSON.">
+<meta name="description" content="Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' reports side by side. Download as CSV or JSON.">
 <link rel="canonical" href="https://globalwastetrade.org/explorer.html">
 <meta property="og:site_name" content="Global Waste Trade Data Hub">
 <meta property="og:title" content="Waste trade map and data explorer · Global Waste Trade Data Hub">
-<meta property="og:description" content="Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' figures side by side. Download as CSV or JSON.">
+<meta property="og:description" content="Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' reports side by side. Download as CSV or JSON.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/explorer.html">
 <meta property="og:image" content="https://globalwastetrade.org/img/social-card.jpg">
@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Global Waste Trade Data Hub: international plastic waste trade data","alternateName":["Global plastic waste trade data","International waste trade data"],"description":"Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' figures side by side. Download as CSV or JSON. Covers plastic waste (HS 3915) by exporter and importer, with figures cleaned and gaps imputed, plus plastic carried in other traded wastes such as used clothing, rags, e-waste, refuse-derived fuel, paper and tyres.","url":"https://globalwastetrade.org/","keywords":["plastic waste trade","international waste trade","waste trade data","plastic waste exports","plastic waste imports","HS 3915","UN Comtrade","Basel Convention","scrap plastic","circular economy"],"license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"creator":{"@type":"Person","name":"Ed Cook","url":"https://globalwastetrade.org/about.html"},"publisher":{"@type":"Person","name":"Ed Cook","url":"https://globalwastetrade.org/about.html"},"citation":"Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org/","datePublished":"2026-11-25","temporalCoverage":"2008/2026","spatialCoverage":{"@type":"Place","name":"World"},"variableMeasured":["Net weight of plastic waste traded (tonnes)","Value of plastic waste traded (US$)","Price per tonne (US$)"],"isBasedOn":{"@type":"Dataset","name":"UN Comtrade","url":"https://comtradeplus.un.org/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://globalwastetrade.org/data/trends.json","name":"Plastic waste trade by year"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://globalwastetrade.org/data/completeness.csv","name":"Who reported plastic waste trade, by year"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Global Waste Trade Data Hub: international plastic waste trade data","alternateName":["Global plastic waste trade data","International waste trade data"],"description":"Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' reports side by side. Download as CSV or JSON. Covers plastic waste (HS 3915) by exporter and importer, with reports cleaned and gaps imputed, plus plastic carried in other traded wastes such as used clothing, rags, e-waste, refuse-derived fuel, paper and tyres.","url":"https://globalwastetrade.org/","keywords":["plastic waste trade","international waste trade","waste trade data","plastic waste exports","plastic waste imports","HS 3915","UN Comtrade","Basel Convention","scrap plastic","circular economy"],"license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"creator":{"@type":"Person","name":"Ed Cook","url":"https://globalwastetrade.org/about.html"},"publisher":{"@type":"Person","name":"Ed Cook","url":"https://globalwastetrade.org/about.html"},"citation":"Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org/","datePublished":"2026-11-25","temporalCoverage":"2008/2026","spatialCoverage":{"@type":"Place","name":"World"},"variableMeasured":["Net weight of plastic waste traded (tonnes)","Value of plastic waste traded (US$)","Price per tonne (US$)"],"isBasedOn":{"@type":"Dataset","name":"UN Comtrade","url":"https://comtradeplus.un.org/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://globalwastetrade.org/data/trends.json","name":"Plastic waste trade by year"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://globalwastetrade.org/data/completeness.csv","name":"Who reported plastic waste trade, by year"}]}</script>
 <meta name="theme-color" content="#13212a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -33,7 +33,7 @@ body{margin:0}
   --out:#e0531f;  /* sent / exports: container orange */
   --in:#0f7f86;   /* received / imports: harbour teal */
   --net:#8f6a00;  /* net trade: dark gold */
-  --res:#6b4fb3;  /* resolved figures */
+  --res:#6b4fb3;  /* resolved */
   --warn:#b7791f; --ok:#2f7d4f; --hi:#ffd9c4;
   --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5; --g-ns:#8a979e;
   --display:"Archivo","Arial Narrow",system-ui,sans-serif;
@@ -531,7 +531,7 @@ footer b{color:var(--ink);font-weight:600}
   <div class="controls">
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Calendar year of the trade. The current year is modelled from the monthly returns filed so far.">Year</span>
       <select id="year" aria-label="Year"></select></div>
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines them into one figure.">Reporter type</span>
+    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span>
       <div class="seg" id="view">
         <button data-v="0" aria-pressed="false"><span class="dot" style="background:var(--out)"></span>Exporters'</button>
         <button data-v="1" aria-pressed="false"><span class="dot" style="background:var(--in)"></span>Importers'</button>
@@ -541,12 +541,12 @@ footer b{color:var(--ink);font-weight:600}
       <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span>
       <div class="seg" id="hk"><button data-h="sep" aria-pressed="true">Separate</button><button data-h="cn" aria-pressed="false">Part of China</button></div></div>
-    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's figures for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
-      <select id="resmethod" aria-label="How to resolve the two sets of figures">
+    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
+      <select id="resmethod" aria-label="How to resolve the two sets of reports">
         <option value="mean">Mean of exporter's and importer's reports</option>
-        <option value="imp">Prefer importer's figure</option>
+        <option value="imp">Importer report preferred</option>
         <option value="exp">Exporter report preferred</option>
-        <option value="max">Take the larger figure</option>
+        <option value="max">Larger report</option>
       </select></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
@@ -694,7 +694,7 @@ footer b{color:var(--ink);font-weight:600}
       <div class="opts">
         <div class="dlgrid">
           <div class="ctl"><span class="hint" tabindex="0" data-tip="One year per file. Changing it here changes the year for the whole page.">Year</span><select id="dlyear" aria-label="Year to download"></select></div>
-          <div class="ctl"><span class="hint" tabindex="0" data-tip="Tick one or more. Each set comes as its own rows, marked in the Figures column, and they are never added together.">Reporter type</span><div class="chk dlv">
+          <div class="ctl"><span class="hint" tabindex="0" data-tip="Tick one or more. Each set comes as its own rows, marked in the Reporter type column, and they are never added together.">Reporter type</span><div class="chk dlv">
             <label><input type="checkbox" id="dlx"><span class="dot" style="background:var(--out)"></span>Exporters'</label>
             <label><input type="checkbox" id="dlm"><span class="dot" style="background:var(--in)"></span>Importers'</label>
             <label data-def="res"><input type="checkbox" id="dlr"><span class="dot" style="background:var(--res)"></span>Resolved</label></div></div>
@@ -753,10 +753,10 @@ const GORDER=["HIC","UMC","LMC","LIC","NS"];
 const gcol=g=>css("--g-"+(g||"NS").toLowerCase());
 const LOWER=new Set(["UMC","LMC","LIC"]);
 let OECD={};
-const VIEWS=["exporters' reports","importers' reports","resolved figures"];
+const VIEWS=["exporters' reports","importers' reports","resolved reports"];
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
-const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer's figure preferred",exp:"exporter report preferred",max:"larger figure"};
+const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer report preferred",exp:"exporter report preferred",max:"larger report"};
 let VERSION="UN Comtrade";
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
@@ -1507,7 +1507,7 @@ function topBy(rs,key,m,n){const g=d3.rollups(rs,v=>agg(v),r=>r[key]).map(([k,a]
   if(m==="ppt")g.sort((a,b)=>b[2].t-a[2].t);else g.sort((a,b)=>b[1]-a[1]);return g.slice(0,n).map(d=>[d[0],d[1]])}
 function ledger(){const v=S.view;if(v===2){const rs=routes(2);const b=d3.rollup(rs,x=>d3.sum(x,r=>r.t),r=>r.basis);const t=d3.sum(rs,r=>r.t)||1;
   return `Resolved by ${RMETH[S.resolve]}. ${d3.format(".0%")((b.get("both reported")||0)/t)} of the tonnage is reported by both sides, ${d3.format(".0%")((b.get("exporter only")||0)/t)} by the exporter only and ${d3.format(".0%")((b.get("importer only")||0)/t)} by the importer only.`}
-  const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. Resolved figure: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
+  const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. Resolved: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
 // The summary's breakdown: one bar per selected material, then one per stream.
 function hidBars(rs,lab="By stream"){let out="";if(GROUPS.length>1){const A=new Map(GROUPS.map(g=>[g,0]));for(const r of rs){if(S.scrap&&A.has("plastic"))A.set("plastic",A.get("plastic")+d3.sum(scrapParts(r),x=>x[1]));if(r.hs)for(const k in r.hs)A.set(HS[k].own,A.get(HS[k].own)+r.hs[k])}
     out=`<div><h4>By material</h4><div class="bars">${bars([...A].sort((a,b)=>b[1]-a[1]),g=>GCOL[g],"t",g=>MCFG[g].n)}</div></div>`}
@@ -1546,7 +1546,7 @@ function side(){
     partnerMax=Math.max(d3.max(d3.rollups(rs.filter(r=>r.ex===c),v=>d3.sum(v,r=>r.t),r=>r.rc),d=>d[1])||0,d3.max(d3.rollups(rs.filter(r=>r.rc===c),v=>d3.sum(v,r=>r.t),r=>r.ex),d=>d[1])||0)||1;
     const mm=m==="ppt"?"t":m,ag=v=>aggS(R.filter(r=>r.v===v&&r.ex===c&&pass(r)));
     const self=ag(0),mir=ag(1),res=ag(2),sv=mval(self,mm),mv=mval(mir,mm),rv=mval(res,mm),ratio=sv>0?mv/sv:null;
-    const flag=ratio==null?`<span class="flag warn">No export report from ${esc(me[1])}</span>`:(ratio>0.67&&ratio<1.5)?`<span class="flag ok">Figures broadly agree</span>`:`<span class="flag warn">Figures disagree, check before use</span>`;
+    const flag=ratio==null?`<span class="flag warn">No export report from ${esc(me[1])}</span>`:(ratio>0.67&&ratio<1.5)?`<span class="flag ok">Reports broadly agree</span>`:`<span class="flag warn">Reports disagree, check before use</span>`;
     const mx=Math.max(sv,mv,rv)||1;
     el.innerHTML=`<div class="col"><div><span class="pill">${INC[me[2]]||me[2]} · ${esc(regOf(c)||"")}</span><h3 style="margin-top:8px">${esc(me[1])}</h3><div class="sub">${esc(me[0])} · ${PW()} · ${YL} · ${VIEWS[S.view]}</div></div>
     <div class="kpis"><div class="kpi out"><span>Sent abroad</span><b>${fT(out.t)}</b><em>${fU(out.usd)} · ${fP(mval(out,"ppt"))}</em></div>
@@ -1608,7 +1608,7 @@ function drawTrend(){
   const el=$("#trend");if(!el||!TR||TR.years.length<2){if(el)el.remove();return}
   const m=S.measure,c=S.sel,yrs=TR.years,vs=S.view===2?[0,1]:[S.view],two=vs.length>1;
   const pick=(t,u)=>yrs.map((_,i)=>m==="usd"?u[i]:m==="ppt"?(t[i]>0?u[i]/t[i]:null):t[i]);
-  const fig=v=>v?"importers' figures":"exporters' figures";
+  const fig=v=>v?"importers' reports":"exporters' reports";
   let ser=[];
   if(c){const o=TR.countries[c];if(!o){el.remove();return}
     for(const v of vs){const s=o[v];if(!s)continue;
@@ -1853,7 +1853,7 @@ function scatter(m){
       if(hit){placed.push(hit.b);labs.push({...hit,t});break}}}
   chart.append("g").selectAll("text").data(labs).join("text").attr("x",d=>d.x).attr("y",d=>d.y).attr("text-anchor",d=>d.anc).attr("font-size",fs).attr("fill","var(--ink)").attr("stroke","var(--panel)").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").text(d=>d.t);
   chartRows=items.map(d=>({country:name(d.code),iso3:iso(d.code),income:inc(d.code),own_report:Math.round(d.x),partners_report:Math.round(d.y),mirror_ratio:+d.ratio.toFixed(3)}));chartCols=["country","iso3","income","own_report","partners_report","mirror_ratio"];
-  $("#ctitle").textContent=`Do the two sets of figures agree? ${k==="ex"?"Exports":"Imports"} by country, ${mlabel(m)}, ${YL}${S.region?" · "+S.region:""}`;
+  $("#ctitle").textContent=`Do the two sets of reports agree? ${k==="ex"?"Exports":"Imports"} by country, ${mlabel(m)}, ${YL}${S.region?" · "+S.region:""}`;
   $("#cnote").textContent="Each dot is a country. On the dashed line both sides report the same amount. Log scales.";
   $("#cleg").innerHTML=legendFor("g");
 }
@@ -1881,7 +1881,7 @@ function rank(){
 }
 
 // ---------- DATA BUILDER ----------
-const DLCOLS=[["year","Year",1],["view","Figures",1],["basis","Resolved basis",0],["exporter_iso","Exporter ISO3",1],["exporter","Exporter",1],["exporter_income","Exporter income",0],["exporter_region","Exporter region",0],["recipient_iso","Recipient ISO3",1],["recipient","Recipient",1],["recipient_income","Recipient income",0],["recipient_region","Recipient region",0],["net_weight_t","Net weight (t)",1],["value_usd","Value (US$)",1],["usd_per_tonne","US$ per tonne",0],["weight_estimated","Weight estimated",0],["imputed","Imputed",1],["plastic_scrap_t",MC.core+" (t)",0],["hidden_plastic_t",(MC.emb||"Other")+" (t)",0],["hidden_detail",PLAS?"Plastic in other materials, by stream":"By stream",0],["plastic_scrap_by_polymer","Plastic scrap, by polymer",0],["code","Commodity code",0],["source","Source and version",0]];
+const DLCOLS=[["year","Year",1],["view","Reporter type",1],["basis","Resolved basis",0],["exporter_iso","Exporter ISO3",1],["exporter","Exporter",1],["exporter_income","Exporter income",0],["exporter_region","Exporter region",0],["recipient_iso","Recipient ISO3",1],["recipient","Recipient",1],["recipient_income","Recipient income",0],["recipient_region","Recipient region",0],["net_weight_t","Net weight (t)",1],["value_usd","Value (US$)",1],["usd_per_tonne","US$ per tonne",0],["weight_estimated","Weight estimated",0],["imputed","Imputed",1],["plastic_scrap_t",MC.core+" (t)",0],["hidden_plastic_t",(MC.emb||"Other")+" (t)",0],["hidden_detail",PLAS?"Plastic in other materials, by stream":"By stream",0],["plastic_scrap_by_polymer","Plastic scrap, by polymer",0],["code","Commodity code",0],["source","Source and version",0]];
 const DLGRP=[["Record",["year","view","basis","code","source"]],["Exporter",["exporter","exporter_iso","exporter_income","exporter_region"]],["Recipient",["recipient","recipient_iso","recipient_income","recipient_region"]],["Amounts",["net_weight_t","value_usd","usd_per_tonne","weight_estimated","imputed"]],[MC.n,(PLAS||EMB?["plastic_scrap_t","hidden_plastic_t","hidden_detail"]:["hidden_detail"]).concat(HASP?["plastic_scrap_by_polymer"]:[])]];
 {const L=Object.fromEntries(DLCOLS.map(c=>[c[0],c])),short=(g,l)=>g==="Exporter"||g==="Recipient"?(l.replace(g,"").trim()||"Name").replace(/^./,c=>c.toUpperCase()):l;
 $("#dlcols").innerHTML=DLGRP.map(([g,ks])=>`<fieldset><legend>${g}</legend>${ks.map(k=>{const [,l,on]=L[k];return `<label><input type="checkbox" id="col-${k}" ${on?"checked":""}> ${short(g,l)}</label>`}).join("")}</fieldset>`).join("")}
@@ -1963,7 +1963,7 @@ document.addEventListener("click",async e=>{
   try{
     if(what==="map"){
       const title=$("#maptitle").textContent,base="gwt-map-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR;
-      if(f==="csv"){const rows=S.sel&&S.fgrp==="r"&&S.mapMode!=="regions"?mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,region_definition:SCHEMES[S.scheme],partner_countries:r.n,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),figures:VIEWS[S.view],source:VERSION+hpNote()})):S.mapMode==="regions"?mapRows.map(r=>({from_region:r.a,to_region:r.b,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),figures:VIEWS[S.view],source:VERSION})):mapRows.map(r=>({exporter:name(r.ex),recipient:name(r.rc),net_weight_t:r.t,value_usd:r.usd,figures:VIEWS[r.v],source:VERSION}));return saveFile(base+".csv",toCSV(rows,Object.keys(rows[0]||{exporter:1})))}
+      if(f==="csv"){const rows=S.sel&&S.fgrp==="r"&&S.mapMode!=="regions"?mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,region_definition:SCHEMES[S.scheme],partner_countries:r.n,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),reporter_type:VIEWS[S.view],source:VERSION+hpNote()})):S.mapMode==="regions"?mapRows.map(r=>({from_region:r.a,to_region:r.b,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),reporter_type:VIEWS[S.view],source:VERSION})):mapRows.map(r=>({exporter:name(r.ex),recipient:name(r.rc),net_weight_t:r.t,value_usd:r.usd,reporter_type:VIEWS[r.v],source:VERSION}));return saveFile(base+".csv",toCSV(rows,Object.keys(rows[0]||{exporter:1})))}
       const s=standaloneSVG($("#map"),title,mapCaption());
       return f==="svg"?saveFile(base+".svg",s):saveFile(base+".png",await svgToPNG(s));
     }
@@ -1999,10 +1999,10 @@ pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
   ["Feenstra, R.C., Lipsey, R.E., Deng, H., Ma, A.C. and Mo, H. (2005) World trade flows: 1962–2000. NBER Working Paper 11040.","https://www.nber.org/papers/w11040"],
   ["Park, B.C., Brown, A., Laubinger, F. and Börkey, P. (2024) Monitoring trade in plastic waste and scrap. OECD Environment Working Papers No. 233.","https://doi.org/10.1787/013bcfdd-en"],
   ["Wang, C., Zhao, L., Lim, M.K., Chen, W.-Q. and Sutherland, J.W. (2020) Structure of the global plastic waste trade network and the impact of China's import ban. Resources, Conservation and Recycling 153, 104591.","https://doi.org/10.1016/j.resconrec.2019.104591"]];
- const HOW=[["mean","Mean of exporter's and importer's reports","The two figures for the same route, added and halved. Where only one side reports, that report is used.","80 t",[1,2]],
-  ["imp","Prefer importer's figure","The importer's figure where both report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[3]],
-  ["exp","Exporter report preferred","The exporter's figure where both report, otherwise the one report.","100 t",[4]],
-  ["max","Take the larger figure","The larger of the two figures, on the view that both sides under-report. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
+ const HOW=[["mean","Mean of exporter's and importer's reports","The two reports for the same route, added and halved. Where only one side reports, that report is used.","80 t",[1,2]],
+  ["imp","Importer report preferred","The importer's report where both sides report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[3]],
+  ["exp","Exporter report preferred","The exporter's report where both sides report, otherwise the one report.","100 t",[4]],
+  ["max","Larger report","The larger of the two reports, on the view that both sides under-report. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
  const pop=$("#rmpop"),btn=$("#rmhelp"),sel=$("#resmethod");
  for(const h of HOW){const o=sel.querySelector(`option[value="${h[0]}"]`);if(o)o.title=h[2]}
  const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
@@ -2052,7 +2052,7 @@ $("#mgplas").onclick=()=>{const o=$("#mgplas").getAttribute("aria-expanded")==="
 {let o=null;try{o=localStorage.getItem("gwt-mg2")}catch(e){}mgSet(o==="1")}// collapsed by default so the map sits higher; the reader's choice is remembered
 const addOf=k=>{let s=0;for(const h of hViews(k))if(h.v===S.view)s+=h.t*shareOf(k,h.ex);return s};
 const nm2=n=>{const m=n.match(/^(.*?) (\(.*\))$/);return m?`${esc(m[1])}<small>${esc(m[2])}</small>`:esc(n)};
-// Plastic scrap tonnes by polymer for figures view v, whatever is ticked.
+// Plastic scrap tonnes by polymer for reporter view v, whatever is ticked.
 function polyTot(v){const o=[0,0,0,0];for(const r of v===2?pairUp(BASE.map(r=>({...r,t:r.t0,usd:r.u0}))):S.imp?BASE.concat(BASEI):BASE)if(r.v===v&&r.pt)for(let j=0;j<4;j++)o[j]+=r.pt[j];return o}
 const pchip=k=>`<span class="mc ${PON[k]?"on":""}" data-k="poly-${k}"><label title="${esc(POLY[k].codes)}"><input type="checkbox" data-poly="${k}" ${PON[k]?"checked":""}><span class="nm">${nm2(POLY[k].n)}</span><span class="q" id="hq-poly-${k}"></span></label></span>`;
 function chip(k){
@@ -2221,7 +2221,7 @@ segment("#btcol","v",v=>{B.tcol=v;drawChart()});
 segment("#blabt","v",v=>{B.labt=v;drawChart()});
 $("#o-bnlab").textContent=B.nlab;$("#bnlab").addEventListener("input",e=>{B.nlab=+e.target.value;$("#o-bnlab").textContent=B.nlab;drawChart()});
 // A reminder of what Resolved means wherever the word appears.
-{const resTip=()=>`<b>Resolved</b><br>One figure for each route, combining the exporter's and the importer's reports: ${RMETH[S.resolve]}. Where only one side reports, that figure is used.`;
+{const resTip=()=>`<b>Resolved</b><br>One value for each route, combining the exporter's and the importer's reports: ${RMETH[S.resolve]}. Where only one side reports, that report is used.`;
  let on=null;document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-def]");if(el){on=el;showTip(e,resTip())}else if(on){on=null;hideTip()}});
  document.addEventListener("mousemove",e=>{if(on)showTip(e,resTip())});
  document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-def]");if(el){const r=el.getBoundingClientRect();showTip({clientX:r.left,clientY:r.bottom},resTip());on=el}});

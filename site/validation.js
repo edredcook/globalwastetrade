@@ -18,7 +18,7 @@ function chip(d){
   if(d==null)return "";
   var a=Math.abs(d),cls=a<=0.1?"ok":a<=0.25?"warn":"bad";
   var s=(d>0?"+":d<0?"−":"±")+Math.round(a*100)+"%";
-  return '<span class="d '+cls+'" title="Difference from the published figure">'+s+"</span>";
+  return '<span class="d '+cls+'" title="Difference from the published study">'+s+"</span>";
 }
 
 fetch("data/validation.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(v){
@@ -91,7 +91,7 @@ function drawWorld(v){
   var x=d3.scaleLinear().domain(d3.extent(yrs)).range([0,w]);
   var ymax=d3.max(v.world.x.concat(v.world.m,pts.map(function(c){return Math.max(c.published,c.larger||0)})));
   var y=d3.scaleLinear().domain([0,ymax*1.05]).nice().range([h,0]);
-  var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's figures and published figures");
+  var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's reports and published studies");
   var g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   g.append("g").attr("class","grid").call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat("")).call(function(s){s.select(".domain").remove()});
   g.append("g").attr("class","axis").attr("transform","translate(0,"+h+")").call(d3.axisBottom(x).ticks(Math.min(yrs.length,Math.floor(w/48))).tickFormat(d3.format("d")));
