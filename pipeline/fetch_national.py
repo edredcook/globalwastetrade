@@ -505,7 +505,7 @@ def tuik_countries():
     """Print TurkStat's partner list, to keep reference/national_codes.json in step."""
     ws, eng, doc = tuik_connect()
     try:
-        for code, name in sorted(tuik_cube(eng, doc, ["ULKE_KODU", "ULKE_ADI"], ["Count(ULKE_KODU)"]),
+        for code, name, _ in sorted(tuik_cube(eng, doc, ["ULKE_KODU", "ULKE_ADI"], ["Count(ULKE_KODU)"]),
                                  key=lambda r: int(r[0]) if r[0].isdigit() else 0):
             mapped = iso3_from_name(TUIK_NAMES.get(name, name))
             print(f"TUIKCOUNTRY|{code}|{name}|{mapped or ''}")
