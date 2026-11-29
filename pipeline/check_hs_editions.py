@@ -18,6 +18,7 @@ pipeline/raw/.
 """
 import json
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -27,7 +28,7 @@ import build_site_data as b  # noqa: E402
 from polymers import CODES as POLY  # noqa: E402
 
 EDITIONS = {"H0": "HS 1992", "H1": "HS 1996", "H2": "HS 2002", "H3": "HS 2007",
-            "H4": "HS 2012", "H5": "HS 2017", "H6": "HS 2022"}
+            "H4": "HS 2012", "H5": "HS 2017", "H6": "HS 2022", "H7": "HS 2028"}
 URL = "https://comtradeapi.un.org/files/v1/app/reference/{}.json"
 # Streams with no clean code before a given edition. Before it, the trade sits inside a
 # wider code that also holds products, so it is left out rather than over-counted.
@@ -40,16 +41,27 @@ KNOWN = {("wood:wsaw", "H4"): "HS 2012 has no code for loose sawdust and wood wa
                               "4401.39 with agglomerated wood other than pellets, counted in wagglo"}
 # Editions still used by some reporters since 2008 (see the check reports).
 IN_USE = ["H1", "H2", "H3", "H4", "H5", "H6"]
+# HS 2028, in force from 1 January 2028. Once Comtrade publishes its list this check
+# covers it: add its codes to the streams (3915 splits into Basel-aligned subheadings,
+# 3915.40 to 3915.99, so polymers.py needs a new mapping), then add "H7" to IN_USE.
+FUTURE = "H7"
 
 
 def code_lists():
+    """{edition: {code: text}}. An edition Comtrade has not published yet (HS 2028 until
+    its list appears) is left out."""
     out = {}
     for ed in EDITIONS:
         p = b.RAW / f"hs_{ed}.json"
         if not p.exists():
             b.RAW.mkdir(exist_ok=True)
-            with urllib.request.urlopen(URL.format(ed), timeout=120) as r:
-                p.write_bytes(r.read())
+            try:
+                with urllib.request.urlopen(URL.format(ed), timeout=120) as r:
+                    p.write_bytes(r.read())
+            except urllib.error.HTTPError as e:
+                if e.code == 404 and ed == FUTURE:
+                    continue
+                raise
         out[ed] = {row["id"]: row["text"] for row in json.loads(p.read_text(encoding="utf-8"))["results"]}
     return out
 
@@ -64,6 +76,9 @@ def streams():
 
 def check(lists, st):
     problems = []
+    if FUTURE in lists and FUTURE not in IN_USE:
+        problems.append(f"Comtrade now lists {EDITIONS[FUTURE]} codes: add them to the streams and "
+                        f"polymers.py, then add {FUTURE} to IN_USE")
     for name, codes in st.items():
         key = name.split(":")[-1]
         for c in codes:
@@ -89,11 +104,11 @@ def main():
              "Each stream lists the code of every HS edition reporters used since 2008 "
              "(Comtrade data are as reported, so one year mixes editions). "
              "A mark means the code exists in that edition.", "",
-             "| Stream | Code | " + " | ".join(EDITIONS.values()) + " |",
-             "|---|---|" + "---|" * len(EDITIONS)]
+             "| Stream | Code | " + " | ".join(EDITIONS[ed] for ed in lists) + " |",
+             "|---|---|" + "---|" * len(lists)]
     for name, codes in st.items():
         for c in codes:
-            lines.append(f"| {name} | {c} | " + " | ".join("x" if c in lists[ed] else "" for ed in EDITIONS) + " |")
+            lines.append(f"| {name} | {c} | " + " | ".join("x" if c in lists[ed] else "" for ed in lists) + " |")
     lines += ["", "## Known gaps", ""] + [f"- {n}, {EDITIONS[ed]}: {why}" for (n, ed), why in KNOWN.items()]
     lines += ["", "Streams with no code before an edition: " +
               ", ".join(f"{k} (from {EDITIONS[ed]})" for k, ed in FROM.items()) + "."]

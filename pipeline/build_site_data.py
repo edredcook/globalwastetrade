@@ -87,7 +87,7 @@ def view_medians(selected):
     return med
 
 
-def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None):
+def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None, price=None):
     """Repair weights in place. Returns a list of changes for the check report.
 
     E. Weights that Comtrade estimated for a reporter and flow listed in
@@ -108,11 +108,16 @@ def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None):
     F. A rule C record that pipeline/reference/record_decisions.json marks
        "weight_from_value" (decisions maps (reporter, flow, partner) to the action):
        weight = value / that flow's median US$ per tonne.
+    price: a fixed US$ per tonne used in place of both flows' medians (ships for breaking,
+       valued at a scrap price per tonne); Comtrade's own weight estimates are then replaced
+       by value / price too (rule E).
     Re-estimated weights are marked est = 2 (1 means the reporter estimated it).
     A rule F record's partner is compared with the F record as reported, so the
     reviewed estimate is not passed on to the other side of the route.
     """
     med = view_medians(selected)
+    if price:
+        med = {"X": price, "M": price}
     changes = []
 
     def in_range(v, flow):
@@ -131,11 +136,15 @@ def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None):
         if (par, mflow, rep) in decisions and mirror:
             mirror = reported[(par, mflow, rep)]
         how_e = replace_est.get((rep, flow))
+        if price and how_e is None:
+            how_e = price
         if how_e is not None and v["est"] and v["usd"] > 0:
             if how_e == "partner" and mirror and in_range(mirror, mflow):
                 new, how = mirror["t"], "Comtrade estimate replaced by partner's weight"
             elif how_e == "partner":
                 new, how = v["usd"] / m, "Comtrade estimate replaced by value at the median US$ per tonne"
+            elif price and how_e == price:
+                new, how = v["usd"] / price, "Comtrade estimate replaced by value at the scrap price per tonne"
             else:
                 new, how = v["usd"] / float(how_e), "Comtrade estimate replaced by value at the reporter's usual US$ per tonne"
             changes.append({"rule": "E", "key": (rep, flow, par), "old_t": v["t"], "new_t": new, "usd": v["usd"]})
@@ -166,6 +175,108 @@ def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None):
             changes.append({"rule": "C", "key": (rep, flow, par), "old_t": v["t"], "new_t": v["t"], "usd": v["usd"]})
     return changes, med
 
+
+# Importers value goods CIF (with freight and insurance), exporters FOB. Importers' values
+# are put on an FOB basis (Ed, 29 November 2026) with the CIF/FOB ratio observed among
+# importers that report both: no distance or gravity model. Ratios outside 1 to 2 are
+# treated as reporting errors and not used.
+FOB_RANGE = (1.0, 2.0)
+FOB_SOURCE = "; importers' values on an FOB basis: CIF divided by the median CIF/FOB ratio of importers reporting both"
+FOB_MIN_REPORTERS = 5
+
+
+def fob_ratio(selected):
+    """(median CIF/FOB ratio, reporters used) over importers that give both values on
+    the same records; (None, n) when fewer than FOB_MIN_REPORTERS do."""
+    acc = defaultdict(lambda: [0.0, 0.0])
+    for (rep, flow, par), v in selected.items():
+        if flow != "M":
+            continue
+        for r in v["rows"]:
+            c, f = r.get("cifvalue") or 0, r.get("fobvalue") or 0
+            if c > 0 and f > 0:
+                acc[rep][0] += c
+                acc[rep][1] += f
+    rs = sorted(c / f for c, f in acc.values() if FOB_RANGE[0] <= c / f <= FOB_RANGE[1])
+    n = len(rs)
+    if n < FOB_MIN_REPORTERS:
+        return None, n
+    return (rs[n // 2] if n % 2 else (rs[n // 2 - 1] + rs[n // 2]) / 2), n
+
+
+def import_basis(v):
+    """"FOB" (the importer reports FOB only), "both" (CIF and FOB on every record) or "CIF"."""
+    rows = v["rows"]
+
+    def near(x, pv):
+        return abs(x - pv) <= max(1.0, 0.01 * abs(pv))
+
+    if rows and all(not r.get("cifvalue") and r.get("fobvalue")
+                    and near(r["fobvalue"], r.get("primaryValue") or 0) for r in rows):
+        return "FOB"
+    if rows and all((r.get("cifvalue") or 0) > 0 and (r.get("fobvalue") or 0) > 0
+                    and near(r["cifvalue"], r.get("primaryValue") or 0) for r in rows):
+        return "both"
+    return "CIF"
+
+
+def to_fob(selected, ratio):
+    """Put importers' values on an FOB basis, in place, after cleaning (which compares each
+    record with its own flow's prices). A record with both values takes its own FOB value;
+    a CIF record is divided by ratio; FOB records stay. With no ratio, CIF records stay
+    as reported. Returns counts per case."""
+    n = {"own": 0, "ratio": 0, "fob": 0, "cif": 0}
+    for (rep, flow, par), v in selected.items():
+        if flow != "M" or v["usd"] <= 0:
+            continue
+        b = import_basis(v)
+        if b == "FOB":
+            n["fob"] += 1
+            continue
+        if b == "both":
+            new = sum(r["fobvalue"] for r in v["rows"])
+            n["own"] += 1
+        elif ratio:
+            new = v["usd"] / ratio
+            n["ratio"] += 1
+        else:
+            n["cif"] += 1
+            continue
+        v["usd_cif"], v["usd"] = v["usd"], new
+    return n
+
+
+def fob_line(ratio, n_rep, counts):
+    """Check-report line on the CIF to FOB conversion of importers' values."""
+    if not any(counts.values()):
+        return ""
+    if ratio:
+        head = f"Importers' values put on an FOB basis: CIF divided by {ratio:.3f}, the median ratio of {n_rep} importers reporting both"
+    else:
+        head = f"Importers' CIF values left as reported: only {n_rep} importers report both CIF and FOB"
+    return (head + f". Records: {counts['own']:,} own FOB value, {counts['ratio']:,} divided by the ratio, "
+            f"{counts['fob']:,} already FOB, {counts['cif']:,} left CIF.")
+
+
+# Ships for breaking (HS 8908) are bought by weight at a scrap price per light displacement
+# tonne, far below the price of ships traded as ships, so Comtrade's median US$ per tonne
+# (12,000 to 31,000 in 2023) makes weights from value far too low. Their reference price is
+# instead the scrap price paid that year: US$ per tonne over importers' records of at least
+# 1,000 t that give their own weight (Ed, 29 November 2026).
+SCRAP_CODES = {"890800"}
+SCRAP_MIN_T, SCRAP_MIN_RECORDS = 1000.0, 5
+SCRAP_RANGE = (100.0, 1500.0)   # World Bank (2010): US$120 to 700 per LDT over 1994-2009
+
+
+def scrap_price(selected):
+    """Tonnage-weighted US$ per tonne of importers' own-weight records of at least
+    SCRAP_MIN_T, or None with fewer than SCRAP_MIN_RECORDS or outside SCRAP_RANGE."""
+    rs = [v for (rep, flow, par), v in selected.items()
+          if flow == "M" and v["t"] >= SCRAP_MIN_T and v["usd"] > 0 and not v["est"]]
+    if len(rs) < SCRAP_MIN_RECORDS:
+        return None
+    p = sum(v["usd"] for v in rs) / sum(v["t"] for v in rs)
+    return p if SCRAP_RANGE[0] <= p <= SCRAP_RANGE[1] else None
 
 def routes_from(selected):
     """Site format: [view, exporter, recipient, tonnes, usd, estimated]."""
@@ -414,23 +525,41 @@ def raw_codes(name):
     return [c for m, cfg in MATERIALS.items() if cfg.get("raw", m) == name for c in material_codes(m)]
 
 
-def mixed_streams(rows, factor=10.0, streams=None):
+def mixed_streams(rows, factor=10.0, streams=None, prices=None):
     """Comtrade routes for each mixed stream, in the site's route format.
 
-    Returns ({stream: routes}, {stream: {"A": n, "B": n, "C": n}}).
+    prices: {code: US$ per tonne} to fall back on for SCRAP_CODES when this year's records
+    give no scrap price (the last year that did).
+    Returns ({stream: routes}, {stream: {"A": n, "B": n, "C": n, ...}}); a stream with a
+    scrap code also gets "price": [code, US$ per tonne, "observed" | "carried"].
     """
     by_code = defaultdict(list)
     for r in rows:
         by_code[s(r.get("cmdCode"))].append(r)
     out, rules = {}, {}
+    pooled = None
     for k, codes in (streams or STREAMS).items():
         merged = {}
-        rules[k] = {"A": 0, "B": 0, "C": 0, "D": 0}
+        rules[k] = {"A": 0, "B": 0, "C": 0, "D": 0, "E": 0, "fob": {"own": 0, "ratio": 0, "fob": 0, "cif": 0}}
         for code in codes:
             sel = select(by_code.get(code, []))
-            changes, _ = clean(sel, factor, None if code in NO_RULE_D else 100.0)
+            price = None
+            if code in SCRAP_CODES:
+                price, basis = scrap_price(sel), "observed"
+                if price is None and (prices or {}).get(code):
+                    price, basis = prices[code], "carried"
+                if price:
+                    rules[k]["price"] = [code, round(price, 1), basis]
+            changes, _ = clean(sel, factor, None if code in NO_RULE_D else 100.0, price=price)
             for c in changes:
                 rules[k][c["rule"]] += 1
+            ratio, _ = fob_ratio(sel)
+            if ratio is None:
+                if pooled is None:   # every code of the file together, when one code has too few
+                    pooled = fob_ratio(select(rows))[0] or 0
+                ratio = pooled or None
+            for case, x in to_fob(sel, ratio).items():
+                rules[k]["fob"][case] += x
             for v, ex, rc, t, usd, est in routes_from(sel):
                 m = merged.setdefault((v, ex, rc), [v, ex, rc, 0.0, 0, 0])
                 m[3] = round(m[3] + t, 2)
@@ -553,11 +682,21 @@ def mixed_report(year, mixed, rules, streams=None, title="Wastes carrying plasti
         r = rules.get(k, {})
         row += f"{r.get('A', 0)} / {r.get('B', 0)} / {r.get('D', 0)} / {r.get('C', 0)} |"
         lines.append(row)
+    for k, r in rules.items():
+        if r.get("price"):
+            code, p, basis = r["price"]
+            lines += ["", f"{k}: weights from value at a scrap price of US${p:,.0f} per tonne "
+                          f"({'observed this year' if basis == 'observed' else 'carried from an earlier year'}); "
+                          f"{r.get('E', 0)} Comtrade estimates replaced."]
+    fob = {c: sum(r.get("fob", {}).get(c, 0) for r in rules.values()) for c in ("own", "ratio", "fob", "cif")}
+    if any(fob.values()):
+        lines += ["", f"Importers' values, records: {fob['own']:,} own FOB value, {fob['ratio']:,} CIF divided by "
+                      f"each code's median CIF/FOB ratio, {fob['fob']:,} already FOB, {fob['cif']:,} left CIF."]
     return "\n".join(lines) + "\n"
 
 
 EDITION_NAMES = {"H0": "HS 1992", "H1": "HS 1996", "H2": "HS 2002", "H3": "HS 2007",
-                 "H4": "HS 2012", "H5": "HS 2017", "H6": "HS 2022"}
+                 "H4": "HS 2012", "H5": "HS 2017", "H6": "HS 2022", "H7": "HS 2028"}
 
 
 def source_notes(rows, names):
@@ -589,6 +728,12 @@ def source_notes(rows, names):
         if old:
             lines += ["", "On an older edition: " + ", ".join(old) + "."]
         lines.append("")
+    h7 = ed["X"].get("H7", set()) | ed["M"].get("H7", set())
+    if h7:
+        # HS 2028 (from 1 January 2028) replaces 3915.10-.90 with Basel-aligned subheadings,
+        # and adds HS 2028 codes no stream lists yet: see pipeline/check_hs_editions.py.
+        lines += [f"**HS 2028:** {len(h7)} reporters filed in HS 2028. Map its new codes before trusting "
+                  "the polymer split and any stream whose codes changed (pipeline/check_hs_editions.py).", ""]
     if fob:
         lines += ["Imports valued FOB, not CIF: " + ", ".join(sorted(names.get(str(r), str(r)) for r in fob)) + ".", ""]
     return lines
@@ -672,6 +817,19 @@ def record_decisions(year):
     return out
 
 
+def scrap_prices(mat, year, back=5):
+    """{code: US$ per tonne} from the nearest earlier site file of this group with an
+    observed scrap price, for a year whose own records give none."""
+    for y in range(year - 1, year - 1 - back, -1):
+        p = SITE_DATA / f"{mat}_{y}.json"
+        if p.exists():
+            sp = load(p)["meta"].get("scrap_price", {})
+            got = {c: v[0] for c, v in sp.items() if v[1] == "observed"}
+            if got:
+                return got
+    return {}
+
+
 def build_material(year, mat, factor=10.0, min_ratio=0.6):
     """Build site/data/<mat>_<year>.json for one of the other material groups.
 
@@ -687,7 +845,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     ref = load(REF / "countries.json")
     world = load(SITE_DATA / "world-110m.json")
     map_ids = {g.get("id") for g in world["objects"]["countries"]["geometries"]}
-    own, rules = mixed_streams(rows, factor, cfg["streams"])
+    own, rules = mixed_streams(rows, factor, cfg["streams"], scrap_prices(mat, year))
     apply_shares(own, cfg.get("shares", {}))
     ppath = SITE_DATA / f"plastic_{year}.json"
     plastic = load(ppath) if ppath.exists() else {"hidden": {}, "countries": {}, "meta": {}}
@@ -728,6 +886,13 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
         "hidden": hidden,
         "reporting": reporting(rows, ref, income, year),
     }
+    if any(r["fob"]["own"] + r["fob"]["ratio"] for r in rules.values()):
+        data["meta"]["source"] += FOB_SOURCE
+    sp = {r["price"][0]: r["price"][1:] for r in rules.values() if r.get("price")}
+    if sp:
+        data["meta"]["scrap_price"] = sp
+        data["meta"]["source"] += ("; ships' missing or estimated weights from value at the year's scrap price per tonne, "
+                                   "US$ per tonne over importers' own-weight records of at least 1,000 t")
     if cfg.get("shares"):
         data["meta"]["shares"] = cfg["shares"]
     if m.get("modelled"):
@@ -837,6 +1002,8 @@ def main():
     selected = select(rows)
     changes, med = clean(selected, a.outlier_factor, replace_est=estimated_weights(a.year),
                          decisions=record_decisions(a.year))
+    ratio, n_rep = fob_ratio(selected)
+    fob_counts = to_fob(selected, ratio)
     routes = routes_from(selected)
     mixed_path = RAW / f"comtrade_mixed_{a.year}.json"
     mixed, mixed_rules, mixed_meta = {}, {}, None
@@ -872,7 +1039,7 @@ def main():
             "code": f"HS {a.cmd}",
             "desc": "Waste, parings and scrap, of plastics",
             "source": f"UN Comtrade API, HS as reported, downloaded {raw['meta'].get('downloaded')}; "
-                      "partner-2 World totals, otherwise partner-2 detail summed",
+                      "partner-2 World totals, otherwise partner-2 detail summed" + (FOB_SOURCE if ratio else ""),
             "built": dt.date.today().isoformat(),
             "income": f"{income['source']}; GNI data year {min(a.year, income['years'][1])}",
         },
@@ -899,6 +1066,8 @@ def main():
 
     REPORTS.mkdir(exist_ok=True)
     rep = report(a.year, raw["meta"], rows, selected, routes, countries, new, prev, warn, changes, med, a.outlier_factor)
+    if fob_line(ratio, n_rep, fob_counts):
+        rep = rep.replace("\n## Cleaning", "\n" + fob_line(ratio, n_rep, fob_counts) + "\n\n## Cleaning", 1)
     rep += mixed_report(a.year, mixed, mixed_rules)
     (REPORTS / f"hs{a.cmd}_{a.year}.md").write_text(rep, encoding="utf-8")
     if warn:

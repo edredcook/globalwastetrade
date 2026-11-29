@@ -26,6 +26,8 @@ Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for
 - Each year uses the World Bank income group based on that year's GNI. Economies the World Bank left unclassified that year show as not classified.
 - Wastes that carry plastic amongst other materials (worn clothing, rags, synthetic fibre, e-waste, municipal waste, paper) come from Comtrade with the same rules, code by code, and keep exporters' and importers' figures apart. E-waste codes (HS 8549) start in 2022.
 - Comtrade's HS data are as reported, so one year mixes HS editions (in 2023, 26 reporters were still on HS 2017 or earlier). Each stream lists the code of every edition in use since 2008, where an older edition has a code for the same waste; a reporter files a year in one edition, so nothing is counted twice. Each check report lists the editions reporters used, and the importers that value imports FOB rather than CIF.
+- Importers' values are put on an FOB basis, like exporters': a record that gives both CIF and FOB takes its own FOB value; a CIF record is divided by the median CIF/FOB ratio, that year and code, of the importers that report both (ratios outside 1 to 2 are not used; at least five importers are needed, else every code of the download together). Importers that report FOB stay as they are. This is done after cleaning, which compares each record with prices in its own flow.
+- Ships for breaking (HS 8908) are valued at a scrap price, so their weights from value use that year's scrap price per tonne (US$ per tonne over importers' own-weight records of at least 1,000 t) instead of the median, and Comtrade's own weight estimates for them are replaced in the same way. A year with too few such records takes the nearest earlier year's price.
 - One record per reporter, flow and partner. Use the partner-2 World total where the reporter gives one, otherwise sum the partner-2 detail.
 - Customs procedure and transport mode totals only (C00, mode 0).
 - Trade with World, and a country's trade with itself, are left out.
@@ -40,7 +42,7 @@ Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for
 
 ## Refreshing the data
 
-The **Refresh Comtrade data** workflow runs at 06:00 UTC on the 1st of each month and refreshes the last three years, since countries keep revising recent data. It can also be started by hand from the Actions tab for any years. It needs a `COMTRADE_API_KEY` repository secret. The free Comtrade tier is enough.
+The **Refresh Comtrade data** workflow runs at 06:00 UTC on the 1st of each month and refreshes the last three years, since countries keep revising recent data. Every January it also re-fetches every earlier year from 2008 (annual returns only), spread over 2, 3 and 4 January to stay inside Comtrade's daily limit; a manual run can do the same with **Annual returns only** ticked. It can also be started by hand from the Actions tab for any years. It needs a `COMTRADE_API_KEY` repository secret. The free Comtrade tier is enough.
 
 When the data changes, the workflow opens a draft pull request whose description holds the check reports. Merging it publishes the new data. For the workflow to open pull requests, turn on **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
 

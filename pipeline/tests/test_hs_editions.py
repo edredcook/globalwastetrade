@@ -24,7 +24,7 @@ class Editions(unittest.TestCase):
         self.assertIn("262100", mats["sother"])
 
     def test_check_flags_gaps_and_overlaps(self):
-        lists = {ed: {} for ed in h.EDITIONS}
+        lists = {ed: {} for ed in h.EDITIONS if ed != h.FUTURE}
         for ed in h.IN_USE:
             lists[ed]["470710"] = "x"
         lists["H6"]["4707"] = "x"
@@ -33,6 +33,12 @@ class Editions(unittest.TestCase):
         self.assertIn("paper:pkraft: 4707 and 470710 overlap in HS 2022", problems)
         self.assertIn("x: no code in HS 2022", problems)
         self.assertIn("y: 123456 is in no HS edition", problems)
+
+    def test_hs2028_list_flagged_when_published(self):
+        lists = {ed: {"3915": "x"} for ed in h.EDITIONS}
+        self.assertTrue(any("HS 2028" in p for p in h.check(lists, {"hs3915": ["3915"]})))
+        del lists[h.FUTURE]
+        self.assertEqual(h.check(lists, {"hs3915": ["3915"]}), [])
 
     def test_known_gaps_name_real_streams(self):
         names = set(h.streams())
