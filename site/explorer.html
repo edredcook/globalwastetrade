@@ -550,7 +550,7 @@ footer b{color:var(--ink);font-weight:600}
       </select></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
-    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade sent from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade sent from OECD members to other countries, counting membership from the year a country joined.">Routes</span><details class="dd lnk" id="lout"><summary id="loutsum" title="Leave these flows out of the map, summary, charts, country table and Get the data. Income groups are each country's World Bank group in that year, regions follow the map's region type, and OECD membership counts from the year a country joined.">Leave out trade</summary><div class="ddm">
+    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade sent from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade sent from OECD members to other countries, counting membership from the year a country joined.">Routes</span><details class="dd lnk" id="lout"><summary id="loutsum" title="Exclude these flows from the map, summary, charts, country table and Get the data. Income groups are each country's World Bank group in that year, regions follow the map's region type, and OECD membership counts from the year a country joined.">Leave out trade</summary><div class="ddm">
         <label><input type="checkbox" value="r"><span>Within a region</span></label>
         <label><input type="checkbox" value="i"><span>Within an income group</span></label>
         <label><input type="checkbox" value="m"><span>Among middle- and low-income countries</span></label>
@@ -1072,7 +1072,7 @@ const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
 function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length&&!HON[k].on).map(k=>HS[k].n),cl=embOn(),io=[...INOFF].filter(x=>GROUPS.includes(x.split("|")[0])).map(x=>{const [g,n]=x.split("|");return MCFG[g].n+": "+n});
   const a=[`Count: ${CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
   if(GROUPS.includes("plastic")&&!S.scrap)off.unshift("Plastic scrap");
-  if(off.length)a.push("Left out: "+off.join(", "));if(io.length)a.push("Contents left out: "+io.join(", "));if(cl.length)a.push("Found in other shipments: "+cl.map(hDesc).join(", "));
+  if(off.length)a.push("Excluded: "+off.join(", "));if(io.length)a.push("Contents excluded: "+io.join(", "));if(cl.length)a.push("Found in other shipments: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
   return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+` Source: ${VERSION}. Global Waste Trade Data Hub, globalwastetrade.org, CC BY\u00a04.0.`}
@@ -1183,7 +1183,7 @@ const passLO=(r,sch=S.scheme)=>{const L=S.lo;if(!L.length)return true;
   if(L.includes("e")&&isOECD(r.ex)&&isOECD(r.rc))return false;
   return true};
 const LON={r:"within a region",i:"within an income group",m:"among middle- and low-income countries",e:"among OECD countries"};
-const loNote=(sch=S.scheme)=>S.lo.length?`Trade left out: ${S.lo.map(k=>k==="r"?`within ${SCHEMES[sch]}`:LON[k]).join("; ")}.`:"";
+const loNote=(sch=S.scheme)=>S.lo.length?`Trade excluded: ${S.lo.map(k=>k==="r"?`within ${SCHEMES[sch]}`:LON[k]).join("; ")}.`:"";
 const passReg=r=>{if(!S.region){if(S.rdir!=="within"&&S.rdir!=="between")return true;const a=regOf(r.ex),b=regOf(r.rc);return !!a&&!!b&&(S.rdir==="within"?a===b:a!==b)}const a=regOf(r.ex)===S.region,b=regOf(r.rc)===S.region;return S.rdir==="out"?a:S.rdir==="in"?b:S.rdir==="within"?a&&b:a||b};
 const pass=r=>passInc(r)&&passReg(r)&&passLO(r);
 const routes=(view=S.view)=>R.filter(r=>r.v===view&&pass(r));
@@ -1498,7 +1498,7 @@ function drawRegionMap(){
     :`${fmt(total,m)} of ${PW()} ${within?"was traded within":"was traded between"} ${SCHEMES[sch]}, ${YL} (${d3.format(".0%")(total/all)} of all trade)`;
   $("#legend").innerHTML=IO?(within?"":lk("--out","--in","leaves","arrives")+pk("exports","imports"))+`<span>${VIEWS[S.view]}</span>`
     :nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join("");
-  $("#mapnote").textContent=within?"Each circle is trade between countries in the same region. Click a region to focus on it.":"Trade between countries in the same region is left out. Click a region to focus on it.";
+  $("#mapnote").textContent=within?"Each circle is trade between countries in the same region. Click a region to focus on it.":"Trade between countries in the same region is excluded. Click a region to focus on it.";
 }
 
 // ---------- SIDE PANEL ----------
@@ -1519,7 +1519,7 @@ function side(){
     const sch=S.scheme,rs=R.filter(r=>r.v===S.view&&passInc(r)),mm=m==="ppt"?"t":m,fl=regionFlows(sch,rs);
     const out=d3.rollups(fl,v=>d3.sum(v,f=>f[mm]),f=>f.a).sort((a,b)=>b[1]-a[1]),inn=d3.rollups(fl,v=>d3.sum(v,f=>f[mm]),f=>f.b).sort((a,b)=>b[1]-a[1]);
     const top=fl.slice().sort((a,b)=>b[mm]-a[mm]).slice(0,8).map(f=>[f.a+" → "+f.b,f[mm]]);
-    el.innerHTML=`<div class="col"><div><span class="pill">${SCHEMES[sch]} · ${YL} · ${VIEWS[S.view]}</span><h3 style="margin-top:8px">${fmt(d3.sum(fl,f=>f[mm]),mm)}</h3><div class="sub">traded between regions, with trade inside each region left out</div></div>
+    el.innerHTML=`<div class="col"><div><span class="pill">${SCHEMES[sch]} · ${YL} · ${VIEWS[S.view]}</span><h3 style="margin-top:8px">${fmt(d3.sum(fl,f=>f[mm]),mm)}</h3><div class="sub">traded between regions, with trade inside each region excluded</div></div>
       <div><h4>Biggest region-to-region flows</h4><div class="bars">${bars(top,css("--out"),mm,k=>k)}</div></div></div>
       <div><h4>Exports to other regions</h4><div class="bars">${bars(out,k=>rcol(k,sch),mm,k=>k)}</div></div>
       <div><h4>Imports from other regions</h4><div class="bars">${bars(inn,k=>rcol(k,sch),mm,k=>k)}</div></div>`;
@@ -1899,7 +1899,7 @@ const dlKeys=()=>DLCOLS.map(c=>c[0]).filter(k=>$("#col-"+k)?.checked);
 // whole page; reporter types follow the page until the reader ticks their own; the country follows the map selection
 // until the reader picks one.
 let DLC=null,dlOwnC=false,dlOwnV=false;
-const mapDesc=()=>[S.incf==="hl"?"High → middle- and low-income":S.incf==="oe"?"OECD → non-OECD":"",S.region||"",S.lo.length?"leaving out trade "+S.lo.map(k=>LON[k]).join(", "):""].filter(Boolean).join(" · ")||"none";
+const mapDesc=()=>[S.incf==="hl"?"High → middle- and low-income":S.incf==="oe"?"OECD → non-OECD":"",S.region||"",S.lo.length?"excluding trade "+S.lo.map(k=>LON[k]).join(", "):""].filter(Boolean).join(" · ")||"none";
 const dlFile=(n,f)=>`gwt-${MAT}-${CONTENT?"material-content":"whole-shipments"}-${YL}-${n}-rows.${f}`;
 function buildDL(){
   if(!dlOwnV)[[0,"#dlx"],[1,"#dlm"],[2,"#dlr"]].forEach(([v,id])=>$(id).checked=v===S.view);
