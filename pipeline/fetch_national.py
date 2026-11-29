@@ -535,8 +535,8 @@ SOURCES = {
     "census": census,
     "estat": estat,
     "kcs": needs_key("KCS_SERVICE_KEY", "Korea Customs Service"),
+    "tuik": tuik,
 }
-# Türkiye (tuik) is written but not switched on until Ed agrees to query TurkStat's app.
 
 
 def months_back(n, today=None):
