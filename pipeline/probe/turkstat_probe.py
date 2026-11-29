@@ -1,44 +1,49 @@
-"""Temporary probe: what do the TurkStat foreign trade pages serve to a GitHub runner?"""
-import os
+"""Temporary probe: capture how the TurkStat product-by-country report (a Qlik Sense mashup) gets its data."""
+import json, os
 from playwright.sync_api import sync_playwright
 
 OUT = "probe_out"
 os.makedirs(OUT, exist_ok=True)
 URLS = [
-    "https://biruni.tuik.gov.tr/disticaretapp/menu.zul",
-    "https://biruni.tuik.gov.tr/disticaretapp/disticaret.zul?param1=4&param2=0&sitcrev=0&isicrev=0&sayac=5802",
-    "https://biruni.tuik.gov.tr/disticaretapp/menu_ing.zul",
-    "https://data.tuik.gov.tr/Kategori/GetKategori?p=dis-ticaret-104&dil=1",
-    "https://data.tuik.gov.tr/Kategori/GetKategori?p=foreign-trade-104&dil=2",
-    "https://ticaret.gov.tr/istatistikler/bakanlik-istatistikleri/gumruk-istatistikleri",
+    "https://bi.tuik.gov.tr/extensions/tuik-mashup/index.html?report_type=2",
+    "https://veriportali.tuik.gov.tr/en/sdmx",
 ]
 with sync_playwright() as p:
     b = p.chromium.launch()
     for i, u in enumerate(URLS):
         pg = b.new_page()
+        frames = []
+        def on_ws(ws):
+            frames.append(f"WS OPEN {ws.url}")
+            ws.on("framesent", lambda f: frames.append("> " + str(f)[:3000]))
+            ws.on("framereceived", lambda f: frames.append("< " + str(f)[:3000]))
+        pg.on("websocket", on_ws)
         reqs = []
         pg.on("request", lambda r: reqs.append(f"{r.method} {r.url}"))
-        ok = True
         try:
-            resp = pg.goto(u, timeout=60000, wait_until="networkidle")
-            status = resp.status if resp else None
+            resp = pg.goto(u, timeout=90000, wait_until="networkidle")
+            print(f"\n===== {i} {u} -> {resp.status if resp else None}")
         except Exception as e:
-            status, ok = f"ERR {e}", False
-        print(f"\n===== {i} {u} -> {status}")
+            print(f"\n===== {i} {u} -> ERR {e}")
+        pg.wait_for_timeout(15000)
         try:
-            print(pg.inner_text("body")[:6000])
+            print(pg.inner_text("body")[:5000])
             links = pg.eval_on_selector_all("a", "els => els.map(e => (e.innerText||'').trim().slice(0,80) + ' | ' + e.href)")
+            print("--- links:")
+            for l in links[:100]:
+                print("  ", l)
         except Exception as e:
-            print(f"(no body: {e})")
-            links = []
-        print("--- links:")
-        for l in links[:150]:
-            print("  ", l)
-        print("--- requests:")
-        for r in reqs[:60]:
-            print("  ", r)
-        if ok:
-            open(f"{OUT}/{i}.html", "w").write(pg.content())
-            pg.screenshot(path=f"{OUT}/{i}.png", full_page=True)
+            print("(no body)", e)
+        print("--- requests (non-asset):")
+        for r in reqs:
+            if not any(x in r for x in (".woff", ".png", ".svg", ".css", "fonts/", "google")):
+                print("  ", r[:300])
+        with open(f"{OUT}/ws_{i}.txt", "w") as fh:
+            fh.write("\n".join(frames))
+        print(f"--- websocket frames: {len(frames)} (first 40, 600 chars each)")
+        for f in frames[:40]:
+            print("  ", f[:600])
+        pg.screenshot(path=f"{OUT}/{i}.png", full_page=True)
+        open(f"{OUT}/{i}.html", "w").write(pg.content())
         pg.close()
     b.close()
