@@ -220,7 +220,8 @@ STREAMS = {
 # the group also shows: in full where they belong to it (textiles: clothing, rags,
 # synthetic fibre; e-waste: assemblies and other electrical scrap), or as a share of
 # them (metals in e-waste, paper and textiles in refuse-derived fuel), set on the page.
-# Codes are HS as reported, so a stream can list codes from several HS editions
+# Codes are HS as reported, so a stream lists the code of every HS edition reporters used
+# since 2008 (pipeline/check_hs_editions.py checks them against Comtrade's code lists)
 # (HS 8548.10 batteries until HS 2017, HS 8549.11-.19 from HS 2022); a reporter uses
 # one edition a year, so summing them never counts the same trade twice.
 # "raw" names a download shared by several groups (comtrade_<raw>_<year>.json), which keeps
@@ -238,11 +239,14 @@ MATERIALS = {
         "streams": {
             "fe": ["720410", "720429", "720430", "720441", "720449", "720450"],
             "ss": ["720421"], "al": ["7602"], "cu": ["7404"], "pb": ["7802"], "zn": ["7902"],
-            "ni": ["7503"], "sn": ["8002"], "pm": ["711291", "711292", "711299"],
+            "ni": ["7503"], "sn": ["8002"],
+            # 7112.10, .20, .90: HS 1996 and earlier (split into 7112.30 and 7112.91-.99 in HS 2002)
+            "pm": ["711291", "711292", "711299", "711210", "711220", "711290"],
             "om": ["810197", "810297", "810330", "810420", "810530", "810730", "810830", "810930",
                    "810931", "810939", "811020", "811213", "811222", "811252", "811261"],
             # Codes that hold the metal and its articles as well as its waste and scrap
-            "omix": ["810600", "810610", "810690", "811100", "811231", "811241", "811292", "811300"],
+            "omix": ["810600", "810610", "810690", "811100", "811231", "811241", "811292", "811300",
+                     "811291"],  # 8112.91: HS 1996 and earlier, the same text as 8112.92
         },
         "borrow": ["weee", "weeeo"],
     },
@@ -252,7 +256,9 @@ MATERIALS = {
         "streams": {"tartif": ["550520"], "tcotton": ["5202"], "twool": ["5103", "5104"],
                     "tsilk": ["5003", "530130"],
                     # Processed plant fibres with their tow and waste, in one code each
-                    "tplant": ["530290", "530390", "530500"]},
+                    "tplant": ["530290", "530390", "530500",
+                               # HS 2002 and earlier: sisal (5304) and 5305 by fibre, merged into 5305.00 in HS 2007
+                               "530410", "530490", "530511", "530519", "530521", "530529", "530590", "530591", "530599"]},
         "borrow": ["clothing", "rags", "fibre", "rdf"],
     },
     "ewaste": {
@@ -283,8 +289,10 @@ MATERIALS = {
         "desc": "Slag, dross, ash and residues from metal making and incineration",
         "streams": {"sgran": ["261800"], "sslag": ["261900"],
                     "sash": ["262011", "262019", "262021", "262029", "262030", "262040", "262060",
-                             "262091", "262099", "711230"],
-                    "sinc": ["262110"], "sother": ["262190"], "smac": ["251720"], "smica": ["252530"]},
+                             "262091", "262099", "711230",
+                             "262020", "262050", "262090"],  # HS 1996 and earlier
+                    # 2621.00: HS 1996 and earlier, before incineration ash had its own code
+                    "sinc": ["262110"], "sother": ["262190", "262100"], "smac": ["251720"], "smica": ["252530"]},
         "borrow": [],
     },
     # Radioactive residues have their own code (2844.44) only from HS 2022.
@@ -293,14 +301,16 @@ MATERIALS = {
         "desc": "Waste oils, sewage sludge, clinical, chemical, pharmaceutical and radioactive waste",
         "streams": {"zoil": ["271091", "271099"], "zsludge": ["382520"], "zclin": ["382530"],
                     "zsolv": ["382541", "382549"], "zfluid": ["382550"], "zchem": ["382561", "382569"],
-                    "zpharm": ["300692"], "zrad": ["284444", "284450"]},
+                    "zpharm": ["300692", "300680"],  # 3006.80 in HS 2002
+                    "zrad": ["284444", "284450"]},
         "borrow": [],
     },
     "organic": {
         "raw": "others", "name": "Animal and organic", "code": "HS 0501, 0505.90, 0506.90, 0511.99, 1522, 4115.20",
         "desc": "Hair, feathers, bones, other animal waste, fat residues and leather waste",
         "streams": {"ohair": ["050100"], "ofeath": ["050590"], "obone": ["050690"], "oanim": ["051199"],
-                    "odegras": ["152200"], "oleather": ["411520"]},
+                    # 4110.00: leather waste in HS 1996 and earlier
+                    "odegras": ["152200"], "oleather": ["411520", "411000"]},
         "borrow": [],
         # These codes hold products as well as waste: this share of each is counted (assumption).
         "shares": {"ohair": 0.8, "ofeath": 0.8, "obone": 0.8, "oanim": 0.8},
@@ -546,6 +556,44 @@ def mixed_report(year, mixed, rules, streams=None, title="Wastes carrying plasti
     return "\n".join(lines) + "\n"
 
 
+EDITION_NAMES = {"H0": "HS 1992", "H1": "HS 1996", "H2": "HS 2002", "H3": "HS 2007",
+                 "H4": "HS 2012", "H5": "HS 2017", "H6": "HS 2022"}
+
+
+def source_notes(rows, names):
+    """Check-report lines on how reporters filed: HS edition, and imports valued FOB.
+
+    Comtrade's "HS" data are as reported, so a year mixes editions. Importers normally
+    value goods CIF (with freight and insurance) and exporters FOB; a few importers
+    give FOB only. Older raw files lack these fields and give no lines.
+    """
+    ed = {"X": defaultdict(set), "M": defaultdict(set)}
+    fob = set()
+    for r in rows:
+        f = s(r.get("flowCode"))
+        if f not in ed:
+            continue
+        c = s(r.get("classificationCode"))
+        if c:
+            ed[f][c].add(int(r["reporterCode"]))
+        if f == "M" and "cifvalue" in r and not r.get("cifvalue") and r.get("fobvalue") \
+                and abs((r.get("primaryValue") or 0) - r["fobvalue"]) < 1:
+            fob.add(int(r["reporterCode"]))
+    lines = []
+    if ed["X"] or ed["M"]:
+        lines += ["## How reporters filed", "", "| HS edition | Exporters | Importers |", "|---|---:|---:|"]
+        for c in sorted(set(ed["X"]) | set(ed["M"]), reverse=True):
+            lines.append(f"| {EDITION_NAMES.get(c, c)} | {len(ed['X'][c])} | {len(ed['M'][c])} |")
+        old = sorted({names.get(str(r), str(r)) for c, rs in ed["M"].items() if c != max(ed["M"] or ed["X"]) for r in rs} |
+                     {names.get(str(r), str(r)) for c, rs in ed["X"].items() if c != max(ed["X"] or ed["M"]) for r in rs})
+        if old:
+            lines += ["", "On an older edition: " + ", ".join(old) + "."]
+        lines.append("")
+    if fob:
+        lines += ["Imports valued FOB, not CIF: " + ", ".join(sorted(names.get(str(r), str(r)) for r in fob)) + ".", ""]
+    return lines
+
+
 def report(year, raw_meta, rows, selected, routes, countries, new, prev, warn, changes=(), med=None, factor=10.0):
     t = totals(routes)
     names = {k: v[1] for k, v in countries.items()}
@@ -565,6 +613,7 @@ def report(year, raw_meta, rows, selected, routes, countries, new, prev, warn, c
             ch = f"{(w / prev[v] - 1):+.1%}" if prev[v] else ""
         lines.append(f"| {views[v]} | {n:,} | {w:,.0f} | {usd:,.0f} | {est:,} | {ch} |")
     lines += ["", f"Records built from partner-2 detail (no World total given): {detail:,}.", ""]
+    lines += source_notes(rows, names)
     if med:
         lines += cleaning_section(changes, med, factor, names)
     if new:
@@ -695,6 +744,9 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     for v, lab in ((0, "Exporters' reports"), (1, "Importers' reports")):
         ch = f"{own_t[v] / prev[v] - 1:+.1%}" if prev and prev[v] else ""
         lines.append(f"| {lab} | {own_t[v]:,.0f} | {ch} |")
+    notes = source_notes(rows, names)
+    if notes:
+        lines += [""] + notes[:-1]
     if new:
         lines += ["", "## Countries not in the reference list", ""] + [f"- {c}: {countries[c][1]} ({countries[c][0]})" for c in new]
     for v, lab in ((0, "exporters' reports"), (1, "importers' reports")):
