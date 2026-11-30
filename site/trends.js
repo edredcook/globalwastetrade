@@ -443,7 +443,7 @@ function caption(c){const p=[];
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.ts)p.push(`Top ${TOPS[S.ts]} senders.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} receivers.`);
     if(S.incf==="hl")p.push("Only trade from high-income to middle- and low-income countries.");if(S.incf==="oe")p.push("Only trade from OECD to non-OECD countries (membership by year).");
-    if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]}).`);if(S.lo.includes("i"))p.push("Trade within an income group excluded.");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded.");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year).");if(S.hk==="cn")p.push("Hong Kong counted as part of China.");
+    if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]}).`);if(S.lo.includes("i"))p.push("Trade within an income group excluded.");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded.");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year).");if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
     const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" modelled.")}
   p.push(`Source: UN Comtrade${c==="W"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
 const TITLE={A:()=>"Total",B:()=>$("#hB").textContent,C:()=>"From high-income to middle- and low-income countries",E:()=>$("#hE").textContent,W:()=>"Who reported plastic scrap trade",F:()=>$("#hF").textContent,G:()=>`Compare ${S.ya} and ${S.yb}`};
@@ -549,6 +549,9 @@ const panelOpen=()=>!$("#mdet").hidden;
 const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#mdet").hidden=!o;if(!o)closePop()};
 // Collapsed by default; the reader's choice is shared with the Explorer.
 {let o=null;try{o=localStorage.getItem("gwt-mg2")}catch(e){}mgSet(o==="1")}
+// Advanced data settings: closed by default, open when a setting differs from its default; the reader's choice is remembered.
+{const el=$("#advset");try{el.open=localStorage.getItem("gwt-adv")==="1"}catch(e){}if(S.hk!=="cn"||S.imp==="0")el.open=true;
+ el.addEventListener("toggle",()=>{try{localStorage.setItem("gwt-adv",el.open?"1":"0")}catch(e){}})}
 $("#mgplas").onclick=()=>{const o=!panelOpen();mgSet(o);try{localStorage.setItem("gwt-mg2",o?"1":"0")}catch(e){}if(o)setMats()};
 // Amount of data file dk over the chosen years in the chosen reporter type and measure, before route filters.
 function sumOf(dk,w){const M=D.mats[dk];if(!M||!w)return 0;const v=S.v,c=S.m==="usd"?3:2;let t=0;
