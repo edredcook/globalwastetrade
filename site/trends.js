@@ -411,7 +411,7 @@ function matDesc(){if(S.mats.includes("all"))return "All plastic: Plastic scrap 
   return S.mats.map(k=>`${S.count==="plastic"?nmShare(k):nm(k)} (${MATC[k]})`).join(", ")}
 function caption(c){const p=[];
   if(c==="W")p.push(`Plastic scrap (HS 3915). ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
-  else{p.push(matDesc()+".",(S.v===2?"Resolved reports (reliability-weighted mean of exporter's and importer's reports).":`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":"Tonnes.");
+  else{p.push(matDesc()+".",(S.v===2?"Resolved reports (reliability-weighted mean of export and import reports).":`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":"Tonnes.");
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.ts)p.push(`Top ${TOPS[S.ts]} senders.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} receivers.`);
