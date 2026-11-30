@@ -31,6 +31,13 @@ class Materials(unittest.TestCase):
             for k in cfg["borrow"]:
                 self.assertIn(k, b.STREAMS, mat)
 
+    def test_groups_of_borrowed_streams_fetch_nothing(self):
+        # A group made only of plastic-file streams (refuse-derived fuel) has no download of its own.
+        for mat, cfg in b.MATERIALS.items():
+            if not cfg["streams"]:
+                self.assertTrue(cfg["borrow"], mat)
+                self.assertNotIn(cfg.get("raw", mat), b.raw_names(), mat)
+
     def test_streams_summed_by_code_views_apart(self):
         rows = [row(842, "X", 792, 2_000_000, 600_000, "720449"), row(842, "X", 792, 1_000_000, 300_000, "720410"),
                 row(792, "M", 842, 2_500_000, 700_000, "720449")]
