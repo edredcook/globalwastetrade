@@ -199,6 +199,14 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
 .sublink:hover{color:var(--ink)}
 .linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--out);cursor:pointer;padding:0;text-decoration:underline}
 main .mats{margin:0 0 8px}
+.adv>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.adv[open]>summary::before{transform:rotate(45deg)}
+.controls>.adv{flex:0 1 auto}
+.controls>.adv[open]{flex:1 1 auto}
+.advin{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px}
+.advin>.ctl[hidden]{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 </style>
@@ -234,8 +242,6 @@ main .mats{margin:0 0 8px}
   <div class="hpop" id="hpop" role="dialog" aria-modal="false" hidden></div>
   <div class="controls" aria-label="Data">
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
-    <div class="ctl" id="impctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="#reported">Who reported</a></div><div class="seg" data-k="imp"><button data-v="1">Imputed</button><button data-v="0">As reported</button></div></div>
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span><div class="seg" data-k="hk"><button data-v="sep">Separate</button><button data-v="cn">Part of China</button></div></div>
     <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of reports">
         <option value="rel" selected>Reliability-weighted mean</option>
@@ -253,14 +259,18 @@ main .mats{margin:0 0 8px}
         <label><input type="checkbox" value="e"><span>Among OECD countries</span></label>
       </div></details></div>
       <div class="seg" data-k="incf"><button data-v="all">All</button><button data-v="hl">High → middle- and low-income</button><button data-v="oe">OECD → non-OECD</button></div></div>
-    <div class="ctl pick"><span>From</span><div class="pickbox" data-p="from"><input placeholder="Country, region or income group" aria-label="Add senders" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
-    <div class="ctl pick"><span>To</span><div class="pickbox" data-p="to"><input placeholder="Country, region or income group" aria-label="Add receivers" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
   </div>
   <section class="controls filters" aria-label="Filters">
+      <div class="ctl pick"><span>From</span><div class="pickbox" data-p="from"><input placeholder="Country, region or income group" aria-label="Add senders" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
+      <div class="ctl pick"><span>To</span><div class="pickbox" data-p="to"><input placeholder="Country, region or income group" aria-label="Add receivers" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
       <label class="ctl"><span>Region type</span><select id="sch"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb">World Bank regions</option><option value="oecd2">OECD / non-OECD</option><option value="oecd">OECD regions</option></select></label>
       <div class="ctl"><span>Years<b id="yrs"></b></span><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
       <label class="ctl"><span>Top senders<b id="tsv"></b></span><input type="range" id="ts" min="0" max="8" step="1" value="0"></label>
       <label class="ctl"><span>Top receivers<b id="trv"></b></span><input type="range" id="tr" min="0" max="8" step="1" value="0"></label>
+      <details class="ctl adv" id="advset"><summary>Advanced data settings</summary><div class="advin">
+        <div class="ctl" id="impctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="#reported">Who reported</a></div><div class="seg" data-k="imp"><button data-v="1">Imputed</button><button data-v="0">As reported</button></div></div>
+        <div class="ctl"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span><div class="seg" data-k="hk"><button data-v="cn">Counted with mainland China</button><button data-v="sep">Shown separately</button></div></div>
+      </div></details>
       <button class="reset" id="reset">Reset</button>
   </section>
   <div class="tabs" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="glance" aria-selected="false">At a glance</button><button role="tab" data-tab="compare" aria-selected="false">Compare two years</button></div>
@@ -309,6 +319,6 @@ main .mats{margin:0 0 8px}
 <script src="share.js?v=4"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="trends.js?v=20"></script>
+<script src="trends.js?v=21"></script>
 </body>
 </html>

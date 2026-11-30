@@ -446,10 +446,6 @@ footer b{color:var(--ink);font-weight:600}
         <button data-v="1" aria-pressed="false"><span class="dot" style="background:var(--in)"></span>Importers'</button>
         <button data-v="2" aria-pressed="true" data-def="res"><span class="dot" style="background:var(--res)"></span>Resolved</button>
       </div></div>
-    <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="trends.html#reported">Who reported</a></div>
-      <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
-    <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span>
-      <div class="seg" id="hk"><button data-h="sep" aria-pressed="false">Separate</button><button data-h="cn" aria-pressed="true">Part of China</button></div></div>
     <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of reports">
         <option value="rel" selected>Reliability-weighted mean</option>
@@ -498,6 +494,12 @@ footer b{color:var(--ink);font-weight:600}
     </div>
     <aside class="mapside" id="mapside" aria-label="Map controls"><div class="msin">
       <div class="mshd"><b>Map controls</b><button class="btn ghost sm" id="mapreset">Map reset</button><button class="linkbtn" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
+      <details class="tbox mdes" id="advset"><summary class="tbt">Advanced data settings</summary>
+        <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="trends.html#reported">Who reported</a></div>
+          <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
+        <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
+          <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
+      </details>
       <details class="tbox mdes" id="mdes"><summary class="tbt">Map design</summary>
         <div class="ctl"><span>Colour presets</span><div class="presets" id="presets"></div></div>
         <div class="ccols"><label><input type="color" id="c-out">Exports</label><label><input type="color" id="c-in">Imports</label><label data-def="res"><input type="color" id="c-res">Resolved</label></div>
@@ -822,9 +824,9 @@ function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)
   if(SPEC)SPEC.remove();SPEC=document.createElement("script");SPEC.type="speculationrules";SPEC.dataset.u=p;
   SPEC.textContent=JSON.stringify({prerender:[{source:"list",urls:[p],eagerness:"immediate"}]});document.head.appendChild(SPEC)}
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
-VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong counted as part of China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
+VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong trade counted with mainland China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
 $("#srcline").textContent=`UN Comtrade ${YL}${NATL}`;
-$("#mapsrc").textContent=`Source: UN Comtrade ${YL}${NATL}. ${CODE}.`+(HKCN?" Hong Kong counted as part of China.":"");
+$("#mapsrc").textContent=`Source: UN Comtrade ${YL}${NATL}. ${CODE}.`+(HKCN?" Hong Kong trade counted with mainland China.":"");
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],basis:r[0]===0?"exporter report":"importer report"}));
 const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]})).filter(r=>C[r.ex]&&C[r.rc]);
 const IMPHOW={1:"from partner reports",2:"straight line between reported years",3:"trend from nearest reported year"};
@@ -976,7 +978,9 @@ segment("#choro","v",v=>{D.choro=v==="on";applyDesign();drawMap()});
 segment("#linc","v",v=>{D.linc=v==="on";applyDesign();drawMap()});
 segment("#vals","v",v=>{D.vals=v==="on";applyDesign();drawChart()});
 $("#d-lcol").onchange=e=>{D.lcol=e.target.value;applyDesign();drawChart()};
-for(const [id,key] of [["mdes","gwt-mdes"],["cdes","gwt-cdes"]]){const el=$("#"+id);try{el.open=localStorage.getItem(key)==="1"}catch(e){}el.addEventListener("toggle",()=>{try{localStorage.setItem(key,el.open?"1":"0")}catch(e){}})}
+for(const [id,key] of [["mdes","gwt-mdes"],["cdes","gwt-cdes"],["advset","gwt-adv"]]){const el=$("#"+id);try{el.open=localStorage.getItem(key)==="1"}catch(e){}el.addEventListener("toggle",()=>{try{localStorage.setItem(key,el.open?"1":"0")}catch(e){}})}
+// Advanced data settings open by themselves when a link or the reader has changed one from its default.
+if(!HKCN||!S.imp)$("#advset").open=true;
 applyDesign();
 
 // ---------- geometry ----------
@@ -1759,7 +1763,7 @@ function buildDL(){
     <div><dt>Year and countries</dt><dd>${YL}<small>${mode==="all"?"All countries":mode==="map"?"Map filters: "+esc(mapDesc()):DLC?esc(name(DLC))+", all its partners":"Choose a country"}</small></dd></div>
     ${per||`<div><dt>Reporter type</dt><dd>None ticked</dd></div>`}
     <div><dt>Data gaps</dt><dd>${S.imp?"Imputed":"As reported"}<small>${S.imp?d3.format(",")(imp)+" imputed rows":"Reported rows only"}</small></dd></div>
-    <div><dt>Hong Kong</dt><dd>${HKCN?"Part of China":"Separate"}</dd></div>`;
+    <div><dt>Hong Kong trade</dt><dd>${HKCN?"Counted with mainland China":"Shown separately"}</dd></div>`;
   const head=keys.map(k=>DLCOLS.find(c=>c[0]===k)[1]);
   $("#dlprev").innerHTML=rows.length&&keys.length?`<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,6).map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k]??"")}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${!views.length?"Tick a reporter type.":mode==="sel"&&!DLC?"Choose a country.":!keys.length?"Tick at least one column.":"No rows match."}</td></tr></tbody>`;
 }
