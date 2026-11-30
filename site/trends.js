@@ -86,7 +86,9 @@ const nmShare=k=>SHARE[k]<1&&MATN[k].endsWith(")")&&(S.mats.includes("all")||S.c
 // Each material file has its own country list; all are mapped onto one shared index.
 let OECD={};
 const D={codes:[],idx:new Map(),names:[],inc:[],regions:{},years:null,mats:{},nc:0,span:[0,0],modelled:[]};
-async function load(k){if(D.mats[k])return;const r=await fetch(k==="plastic"?"data/flows.json":`data/flows_${k}.json`,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const d=await r.json();
+// Agreement scores for the reliability-weighted mean (pipeline/build_reliability.py).
+let REL={scores:{},median:{}};const RELP=fetch("data/reliability.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(o=>{if(o)REL=o}).catch(()=>{});
+async function load(k){await RELP;if(D.mats[k])return;const r=await fetch(k==="plastic"?"data/flows.json":`data/flows_${k}.json`,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const d=await r.json();
   if(!D.years){D.years=d.years;D.modelled=d.modelled||[]}
   const map=d.codes.map((c,j)=>{let g=D.idx.get(c);if(g==null){g=D.codes.length;D.codes.push(c);D.idx.set(c,g);D.names.push(d.names[j]);D.inc.push(d.inc[j]);for(const sch in d.regions)(D.regions[sch]||(D.regions[sch]=[]))[g]=d.regions[sch][j]}return g});
   const remap=fl=>[0,1].map(v=>fl[String(v)].map(a=>{const o=Float64Array.from(a);for(let p=0;p<o.length;p+=4){o[p]=map[o[p]];o[p+1]=map[o[p+1]]}return o}));
@@ -103,12 +105,17 @@ function hkMerge(a,hi,ci){const m=new Map(),out=[];
 function hkApply(M){const hi=D.idx.get("344"),ci=D.idx.get("156"),on=S.hk==="cn"&&hi!=null&&ci!=null;
   const f=L=>on?L.map(ys=>ys.map(a=>hkMerge(a,hi,ci))):L;M.F=f(M.F0);M.FI=f(M.FI0);M.R=null;
   if(D.real&&hi!=null)D.real[hi]=!on&&!NONC.test(D.nm[hi]);if(D.nm&&ci!=null)D.nm[ci]=on&&hi!=null?"China incl. Hong Kong":D.names[ci][1]}
-// Resolved routes for material k in year i: the average where exporter and importer both report, otherwise the one report.
+// Resolved routes for material k in year i: where exporter and importer both report, a mean weighted towards the
+// country whose reports agree more with its partners' (weight on the exporter = s(importer) / (s(exporter) + s(importer)));
+// otherwise the one report.
 function resolvedArr(k,i){const M=D.mats[k];M.R=M.R||[];if(M.R[i])return M.R[i];
+  const y=D.years[i],sc=REL.scores[y]||{},med=REL.median[y]??.5,sv=g=>sc[D.codes[g]]??med;
   const x=M.F[0][i],m=M.F[1][i],idx=new Map(),out=[];
   for(let p=0;p<x.length;p+=4){idx.set(x[p]*1e6+x[p+1],out.length);out.push(x[p],x[p+1],x[p+2],x[p+3])}
   for(let p=0;p<m.length;p+=4){const j=idx.get(m[p]*1e6+m[p+1]);
-    if(j==null)out.push(m[p],m[p+1],m[p+2],m[p+3]);else{out[j+2]=(out[j+2]+m[p+2])/2;out[j+3]=(out[j+3]+m[p+3])/2}}
+    if(j==null)out.push(m[p],m[p+1],m[p+2],m[p+3]);
+    else if(!(out[j+2]>0)||!(m[p+2]>0)){out[j+2]=Math.max(out[j+2],m[p+2]);out[j+3]=Math.max(out[j+3],m[p+3])}
+    else{const se=sv(m[p]),si=sv(m[p+1]),w=se+si>0?si/(se+si):.5;out[j+2]=w*out[j+2]+(1-w)*m[p+2];out[j+3]=w*out[j+3]+(1-w)*m[p+3]}}
   return M.R[i]=Float64Array.from(out)}
 // Selected materials as [key, weight]: "all" = every stream at its plastic share.
 const matList=()=>S.mats.includes("all")?PSTREAMS.map(k=>[k,SHARE[k]]):S.mats.map(k=>[k,S.count==="plastic"&&SHARE[k]!=null?SHARE[k]:1]);
@@ -404,7 +411,7 @@ function matDesc(){if(S.mats.includes("all"))return "All plastic: Plastic scrap 
   return S.mats.map(k=>`${S.count==="plastic"?nmShare(k):nm(k)} (${MATC[k]})`).join(", ")}
 function caption(c){const p=[];
   if(c==="W")p.push(`Plastic scrap (HS 3915). ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
-  else{p.push(matDesc()+".",(S.v===2?"Resolved reports (mean of exporter's and importer's reports).":`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":"Tonnes.");
+  else{p.push(matDesc()+".",(S.v===2?"Resolved reports (reliability-weighted mean of exporter's and importer's reports).":`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":"Tonnes.");
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.ts)p.push(`Top ${TOPS[S.ts]} senders.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} receivers.`);
