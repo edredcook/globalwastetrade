@@ -229,7 +229,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
 .rmpop{position:fixed;z-index:60;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #0003}
 .rmpop dl{margin:0}.rmpop dt{font-weight:600;margin-top:10px}.rmpop dt.on::before{content:"\25B8 ";color:var(--res)}.rmpop dd{margin:2px 0 0}
-.rmpop .ex{color:var(--muted);margin:0}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
+.rmpop .ex{color:var(--muted);margin:0}.rmpop .src{display:block;color:var(--muted);font-size:12px;margin-top:2px}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
 .rmpop .x{float:right;margin-left:8px;font-size:12px}
 .linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--out);cursor:pointer;padding:0;text-decoration:underline}
 .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
@@ -556,7 +556,8 @@ footer b{color:var(--ink);font-weight:600}
       <div class="seg" id="hk"><button data-h="sep" aria-pressed="false">Separate</button><button data-h="cn" aria-pressed="true">Part of China</button></div></div>
     <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of reports">
-        <option value="mean">Mean of exporter's and importer's reports</option>
+        <option value="rel" selected>Reliability-weighted mean</option>
+        <option value="mean">Mean of export and import reports</option>
         <option value="imp">Importer report preferred</option>
         <option value="exp">Exporter report preferred</option>
         <option value="high">High case: mean plus persistent one-way gaps</option>
@@ -771,7 +772,7 @@ let OECD={};
 const VIEWS=["exporters' reports","importers' reports","resolved reports"];
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
-const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer report preferred",exp:"exporter report preferred",high:"high case: mean plus persistent one-way gaps",max:"larger report (ceiling)"};
+const RMETH={rel:"reliability-weighted mean",mean:"mean of export and import reports",imp:"importer report preferred",exp:"exporter report preferred",high:"high case: mean plus persistent one-way gaps",max:"larger report (ceiling)"};
 let VERSION="UN Comtrade";
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
@@ -943,7 +944,7 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   let sv=null;try{sv=JSON.parse(localStorage.getItem(GSTORE(g))||"null")}catch(e){}sv=sv&&sv.streams?sv:{streams:{}};
   for(const k of ks)sv.streams[HS[k].sk]=HON[k];try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
-const S={imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"mean",rank:"exp",rankSort:null,fmt:"csv"};
+const S={imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
@@ -1074,6 +1075,12 @@ let R=[];
 const HAS_HID=Object.values(HROWS).some(x=>x.length);
 const hidOn=()=>!HAS_HID?[]:Object.keys(HS).filter(k=>HON[k].on&&(CNT[k].f>0||INCS.some(i=>CNT[k].inc[i]>0)));
 const embOn=()=>hidOn().filter(k=>!HS[k].core&&HROWS[k].length),coreOn=()=>hidOn().filter(k=>HS[k].core&&HROWS[k].length);
+// Reliability-weighted mean: each country's agreement score for this year (pipeline/build_reliability.py). Where both
+// sides report, the exporter's report gets weight s(importer) / (s(exporter) + s(importer)), so the country whose reports
+// agree more with its partners' counts more. A country with no score takes the typical score.
+const RELO=await fetch("data/reliability.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+const RSC=(RELO&&RELO.scores[YEAR])||{},RMED=(RELO&&RELO.median[YEAR])||.5;
+const relW=(ex,rc)=>{const a=RSC[ex]??RMED,b=RSC[rc]??RMED;return a+b>0?b/(a+b):.5};
 // High case: persistence of the gap on each route (0 to 1), from data/highcase_<year>.json (see pipeline/build_high_case.py).
 let HFR={},HFH={},HFY=null;
 async function loadHigh(){if(HFY===YEAR)return;const o=await fetch(`data/highcase_${YEAR}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
@@ -1084,7 +1091,9 @@ function pairUp(RAW,fk=HFR){
   for(const [k,[x,i]] of m){
     let t,usd,est,basis,pt=null,pu=null;
     if(x&&i){basis="both reported";
-      if(S.resolve==="mean"||S.resolve==="high"){t=(x.t+i.t)/2;usd=(x.usd+i.usd)/2;est=x.est&&i.est;if(x.pt&&i.pt){pt=x.pt.map((a,j)=>(a+i.pt[j])/2);pu=x.pu.map((a,j)=>(a+i.pu[j])/2)}
+      if(S.resolve==="rel"){const w=relW(x.ex,x.rc),mix=(a,b)=>w*a+(1-w)*b;t=mix(x.t,i.t);usd=mix(x.usd,i.usd);est=x.est&&i.est;
+        if(x.pt&&i.pt){pt=x.pt.map((a,j)=>mix(a,i.pt[j]));pu=x.pu.map((a,j)=>mix(a,i.pu[j]))}}
+      else if(S.resolve==="mean"||S.resolve==="high"){t=(x.t+i.t)/2;usd=(x.usd+i.usd)/2;est=x.est&&i.est;if(x.pt&&i.pt){pt=x.pt.map((a,j)=>(a+i.pt[j])/2);pu=x.pu.map((a,j)=>(a+i.pu[j])/2)}
         const f=S.resolve==="high"&&fk?fk[k]||0:0;
         if(f>0){const p=x.t>=i.t?x:i;t+=f*(p.t-t);usd+=f*(p.usd-usd);if(pt&&p.pt){pt=pt.map((a,j)=>a+f*(p.pt[j]-a));pu=pu.map((a,j)=>a+f*(p.pu[j]-a))}}}
       else{const pick=S.resolve==="imp"?i:S.resolve==="exp"?x:(x.t>=i.t?x:i);t=pick.t;usd=pick.usd;est=pick.est;pt=pick.pt;pu=pick.pu}}
@@ -2044,22 +2053,28 @@ function segment(sel,attr,fn){const btns=[...document.querySelectorAll(sel+" but
 segment("#imp","i",v=>{S.imp=v==="1";const u=new URL(location.href);if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");history.replaceState(null,"",u);resolve();render();hpRefresh()});
 pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
 // How each Resolve by method works: a pop-out with the same worked example for every method, and its sources.
+// Each method names who used it ("Method used by") apart from sources it only borrows an idea from ("Idea drawn from").
 {const SRCS=[["Gaulier, G. and Zignago, S. (2010) BACI: international trade database at the product-level. The 1994–2007 version. CEPII Working Paper 2010-23.","https://www.cepii.fr/PDF_PUB/wp/2010/wp2010-23.pdf"],
   ["Bustos, S. et al. (2025) Tackling discrepancies in trade data: the Harvard Growth Lab international trade datasets. Growth Lab Working Paper 251. Harvard Kennedy School.","https://growthlab.hks.harvard.edu/wp-content/uploads/2025/10/2025-07-glwp-251-tackling-discrepancies-in-trade-data.pdf"],
   ["Feenstra, R.C., Lipsey, R.E., Deng, H., Ma, A.C. and Mo, H. (2005) World trade flows: 1962–2000. NBER Working Paper 11040.","https://www.nber.org/papers/w11040"],
+  ["Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) Global Transboundary E-waste Flows Monitor 2022. Bonn: UNITAR.","https://ewastemonitor.info/gtf-2022/"],
   ["Park, B.C., Brown, A., Laubinger, F. and Börkey, P. (2024) Monitoring trade in plastic waste and scrap. OECD Environment Working Papers No. 233.","https://doi.org/10.1787/013bcfdd-en"],
   ["Wang, C., Zhao, L., Lim, M.K., Chen, W.-Q. and Sutherland, J.W. (2020) Structure of the global plastic waste trade network and the impact of China's import ban. Resources, Conservation and Recycling 153, 104591.","https://doi.org/10.1016/j.resconrec.2019.104591"]];
- const HOW=[["mean","Mean of exporter's and importer's reports","The two reports for the same route, added and halved. Where only one side reports, that report is used.","80 t",[1,2]],
-  ["imp","Importer report preferred","The importer's report where both sides report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[3]],
-  ["exp","Exporter report preferred","The exporter's report where both sides report, otherwise the one report.","100 t",[4]],
-  ["high","High case: mean plus persistent one-way gaps","The mean of the two reports, plus the part of the gap that points the same way on that route year after year. Gaps that swing both ways over the years add nothing. Routes to or from China or Hong Kong and routes between two EU members keep the mean, because their gaps mostly come from the same goods booked to different routes. So do reports with weights estimated from value.","80 t to 100 t",[]],
-  ["max","Larger report (ceiling)","The larger of the two reports, which gives a ceiling. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
+ // [value, name, how it works, example, method used by [[source, note]], idea drawn from [[source, note]]]
+ const HOW=[["rel","Reliability-weighted mean","The two reports for the same route, weighted by how well each country's reports agree with its partners' reports, across every waste on this site over five years. Reports often disagree for ordinary reasons, such as goods sent on through a hub, shipments that cross the year end or different codes at each border, so weaker agreement is no judgement on a country. Where only one side reports, that report is used.","90 t, if A's reports usually agree with its partners' and B's less often",[[1,"for values and weights, scored across all goods"],[2,"for values"]],[]],
+  ["mean","Mean of export and import reports","The two reports for the same route, added and halved. Where only one side reports, that report is used.","80 t",[],[[1,"which weights the two reports by agreement"],[2,"likewise"]]],
+  ["imp","Importer report preferred","The importer's report where both sides report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[[3,"for all goods"]],[]],
+  ["exp","Exporter report preferred","The exporter's report where both sides report, otherwise the one report.","100 t",[[4,"for circuit-board scrap"]],[[5,"which takes world totals from exporters' reports alone"]]],
+  ["high","High case: mean plus persistent one-way gaps","The mean of the two reports, plus the part of the gap that points the same way on that route year after year. Gaps that swing both ways over the years add nothing. Routes to or from China or Hong Kong and routes between two EU members keep the mean, because their gaps mostly come from the same goods booked to different routes. So do reports with weights estimated from value.","80 t to 100 t",[],[]],
+  ["max","Larger report (ceiling)","The larger of the two reports, which gives a ceiling. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[[6,"for its trade network totals only"]],[]]];
+ const SHORT=["BACI (CEPII)","Harvard Growth Lab","NBER-UN World Trade Flows","Global E-waste Flows Monitor","OECD","Wang et al. (2020)"];
+ const who=(lab,a)=>a.length?`<span class="src">${lab}: ${a.map(([n,note])=>`${SHORT[n-1]}, ${esc(note)} <sup>${n}</sup>`).join("; ")}.</span>`:"";
  const pop=$("#rmpop"),btn=$("#rmhelp"),sel=$("#resmethod");
  for(const h of HOW){const o=sel.querySelector(`option[value="${h[0]}"]`);if(o)o.title=h[2]}
  const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
  const open=()=>{const cur=sel.value;
   pop.innerHTML=`<button type="button" class="linkbtn x" aria-label="Close">Close</button><p class="ex">Example: country A reports 100 t sent to country B, and B reports 60 t received.</p><dl>`+
-   HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${h[3]}</b>. ${h[4].length?`<sup>${h[4].join(",")}</sup>`:""}</dd>`).join("")+
+   HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${esc(h[3])}</b>.${who("Method used by",h[4])}${who("Idea drawn from",h[5])}${h[4].length||h[5].length?"":`<span class="src">Developed for this site.</span>`}</dd>`).join("")+
    `</dl><ol>${SRCS.map(s=>`<li>${esc(s[0])} <a href="${s[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`;
   pop.hidden=false;btn.setAttribute("aria-expanded","true");const r=btn.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
   pop.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+"px";pop.style.top=Math.max(16,Math.min(r.bottom+6,innerHeight-hh-16))+"px";pop.querySelector(".x").onclick=close};
