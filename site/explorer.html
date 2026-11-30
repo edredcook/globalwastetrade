@@ -225,6 +225,7 @@ html.fslock,html.fslock body{overflow:hidden}
 @media (max-width:640px){.zhint{display:none}}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35;z-index:40}
 .tip b{font-weight:600}
+#mapsrc{flex:1 1 320px;min-width:0;font-size:11px;line-height:1.4}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
 .rmpop{position:fixed;z-index:60;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #0003}
 .rmpop dl{margin:0}.rmpop dt{font-weight:600;margin-top:10px}.rmpop dt.on::before{content:"\25B8 ";color:var(--res)}.rmpop dd{margin:2px 0 0}
@@ -383,9 +384,20 @@ tbody tr:hover td{background:var(--raise)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--border);font-weight:500}
 .btn.sm{font-size:13px;padding:6px 12px}
 .note{font-size:12px;color:var(--muted)}
-.mats{margin:12px 0 0;padding:6px 12px}
+.mats{margin:12px 0 0}
 .mats .mtabs .seg button{padding:4px 11px;font-size:13px}
-.mtabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.mtabs{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.mtabs>.ctl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:6px 10px 0;gap:4px;justify-content:flex-start}
+.mtabs>.mcnt{flex:0 0 auto;padding-bottom:8px}
+.mtabs>.mmat{flex:1 1 0;min-width:min(100%,320px)}
+@media (max-width:640px){.mtabs>.mcnt{flex:1 1 100%}}
+.mtabs .seg{flex-wrap:wrap}
+.mexp{position:relative;align-self:center;display:flex;text-decoration:none;align-items:center;justify-content:center;width:64px;height:20px;margin:2px 0 0;padding:0;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);cursor:pointer}
+.mexp:hover,.mexp:focus-visible{background:var(--bg);color:var(--ink)}
+.mexp::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.mexp[aria-expanded="true"]::before{transform:translateY(2px) rotate(-135deg)}
+.mdet{margin-top:8px;padding:8px 12px 12px}
+.mdet .mcomp{margin-top:8px;padding-top:0;border-top:0}
 .mtabs .seg button{font-weight:600}
 .mtabs .mg{display:inline-flex;align-items:center;gap:2px}
 .mtabs .seg .madd{font-weight:400;padding:0;width:22px;height:22px;justify-content:center;font-size:14px;line-height:1;color:var(--muted)}
@@ -400,7 +412,6 @@ tbody tr:hover td{background:var(--raise)}
 #mgroups button::before{content:"";flex:none;width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;font-size:10px;line-height:11px;text-align:center;box-sizing:border-box}
 #mgroups button[aria-pressed="true"]::before{content:"✓"}
 .seg button.hint{text-decoration:none;cursor:pointer;align-self:auto}
-#mgplas{display:inline-flex;align-items:center;gap:6px}
 .mbox.mgbox{border-top:3px solid var(--gc)}
 .mgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 2px}
 .mgh b{font-size:14px}
@@ -408,12 +419,12 @@ tbody tr:hover td{background:var(--raise)}
 .msub{display:block;font-size:11.5px;color:var(--muted);margin:8px 0 1px 6px}
 .mc.moved{opacity:.75}
 .mc.moved input{opacity:.5}
-#mgplas::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(1px) rotate(-135deg);margin-left:2px}
-#mgplas[aria-expanded="false"]::after{transform:translateY(-2px) rotate(45deg)}
-#hpsum{font-size:13px;color:var(--muted)}
-#hpsum b{color:var(--ink)}
-.macts{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px}
+.macts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px}
 .macts .linkbtn{color:var(--muted)}
+#hpoff{display:inline-flex;align-items:center;gap:5px}
+#hpoff::before{content:"";flex:none;width:11px;height:11px;border:1.5px solid currentColor;border-radius:3px;font-size:9px;line-height:10px;text-align:center;box-sizing:border-box}
+#hpoff[aria-pressed="true"]{color:var(--ink)}
+#hpoff[aria-pressed="true"]::before{content:"✓"}
 .mcomp{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
 .mcomp .lab{display:block;margin-bottom:6px}
 .mboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
@@ -485,6 +496,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr
 footer b{color:var(--ink);font-weight:600}
 .loading{padding:60px 20px;text-align:center;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="share.css?v=1">
 </head>
 <body>
 
@@ -500,14 +512,14 @@ footer b{color:var(--ink);font-weight:600}
 </div></div></header>
 
 <main class="wrap wide">
-  <section class="card mats" id="explore" aria-label="Material" style="scroll-margin-top:104px">
+  <section class="mats" id="explore" aria-label="Material" style="scroll-margin-top:104px">
     <div class="mtabs">
-      <span class="lab hint" tabindex="0" data-tip="How each tonne is counted. Applies to the map, summary, charts and downloads.">Count</span>
+      <div class="ctl mcnt"><span class="lab hint" tabindex="0" data-tip="How each tonne is counted. Applies to the map, summary, charts and downloads.">Count</span>
       <div class="seg" id="mcount">
         <button data-count="whole" aria-pressed="true" class="hint" data-tip="Trade as reported by customs: each product code at its full weight, counted once in its own group.">Whole shipments</button>
         <button data-count="content" aria-pressed="false" class="hint" data-tip="What the shipments contain: each material in its own total, including material found inside other shipments, such as plastic in paper bales. Shares are estimated.">Material content</button>
-      </div>
-      <span class="lab">Material</span>
+      </div></div>
+      <div class="ctl mmat"><span class="lab">Material</span>
       <div class="seg" id="mgroups">
         <button data-mat="plastic" aria-pressed="true">Plastics</button>
         <button data-mat="paper" aria-pressed="false">Paper &amp; card</button>
@@ -521,11 +533,12 @@ footer b{color:var(--ink);font-weight:600}
         <button data-mat="organic" aria-pressed="false">Animal &amp; organic</button>
         <button data-mat="ships" aria-pressed="false">Ships for breaking</button>
       </div>
-      <button class="linkbtn" id="mgplas" aria-expanded="false" aria-controls="hpgrid">Details</button>
-      <span id="hpsum"></span>
-      <span class="macts"><button class="linkbtn" id="hpshape">Select all</button><button class="linkbtn" id="hpclear">Clear all</button><button class="linkbtn" id="hpoff">Own shipments only</button><button class="linkbtn" id="hpreset">Reset shares</button><button class="linkbtn" id="hpsave">Save shares</button><label class="linkbtn">Load shares<input type="file" id="hpload" accept=".json,application/json" hidden></label></span>
+      <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
-    <div class="mcomp" id="hpgrid"></div>
+    <div class="card mdet" id="mdet" hidden>
+      <span class="macts"><button class="linkbtn" id="hpshape">Select all</button><button class="linkbtn" id="hpclear">Clear all</button><button class="linkbtn" id="hpoff" aria-pressed="false">Own shipments only</button><button class="linkbtn" id="hpreset">Reset shares</button><button class="linkbtn" id="hpsave">Save shares</button><label class="linkbtn">Load shares<input type="file" id="hpload" accept=".json,application/json" hidden></label></span>
+      <div class="mcomp" id="hpgrid"></div>
+    </div>
   </section>
   <div class="hpop" id="hpop" role="dialog" aria-modal="false" hidden></div>
   <div class="controls">
@@ -540,7 +553,7 @@ footer b{color:var(--ink);font-weight:600}
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="trends.html#reported">Who reported</a></div>
       <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span>
-      <div class="seg" id="hk"><button data-h="sep" aria-pressed="true">Separate</button><button data-h="cn" aria-pressed="false">Part of China</button></div></div>
+      <div class="seg" id="hk"><button data-h="sep" aria-pressed="false">Separate</button><button data-h="cn" aria-pressed="true">Part of China</button></div></div>
     <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of reports">
         <option value="mean">Mean of exporter's and importer's reports</option>
@@ -583,8 +596,8 @@ footer b{color:var(--ink);font-weight:600}
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
         <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset zoom" title="Reset zoom" style="font-size:13px">⤢</button><button class="fsbtn" id="zfull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="fs-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg></button></div>
       </div>
-      <div class="bar"><span id="mapnote" hidden></span>
-        <span class="save"><button class="btn ghost sm fsbtn" id="fullbtn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="fs-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg><span>Full screen</span></button>          <span class="lab" style="margin-left:8px">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button></span></div>
+      <div class="bar"><span id="mapnote" hidden></span><span id="mapsrc"></span>
+        <span class="save"><button class="btn ghost sm fsbtn" id="fullbtn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="fs-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg><span>Full screen</span></button>          <span class="lab" style="margin-left:8px">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button><button type="button" data-share="map">Share</button></span></div>
     </div>
     <aside class="mapside" id="mapside" aria-label="Map controls"><div class="msin">
       <div class="mshd"><b>Map controls</b><button class="btn ghost sm" id="mapreset">Map reset</button><button class="linkbtn" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
@@ -677,7 +690,7 @@ footer b{color:var(--ink);font-weight:600}
         <div class="chartbox"><svg id="chart" role="img" aria-label="Chart"></svg></div>
         <div class="cleg" id="cleg"></div>
         <div class="bar" style="margin-top:auto"><span></span>
-          <span class="save"><span class="lab">Save chart</span><button data-save="chart" data-fmt="png">PNG</button><button data-save="chart" data-fmt="svg">SVG</button><button data-save="chart" data-fmt="csv">CSV</button><button data-save="chart" data-fmt="json">JSON</button></span></div>
+          <span class="save"><span class="lab">Save chart</span><button data-save="chart" data-fmt="png">PNG</button><button data-save="chart" data-fmt="svg">SVG</button><button data-save="chart" data-fmt="csv">CSV</button><button data-save="chart" data-fmt="json">JSON</button><button type="button" data-share="chart">Share</button></span></div>
       </div>
     </div>
   </section>
@@ -686,7 +699,7 @@ footer b{color:var(--ink);font-weight:600}
     <div class="hd"><div><h2>Countries</h2></div>
       <div class="seg" id="rankmode"><button data-r="exp" aria-pressed="true">Exporters</button><button data-r="imp" aria-pressed="false">Importers</button></div></div>
     <div class="card"><div class="tbl"><table id="rank"><thead></thead><tbody></tbody></table></div>
-      <div class="bar"><span></span><span class="save"><span class="lab">Save table</span><button data-save="table" data-fmt="csv">CSV</button><button data-save="table" data-fmt="json">JSON</button></span></div></div>
+      <div class="bar"><span></span><span class="save"><span class="lab">Save table</span><button data-save="table" data-fmt="csv">CSV</button><button data-save="table" data-fmt="json">JSON</button><button type="button" data-share="table">Share</button></span></div></div>
   </section>
 
   <section class="block" id="getdata">
@@ -744,6 +757,7 @@ footer b{color:var(--ink);font-weight:600}
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
+<script src="share.js?v=1"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -930,9 +944,9 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   for(const k of ks)sv.streams[HS[k].sk]=HON[k];try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
 const S={imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"mean",rank:"exp",rankSort:null,fmt:"csv"};
-// Hong Kong: "sep" keeps it as its own economy (the default); "cn" counts it as part of mainland China.
+// Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
-const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk")==="cn"?"cn":"sep"}catch(e){return "sep"}})(),HKCN=HKM==="cn";
+const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
 S.scrap=GROUPS.includes("plastic");
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
@@ -941,7 +955,7 @@ const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:n
 // v7: 60 routes by default (Ed, 26 Nov 2026); other saved design choices carry over from v6.
 let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v6")||"null");if(s)s.maxr=DDEF.maxr}if(s)D={...DDEF,...s}}catch(e){}
 
-let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null);
+let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),TRWAIT=null;
 const yearsOf=gs=>{let y=null;for(const g of gs){const a=g==="plastic"?MAN.years:(MAN.materials||{})[g]||[];y=y?y.filter(x=>a.includes(x)):a.slice()}return y||[]};
 // Trend series of several streams added together (same years in every file).
 function mergeTR(list,wt){if(!list.length)return null;const n=list[0].years.length,z=()=>new Array(n).fill(0),o={years:list[0].years,world:{},countries:{}};
@@ -960,24 +974,26 @@ function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},
       c[v]=s}
     o.countries["156"]=c;delete o.countries["344"]}
   return o}
-try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()};MAN=await fetch("data/manifest.json",{cache:"no-cache"}).then(ok);
+// The map draws as soon as the year's routes and the world outline are in; the trend files (one per stream) follow.
+try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=fetch("data/world-110m.json").then(ok);getW.catch(()=>{});MAN=await fetch("data/manifest.json",{cache:"no-cache"}).then(ok);
   if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
+  getOE=fetch("data/oecd.json",{cache:"no-cache"}).then(ok).then(d=>d.members||{}).catch(()=>({}));
   getPD=GROUPS.includes("plastic")?fetch(`data/polymers_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null):Promise.resolve(null);
-  const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=COMBO?Promise.all((S.scrap?[["",1]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).map(k=>[HS[k].sk,CNT[k].f/100])).filter(x=>x[1]>0).map(([k,w])=>fetch(k?`data/trends_${k}.json`:"data/trends.json",{cache:"no-cache"}).then(ok).then(T=>[T,w,k]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?fetch("data/trends.json",{cache:"no-cache"}).then(ok):Promise.all(cores.map(k=>fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
-  if(COMBO){const get=f=>fetch(f,{cache:"no-cache"}).then(ok),ds=await Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/plastic_${yr}.json`:`data/${g}_${yr}.json`))),
-      ims=await Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/imputed_${yr}.json`:`data/imputed_${g}_${yr}.json`).catch(()=>null)));
+  const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?[["",1]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).map(k=>[HS[k].sk,CNT[k].f/100])).filter(x=>x[1]>0).map(([k,w])=>fetch(k?`data/trends_${k}.json`:"data/trends.json",{cache:"no-cache"}).then(ok).then(T=>[T,w,k]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?fetch("data/trends.json",{cache:"no-cache"}).then(ok):Promise.all(cores.map(k=>fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
+  if(COMBO){const get=f=>fetch(f,{cache:"no-cache"}).then(ok),[ds,ims]=await Promise.all([Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/plastic_${yr}.json`:`data/${g}_${yr}.json`))),
+      Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/imputed_${yr}.json`:`data/imputed_${g}_${yr}.json`).catch(()=>null)))]);
     const pi=GROUPS.indexOf("plastic"),d0=ds[Math.max(0,pi)];
     data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
       routes:pi>=0?ds[pi].routes:[],hidden:{},countries:Object.assign({},...ds.map(d=>d.countries)),aliases:Object.assign({},...ds.map(d=>d.aliases||{})),schemes:{}};
     for(const d of ds)for(const sc in d.schemes)Object.assign(data.schemes[sc]||(data.schemes[sc]={}),d.schemes[sc]);
     ds.forEach((d,j)=>{for(const k in d.hidden)if(!(k in data.hidden)||HOME[k]===GROUPS[j])data.hidden[k]=d.hidden[k]});
     IMP={};ims.forEach((m,j)=>{if(m)for(const k in m)if(!(k in IMP)||HOME[k]===GROUPS[j])IMP[k]=m[k]});
-    [world,TR]=await Promise.all([get("data/world-110m.json"),getTR.catch(()=>null)])}
-  else [data,world,TR,IMP]=await Promise.all([fetch(PLAS?`data/plastic_${yr}.json`:`data/${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok),fetch("data/world-110m.json").then(ok),getTR.catch(()=>null),fetch(PLAS?`data/imputed_${yr}.json`:`data/imputed_${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null)]);}
+    world=await getW;TRWAIT=getTR().catch(()=>null)}
+  else [data,world,TR,IMP]=await Promise.all([fetch(PLAS?`data/plastic_${yr}.json`:`data/${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok),getW,getTR().catch(()=>null),fetch(PLAS?`data/imputed_${yr}.json`:`data/imputed_${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null)]);}
 catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";return;}
-PD=await getPD;
+PD=await getPD;OECD=await getOE;
 // Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
 // one side's with the other's), and routes between the two drop out.
 if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;const m=new Map();
@@ -993,11 +1009,34 @@ if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;
 const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (modelled)":PMODY.has(y)?" (part modelled)":"");
 const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,MOD=!!data.meta.modelled,YL=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (modelled)"):String(YEAR);
 $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y===YEAR?"selected":""}>${ylab(y)}</option>`).join("");
-const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash;u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");location.href=u.toString()};
+const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash;u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");go(u)};
 $("#year").onchange=e=>goYear(e.target.value);
+// ---------- carry-over between page loads ----------
+// Material, count, year and Hong Kong live in the address and reload the page. The reader's other map settings
+// (reporter type, measure, region, routes, zoom...) are handed to the next page so the switch keeps them.
+const CARRY="gwt-carry",NOCARRY=new Set(["mgroups","mcount","imp","hk","dlfmt"]),pathOf=u=>u.pathname+u.search;
+function carryNow(u){const segs={},sels={};
+  document.querySelectorAll("main .seg[id]").forEach(g=>{if(NOCARRY.has(g.id))return;const bs=[...g.querySelectorAll("button")],i=bs.findIndex(b=>b.getAttribute("aria-pressed")==="true");if(i>=0)segs[g.id]=i});
+  for(const id of ["resmethod","scheme","region"]){const e=$("#"+id);if(e)sels[id]=e.value}
+  const z=d3.zoomTransform(svg.node());
+  try{sessionStorage.setItem(CARRY,JSON.stringify({u:pathOf(u),at:Date.now(),segs,sels,z:[z.k,z.x,z.y],y:scrollY}))}catch(e){}}
+function applyCarry(done){let c=null;try{c=JSON.parse(sessionStorage.getItem(CARRY)||"null")}catch(e){}
+  if(!c||c.u!==pathOf(location)||Date.now()-c.at>6e5)return;if(done)try{sessionStorage.removeItem(CARRY)}catch(e){}
+  for(const id in c.sels){const e=$("#"+id),v=c.sels[id];if(e&&e.value!==v&&[...e.options].some(o=>o.value===v)){e.value=v;e.dispatchEvent(new Event("change"))}}
+  for(const id in c.segs){const b=document.querySelectorAll(`#${id} button`)[c.segs[id]];if(b&&b.getAttribute("aria-pressed")!=="true"&&!b.disabled&&!b.hidden)b.click()}
+  if(c.z)svg.interrupt().call(zoom.transform,d3.zoomIdentity.translate(c.z[1],c.z[2]).scale(c.z[0]));
+  if(c.y)scrollTo(0,c.y)}
+function go(u){carryNow(u);location.href=u.toString()}
+// One prerendered page at a time (Chrome and Edge); other browsers simply load the page on click.
+let SPEC=null;
+function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)return;
+  if(!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports("speculationrules"))||(navigator.connection&&navigator.connection.saveData))return;
+  if(SPEC)SPEC.remove();SPEC=document.createElement("script");SPEC.type="speculationrules";SPEC.dataset.u=p;
+  SPEC.textContent=JSON.stringify({prerender:[{source:"list",urls:[p],eagerness:"immediate"}]});document.head.appendChild(SPEC)}
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
 VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong counted as part of China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
-$("#srcline").textContent=`UN Comtrade ${YL}${NATL} · ${CODE} · ${data.meta.desc}`+(HKCN?" · Hong Kong counted as part of China":"");
+$("#srcline").textContent=`UN Comtrade ${YL}${NATL}`;
+$("#mapsrc").textContent=`Source: UN Comtrade ${YL}${NATL}. ${CODE}.`+(HKCN?" Hong Kong counted as part of China.":"");
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],basis:r[0]===0?"exporter report":"importer report"}));
 const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]})).filter(r=>C[r.ex]&&C[r.rc]);
 const IMPHOW={1:"from partner reports",2:"straight line between reported years",3:"trend from nearest reported year"};
@@ -1575,7 +1614,7 @@ function side(){
   drawTrend();
   addSave(el);
 }
-function addSave(el){el.insertAdjacentHTML("afterbegin",`<span class="save sidesave"><span class="lab">Save panel</span><button type="button" data-save="side" data-fmt="png">PNG</button><button type="button" data-save="side" data-fmt="svg">SVG</button></span>`)}
+function addSave(el){el.insertAdjacentHTML("afterbegin",`<span class="save sidesave"><span class="lab">Save panel</span><button type="button" data-save="side" data-fmt="png">PNG</button><button type="button" data-save="side" data-fmt="svg">SVG</button><button type="button" data-share="side">Share</button></span>`);window.GWTShare&&GWTShare.upgrade(el)}
 // Draws the summary panel as a plain SVG (boxes, bars, text and the trend chart) from its on-screen layout,
 // so it opens in any editor; the PNG is rendered from that SVG.
 function panelSVG(el,note){
@@ -1612,7 +1651,7 @@ function panelSVG(el,note){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+bot}" viewBox="0 0 ${W} ${H+bot}"><rect width="${W}" height="${H+bot}" fill="${col(css("--panel"))}"/>${out.join("")}${cap.map((l,i)=>`<text x="16" y="${H+16+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${col(css("--muted"))}">${esc(l)}</text>`).join("")}</svg>`;
 }
 function drawTrend(){
-  const el=$("#trend");if(!el||!TR||TR.years.length<2){if(el)el.remove();return}
+  const el=$("#trend");if(!el||(!TR&&TRWAIT))return;if(!TR||TR.years.length<2){el.remove();return}
   const m=S.measure,c=S.sel,yrs=TR.years,vs=S.view===2?[0,1]:[S.view],two=vs.length>1;
   const pick=(t,u)=>yrs.map((_,i)=>m==="usd"?u[i]:m==="ppt"?(t[i]>0?u[i]/t[i]:null):t[i]);
   const fig=v=>v?"importers' reports":"exporters' reports";
@@ -1966,33 +2005,37 @@ function standaloneSVG(svgEl,title,note){
 function svgToPNG(str){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=2,c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;const x=c.getContext("2d");x.scale(s,s);x.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error("png")),"image/png")};img.onerror=rej;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str)})}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-save]");if(!b)return;
-  const what=b.dataset.save,f=b.dataset.fmt;
-  try{
+  try{const [n,d]=await makeFile(b.dataset.save,b.dataset.fmt);saveFile(n,d)}catch(err){toast("Couldn't build that file. Try another format.")}
+});
+// Builds a saved file as [filename, data]; the share menu uses it for the picture it passes to a phone's share sheet.
+async function makeFile(what,f){
+  {
     if(what==="map"){
       const title=$("#maptitle").textContent,base="gwt-map-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR;
-      if(f==="csv"){const rows=S.sel&&S.fgrp==="r"&&S.mapMode!=="regions"?mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,region_definition:SCHEMES[S.scheme],partner_countries:r.n,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),reporter_type:VIEWS[S.view],source:VERSION+hpNote()})):S.mapMode==="regions"?mapRows.map(r=>({from_region:r.a,to_region:r.b,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),reporter_type:VIEWS[S.view],source:VERSION})):mapRows.map(r=>({exporter:name(r.ex),recipient:name(r.rc),net_weight_t:r.t,value_usd:r.usd,reporter_type:VIEWS[r.v],source:VERSION}));return saveFile(base+".csv",toCSV(rows,Object.keys(rows[0]||{exporter:1})))}
+      if(f==="csv"){const rows=S.sel&&S.fgrp==="r"&&S.mapMode!=="regions"?mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,region_definition:SCHEMES[S.scheme],partner_countries:r.n,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),reporter_type:VIEWS[S.view],source:VERSION+hpNote()})):S.mapMode==="regions"?mapRows.map(r=>({from_region:r.a,to_region:r.b,net_weight_t:Math.round(r.t),value_usd:Math.round(r.usd),reporter_type:VIEWS[S.view],source:VERSION})):mapRows.map(r=>({exporter:name(r.ex),recipient:name(r.rc),net_weight_t:r.t,value_usd:r.usd,reporter_type:VIEWS[r.v],source:VERSION}));return [base+".csv",toCSV(rows,Object.keys(rows[0]||{exporter:1}))]}
       const s=standaloneSVG($("#map"),title,mapCaption());
-      return f==="svg"?saveFile(base+".svg",s):saveFile(base+".png",await svgToPNG(s));
+      return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="side"){
       const base="gwt-summary-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=panelSVG($("#side"),mapCaption());
-      return f==="svg"?saveFile(base+".svg",sv):saveFile(base+".png",await svgToPNG(sv));
+      return f==="svg"?[base+".svg",sv]:[base+".png",await svgToPNG(sv)];
     }
     if(what==="chart"){
       const base="gwt-"+B.type+"-"+slug($("#ctitle").textContent);
-      if(f==="csv")return saveFile(base+".csv",toCSV(chartRows,chartCols)+"\n\n"+csvCell("Source: "+VERSION)+"\n"+csvCell("Cite as: "+CITE));
-      if(f==="json")return saveFile(base+".json",JSON.stringify({title:$("#ctitle").textContent,note:$("#cnote").textContent,source:VERSION,cite:CITE,rows:chartRows},null,1));
+      if(f==="csv")return [base+".csv",toCSV(chartRows,chartCols)+"\n\n"+csvCell("Source: "+VERSION)+"\n"+csvCell("Cite as: "+CITE)];
+      if(f==="json")return [base+".json",JSON.stringify({title:$("#ctitle").textContent,note:$("#cnote").textContent,source:VERSION,cite:CITE,rows:chartRows},null,1)];
       const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+`Source: ${VERSION}. Global Waste Trade Data Hub, globalwastetrade.org, CC BY\u00a04.0.`);
-      return f==="svg"?saveFile(base+".svg",s):saveFile(base+".png",await svgToPNG(s));
+      return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="table"){
       const keys=["name","iso","inc","region","own","mir","ratio","res",...(hidOn().length?["hid"]:[]),"usd","ppt","np","est"];
       const rows=rankRows.map(r=>({...r,own:Math.round(r.own),mir:Math.round(r.mir),res:Math.round(r.res),hid:Math.round(r.hid),usd:Math.round(r.usd),ppt:r.ppt==null?"":Math.round(r.ppt),ratio:r.ratio==null?"":+r.ratio.toFixed(3),est:+r.est.toFixed(3)}));
       const base=`gwt-countries-${S.rank==="exp"?"exporters":"importers"}-${YL}`;
-      return f==="csv"?saveFile(base+".csv",toCSV(rows,keys)):saveFile(base+".json",toJSON(rows,keys));
+      return f==="csv"?[base+".csv",toCSV(rows,keys)]:[base+".json",toJSON(rows,keys)];
     }
-  }catch(err){toast("Couldn't build that file. Try another format.")}
-});
+  }
+  throw new Error("nothing to save");
+}
 $("#dlgo").onclick=()=>{const rows=dlRows();if(!rows.length){toast("No rows to save yet.");return}const keys=dlKeys();saveFile(dlFile(rows.length,S.fmt),S.fmt==="json"?toJSON(rows,keys):toCSV(rows,keys))};
 $("#dlcopy").onclick=async()=>{const rows=dlRows(),keys=dlKeys(),txt=S.fmt==="json"?toJSON(rows,keys):toCSV(rows,keys);try{await navigator.clipboard.writeText(txt);toast(`Copied ${d3.format(",")(rows.length)} rows.`)}catch(e){toast("Copying was blocked by the browser.")}};
 
@@ -2024,8 +2067,8 @@ pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
  document.addEventListener("click",e=>{if(!pop.hidden&&!pop.contains(e.target))close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){close();btn.focus()}});
  addEventListener("resize",close)}
-segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk",v)}catch(e){}const u=new URL(location.href);if(v==="cn")u.searchParams.set("hk","cn");else u.searchParams.delete("hk");
-  if(S.sel)u.searchParams.set("c",v==="cn"&&S.sel==="344"?"156":S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");location.href=u.toString()});
+segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk2",v)}catch(e){}const u=new URL(location.href);if(v==="sep")u.searchParams.set("hk","sep");else u.searchParams.delete("hk");
+  if(S.sel)u.searchParams.set("c",v==="cn"&&S.sel==="344"?"156":S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");go(u)});
 $("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
 $("#resmethod").onchange=async e=>{S.resolve=e.target.value;if(S.resolve==="high")await loadHigh();resolve();render();hpRefresh()};
@@ -2055,7 +2098,7 @@ const SCRAPV=v=>v===2?d3.sum(pairUp(BASE),r=>r.t):d3.sum(S.imp?BASE.concat(BASEI
 const GEAR=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h1M7 12h7M2 8h2M8 8h6"/><circle cx="11" cy="4" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="6" cy="8" r="1.8"/></svg>`;
 const hpop=$("#hpop");document.body.appendChild(hpop);
 let POP=null;
-const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#hpgrid").hidden=!o;$(".macts").hidden=!o||!HAS_HID;if(!o)closePop()};
+const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#mdet").hidden=!o;if(!o)closePop()};
 $("#mgplas").onclick=()=>{const o=$("#mgplas").getAttribute("aria-expanded")==="false";mgSet(o);try{localStorage.setItem("gwt-mg2",o?"1":"0")}catch(e){}};
 {let o=null;try{o=localStorage.getItem("gwt-mg2")}catch(e){}mgSet(o==="1")}// collapsed by default so the map sits higher; the reader's choice is remembered
 const addOf=k=>{let s=0;for(const h of hViews(k))if(h.v===S.view)s+=h.t*shareOf(k,h.ex);return s};
@@ -2081,7 +2124,7 @@ function hpUI(){
       +(kinds.length>1?`<span class="msub">Inside these shipments</span>${kinds.map(n=>`<span class="mc" data-in="${g}|${esc(n)}"><label><input type="checkbox" data-in="${g}|${esc(n)}" ${INOFF.has(g+"|"+n)?"":"checked"}><span class="nm">${esc(ALAB(n,g))}<small></small></span><span class="q"></span></label></span>`).join("")}`:"")
       +(cl.length?`<span class="msub"><span class="hint" tabindex="0" data-tip="${esc(cap1(MCFG[g].noun))} inside other traded wastes, counted here and not with those wastes. Shares are estimated.">Found in other shipments</span></span>${cl.map(chip).join("")}`:"")+`</div>`};
   $("#hpgrid").innerHTML=`<div class="mboxes">${GROUPS.map(box).join("")}</div>`;
-  $(".macts").hidden=!HAS_HID||$("#mgplas").getAttribute("aria-expanded")==="false";
+  $(".macts").hidden=!HAS_HID;
   ["#hpoff","#hpreset","#hpsave"].forEach(q=>$(q).hidden=!EMB);$("#hpload").parentElement.hidden=!EMB;
   if(POP)popUI(POP);
   hpRefresh();
@@ -2123,16 +2166,13 @@ function hpRefresh(){
     rows.forEach(el=>{const n=el.dataset.in.slice(g.length+1),t=T[n]||0,os=[...(O[n]||[])],away=os.filter(o=>o&&o!==g),mine=os.includes(g),inp=el.querySelector("input");
       inp.disabled=away.length>0&&!mine;inp.checked=!INOFF.has(g+"|"+n);el.classList.toggle("on",mine);el.classList.toggle("moved",inp.disabled);
       el.querySelector("small").textContent=(tot>0?pct(t/tot):"")+(away.length?` · in ${andList(away.map(o=>MCFG[o].n))}`:"");el.querySelector(".q").textContent=fT(t)})}
-  const total=d3.sum(GROUPS,g=>A[g]),any=on.length||S.scrap;
-  let h=!any?"Nothing selected":GROUPS.length>1?GROUPS.map(g=>`${esc(MCFG[g].n)} <b>${fT(A[g])}</b>`).join(" + ")+` = <b>${fT(total)}</b>`:`<b>${fT(total)}</b> of ${esc(MCFG[GROUPS[0]].n.toLowerCase())}`;
-  if(any&&CONTENT){const w=(S.scrap?SCRAPT:0)+d3.sum(Object.keys(HS).filter(k=>HS[k].core&&HON[k].on&&HROWS[k].length),k=>hTot(k,S.view));h+=` · whole shipments <b>${fT(w)}</b>`}
-  $("#hpsum").innerHTML=h+(any?`, ${VIEWS[S.view]}`:"");
+  $("#hpoff").setAttribute("aria-pressed",ownOnly());
   popRefresh();
   saveShares();
 }
 // After a polymer tick: rescale the HS 3915 routes, and the trend line to the ticked polymers.
 const TRP={};let TR0;
-async function polyTR(){if(!HASP)return;if(TR0===undefined)TR0=TR;let T=TR0;
+async function polyTR(){if(!HASP||TRWAIT)return;if(TR0===undefined)TR0=TR;let T=TR0;
   if(!polyAll()&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))));
     if(fs.every(Boolean)){const P=hkTR(mergeTR(fs));T=TRCORE?mergeTR([P,TRCORE]):P}}
   else if(!polyOn().length)T=TRCORE;
@@ -2158,19 +2198,30 @@ addEventListener("resize",()=>{if(POP){const b=$(`.gear[data-pop="${POP}"]`);if(
 const polyAllOn=o=>{for(const k of PKEYS)PON[k]=o;applyPoly();polyTR()};
 $("#hpshape").onclick=()=>{for(const k in HS)HON[k].on=HROWS[k].length>0;INOFF.clear();S.scrap=GROUPS.includes("plastic");if(S.scrap)polyAllOn(true);hpUI();hpApply()};
 $("#hpclear").onclick=()=>{for(const k in HS)HON[k].on=false;S.scrap=false;if(HASP)polyAllOn(false);hpUI();hpApply()};
-$("#hpoff").onclick=()=>{for(const k in HS)if(HS[k].claim)HON[k].on=false;hpUI();hpApply()};
+// Own shipments only is a toggle: on turns off every share found in other shipments, off puts back the ticks it replaced.
+let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=()=>{const ks=claimKs();return ks.length>0&&ks.every(k=>!HON[k].on)};
+$("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[k].on=OWNSV?!!OWNSV[k]:true;OWNSV=null}else{OWNSV=Object.fromEntries(ks.map(k=>[k,HON[k].on]));for(const k of ks)HON[k].on=false}hpUI();hpApply()};
 $("#hpreset").onclick=()=>{for(const k in HS)if(HS[k].claim){const on=HON[k].on;HON[k]=HDEF(k);HON[k].on=on}hpUI();hpApply()};
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.
-const goMat=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash="";
+const matURL=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash="";
   if(list.length===1&&list[0]==="plastic")u.searchParams.delete("mat");else u.searchParams.set("mat",list.join(","));
   u.searchParams.delete("part");u.searchParams.delete("ov");
   if(content)u.searchParams.set("count","content");else u.searchParams.delete("count");
   if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");
-  if(!yearsOf(list).includes(YEAR))u.searchParams.delete("year");location.href=u.toString()};
+  if(!yearsOf(list).includes(YEAR))u.searchParams.delete("year");return u},
+  goMat=(gs,content)=>go(matURL(gs,content));
+// What each material and count button would open; null when it would change nothing.
+const matTarget=b=>{if(b.dataset.count!=null){const c=b.dataset.count==="content";return c===CONTENT?null:matURL(GROUPS,c)}
+  const g=b.dataset.mat,on=GROUPS.includes(g);if(b.disabled||(on&&GROUPS.length===1))return null;return matURL(on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))};
+// Get the next page ready while the pointer rests on a button, so the switch is instant where the browser can prerender.
+{let t=0;const ready=b=>{const u=matTarget(b);if(u)prerender(u)};
+ document.querySelectorAll("#mgroups [data-mat],#mcount [data-count]").forEach(b=>{
+   b.addEventListener("pointerenter",()=>{clearTimeout(t);t=setTimeout(()=>ready(b),120)});b.addEventListener("pointerleave",()=>clearTimeout(t));
+   b.addEventListener("pointerdown",()=>{clearTimeout(t);ready(b)});b.addEventListener("focus",()=>ready(b))})}
 document.querySelectorAll("#mgroups [data-mat]").forEach(b=>{const g=b.dataset.mat,on=GROUPS.includes(g),ok=g==="plastic"||!!(MAN.materials||{})[g];
   b.setAttribute("aria-pressed",on);if(!ok){b.disabled=true;return}
-  b.onclick=()=>{if(on&&GROUPS.length===1){toast("Tick another material first.");return}goMat(on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))}});
-document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c!==CONTENT)goMat(GROUPS,c)}});
+  b.onclick=()=>{if(on&&GROUPS.length===1){toast("Tick another material first.");return}b.setAttribute("aria-pressed",!on);goMat(on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))}});
+document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));goMat(GROUPS,c)}});
 $("#hpsave").onclick=()=>saveFile(`gwt-${MAT}-shares.json`,JSON.stringify({about:"Global Waste Trade Data Hub: shares of material found in other shipments. f = share %, source = source for the value used, inc = share % by exporter income group (used when byInc is true).",version:VERSION,
   streams:Object.fromEntries(Object.keys(HS).filter(k=>HS[k].claim).map(k=>[k,{name:HS[k].n,material:MCFG[HS[k].own].n,codes:HS[k].codes,...HON[k],default_f:HS[k].f,source:isDef(k)?HS[k].src:HON[k].usrc.trim()||"No source given"}]))},null,1));
 $("#hpload").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.streams)throw 0;let n=0;
@@ -2249,8 +2300,38 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(tr
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
 function render(){hideTip();side();drawMap();drawChart();rank();buildDL()}
 fillRegions();setType("sankey");render();
+// ---------- SHARING ----------
+// A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.
+// Opening it replays those choices through the page's own controls.
+const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["inc","#incf","f"],["hl","#hl","v"],["fd","#fdir","v"],["fg","#fgrp","v"],["nr","#nrep","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
+  ["bt","#btype","t"],["bs","#bside","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
+const VS=[["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
+const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}
+  for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.lv=B.lv.join(".");return o};
+const VDEF=viewState();
+function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
+  for(const k in V){if(V[k]!==VDEF[k])p.set(k,V[k]);else p.delete(k)}
+  if(S.sel)p.set("c",S.sel);else p.delete("c");
+  if(full){p.set("year",YEAR);p.set("hk",HKM)}
+  if(hash!==undefined)u.hash=hash;return u.toString()}
+{const q=new URLSearchParams(location.search);
+  for(const [k,sel,a] of VQ){const v=q.get(k);if(v==null)continue;const b=[...document.querySelectorAll(sel+" button")].find(x=>x.dataset[a]===v);if(b&&b.getAttribute("aria-pressed")!=="true"&&!b.disabled)b.click()}
+  for(const [k,sel] of VS){const v=q.get(k),el=$(sel);if(v==null||!el||String(el.value)===v)continue;
+    if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===v))continue;el.value=v;el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"change"))}
+  const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
+// the address bar follows the view, so a copied address works too
+{let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest(".mapfull,#build,#rankings,#side"))sync()});document.addEventListener("change",sync)}
+GWTShare.page={
+  title:k=>k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:k==="table"?`${S.rank==="exp"?"Exporters":"Importers"}, ${YL}`:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
+  link:k=>viewURL(k==="chart"?"#build":k==="table"?"#rankings":"",true),
+  file:(k,f)=>makeFile(k,f)};
 {let qc=new URLSearchParams(location.search).get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
 if(location.hash.length>1){const t=document.getElementById(location.hash.slice(1));if(t)requestAnimationFrame(()=>t.scrollIntoView())}
+// The trend files arrive after the map is drawn.
+if(TRWAIT)TRWAIT.then(T=>{TRWAIT=null;TR=hkTR(T);TRCORE=hkTR(TRCORE);TR0=undefined;drawTrend();polyTR()});
+// Settings carried over when a material, count, year or Hong Kong switch opens the page again.
+if(document.prerendering)document.addEventListener("prerenderingchange",()=>applyCarry(true),{once:true});
+applyCarry(!document.prerendering);
 })();
 </script>
 </body>

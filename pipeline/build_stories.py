@@ -283,13 +283,12 @@ def stage5(store):
             C=cube[v][i]
             for s,f in F.items():
                 for (ex,rc),t in rows(s,v,i).items():
-                    if inc.get(ex,'N'*n)[i]!='H': continue
-                    gi='HUML'.find(inc.get(rc,'N'*n)[i])
+                    if ex=='344' or inc.get(ex,'N'*n)[i]!='H': continue
+                    gi='HUML'.find(inc.get(HKCN.get(rc,rc),'N'*n)[i])
                     if gi<0: continue
                     k=(ex,GROUP[s],gi); C[k]=C.get(k,0)+t*f
                     if v=='2': tot[ex]=tot.get(ex,0)+t*f
     top=[c for c,_ in sorted(tot.items(),key=lambda x:-x[1])[:10]]
-    if '344' not in top: top.append('344')
     out={}
     for v in '012':
         out[v]=[]
@@ -443,6 +442,16 @@ HOME_GROUPS = [
 ]
 
 
+# Hong Kong counted as part of China, as the site does by default: in the high-income to middle- and
+# low-income series Hong Kong is not a high-income exporter, and as a recipient it takes China's group.
+HKCN = {'344': '156'}
+
+
+def hic_to_mlic(inc, ex, rc, i, n):
+    """True when ex is high-income and rc middle- or low-income in year index i, Hong Kong as part of China."""
+    return ex != '344' and inc.get(ex, 'N' * n)[i] == 'H' and inc.get(HKCN.get(rc, rc), 'N' * n)[i] in 'UML'
+
+
 def _mean_pair(a, b, ex, rc, i):
     return (a + b) / 2 if a > 0 and b > 0 else max(a, b)
 
@@ -478,7 +487,7 @@ def stage9(store):
                     a = acc[v][i]
                     for (ex, rc), (t, u) in rows(d, v, i).items():
                         a[0] += t; a[1] += u
-                        if inc.get(ex, 'N' * n)[i] == 'H' and inc.get(rc, 'N' * n)[i] in 'UML':
+                        if hic_to_mlic(inc, ex, rc, i, n):
                             a[2] += t; a[3] += u
                         if s in ('fe', 'ss') and rc in ('792', '699'):
                             steel[v]['Turkey' if rc == '792' else 'India'][i] += t
@@ -486,6 +495,17 @@ def stage9(store):
             out[v][g] = {'t': [round(a[0]) for a in acc[v]], 'usd': [round(a[1] * 1000) for a in acc[v]],
                          'hm': [round(a[2]) for a in acc[v]], 'hmusd': [round(a[3] * 1000) for a in acc[v]]}
     store['homeMat'] = out
+    # Plastic, including embedded plastic, from high-income to middle- and low-income countries by stream group
+    hc = {v: {} for v in '012'}
+    for s, f in F.items():
+        d = L(s); inc = dict(zip(d['codes'], d['inc'])); g = GROUP[s]
+        for v in '012':
+            ser = hc[v].setdefault(g, [0] * n)
+            for i in range(n):
+                for (ex, rc), (t, u) in rows(d, v, i).items():
+                    if hic_to_mlic(inc, ex, rc, i, n):
+                        ser[i] += t * f
+    store['hicCN'] = {v: {g: [round(x) for x in ser] for g, ser in d.items()} for v, d in hc.items()}
     store['steel'] = {v: {k: [round(x) for x in s] for k, s in d.items()} for v, d in steel.items()}
 
 
