@@ -60,6 +60,13 @@ class Footer(unittest.TestCase):
                 self.assertIn('href="terms.html#privacy"', html)
                 self.assertIn('share.css', html)
 
+    def test_no_page_loads_anything_from_another_site(self):
+        for page in PAGES:
+            html = (SITE / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertIsNone(re.search(r'<(?:script|link|img|iframe)[^>]+(?:src|href)="(?:https?:)?//(?!globalwastetrade\.org)', html.replace('rel="canonical" href=', 'rel="canonical" x=')))
+                self.assertIn('vendor/fonts/fonts.css', html)
+
 
 class Sitemap(unittest.TestCase):
     def test_sitemap_lists_every_page(self):
