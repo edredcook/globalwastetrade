@@ -11,7 +11,7 @@
 <meta property="og:description" content="Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' reports side by side. Download as CSV or JSON.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/explorer.html">
-<meta property="og:image" content="https://globalwastetrade.org/img/social-card.jpg">
+<meta property="og:image" content="https://globalwastetrade.org/img/share/explorer-map.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Map of plastic waste trade routes between countries">
@@ -496,7 +496,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr
 footer b{color:var(--ink);font-weight:600}
 .loading{padding:60px 20px;text-align:center;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="share.css?v=1">
+<link rel="stylesheet" href="share.css?v=3">
 </head>
 <body>
 
@@ -532,6 +532,7 @@ footer b{color:var(--ink);font-weight:600}
         <button data-mat="hazardous" aria-pressed="false">Hazardous</button>
         <button data-mat="organic" aria-pressed="false">Animal &amp; organic</button>
         <button data-mat="ships" aria-pressed="false">Ships for breaking</button>
+        <button data-mat="rdf" aria-pressed="false">Refuse-derived fuel</button>
       </div>
       <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
@@ -758,7 +759,7 @@ footer b{color:var(--ink);font-weight:600}
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
-<script src="share.js?v=1"></script>
+<script src="share.js?v=4"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -874,20 +875,25 @@ const MCFG={
     hs:{vship:{n:"Vessels for breaking up",codes:"HS 8908",f:100,core:true}},
     col:{vship:"#4e79a7"},
     grp:[["Ships",["vship"],1]],
-    dlk:{plastic_scrap_t:"ships_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}}};
+    dlk:{plastic_scrap_t:"ships_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}},
+  rdf:{n:"Refuse-derived fuel",noun:"refuse-derived fuel",word:"refuse-derived fuel",core:"Refuse-derived fuel",emb:"",embHead:"",only:"",embTip:"",
+    hs:{rdf:{n:"Refuse-derived fuel",codes:"HS 3825.10",f:100,core:true}},
+    col:{rdf:"#a0522d"},
+    grp:[["Refuse-derived fuel",["rdf"],1]],
+    dlk:{plastic_scrap_t:"refuse_derived_fuel_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}}};
 // HS 3915 by polymer: the four six-digit codes under plastic scrap.
 const POLY={pe:{n:"Ethylene polymers (PE)",s:"PE",codes:"HS 3915.10",col:"#0f7f86"},ps:{n:"Styrene polymers (PS)",s:"PS",codes:"HS 3915.20",col:"#86bcb6"},
   pvc:{n:"Vinyl chloride polymers (PVC)",s:"PVC",codes:"HS 3915.30",col:"#b6992d"},pother:{n:"Other plastics (incl. PET and PP)",s:"other plastics",codes:"HS 3915.90",col:"#59a14f"}},PKEYS=Object.keys(POLY);
 const QS=new URLSearchParams(location.search);
-const GORD=["plastic","paper","metals","textiles","ewaste","glass","wood","slag","hazardous","organic","ships"],INCS=["HIC","UMC","LMC","LIC"];
-const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1",ewaste:"#e15759",glass:"#76b7b2",wood:"#9c755f",slag:"#79706e",hazardous:"#6b4fb3",organic:"#59a14f",ships:"#3d5a73"};
+const GORD=["plastic","paper","metals","textiles","ewaste","glass","wood","slag","hazardous","organic","ships","rdf"],INCS=["HIC","UMC","LMC","LIC"];
+const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1",ewaste:"#e15759",glass:"#76b7b2",wood:"#9c755f",slag:"#79706e",hazardous:"#6b4fb3",organic:"#59a14f",ships:"#3d5a73",rdf:"#a0522d"};
 const GROUPS=GORD.filter(g=>(QS.get("mat")||"plastic").split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
 // Count (Ed, 28 Nov 2026): whole shipments, each product code at its full weight in its own group (the default), or
 // material content, where every stream is split into parts and each part sits in exactly one material's total.
 const CONTENT=QS.get("count")==="content";
 const COMBO=true;
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
-// Each stream's home group is the group whose shipments it is. Refuse-derived fuel has none.
+// Each stream's home group is the group whose shipments it is.
 const HOME={scrap:"plastic",paper:"paper"};
 for(const g of GORD)for(const k in MCFG[g].hs)if(MCFG[g].hs[k].core)HOME[k]=g;
 const GSTORE=g=>g==="plastic"?"gwt-assumptions-v2":"gwt-assumptions-"+g;

@@ -432,6 +432,13 @@ MATERIALS = {
         "streams": {"vship": ["890800"]},
         "borrow": [],
     },
+    # A group whose only stream is already in the plastic files: no download of its own.
+    "rdf": {
+        "name": "Refuse-derived fuel", "code": "HS 3825.10",
+        "desc": "Municipal waste, prepared as fuel or otherwise",
+        "streams": {},
+        "borrow": ["rdf"],
+    },
 }
 
 
@@ -517,7 +524,7 @@ def apply_shares(streams, shares):
 
 def raw_names():
     """Raw download names of the material groups: the group's own, or a file it shares."""
-    return sorted({cfg.get("raw", m) for m, cfg in MATERIALS.items()})
+    return sorted({cfg.get("raw", m) for m, cfg in MATERIALS.items() if cfg["streams"]})
 
 
 def raw_codes(name):
@@ -839,6 +846,8 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     the group's own and the borrowed ones, is under "hidden".
     """
     cfg = MATERIALS[mat]
+    if not cfg["streams"]:
+        return build_borrowed(year, mat)
     raw = load(RAW / f"comtrade_{cfg.get('raw', mat)}_{year}.json")
     codes = set(material_codes(mat))
     rows = [r for r in raw["data"] if s(r.get("cmdCode")) in codes]
@@ -933,6 +942,42 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
     print(f"Wrote {out_path}: {sum(len(v) for v in hidden.values()):,} routes in {len(hidden)} streams, {len(new)} new countries.")
+
+
+def build_borrowed(year, mat):
+    """Build site/data/<mat>_<year>.json for a group made only of streams in plastic_<year>.json.
+
+    The routes are copied as built (same selection and cleaning). Who reported is read from
+    the routes: the reporter of an exporter-reported route is its exporter, of an
+    importer-reported route its importer.
+    """
+    cfg = MATERIALS[mat]
+    ppath = SITE_DATA / f"plastic_{year}.json"
+    if not ppath.exists():
+        raise SystemExit(f"No plastic_{year}.json: build the plastic file for {year} first.")
+    plastic = load(ppath)
+    hidden = {k: plastic["hidden"][k] for k in cfg["borrow"] if plastic["hidden"].get(k)}
+    if not hidden:
+        raise SystemExit(f"Checks failed for {mat} {year}: no routes in plastic_{year}.json.")
+    used = {str(c) for rs in hidden.values() for r in rs for c in (r[1], r[2])}
+    countries = {c: v for c, v in plastic["countries"].items() if c in used}
+    rows = [{"flowCode": "X" if r[0] == 0 else "M", "reporterCode": r[1] if r[0] == 0 else r[2]}
+            for rs in hidden.values() for r in rs]
+    pm = plastic["meta"]
+    meta = {"year": year, "material": mat, "name": cfg["name"], "code": cfg["code"], "desc": cfg["desc"],
+            "source": pm.get("hidden_source", pm.get("source", "")), "built": dt.date.today().isoformat(),
+            "income": pm.get("income", ""), "hidden_source": pm.get("hidden_source", "")}
+    for k in ("modelled", "months", "modelled_share"):
+        if k in pm:
+            meta[k] = pm[k]
+    data = {"meta": meta, "countries": countries, "routes": [],
+            "schemes": plastic.get("schemes") or load(REF / "region_schemes.json"),
+            "aliases": plastic.get("aliases") or load(REF / "aliases.json"), "hidden": hidden,
+            "reporting": reporting(rows, load(REF / "countries.json"), load(REF / "income_history.json"), year)}
+    out_path = SITE_DATA / f"{mat}_{year}.json"
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"Wrote {out_path}: {sum(len(v) for v in hidden.values()):,} routes from plastic_{year}.json.")
 
 
 def add_streams(year, mat, name, factor=10.0):
