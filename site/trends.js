@@ -56,7 +56,7 @@ const DEF={imp:"1",count:"whole",v:2,m:"t",sch:"wb",xr:false,xi:false,xm:false,x
 const S={...DEF,
   mats:(()=>{const w=(q.get("w")||"plastic").split(","),m=["all",...STREAMS].filter(k=>w.includes(k));return m.includes("all")?["all"]:m.length?m:["plastic"]})(),
   count:q.get("count")==="plastic"?"plastic":"whole", imp:q.get("imp")==="0"?"0":"1",
-  hk:(()=>{const h=q.get("hk");if(h==="cn"||h==="sep")return h;try{return localStorage.getItem("gwt-hk")==="cn"?"cn":"sep"}catch(e){return "sep"}})(),
+  hk:(()=>{const h=q.get("hk");if(h==="cn"||h==="sep")return h;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),
   v:q.get("v")==="0"?0:q.get("v")==="1"?1:2, m:pick(q.get("m"),["t","usd"],"t"), sch:pick(q.get("sch"),Object.keys(SCHEMES),"wb"),
   xr:q.get("xr")==="1", xi:q.get("xi")==="1", xm:q.get("xm")==="1", xe:q.get("xe")==="1",
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))), tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
@@ -465,15 +465,18 @@ function glanceSVG(){const el=$("#cF"),boxes=[...el.querySelectorAll(".m")];if(!
     const s=b.querySelector("svg").cloneNode(true),inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",44);inner.setAttribute("width",160);inner.setAttribute("height",50);inner.setAttribute("viewBox","0 0 160 50");
     while(s.firstChild)inner.appendChild(s.firstChild);g.appendChild(inner)});
   return svg}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-save]");if(!b)return;const c=b.dataset.save,f=b.dataset.fmt;
-  try{const title=TITLE[c](),base=c==="W"?`gwt-trends-who-reported-hs3915`:c==="G"?`gwt-trends-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-trends-${slug(title)}-${slug(matShort())}-${Y[0]}-${LAST}`;
-    if(f==="csv"){if(c==="W"){const r=await fetch("data/completeness.csv");if(!r.ok)throw new Error(r.status);return saveFile(base+".csv",await r.blob())}
-      if(!ROWS[c])return toast("Nothing to save for this selection.");const [keys,rows]=ROWS[c]();
-      return saveFile(base+".csv",toCSV(keys,rows)+"\n\n"+csvCell(caption(c))+"\n"+csvCell("Cite as: "+CITE))}
-    const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg)return toast("Nothing to save for this selection.");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-save]");if(!b)return;
+  try{const r=await makeFile(b.dataset.save,b.dataset.fmt);if(r)saveFile(r[0],r[1])}catch(err){console.error(err);toast("Couldn't build that file. Try another format.")}});
+// Builds a saved file as [filename, data], or null when there is nothing to save; the share menu also uses it.
+async function makeFile(c,f){
+  {const title=TITLE[c](),base=c==="W"?`gwt-trends-who-reported-hs3915`:c==="G"?`gwt-trends-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-trends-${slug(title)}-${slug(matShort())}-${Y[0]}-${LAST}`;
+    if(f==="csv"){if(c==="W"){const r=await fetch("data/completeness.csv");if(!r.ok)throw new Error(r.status);return [base+".csv",await r.blob()]}
+      if(!ROWS[c]){toast("Nothing to save for this selection.");return null}const [keys,rows]=ROWS[c]();
+      return [base+".csv",toCSV(keys,rows)+"\n\n"+csvCell(caption(c))+"\n"+csvCell("Cite as: "+CITE)]}
+    const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg){toast("Nothing to save for this selection.");return null}
     const st=standalone(svg,c==="W"?title:`${title} · ${matShort()}`,caption(c),LEG[c]&&$(LEG[c]),c==="F");
-    return f==="svg"?saveFile(base+".svg",st):saveFile(base+".png",await svgToPNG(st))}
-  catch(err){console.error(err);toast("Couldn't build that file. Try another format.")}});
+    return f==="svg"?[base+".svg",st]:[base+".png",await svgToPNG(st)]}}
+GWTShare.page={title:c=>c==="W"?TITLE[c]():`${TITLE[c]()} · ${matShort()}`,link:c=>{const u=new URL(location.href);u.searchParams.set("hk",S.hk);u.hash="c"+c;return u.toString()},file:async(c,f)=>{const r=await makeFile(c,f);if(!r)throw new Error("nothing");return r}};
 
 // ---------- filter controls ----------
 // Grouped choices for the From / To pickers.
@@ -545,7 +548,7 @@ function syncUI(){$("#impctl").hidden=S.v===2;$$(".seg[data-k]").forEach(s=>s.qu
   $$(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab)));
   ["overview","glance","compare"].forEach(t=>$("#p-"+t).hidden=t!==S.tab)}
 function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,v,d)=>{if(v===d||v===""||v==null)p.delete(k);else p.set(k,v)};
-  set("imp",S.imp,"1");set("hk",S.hk,"sep");set("w",S.mats.join(","),"plastic");set("count",S.count,"whole");set("v",String(S.v),"2");set("m",S.m,"t");set("sch",S.sch,"wb");for(const k of ["xr","xi","xm","xe"])set(k,S[k]?"1":"","");
+  set("imp",S.imp,"1");set("hk",S.hk,"cn");set("w",S.mats.join(","),"plastic");set("count",S.count,"whole");set("v",String(S.v),"2");set("m",S.m,"t");set("sch",S.sch,"wb");for(const k of ["xr","xi","xm","xe"])set(k,S[k]?"1":"","");
   set("ts",S.ts?TOPS[S.ts]:"","");set("tr",S.tr?TOPS[S.tr]:"","");set("from",S.from.join(","),"");set("to",S.to.join(","),"");
   set("y0",I0!==D.span[0]?Y[0]:"","");set("y1",I1!==D.span[1]?LAST:"","");set("tab",S.tab,"overview");
   set("split",S.split,"rg");set("cgrp",S.cgrp,"c");set("cdir",S.cdir,"in");set("gdir",S.gdir,"out");
@@ -561,7 +564,7 @@ async function setMats(){matUI();const need=S.mats.includes("all")?PSTREAMS:S.ma
 
 // ---------- wiring ----------
 $$(".seg[data-k]").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=s.dataset.k,v=b.dataset.v;S[k]=k==="v"?+v:v;
-  if(k==="hk"){try{localStorage.setItem("gwt-hk",v)}catch(e){}for(const m in D.mats)hkApply(D.mats[m]);update()}
+  if(k==="hk"){try{localStorage.setItem("gwt-hk2",v)}catch(e){}for(const m in D.mats)hkApply(D.mats[m]);update()}
   else if(k==="count"){matUI();setSpan();update()}else if(["v","m","imp"].includes(k))update();else{syncUI();drawTab();syncURL()}}));
 for(const k of ["xr","xi","xm","xe"])$("#"+k).onclick=()=>{S[k]=!S[k];update()};
 $("#sch").onchange=e=>{S.sch=e.target.value;options();update()};
