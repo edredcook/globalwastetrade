@@ -35,3 +35,10 @@
 .gwt-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink,#13212a);color:var(--panel,#fff);padding:8px 14px;border-radius:8px;font:400 14px/1.3 var(--body,system-ui,sans-serif);z-index:61;max-width:calc(100vw - 32px)}
 .gwt-note[hidden]{display:none}
 @media print{.gwt-bar,.gwt-sharebtn,.gwt-share{display:none!important}}
+
+/* Site footer: the same line on every page */
+footer.sitefoot{margin:0;border-top:1px solid var(--border);background:var(--panel);color:var(--muted);font:13px/1.5 var(--body,system-ui,sans-serif)}
+footer.sitefoot .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;padding-block:14px calc(14px + env(safe-area-inset-bottom,0px))}
+footer.sitefoot nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+footer.sitefoot a{color:inherit;text-underline-offset:2px}
+footer.sitefoot a:hover{color:var(--ink)}
