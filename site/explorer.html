@@ -953,7 +953,7 @@ const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:n
 // v7: 60 routes by default (Ed, 26 Nov 2026); other saved design choices carry over from v6.
 let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v6")||"null");if(s)s.maxr=DDEF.maxr}if(s)D={...DDEF,...s}}catch(e){}
 
-let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),TRWAIT=null;
+let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),TRWAIT=null;
 const yearsOf=gs=>{let y=null;for(const g of gs){const a=g==="plastic"?MAN.years:(MAN.materials||{})[g]||[];y=y?y.filter(x=>a.includes(x)):a.slice()}return y||[]};
 // Trend series of several streams added together (same years in every file).
 function mergeTR(list,wt){if(!list.length)return null;const n=list[0].years.length,z=()=>new Array(n).fill(0),o={years:list[0].years,world:{},countries:{}};
@@ -977,6 +977,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=fetch(
   if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
+  getOE=fetch("data/oecd.json",{cache:"no-cache"}).then(ok).then(d=>d.members||{}).catch(()=>({}));
   getPD=GROUPS.includes("plastic")?fetch(`data/polymers_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null):Promise.resolve(null);
   const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?[["",1]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).map(k=>[HS[k].sk,CNT[k].f/100])).filter(x=>x[1]>0).map(([k,w])=>fetch(k?`data/trends_${k}.json`:"data/trends.json",{cache:"no-cache"}).then(ok).then(T=>[T,w,k]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?fetch("data/trends.json",{cache:"no-cache"}).then(ok):Promise.all(cores.map(k=>fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
   if(COMBO){const get=f=>fetch(f,{cache:"no-cache"}).then(ok),[ds,ims]=await Promise.all([Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/plastic_${yr}.json`:`data/${g}_${yr}.json`))),
@@ -990,7 +991,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=fetch(
     world=await getW;TRWAIT=getTR().catch(()=>null)}
   else [data,world,TR,IMP]=await Promise.all([fetch(PLAS?`data/plastic_${yr}.json`:`data/${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok),getW,getTR().catch(()=>null),fetch(PLAS?`data/imputed_${yr}.json`:`data/imputed_${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null)]);}
 catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";return;}
-PD=await getPD;
+PD=await getPD;OECD=await getOE;
 // Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
 // one side's with the other's), and routes between the two drop out.
 if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;const m=new Map();
