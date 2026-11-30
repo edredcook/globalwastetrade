@@ -340,23 +340,26 @@ function steelChart(){
   twoLines("#h-steel",[{n:"Turkey",v:P.Turkey,c:"#f0b955"},{n:"India",v:P.India,c:"#ff82c0"}],{ymax:28e6,peak:[0,D.years[d3.maxIndex(P.Turkey.slice(0,-2))]]});
 }
 
+// One colour per material group, for use wherever materials sit side by side (tuned for the dark chart cards)
+const MATCOL={"Metals":"#8fa3ad","Slag and ash":"#b9a98f","Paper and card":"#6fa8e6","Wood":"#b9804f","Textiles":"#e08ab0",
+  "Plastic scrap":"#ff7a3d","Glass":"#5cc3c6","Rubber and tyres":"#c9d3d8","Animal and organic":"#8fc25c","Refuse-derived fuel":"#c9be62",
+  "E-waste":"#7fbca7","Hazardous":"#f0b955","Ships for breaking":"#b79ae0"};
 // Material bars: one row per group, ranked, each labelled with tonnes, value and share
 function matBars(){
   const i=D.years.indexOf(2023), v=S.hv, hm=S.ht==="hm", M=D.homeMat[v];
   const rows=Object.entries(M).map(([k,m])=>({k,t:m.t[i],u:m.usd[i],h:m.hm[i],hu:m.hmusd[i]})).sort((a,b)=>b.t-a.t);
   const T=d3.sum(rows,r=>r.t), H=d3.sum(rows,r=>r.h), U=d3.sum(rows,r=>r.u), HU=d3.sum(rows,r=>r.hu);
-  const col=css(v==="0"?"--out":v==="1"?"--in":"--res"), max=d3.max(rows,r=>r.t);
+  const max=d3.max(rows,r=>r.t);
   const pc=x=>x>=.995?"99%":x>=.1?Math.round(x*100)+"%":x>=.0005?(x*100).toFixed(1)+"%":"<0.1%";
   const mtx=t=>t>=1e7?(t/1e6).toFixed(0):t>=5e4?(t/1e6).toFixed(1):"<0.1";
   const ux=u=>u>=1e10?(u/1e9).toFixed(0):u>=5e7?(u/1e9).toFixed(1):"<0.1";
   document.getElementById("h-mat-title").textContent=(hm?"Waste exported from high-income to middle- and low-income countries":"Waste traded between countries")+", by material, 2023, "+VIEW[v];
   document.getElementById("h-mb").innerHTML=
     `<div class="mb-r mb-h"><span>Material</span><span></span><span>Million tonnes</span><span>US$ billion</span><span>${hm?"Share of the material's trade":"Share of total"}</span></div>`+
-    rows.map(r=>`<div class="mb-r"><span class="mb-n">${r.k}</span><span class="mb-b">${hm?`<i class="all" style="width:${r.t/max*100}%;background:${col}"></i>`:""}<i style="width:${(hm?r.h:r.t)/max*100}%;background:${col}"></i></span><span class="num">${mtx(hm?r.h:r.t)}</span><span class="num">${ux(hm?r.hu:r.u)}</span><span class="num mb-s">${hm?pc(r.h/r.t):pc(r.t/T)}</span></div>`).join("")+
+    rows.map(r=>`<div class="mb-r"><span class="mb-n">${r.k}</span><span class="mb-b">${hm?`<i class="all" style="width:${r.t/max*100}%;background:${MATCOL[r.k]}"></i>`:""}<i style="width:${(hm?r.h:r.t)/max*100}%;background:${MATCOL[r.k]}"></i></span><span class="num">${mtx(hm?r.h:r.t)}</span><span class="num">${ux(hm?r.hu:r.u)}</span><span class="num mb-s">${hm?pc(r.h/r.t):pc(r.t/T)}</span></div>`).join("")+
     `<div class="mb-r mb-t"><span class="mb-n">Total</span><span></span><span class="num">${mtx(hm?H:T)}</span><span class="num">${ux(hm?HU:U)}</span><span class="num mb-s">${hm?pc(H/T):"100%"}</span></div>`;
-  document.getElementById("h-mb-leg").innerHTML=hm
-    ?`<li><i style="background:${col}"></i><span>High-income to middle- and low-income</span></li><li><i style="background:${col};opacity:.3"></i><span>All trade in the material</span></li>`
-    :`<li><i style="background:${col}"></i><span>${VIEW[v][0].toUpperCase()+VIEW[v].slice(1)}</span></li>`;
+  const leg=document.getElementById("h-mb-leg"); leg.hidden=!hm;
+  leg.innerHTML=hm?`<li><i style="background:var(--ink)"></i><span>High-income to middle- and low-income</span></li><li><i style="background:var(--ink);opacity:.3"></i><span>All trade in the material</span></li>`:"";
 }
 
 // ================= HOME =================
