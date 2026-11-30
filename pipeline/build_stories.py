@@ -422,9 +422,76 @@ def stage8(store):
 
 
 
+# Home page "By material" block: every material group, each stream counted once (whole shipments),
+# for all trade and for exports from high-income to middle- and low-income countries (World Bank
+# income group of each country in that year; Hong Kong's exports count as it is high-income).
+# Also the importers' reports of iron and steel scrap for the home page's second story chart.
+HOME_GROUPS = [
+    ('Metals', ['fe', 'ss', 'al', 'cu', 'pb', 'zn', 'ni', 'sn', 'pm', 'om', 'omix']),
+    ('Slag and ash', ['sgran', 'sslag', 'sash', 'sinc', 'sother', 'smac', 'smica']),
+    ('Paper and card', ['pkraft', 'pbleach', 'pmech', 'pmixed']),
+    ('Wood', ['wsaw', 'wpellet', 'wagglo', 'wcork']),
+    ('Textiles', ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']),
+    ('Plastic scrap', ['flows']),
+    ('Glass', ['gcullet']),
+    ('Rubber and tyres', ['tyres', 'rubber', 'hardrubber']),
+    ('Animal and organic', ['ohair', 'ofeath', 'obone', 'oanim', 'odegras', 'oleather']),
+    ('Refuse-derived fuel', ['rdf']),
+    ('E-waste', ['weee', 'weeeo', 'ebatt', 'eprec']),
+    ('Hazardous', ['zoil', 'zsludge', 'zclin', 'zsolv', 'zfluid', 'zchem', 'zpharm', 'zrad']),
+    ('Ships for breaking', ['vship']),
+]
+
+
+def _mean_pair(a, b, ex, rc, i):
+    return (a + b) / 2 if a > 0 and b > 0 else max(a, b)
+
+
+def stage9(store):
+    resolve = globals().get('wmean', _mean_pair)   # the site's resolved method where defined
+    n = len(store['years'])
+    def view(d, v, i):
+        out = {}
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (d['codes'][A[k]], d['codes'][A[k + 1]])
+                r = out.setdefault(key, [0, 0]); r[0] += A[k + 2]; r[1] += A[k + 3]
+        return out
+    def rows(d, v, i):
+        if v != '2':
+            return view(d, v, i)
+        x = view(d, '0', i); m = view(d, '1', i)
+        return {k: [resolve(x.get(k, [0, 0])[j], m.get(k, [0, 0])[j], k[0], k[1], i) for j in (0, 1)]
+                for k in set(x) | set(m)}
+    out = {v: {} for v in '012'}
+    steel = {v: {'Turkey': [0] * n, 'India': [0] * n} for v in '012'}
+    for g, ss in HOME_GROUPS:
+        acc = {v: [[0, 0, 0, 0] for _ in range(n)] for v in '012'}   # t, usd, t HIC to M/L, usd HIC to M/L
+        for s in ss:
+            if not os.path.exists(D + ('flows.json' if s == 'flows' else f'flows_{s}.json')):
+                continue
+            d = L(s)
+            inc = dict(zip(d['codes'], d['inc']))
+            for v in '012':
+                for i in range(n):
+                    a = acc[v][i]
+                    for (ex, rc), (t, u) in rows(d, v, i).items():
+                        a[0] += t; a[1] += u
+                        if inc.get(ex, 'N' * n)[i] == 'H' and inc.get(rc, 'N' * n)[i] in 'UML':
+                            a[2] += t; a[3] += u
+                        if s in ('fe', 'ss') and rc in ('792', '699'):
+                            steel[v]['Turkey' if rc == '792' else 'India'][i] += t
+        for v in '012':
+            out[v][g] = {'t': [round(a[0]) for a in acc[v]], 'usd': [round(a[1] * 1000) for a in acc[v]],
+                         'hm': [round(a[2]) for a in acc[v]], 'hmusd': [round(a[3] * 1000) for a in acc[v]]}
+    store['homeMat'] = out
+    store['steel'] = {v: {k: [round(x) for x in s] for k, s in d.items()} for v, d in steel.items()}
+
+
 def build():
     store = {}
-    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8):
+    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9):
         stage(store)
     store["built"] = datetime.date.today().isoformat()
     return store

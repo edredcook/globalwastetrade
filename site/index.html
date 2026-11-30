@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#13212a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="stories.css?v=2">
+<link rel="stylesheet" href="stories.css?v=3">
 <script>(function(){var h=location.hash.slice(1);if(location.search||/^(explore|build|rankings|getdata|credits)$/.test(h))location.replace("explorer.html"+location.search+location.hash)})()</script>
 </head>
 <body data-page="home">
@@ -38,17 +38,28 @@
   <section class="wrap c-hero">
     <div class="c-kicker">Waste traded between countries, 2023</div>
     <div class="c-big" id="h-big"></div>
-    <div class="c-ribbon">
-      <div class="c-row"><h2 style="font-size:20px">By material, <span id="h-ribview">exporters' reports</span></h2><div class="ctl"><span>Reporter type</span><div class="seg" data-k="hv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div>
-      <div class="bar" id="h-bar" style="margin-top:10px"></div>
-      <ul id="h-mats"></ul>
-    </div>
     <div class="c-lede" data-text="h.lede"></div>
     <div class="cta"><a class="btn p" href="explorer.html">Open the Explorer</a><a class="btn" href="plastics.html">Plastics</a><a class="btn" href="trends.html">Trends</a></div>
   </section>
+  <section class="wrap" style="padding-block:18px 34px">
+    <div class="card">
+      <header><h2 id="h-mat-title">Waste traded between countries, by material, 2023</h2>
+        <div class="ctls">
+          <div class="ctl"><span>Trade</span><div class="seg" data-k="ht"><button aria-pressed="true" data-v="all">All countries</button><button aria-pressed="false" data-v="hm" title="Exports from high-income countries to middle- and low-income countries, by the World Bank's income group of each country in that year">High-income to middle- and low-income</button></div></div>
+          <div class="ctl"><span>Reporter type</span><div class="seg" data-k="hv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div>
+        </div></header>
+      <div class="mb" id="h-mb"></div>
+      <ul class="legend below" id="h-mb-leg"></ul>
+    </div>
+  </section>
   <section class="wrap">
-    <div class="essay"><h2>Why waste is traded</h2><div><div class="prose" data-text="h.why"></div>
-      <div class="card aside"><h3>China's and India's imports of paper and card for recycling, importers' reports</h3><svg class="chart" id="h-paper" role="img" aria-label="China's and India's imports of recovered paper, 2008 to 2026"></svg></div></div></div>
+    <div class="full">
+      <div class="top"><h2>Why waste is traded</h2><div class="prose" data-text="h.why"></div></div>
+      <div class="p-grid2">
+        <div class="card"><h3>China's and India's imports of paper and card for recycling, importers' reports</h3><svg class="chart" id="h-paper" role="img" aria-label="China's and India's imports of recovered paper, 2008 to 2026"></svg></div>
+        <div class="card"><h3>Turkey's and India's imports of iron and steel scrap, importers' reports</h3><svg class="chart" id="h-steel" role="img" aria-label="Turkey's and India's imports of iron and steel scrap, 2008 to 2026"></svg></div>
+      </div>
+    </div>
     <div class="essay"><h2>The risks</h2><div class="prose" data-text="h.risks"></div></div>
     <div class="essay"><h2>Rules and rerouting</h2><div class="prose" data-text="h.rules"></div></div>
     <div class="full">
@@ -66,7 +77,7 @@
     </div>
     <div class="essay"><h2>Trade that official records miss</h2><div class="prose" data-text="h.hidden"></div></div>
     <div class="essay"><h2>About the data hub</h2><div class="prose" data-text="h.about"></div></div>
-    <div class="refs" id="h-refs"><h2>Sources</h2><ol></ol></div>
+    <details class="refs" id="h-refs"><summary><h2>Sources</h2></summary><ol></ol></details>
     <footer class="pfoot" data-page="home" data-updated="2026-11-27"></footer>
   </section>
 </main>
@@ -74,6 +85,6 @@
 <div id="pop" hidden role="dialog" aria-label="Source"></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="stories.js?v=3"></script>
+<script src="stories.js?v=4"></script>
 </body>
 </html>

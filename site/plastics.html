@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#13212a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="stories.css?v=2">
+<link rel="stylesheet" href="stories.css?v=3">
 </head>
 <body data-page="plastics">
 
@@ -42,8 +42,8 @@
   </section>
   <section class="wrap" style="padding-bottom:34px">
     <div class="card">
-      <header><h2>Plastic traded, by material</h2>
-        <div class="ctls"><div class="ctl"><span>Reporter type</span><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div></header>
+      <header><h2 id="p-mat-title">Plastic traded, by material</h2>
+        <div class="ctls"><div class="ctl"><span>Trade</span><div class="seg" data-k="pt"><button aria-pressed="true" data-v="all">All countries</button><button aria-pressed="false" data-v="hm" title="Exports from high-income countries to middle- and low-income countries, by the World Bank's income group of each country in that year">High-income to middle- and low-income</button></div></div><div class="ctl"><span>Reporter type</span><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div></header>
       <svg class="chart" id="p-mat" role="img" aria-label="Plastic traded each year by material, 2008 to 2026"></svg>
       <ul class="legend below" id="p-mat-leg"></ul>
     </div>
@@ -88,7 +88,7 @@
       <div class="p-cards" id="p-cards"></div>
     </div>
 
-    <div class="refs" id="p-refs"><h2>Sources</h2><ol></ol></div>
+    <details class="refs" id="p-refs"><summary><h2>Sources</h2></summary><ol></ol></details>
     <footer class="pfoot" data-page="plastics" data-updated="2026-11-27"></footer>
   </section>
 </main>
@@ -96,6 +96,6 @@
 <div id="pop" hidden role="dialog" aria-label="Source"></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="stories.js?v=3"></script>
+<script src="stories.js?v=4"></script>
 </body>
 </html>
