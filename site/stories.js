@@ -120,12 +120,27 @@ const TEXT={
 "t.pyro":[
 "Much of it is thought to end up in pyrolysis plants, which heat tyres to recover oil, steel and carbon black. They take nearly three quarters of India's end-of-life tyres,[[cse|From field visits; not peer-reviewed.]] and imported tyres are likely to be a sizeable share of what they process.[[niti|p. 10.]] India's government warned in 2015 of fire hazards, fine carbon emissions and explosions when hot reactors are opened.[[sop2015]] In 2019, India's Central Pollution Control Board counted 637 plants, and 270 of them were breaking their permits.[[cpcb|Count of 31 July 2019, quoted in the Tribunal's order of 19 September 2019: 251 complying, 270 not complying, 116 closed.]] The National Green Tribunal found the process 'adversely affects the health of the workers', and in 2022 ordered non-compliant plants closed.[[cpcb|Tribunal order of 6 January 2020, quoted in the report.]][[ngt2022|Tribunal order of 7 November 2022, quoted in the filing.]] India has no specific emission standards for pyrolysis plants, and 20 to 25% operate outside regulatory oversight.[[niti|pp. 11 and 26.]] Robust research on their emissions and health effects in India is almost non-existent.[[khan]]",
 "India banned imports of waste tyres for pyrolysis in July 2022.[[ea|pp. 13 and 16.]] In 2023, the year after, it still imported 1.1 million tonnes of tyres and rubber scrap, almost all declared as rubber waste (HS 4004) rather than used tyres (HS 4012.20).[[gwt|2023, resolved: 1.08 Mt in all; about 0.01 Mt under HS 4012.20.]] Shredded imports still feed the plants,[[niti|p. 10.]] and the UK's Environment Agency found UK tyres diverted to illegal pyrolysis on arrival, with falsified shipping forms. It now checks every tyre export to India.[[ea|pp. 10 to 12; enhanced checks from 1 October 2025.]]"],
+"e.intro":[
+"The world generated 62 million tonnes of e-waste in 2022, and less than a quarter of it was documented as collected and recycled.[[gem|62 Mt generated in 2022; 22.3% documented as formally collected and recycled, p. 10.]] Some of it is traded between countries, declared to customs either as waste and scrap or as used electrical goods. In 2023, customs records show 0.65 million tonnes of e-waste traded. Shipments declared as used goods add an estimated 1.0 to 2.1 million tonnes.[[gwt|2023, resolved reports: 0.65 Mt (exporters' reports 0.47 Mt, importers' reports 0.57 Mt). Used goods: estimate from exporters' reports, central 1.56 Mt.]][[balde2022|The method used for the estimate, pp. 22 to 23.]]"],
+"e.routes":[
+"E-waste has had its own customs codes only since 2022, when the Harmonized System added heading 85.49 for waste electrical and electronic equipment and waste batteries.[[lysaght]] Before then, the only e-waste that customs records can pick out is circuit-board scrap. It is declared with other precious-metal scrap (HS 7112.99), and is counted here when its price is US$1 to 15 per kilogram, as in the Global E-waste Monitor.[[balde2022|Method used by: circuit boards at US$1 to 15 per kg, 0.36 Mt in 2019.]] The jump in 2022 comes from the new codes, so earlier years undercount e-waste in customs records.[[gwt|Resolved reports: 0.33 Mt in 2021, all circuit-board scrap; 0.57 Mt in 2022.]]",
+"E-waste shipped as used goods passes customs as ordinary electrical goods, so customs records cannot show it directly. The Monitor reports that up to a third of such appliances can be broken on arrival.[[balde2022|p. 11.]] The Global E-waste Monitor estimated 3.3 million tonnes of these shipments in 2019, and that 33% to 70% of them was e-waste and the rest working equipment.[[balde2022|3.3 Mt in 2019, p. 8.]][[gem|pp. 38 to 39.]] The shaded band shows that range for every year."],
+"e.method":[
+"The estimate copies the Monitor's method. It takes exporters' reports of 82 kinds of electrical and electronic goods sent from high-income countries outside the Gulf to countries outside the OECD and the Gulf, and flags shipments priced at under 30% of the usual price for that product (10% for small IT equipment).[[balde2022|Method used by: pp. 22 to 23.]] The flagged tonnes are scaled up so that 2019 matches the Monitor's 3.3 million tonnes, and 33% to 70% of the result is counted as e-waste, with 51.5% as the central line.[[gwt|Scaling factor 25.5: the price screen finds about a twenty-fifth of the Monitor's total directly. 2019: 0.13 Mt flagged.]]",
+"The uncertainty is large. Every year uses the 2019 scaling, so the changes from year to year come from the price screen alone. Exporters that have not yet reported a year are carried forward from their reports of the two years before, and 2026 is carried forward in full. Shipments priced at under a hundredth of the usual price, and one-year jumps on a route to more than five times its usual size, are treated as reporting errors and excluded.[[gwt|Carried forward: 0.01 Mt of the 3.03 Mt scaled total in 2023, all of 2026.]]"],
+"e.where":[
+"E-waste in customs records goes mostly from one high-income country to another: 89% of it in 2023.[[gwt|2023, resolved reports: 0.58 of 0.65 Mt received by high-income countries (exporters' reports 86%, importers' reports 96%).]] About four fifths of the used-goods estimate goes to middle- and low-income countries.[[gwt|2023, central estimate: 1.22 of 1.55 Mt.]] That share is partly set by the method, which counts only shipments to countries outside the OECD.",
+"Since 1 January 2025, the Basel Convention's E-waste Amendments have required the importing country's consent before any e-waste is shipped, hazardous or not.[[baselE]] 2025 is partly and 2026 fully modelled, so any effect is not yet visible in these reports."],
+"e.who":[
+"In customs records, the Netherlands, Germany and the United States sent the most e-waste in 2023, and Japan, Germany and Belgium received the most.[[gwt|2023, resolved reports. Received: Japan 0.17 Mt, Germany 0.10 Mt, Belgium 0.07 Mt.]] Germany, South Korea, the UK and Japan each sent about a tenth of the used-goods estimate, and Egypt and Romania each received about a tenth, followed by India, Vietnam, Malaysia and Nigeria.[[gwt|2023, central estimate.]] The Monitor also found North and West Africa the main destinations, mostly from Europe.[[balde2022|p. 12.]] Romania and Bulgaria are EU members outside the OECD, so the method counts used goods sent to them from other EU countries."],
+"e.bat":[
+"More waste batteries are traded than e-waste in customs records: 1.9 million tonnes in 2023, four fifths of them lead-acid batteries.[[gwt|2023, resolved reports: 1.89 Mt, of which lead-acid (HS 8549.11) 1.54 Mt. Exporters' reports 1.47 Mt; importers' reports 2.07 Mt.]] The Global E-waste Monitor does not count batteries as e-waste,[[gem]] so they are shown separately. Until 2021 all waste batteries shared one code (HS 8548.10); since 2022 they have been split by type."],
 "p.embedded":[
 "Each stream's plastic share comes from a published source, or is marked as an assumption. The shares can be changed in the Explorer.[[shares]]"]
 };
 
 // citation rendering: numbers in order of first use on each page
-const CITES={home:[],plastics:[],tyres:[],ewaste:["comtrade","balde2022","gem","lysaght"]};
+const CITES={home:[],plastics:[],tyres:[],ewaste:[]};
 function cited(page,txt){
   txt=txt.replace(/((?:\[\[[^\]]+\]\])+)([,;:])/g,"$2$1");
   return txt.replace(/((?:\[\[[^\]]+\]\])+)/g,run=>'<span class="cites">'+citeRun(page,run)+'</span>');
@@ -137,7 +152,7 @@ function citeRun(page,txt){
   }).replace(/<\/a><a /g,"</a>,<a ");
 }
 document.querySelectorAll("[data-text]").forEach(el=>{
-  const page=el.dataset.text.startsWith("h.")?"home":el.dataset.text.startsWith("t.")?"tyres":"plastics";
+  const page=el.dataset.text.startsWith("h.")?"home":el.dataset.text.startsWith("t.")?"tyres":el.dataset.text.startsWith("e.")?"ewaste":"plastics";
   el.innerHTML=TEXT[el.dataset.text].map(p=>"<p>"+cited(page,p)+"</p>").join("");
 });
 function refList(page,host){
@@ -852,7 +867,7 @@ function drawEwaste(){
   // tiles
   const g23=greyAt(2023), ml=d3.sum(["U","M","L"],g=>E.toInc[v][g][i23]);
   document.getElementById("e-tiles").innerHTML=
-    `<div class="all"><b class="num">${fmtMt(cust(i23))}<small>Mt</small></b><span>E-waste in customs records</span></div>`+
+    `<div class="all"><b class="num">${(cust(i23)/1e6).toFixed(2)}<small>Mt</small></b><span>E-waste in customs records</span></div>`+
     (g23?`<div><b class="num">${fmtR(g23.low_t,g23.high_t)}<small>Mt</small></b><span>Shipped as used goods (estimate)</span></div>`:"")+
     `<div><b class="num">${Math.round(ml/cust(i23)*100)}%</b><span>In customs records, sent to middle- and low-income countries</span></div>`+
     `<div><b class="num">${fmtMt(bat(i23))}<small>Mt</small></b><span>Waste batteries</span></div>`;
@@ -894,6 +909,7 @@ function drawEwaste(){
   // 4. batteries
   legend("#e-bat-leg",BKEYS);
   stackChart("#e-bat",BKEYS,(k,i)=>(E.batteries[v][k]||[])[i]||0,{});
+  if(!CITES.ewaste.includes("comtrade")) CITES.ewaste.push("comtrade");
   refList("ewaste","#e-refs");
 }
 function ebars(sel,rows,keys){
@@ -940,6 +956,22 @@ Object.assign(ROWS,{
     return [["year","country","income group",...mc,"total, tonnes"],D.years.flatMap((y,i)=>cs.filter(c=>"UML".includes((D.countries[c].inc||"N".repeat(n))[i])).map(c=>{const v=MKEYS.map(m=>C[c][m[0]]?C[c][m[0]][i]:0);
       return Object.assign({year:y,country:D.countries[c].n,"income group":INCL[D.countries[c].inc[i]]},...mc.map((k,j)=>({[k]:rnd(v[j])})),{"total, tonnes":rnd(d3.sum(v))})}).sort((a,b)=>b["total, tonnes"]-a["total, tonnes"]))]}
 });
+const ECODES="E-waste in customs records: circuit-board scrap (HS 7112.99 at US$1 to 15 per kg) and, from 2022, HS 8549.21 to 8549.99.";
+const EGREY="Shipped as used goods: estimate from exporters' reports of 82 HS codes for electrical and electronic goods, method of Baldé et al. (2022), scaled so that 2019 is 3.3 Mt, with 33% to 70% counted as e-waste (central 51.5%).";
+const EBAT="Waste batteries: HS 8548.10 to 2021; HS 8549.11 to 8549.19 from 2022.";
+Object.assign(ROWS,{
+  "e-all":()=>{const E=D.ewaste,v=S.pv,hd=["year",...EKEYS.map(k=>k[1]+", tonnes"),"in customs records, tonnes","used goods low, tonnes","used goods central, tonnes","used goods high, tonnes"];
+    return [hd,D.years.map((y,i)=>{const r=greyAt(y),o={year:y};EKEYS.forEach(k=>o[k[1]+", tonnes"]=rnd(E.streams[v][k[0]][i]));o[hd[EKEYS.length+1]]=rnd(d3.sum(EKEYS,k=>E.streams[v][k[0]][i]));
+      o[hd[EKEYS.length+2]]=r?rnd(r.low_t):"";o[hd[EKEYS.length+3]]=r?rnd(r.central_t):"";o[hd[EKEYS.length+4]]=r?rnd(r.high_t):"";return o})]},
+  "e-inc":()=>{const E=D.ewaste,v=S.pv;return [["year",...IKEYS.map(k=>k[1]+", tonnes")],D.years.map((y,i)=>Object.assign({year:y},...IKEYS.map(k=>({[k[1]+", tonnes"]:rnd(E.toInc[v][k[0]][i])}))))]},
+  "e-ginc":()=>[["year",...IKEYS.map(k=>k[1]+", tonnes (central estimate)")],D.years.map(y=>{const r=greyAt(y);return Object.assign({year:y},...IKEYS.map(k=>({[k[1]+", tonnes (central estimate)"]:r?rnd(r.to_income[GINC[k[0]]]):""})))})],
+  "e-from":()=>{const E=D.ewaste,v=S.pv,yr=+S.ey,iy=D.years.indexOf(yr),g=greyAt(yr),nm=c=>(E.names[c]||(G&&G.names[c])||c),rows=[];
+    ["from","to"].forEach(side=>{const cu=Object.fromEntries(E[side][v][iy]||[]),gr=g?(g[side]||{}):{},f=g?g.low_t/g.central_t:1,h=g?g.high_t/g.central_t:1;
+      [...new Set([...Object.keys(cu),...Object.keys(gr)])].forEach(c=>rows.push({year:yr,role:side==="from"?"sender":"receiver",country:nm(c),"in customs records, tonnes":rnd(cu[c]),"used goods central, tonnes":rnd(gr[c]),"used goods low, tonnes":rnd((gr[c]||0)*f),"used goods high, tonnes":rnd((gr[c]||0)*h)}))});
+    rows.sort((a,b)=>a.role.localeCompare(b.role)||(b["in customs records, tonnes"]+b["used goods central, tonnes"])-(a["in customs records, tonnes"]+a["used goods central, tonnes"]));
+    return [["year","role","country","in customs records, tonnes","used goods central, tonnes","used goods low, tonnes","used goods high, tonnes"],rows]},
+  "e-bat":()=>{const E=D.ewaste,v=S.pv;return [["year",...BKEYS.map(k=>k[1]+", tonnes")],D.years.map((y,i)=>Object.assign({year:y},...BKEYS.map(k=>({[k[1]+", tonnes"]:rnd((E.batteries[v][k[0]]||[])[i])}))))]}
+});
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const HSP="Plastic scrap: HS 3915.",HSE="Embedded plastic at estimated plastic shares of used clothing (HS 6309), rags, twine and rope (6310), synthetic fibre (5505.10), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707); used tyres and rubber (4012.20, 4004, 4017) counted whole.";
 const HST="Used tyres and rubber: HS 4012.20, 4004 and 4017.",HSPA="Paper and card for recycling: HS 4707.";
@@ -951,7 +983,11 @@ function chartNote(k){const pl=all=>all?HSP+" "+HSE:HSP,p=[];
   else if(k==="p-hic")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]),S.hk==="out"?"Hong Kong excluded.":"");
   else if(k==="h-paper")p.push(HSPA,"Importers' reports.");
   else if(/^t-|^ty-/.test(k))p.push(HST,cap1(VIEW[S.pv]));
-  if(k!=="t-from")p.push("2026 is modelled.");
+  else if(k==="e-all"||k==="e-from")p.push(ECODES,cap1(VIEW[S.pv])+" for customs records.",EGREY);
+  else if(k==="e-inc")p.push(ECODES,cap1(VIEW[S.pv]),"Income groups: World Bank, by year.");
+  else if(k==="e-ginc")p.push(EGREY,"Receiving countries outside the OECD and the Gulf only. Income groups: World Bank, by year.");
+  else if(k==="e-bat")p.push(EBAT,cap1(VIEW[S.pv]));
+  if(k!=="t-from"&&k!=="e-from")p.push("2026 is modelled.");
   p.push("Source: UN Comtrade. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
   return p.filter(Boolean).join(" ")}
 const cardOf=k=>k==="p-cards"?document.getElementById("p-cards"):(document.getElementById(k)||document.body).closest(".card,.ty-card");
