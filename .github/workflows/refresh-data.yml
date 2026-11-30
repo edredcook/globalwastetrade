@@ -122,6 +122,7 @@ jobs:
             done
           fi
           python pipeline/build_trends.py
+          python pipeline/build_reliability.py
           python pipeline/build_high_case.py
           python pipeline/build_flags.py
           python pipeline/build_validation.py

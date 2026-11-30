@@ -2,8 +2,8 @@
 
 Reads the per-stream flow files written by build_site_data.py (site/data/flows*.json and the
 country files) and pre-computes every series those pages draw, for each reporter type:
-"0" exporters' reports, "1" importers' reports and "2" resolved (the mean of both reports on a
-route where both exist, otherwise whichever exists). Exporter and importer figures are never added
+"0" exporters' reports, "1" importers' reports and "2" resolved (the reliability-weighted mean of
+both reports on a route where both exist, otherwise whichever exists; see build_reliability.py). Exporter and importer figures are never added
 together. Run after build_site_data.py; the monthly refresh workflow does this.
 
     python pipeline/build_stories.py
@@ -23,6 +23,21 @@ F = {'flows': 1, 'clothing': .65, 'rags': .65, 'fibre': 1, 'weee': .247, 'weeeo'
 GROUP = {'flows': 'Plastic scrap', 'clothing': 'Textiles', 'rags': 'Textiles', 'fibre': 'Textiles',
          'weee': 'E-waste', 'weeeo': 'E-waste', 'rdf': 'Refuse-derived fuel', 'tyres': 'Rubber and tyres',
          'rubber': 'Rubber and tyres', 'hardrubber': 'Rubber and tyres', 'paper': 'Paper and card'}
+
+
+# Reliability-weighted mean (see build_reliability.py): weights from each country's agreement score.
+_REL = json.load(open(D + 'reliability.json')) if os.path.exists(D + 'reliability.json') else {'scores': {}, 'median': {}}
+_YEARS = json.load(open(D + 'flows.json'))['years']
+
+
+def wmean(a, b, ex, rc, i):
+    """Resolve one route in year index i: weighted mean where both report, else the one report."""
+    if not (a > 0 and b > 0):
+        return max(a, b)
+    y = str(_YEARS[i]); sc = _REL['scores'].get(y, {}); med = _REL['median'].get(y, 0.5)
+    se = sc.get(str(ex), med); si = sc.get(str(rc), med)
+    w = si / (se + si) if se + si > 0 else 0.5
+    return w * a + (1 - w) * b
 
 
 def L(s):
@@ -177,8 +192,8 @@ def stage3(store):
                     key=(f['codes'][A[k]],f['codes'][A[k+1]])
                     r=out.setdefault(key,[0,0,0,0]); r[int(v)]+=A[k+2]; r[2+int(v)]+=A[k+3]
         for key,r in out.items():
-            t=(r[0]+r[1])/2 if r[0]>0 and r[1]>0 else max(r[0],r[1])
-            u=(r[2]+r[3])/2 if r[2]>0 and r[3]>0 else max(r[2],r[3])
+            t=wmean(r[0],r[1],key[0],key[1],i)
+            u=wmean(r[2],r[3],key[0],key[1],i)
             yield key[0],key[1],t,u
     G={'Metals':['fe','ss','al','cu','pb','zn','ni','sn','pm','om'],'Paper and card':['pkraft','pbleach','pmech','pmixed'],
     'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber','hardrubber'],'E-waste':['weee','weeeo','ebatt','eprec']}
@@ -204,7 +219,7 @@ def stage3(store):
 
 
 def stage4(store):
-    # Resolved view ("2") for the Plastics page datasets: per route, mean of both reports where both exist, else whichever exists.
+    # Resolved view ("2") for the Plastics page datasets: per route, reliability-weighted mean where both report, else whichever exists.
     cache={s:json.load(open(D+('flows.json' if s=='flows' else f'flows_{s}.json'))) for s in F}
     ys=cache['flows']['years']; n=len(ys)
     inc={}
@@ -219,7 +234,7 @@ def stage4(store):
         return out
     def resolved(d,i):
         x=view(d,'0',i); m=view(d,'1',i)
-        return {k:((x[k]+m[k])/2 if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
+        return {k:(wmean(x[k],m[k],k[0],k[1],i) if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
     d1=store
     hh={g:[[0,0,0,0] for _ in range(n)] for g in sorted(set(GROUP.values()))}; hx={g:[[0,0,0,0] for _ in range(n)] for g in sorted(set(GROUP.values()))}
     cs={}; ti=[0]*n; tworld=[0]*n; ifrom=[{} for _ in range(n)]; rr=[]; rs=[]
@@ -275,7 +290,7 @@ def stage5(store):
         d=cache[s]
         if v!='2': return view(d,v,i)
         x=view(d,'0',i); m=view(d,'1',i)
-        return {k:((x[k]+m[k])/2 if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
+        return {k:(wmean(x[k],m[k],k[0],k[1],i) if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
     cube={v:[{} for _ in range(n)] for v in '012'}   # (ex, material, gi) -> t
     tot={}
     for v in '012':
@@ -321,7 +336,7 @@ def stage6(store):
     def rows(f,v,i):
         if v!='2': return view(f,v,i)
         x=view(f,'0',i); m=view(f,'1',i)
-        return {k:((x[k]+m[k])/2 if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
+        return {k:(wmean(x[k],m[k],k[0],k[1],i) if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
     def key(rc,i):
         if rc in DEST: return DEST[rc]
         if rc in EU: return 'EU'
@@ -356,7 +371,7 @@ def stage7(store):
     def rows(d,v,i):
         if v!='2': return view(d,v,i)
         x=view(d,'0',i); m=view(d,'1',i)
-        return {k:((x[k]+m[k])/2 if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
+        return {k:(wmean(x[k],m[k],k[0],k[1],i) if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
     d1=store; CS={}; TOT={}; keep=set()
     for v in '012':
         cs={}; tot={'world':[0]*n,'mlic':[0]*n,'hic':[0]*n}
@@ -396,7 +411,7 @@ def stage8(store):
         return out
     def res(d,i):
         x=view(d,'0',i); m=view(d,'1',i)
-        return {k:((x[k]+m[k])/2 if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
+        return {k:(wmean(x[k],m[k],k[0],k[1],i) if k in x and k in m else x.get(k,m.get(k))) for k in sorted(set(x)|set(m))}
     tr={}
     for v in '012':
         tr[v]=[]
