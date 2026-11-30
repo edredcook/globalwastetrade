@@ -32,7 +32,7 @@ renderFoot("");
 
 // ---------------- sources ----------------
 const REFS={
-gwt:{t:"Cook, E. (2026) Global Waste Trade Data Hub. Figures from UN Comtrade, 2008 to 2026, cleaned, with imputed values for countries that did not report. 2025 is partly and 2026 fully modelled.",u:"https://globalwastetrade.org/"},
+gwt:{t:"Cook, E. (2026) Global Waste Trade Data Hub. Data from UN Comtrade, 2008 to 2026, cleaned, with imputed values for countries that did not report. 2025 is partly and 2026 fully modelled.",u:"https://globalwastetrade.org/"},
 shares:{t:"Cook, E. (2026) Global Waste Trade Data Hub: About, plastic shares of other wastes, with the source of each share.",u:"https://globalwastetrade.org/about.html#embedded-plastic"},
 comtrade:{t:"United Nations (2026) UN Comtrade Database. New York: United Nations Statistics Division. (Accessed: 25 November 2026).",u:"https://comtradeplus.un.org"},
 wb:{t:"World Bank (2026) World Bank Country and Lending Groups: Historical Classification by Income. Washington, DC: World Bank. (Accessed: 25 November 2026).",u:"https://ddh-openapi.worldbank.org/resources/DR0095334/download"},
@@ -94,8 +94,8 @@ const TEXT={
 "The legal waste trade can be monitored through customs declarations. Some countries publish these in national or regional databases,[[eurostat|Regional: the EU's 27 members.]][[hmrc|National: the UK.]] and many upload them to UN Comtrade, a statistical repository of globally traded goods.[[comtrade]] But there is likely to be a substantial illegal trade too.[[interpol]] Some waste is shipped under the wrong commodity code, passed off as non-waste or as reusable second-hand goods when it no longer works.[[gem|Misclassification, misdeclaration and fraud are among the most prevalent strategies for illegal shipments of e-waste, and trade codes do not distinguish new from used equipment (p. 43). Uncontrolled shipments may be 33 to 70% e-waste declared as used goods (p. 40).]] The e-waste trade has long been criticised for exploiting this weakness: supposedly functioning appliances are shipped to West Africa,[[pip|Nigeria, 2015 and 2016: about 60,000 tonnes a year of used electrical and electronic equipment imported, much of it stuffed inside imported used vehicles. At least 19% of the 760 devices tested did not work.]] where they are stripped for components and metals by harmful methods such as burning or leaching with acids.[[gem|Informal recyclers use burning, leaching and melting; the report illustrates acid leaching and burning of cables and plastics (p. 37). It puts e-waste shipped through uncontrolled, undocumented movements at 3.3 million tonnes (p. 17).]]",
 "Textile exports have also been controversial, with mixed reports. Several studies have found large quantities of imported textiles being mismanaged in Ghana.[[manieson]][[orfound|The Or Foundation estimates that 40% of the average bale goes unsold and leaves Kantamanto market as waste. The page does not give the method behind the estimate.]] Others highlight the substantial benefit to the local economy, and the affordable clothing imports provide for people who cannot buy new.[[smep|Uganda and Tanzania, 2024: of 244,500 items sampled from imported bales, 96% could be worn again, 2.9 to 3.2% were rags and 1.1 to 1.3% were waste. In Uganda a second-hand item cost 1.56 days' disposable income, against up to six days for new clothing.]][[giz|Kantamanto market, 2024: a paid collection campaign gathered about 26.5 tonnes of textile waste a week, almost 10% of the 300 tonnes traded there, or about 18% with the authors' safety factor of two. The authors say earlier estimates assumed 35-tonne truckloads, where a full truck weighed about 4 tonnes.]][[oxford]][[aperkoh]]"],
 "h.about":[
-"The global waste trade has attracted considerable attention, controversy, misinformation and even some disinformation in recent years. The Global Waste Trade Data Hub was created to make waste trade data easy to access and analyse, so that practitioners and policy-makers can be confident they are working with the latest and most reliable figures.",
-"Most of the data on this site comes from legally documented trade reported to UN Comtrade,[[comtrade]] supplemented with national and regional datasets from Eurostat and the UK's HM Revenue & Customs.[[eurostat]][[hmrc]] The most recent years and months include modelled estimates, to give as current a picture as possible. The <a href='validation.html'>Validation page</a> checks the site's figures against 49 figures from published studies and official statistics, and 46 of them agree to within 10%.",
+"The global waste trade has attracted considerable attention, controversy, misinformation and even some disinformation in recent years. The Global Waste Trade Data Hub was created to make waste trade data easy to access and analyse, so that practitioners and policy-makers can be confident they are working with the latest and most reliable reports.",
+"Most of the data on this site comes from legally documented trade reported to UN Comtrade,[[comtrade]] supplemented with national and regional datasets from Eurostat and the UK's HM Revenue & Customs.[[eurostat]][[hmrc]] The most recent years and months include modelled estimates, to give as current a picture as possible. The <a href='validation.html'>Validation page</a> checks the site's reports against 49 published values from studies and official statistics, and 46 of them agree to within 10%.",
 "The analysis also reveals 'hidden' or 'embedded' materials that may have been shipped under another category. Plastic makes up a substantial share of textile waste and e-waste, for example, so the site estimates how much plastic is likely to be traded within them.[[shares]]",
 "Every assumption is set out on the <a href='about.html'>About page</a> and can be changed in the <a href='explorer.html'>Explorer</a>, so you can re-analyse any data stream yourself. If you have more information about the waste trade, or would like to see changes, please <a href='mailto:ed@globalwastetrade.org'>get in touch</a>."],
 
@@ -168,9 +168,10 @@ const cssEl=()=>plDark&&document.querySelector(`#p-${cur} .card,#p-${cur} .ty-ca
 const css=n=>getComputedStyle(cssEl()).getPropertyValue(n).trim();
 const fmtMt=t=>(t/1e6).toFixed(t>=1e8?0:1);
 const fmtBn=u=>(u/1e9).toFixed(u>=1e10?0:1);
-const VIEW={"0":"exporters' reports","1":"importers' reports","2":"resolved figures"};
+const VIEW={"0":"exporters' reports","1":"importers' reports","2":"resolved reports"};
 const S={hv:"2",hpk:"all",hps:"dest",pv:"2",pk:"all",hk:"in",pm:"t",ry:2023,ey:"2023"};
 let D,W,G=null,drawn={};
+const ROWS={}; // CSV rows for each chart, by its svg id
 let cur=document.body.dataset.page;
 function show(){
   const p=cur;
@@ -229,6 +230,7 @@ function stackChart(sel,keys,get,o={}){
   const hid=hatch(f,sel.slice(1)+"h");
   const rows=D.years.map((y,i)=>Object.fromEntries([["y",y],...keys.map(k=>[k[0],get(k[0],i)])]));
   const st=d3.stack().keys(keys.map(k=>k[0]))(rows);
+  ROWS[sel.slice(1)]=()=>{const c=keys.map(k=>k[1]+", tonnes");return [["year",...c],D.years.map((y,i)=>Object.assign({year:y},...keys.map((k,j)=>({[c[j]]:Math.round(get(k[0],i)||0)}))))]};
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
@@ -401,6 +403,7 @@ function drawPlastics(){
   const tt=(g,i)=>sumG(g,i), mlicY=(c,i)=>"UML".includes((D.countries[c].inc||"N".repeat(19))[i]);
   const pk=Object.keys(C).filter(c=>D.countries[c]).map(c=>{let b=0,by=2008;D.years.forEach((y,i)=>{if(y<2026&&mlicY(c,i)&&tt(C[c],i)>b){b=tt(C[c],i);by=y}});return {c,n:D.countries[c].n,b,by}})
     .sort((a,b)=>b.b-a.b).slice(0,12);
+  ROWS["p-cards"]=()=>[["country","year",...MKEYS.map(m=>m[1]+", tonnes")],pk.flatMap(({c,n})=>D.years.map((y,i)=>Object.assign({country:n,year:y},...MKEYS.map(m=>({[m[1]+", tonnes"]:C[c][m[0]]?Math.round(C[c][m[0]][i]):0})))))];
   pk.forEach(({c,n,b,by},k)=>{
     const g=C[c];
     const el=document.createElement("div"); el.className="p-card";
@@ -913,6 +916,65 @@ function ebars(sel,rows,keys){
   });
 }
 
+// ---------------- save and share ----------------
+// Each chart card gets the site's bar: Save chart (PNG, SVG, CSV) and Share. Links carry the page's choices.
+const S0={...S};
+const SEGV=k=>[...document.querySelectorAll(`.seg[data-k="${k}"] button`)].map(b=>b.dataset.v);
+{const q=new URLSearchParams(location.search);for(const k in S){const v=q.get(k);if(v!=null&&SEGV(k).includes(v))S[k]=v}
+  document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(S[sg.dataset.k])))))}
+function viewURL(hash){const u=new URL(location.href),p=u.searchParams;
+  for(const k in S){if(!SEGV(k).length)continue;if(String(S[k])!==String(S0[k]))p.set(k,S[k]);else p.delete(k)}
+  if(hash!==undefined)u.hash=hash||"";return u.toString()}
+const nmC=c=>D.countries[c]?D.countries[c].n:c==="699"?"India":c;
+const INC=["High income","Upper middle income","Lower middle income","Low income"],INCL={H:INC[0],U:INC[1],M:INC[2],L:INC[3]};
+const rnd=v=>Math.round(v||0);
+Object.assign(ROWS,{
+  "h-paper":()=>[["year","China, tonnes","India, tonnes"],D.years.map((y,i)=>({year:y,"China, tonnes":rnd(D.paper["1"].China[i]),"India, tonnes":rnd(D.paper["1"].India[i])}))],
+  "t-share":()=>{const T=D.tyresIndia[S.pv];return [["year","India, tonnes","World, tonnes","India's share"],D.years.map((y,i)=>({year:y,"India, tonnes":rnd(T.india[i]),"World, tonnes":rnd(T.world[i]),"India's share":T.world[i]?+(T.india[i]/T.world[i]).toFixed(4):""}))]},
+  "t-from":()=>{const i=D.years.indexOf(2025),R=D.tyreRoutes[S.pv][i].filter(r=>r[1]==="699").sort((a,b)=>b[2]-a[2]),t=d3.sum(R,r=>r[2]);
+    return [["year","supplier","tonnes","share"],R.map(r=>({year:2025,supplier:nmC(r[0]),tonnes:rnd(r[2]),share:t?+(r[2]/t).toFixed(4):""}))]},
+  "ty-box":()=>[["year","exporter","importer","tonnes"],D.years.flatMap((y,i)=>D.tyreRoutes[S.pv][i].map(r=>({year:y,exporter:nmC(r[0]),importer:nmC(r[1]),tonnes:rnd(r[2])})))],
+  "p-hic":()=>{const X=D.hicX,mats=S.pk==="all"?MKEYS:MKEYS.slice(0,1),exps=[...X.top.filter(c=>!(S.hk==="out"&&c==="344")),"other"],ex=c=>c==="other"?"Other high-income":X.names[c]?X.names[c][1]:nmC(c);
+    return [["year","exporter","material","recipient's income group","tonnes"],D.years.flatMap((y,i)=>X.data[S.pv][i].filter(r=>exps.includes(r[0])&&mats.some(m=>m[0]===r[1])).map(r=>({year:y,exporter:ex(r[0]),material:r[1],"recipient's income group":INC[r[2]],tonnes:rnd(r[3])})))]},
+  "p-recv":()=>{const C=D.csel[S.pv],n=D.years.length,cs=Object.keys(C).filter(c=>D.countries[c]),mc=MKEYS.map(m=>m[1]+", tonnes");
+    return [["year","country","income group",...mc,"total, tonnes"],D.years.flatMap((y,i)=>cs.filter(c=>"UML".includes((D.countries[c].inc||"N".repeat(n))[i])).map(c=>{const v=MKEYS.map(m=>C[c][m[0]]?C[c][m[0]][i]:0);
+      return Object.assign({year:y,country:D.countries[c].n,"income group":INCL[D.countries[c].inc[i]]},...mc.map((k,j)=>({[k]:rnd(v[j])})),{"total, tonnes":rnd(d3.sum(v))})}).sort((a,b)=>b["total, tonnes"]-a["total, tonnes"]))]}
+});
+const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
+const HSP="Plastic scrap: HS 3915.",HSE="Embedded plastic at estimated plastic shares of used clothing (HS 6309), rags, twine and rope (6310), synthetic fibre (5505.10), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707); used tyres and rubber (4012.20, 4004, 4017) counted whole.";
+const HST="Used tyres and rubber: HS 4012.20, 4004 and 4017.",HSPA="Paper and card for recycling: HS 4707.";
+const cap1=t=>t[0].toUpperCase()+t.slice(1)+".";
+function chartNote(k){const pl=all=>all?HSP+" "+HSE:HSP,p=[];
+  if(k==="h-pl")p.push(pl(S.hpk==="all"),cap1(VIEW[S.hv]));
+  else if(k==="p-mat"||k==="p-recv"||k==="p-cards")p.push(pl(true),cap1(VIEW[S.pv]));
+  else if(k==="p-dest")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]));
+  else if(k==="p-hic")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]),S.hk==="out"?"Hong Kong excluded.":"");
+  else if(k==="h-paper")p.push(HSPA,"Importers' reports.");
+  else if(/^t-|^ty-/.test(k))p.push(HST,cap1(VIEW[S.pv]));
+  if(k!=="t-from")p.push("2026 is modelled.");
+  p.push("Source: UN Comtrade. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
+  return p.filter(Boolean).join(" ")}
+const cardOf=k=>k==="p-cards"?document.getElementById("p-cards"):(document.getElementById(k)||document.body).closest(".card,.ty-card");
+function chartTitle(k){if(k==="p-cards")return "Largest middle- and low-income receivers: plastic received by material";
+  const c=cardOf(k),h=c&&c.querySelector("h2,h3");if(!h)return document.title;
+  const t=[...h.childNodes].filter(n=>n.nodeType===3||n.tagName!=="SMALL").map(n=>n.textContent).join("").trim();
+  return k==="ty-box"?`${t}, ${document.getElementById("ty-yr").textContent.replace("*"," (modelled)")}`:k==="p-hic"?`${t}, ${document.getElementById("sk-year").textContent}`:t}
+GWTShare.page={
+  title:chartTitle,
+  link:k=>viewURL(k),
+  async file(k,f){const t=chartTitle(k),base="gwt-"+GWTShare.slug(t);
+    if(f==="csv"){if(!ROWS[k])throw new Error("no rows");const [keys,rows]=ROWS[k]();return [base+".csv",GWTShare.csv(keys,rows,[t,chartNote(k),"Cite as: "+CITE])]}
+    const el=cardOf(k),ty=el.classList.contains("ty-card");
+    const svg=GWTShare.domSVG(el,{note:chartNote(k),title:k==="p-cards"?t:null,skip:"button,input,select,.gwt-bar,.ctls,.sk-bar",collapse:".ctls,.sk-bar,.gwt-bar",mutedVar:ty?"--hero-muted":"--muted",bg:getComputedStyle(document.body).backgroundColor});
+    return f==="svg"?[base+".svg",svg]:[base+".png",await GWTShare.svgToPNG(svg)]}};
+function shareInit(){
+  document.querySelectorAll("main.page .card,main.page .ty-card").forEach(c=>{if(c.querySelector(".gwt-bar"))return;
+    const s=c.querySelector("svg.chart[id]"),k=s?s.id:c.querySelector("#ty-box")?"ty-box":null;if(!k)return;
+    c.appendChild(GWTShare.bar(k,{formats:ROWS[k]?["png","svg","csv"]:["png","svg"]}))});
+  const pc=document.getElementById("p-cards");if(pc&&!pc.nextElementSibling?.classList.contains("gwt-bar"))pc.after(GWTShare.bar("p-cards",{label:"Save charts"}));
+  document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.addEventListener("click",()=>history.replaceState(null,"",viewURL())));
+  GWTShare.arrive()}
+
 Promise.all([fetch("data/stories.json").then(r=>r.json()),fetch("data/world-110m.json").then(r=>r.json()),
-  cur==="ewaste"?fetch("data/grey_ewaste.json").then(r=>r.json()).catch(()=>null):null]).then(([d,w,g])=>{D=d;W=w;G=g;renderFoot(d.built||"");show()});
+  cur==="ewaste"?fetch("data/grey_ewaste.json").then(r=>r.json()).catch(()=>null):null]).then(([d,w,g])=>{D=d;W=w;G=g;renderFoot(d.built||"");show();shareInit()});
 show();

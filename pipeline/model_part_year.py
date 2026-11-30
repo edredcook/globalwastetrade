@@ -34,7 +34,8 @@ from build_site_data import is_total, select
 RAW = Path(__file__).resolve().parent / "raw"
 NAT = RAW / "national"
 SOURCE_NAMES = {"comext": "Eurostat Comext", "hmrc": "UK HMRC", "census": "US Census Bureau",
-                "estat": "Japan Customs (e-Stat)", "kcs": "Korea Customs Service"}
+                "estat": "Japan Customs (e-Stat)", "kcs": "Korea Customs Service",
+                "tuik": "TurkStat"}
 
 
 def load(p):
@@ -65,7 +66,8 @@ def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
 
     have_annual = {(int(r["reporterCode"]), str(r.get("flowCode")).strip()) for r in annual_rows or []}
     filed = defaultdict(set)                       # (rep, flow) -> months filed this year
-    routes = defaultdict(lambda: {"t": 0.0, "usdw": 0.0, "usd": 0.0, "est": False, "desc": None})
+    routes = defaultdict(lambda: {"t": 0.0, "usdw": 0.0, "usd": 0.0, "est": False, "desc": None,
+                                  "cif": 0.0, "fob": 0.0, "values": True})
     for m, sel in cur.items():
         for (rep, flow, par), v in sel.items():
             if (rep, flow) in have_annual:
@@ -73,6 +75,13 @@ def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
             filed[(rep, flow)].add(m)
             r = routes[(rep, flow, par)]
             r["usd"] += v["usd"]
+            # CIF and FOB values, kept only where every month gives them (not national months)
+            for rr in v["rows"]:
+                if "cifvalue" in rr and "fobvalue" in rr:
+                    r["cif"] += rr.get("cifvalue") or 0
+                    r["fob"] += rr.get("fobvalue") or 0
+                else:
+                    r["values"] = False
             if v["t"] > 0:
                 r["t"] += v["t"]
                 r["usdw"] += v["usd"]
@@ -103,6 +112,7 @@ def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
         if t > 0 and r["usdw"] > 0 and r["usd"] > r["usdw"]:
             t *= r["usd"] / r["usdw"]
         d = r["desc"]
+        values = {"cifvalue": round(r["cif"] * f), "fobvalue": round(r["fob"] * f)} if r["values"] else {}
         rows.append({
             "reporterCode": rep, "reporterISO": d.get("reporterISO"), "reporterDesc": d.get("reporterDesc"),
             "flowCode": flow, "partnerCode": par, "partnerISO": d.get("partnerISO"),
@@ -110,7 +120,7 @@ def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
             "mosCode": "0", "motCode": "0", "cmdCode": d.get("cmdCode"),
             "netWgt": round(t * f * 1000) if t > 0 else None, "isNetWgtEstimated": r["est"],
             "qty": None, "qtyUnitAbbr": "kg", "primaryValue": round(r["usd"] * f),
-            "isReported": False, "isAggregate": True,
+            "isReported": False, "isAggregate": True, **values,
         })
     return rows, {f"{rep}{flow}": sorted(ms) for (rep, flow), ms in filed.items()}
 

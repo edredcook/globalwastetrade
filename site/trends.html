@@ -30,7 +30,7 @@ body{margin:0}
   --panel:#ffffff; --raise:#eef3f5;
   --out:#e0531f;  /* sent / exports: container orange */
   --in:#0f7f86;   /* received / imports: harbour teal */
-  --res:#6b4fb3;  /* resolved figures */
+  --res:#6b4fb3;  /* resolved */
   --warn:#b7791f; --ok:#2f7d4f; --hi:#ffd9c4;
   --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5; --g-ns:#8a979e;
   --grid:#e3eaed;
@@ -196,6 +196,7 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 </style>
+<link rel="stylesheet" href="share.css?v=1">
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -210,8 +211,9 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
   <div class="controls" aria-label="Data">
     <div class="ctl"><span>Material</span><details class="dd" id="mats"><summary id="matsum">Plastic scrap (HS 3915)</summary><div class="ddm" id="matmenu"></div></details></div>
     <div class="ctl" id="countctl" hidden><span class="hint" tabindex="0" data-tip="How each tonne is counted.">Count</span><div class="seg" data-k="count"><button data-v="whole" class="hint" data-tip="Trade as reported by customs: each product code at its full weight.">Whole shipments</button><button data-v="plastic" class="hint" data-tip="The plastic inside each stream, at its estimated plastic share. Shares are estimated.">Plastic content</button></div></div>
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines them into one figure: the average where both report, otherwise the one report.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
+    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one: their mean, otherwise the one report.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
     <div class="ctl" id="impctl"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><div class="seg" data-k="imp"><button data-v="1">Imputed</button><button data-v="0">As reported</button></div></div>
+    <div class="ctl"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span><div class="seg" data-k="hk"><button data-v="sep">Separate</button><button data-v="cn">Part of China</button></div></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes or value in US dollars.">Measure</span><div class="seg" data-k="m"><button data-v="t">Tonnes</button><button data-v="usd">US$</button></div></div>
   </div>
   <section class="controls filters" aria-label="Filters">
@@ -221,20 +223,20 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
       <div class="ctl"><span>Years<b id="yrs"></b></span><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
       <label class="ctl"><span>Top senders<b id="tsv"></b></span><input type="range" id="ts" min="0" max="8" step="1" value="0"></label>
       <label class="ctl"><span>Top receivers<b id="trv"></b></span><input type="range" id="tr" min="0" max="8" step="1" value="0"></label>
-      <div class="ctl"><span class="hint" tabindex="0" data-tip="Leave these flows out of every chart. Income groups are each country's World Bank group in that year, and OECD membership counts from the year a country joined.">Leave out trade</span><div class="seg tog"><button id="xr" aria-pressed="false">Within a region</button><button id="xi" aria-pressed="false">Within an income group</button><button id="xm" aria-pressed="false">Among middle- and low-income countries</button><button id="xe" aria-pressed="false">Among OECD countries</button></div></div>
+      <div class="ctl"><span class="hint" tabindex="0" data-tip="Exclude these flows from every chart. Income groups are each country's World Bank group in that year, and OECD membership counts from the year a country joined.">Leave out trade</span><div class="seg tog"><button id="xr" aria-pressed="false">Within a region</button><button id="xi" aria-pressed="false">Within an income group</button><button id="xm" aria-pressed="false">Among middle- and low-income countries</button><button id="xe" aria-pressed="false">Among OECD countries</button></div></div>
       <button class="reset" id="reset">Reset</button>
   </section>
   <div class="tabs" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="glance" aria-selected="false">At a glance</button><button role="tab" data-tab="compare" aria-selected="false">Compare two years</button></div>
   <div class="grid" id="p-overview">
-    <section class="card wide"><div class="hd"><h2>Total</h2></div><div class="chart" id="cA"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="A" data-fmt="png">PNG</button><button type="button" data-save="A" data-fmt="svg">SVG</button><button type="button" data-save="A" data-fmt="csv">CSV</button></span></div></section>
+    <section class="card wide"><div class="hd"><h2>Total</h2></div><div class="chart" id="cA"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="A" data-fmt="png">PNG</button><button type="button" data-save="A" data-fmt="svg">SVG</button><button type="button" data-save="A" data-fmt="csv">CSV</button><button type="button" data-share="A">Share</button></span></div></section>
     <section class="card"><div class="hd"><h2 id="hB">Where it goes</h2><div class="cbar"><label class="ctl"><span>Split</span><select id="split" aria-label="Split by"><option value="rg">By recipient's income group</option><option value="sg">By sender's income group</option><option value="rr">By recipient's region</option><option value="sr">By sender's region</option><option value="mt">By material</option></select></label><div class="ctl"><span>Show</span><div class="seg" data-k="bmode"><button data-v="t">Amount</button><button data-v="s">Share</button></div></div></div></div>
-      <div class="chart" id="cB"></div><div class="legend" id="lB"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="B" data-fmt="png">PNG</button><button type="button" data-save="B" data-fmt="svg">SVG</button><button type="button" data-save="B" data-fmt="csv">CSV</button></span></div></section>
+      <div class="chart" id="cB"></div><div class="legend" id="lB"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="B" data-fmt="png">PNG</button><button type="button" data-save="B" data-fmt="svg">SVG</button><button type="button" data-save="B" data-fmt="csv">CSV</button><button type="button" data-share="B">Share</button></span></div></section>
     <section class="card"><div class="hd"><h2>From high-income to middle- and low-income countries</h2></div>
-      <div class="chart" id="cC"></div><div class="legend" id="lC"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="C" data-fmt="png">PNG</button><button type="button" data-save="C" data-fmt="svg">SVG</button><button type="button" data-save="C" data-fmt="csv">CSV</button></span></div></section>
+      <div class="chart" id="cC"></div><div class="legend" id="lC"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="C" data-fmt="png">PNG</button><button type="button" data-save="C" data-fmt="svg">SVG</button><button type="button" data-save="C" data-fmt="csv">CSV</button><button type="button" data-share="C">Share</button></span></div></section>
     <section class="card wide"><div class="hd"><h2 id="hE">Receivers year by year</h2><div class="cbar"><div class="ctl"><span>Direction</span><div class="seg" data-k="hdir"><button data-v="in">Receivers</button><button data-v="out">Senders</button></div></div><label class="ctl"><span>Rows<b id="hrv"></b></span><input type="range" id="hrows" min="5" max="60" step="5"></label></div></div>
-      <div class="chart scroll" id="cE"></div><div class="legend" id="lE"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="E" data-fmt="png">PNG</button><button type="button" data-save="E" data-fmt="svg">SVG</button><button type="button" data-save="E" data-fmt="csv">CSV</button></span></div></section>
+      <div class="chart scroll" id="cE"></div><div class="legend" id="lE"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="E" data-fmt="png">PNG</button><button type="button" data-save="E" data-fmt="svg">SVG</button><button type="button" data-save="E" data-fmt="csv">CSV</button><button type="button" data-share="E">Share</button></span></div></section>
     <section class="card wide" id="reported" style="scroll-margin-top:70px"><div class="hd"><h2>Who reported plastic scrap trade</h2></div>
-      <div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button></span></div><div class="nrlist" id="wlist"></div></section>
+      <div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button><button type="button" data-share="W">Share</button></span></div><div class="nrlist" id="wlist"></div></section>
   </div>
   <div id="p-glance" hidden>
     <section class="card wide"><div class="hd"><h2 id="hF">Senders at a glance</h2><span class="count" id="fcount"></span></div>
@@ -246,7 +248,7 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
         <div class="ctl"><span>Scale</span><div class="seg" data-k="gscale"><button data-v="own">Each its own</button><button data-v="shared">Shared</button></div></div>
         <label class="ctl"><span>Find</span><input type="search" id="gq" aria-label="Find a country"></label>
       </div>
-      <div class="small many" id="cF"></div><div class="sbar"><span class="save"><span class="lab">Save charts</span><button type="button" data-save="F" data-fmt="png">PNG</button><button type="button" data-save="F" data-fmt="svg">SVG</button><button type="button" data-save="F" data-fmt="csv">CSV</button></span></div></section>
+      <div class="small many" id="cF"></div><div class="sbar"><span class="save"><span class="lab">Save charts</span><button type="button" data-save="F" data-fmt="png">PNG</button><button type="button" data-save="F" data-fmt="svg">SVG</button><button type="button" data-save="F" data-fmt="csv">CSV</button><button type="button" data-share="F">Share</button></span></div></section>
   </div>
   <div id="p-compare" hidden>
     <section class="card wide"><div class="hd"><h2>Compare two years</h2></div>
@@ -259,13 +261,14 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
         <div class="ctl"><span>Chart</span><div class="seg" data-k="cchart"><button data-v="dumb">Dumbbell</button><button data-v="slope">Slope</button></div></div>
         <div class="ctl"><span>Scale</span><div class="seg" data-k="cscale"><button data-v="lin">Linear</button><button data-v="log">Log</button></div></div>
       </div>
-      <div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button></span></div></section>
+      <div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-share="G">Share</button></span></div></section>
   </div>
 </main>
 
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
-<script src="trends.js?v=18"></script>
+<script src="share.js?v=1"></script>
+<script src="trends.js?v=19"></script>
 </body>
 </html>

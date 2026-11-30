@@ -94,8 +94,10 @@ def ours(check, data):
             x, mm, lg = (100 * x / bx if bx else None, 100 * mm / bm if bm else None,
                          100 * lg / blg if blg else None)
         rows.append((x, mm, lg))
-    mean = lambda vals: None if any(v is None for v in vals) else sum(vals) / len(vals)
-    x, mm, lg = (mean([r[i] for r in rows]) for i in range(3))
+    # "agg": "mean" (default) averages the years; "sum" adds them up, for multi-year totals.
+    how = (lambda vals: sum(vals)) if check.get("agg") == "sum" else (lambda vals: sum(vals) / len(vals))
+    agg = lambda vals: None if any(v is None for v in vals) else how(vals)
+    x, mm, lg = (agg([r[i] for r in rows]) for i in range(3))
     return x, mm, lg
 
 
@@ -177,6 +179,8 @@ def build():
             "dx": diff(x, pub), "dm": diff(m, pub),
             "why": c.get("why", ""),
         }
+        if c.get("agg") == "sum":
+            row["agg"] = "sum"
         if c.get("rule") == "larger":
             row["larger"] = rnd(lg, unit)
             row["dl"] = diff(lg, pub)

@@ -1,5 +1,5 @@
 {
- "_about": "Published figures that pipeline/build_validation.py compares with this site's Comtrade figures. Each check gives the published value, its source and a measure the script computes from site/data/plastic_<year>.json (reported routes after cleaning; imputed and modelled years are never used). Sets: '*' all economies, 'EU27', 'OECD' (current members), '!X' everything outside X, 'MLIC' the World Bank's middle- and low-income groups in that year, or a list of Comtrade codes. 'share_of' turns the measure into a percentage of a second measure. 'rule': 'views' gives exporters' and importers' figures separately; 'larger' also gives the larger of the two reports route by route, used only where a study did that. 'years' with 'agg': 'mean' averages several years. 'stream' uses a waste that carries plastic amongst other materials instead of HS 3915. Values in tonnes unless unit is '%'. 1 lb = 0.45359237 kg.",
+ "_about": "Published values that pipeline/build_validation.py compares with this site's Comtrade reports. Each check gives the published value, its source and a measure the script computes from site/data/plastic_<year>.json (reported routes after cleaning; imputed and modelled years are never used). Sets: '*' all economies, 'EU27', 'OECD' (current members), '!X' everything outside X, 'MLIC' the World Bank's middle- and low-income groups in that year, or a list of Comtrade codes. 'share_of' turns the measure into a percentage of a second measure. 'rule': 'views' gives exporters' and importers' reports separately; 'larger' also gives the larger of the two reports route by route, used only where a study did that. 'years' with 'agg': 'mean' averages several years. 'stream' uses a waste that carries plastic amongst other materials instead of HS 3915. Values in tonnes unless unit is '%'. 1 lb = 0.45359237 kg.",
  "sources": {
   "brooks2018": {
    "short": "Brooks et al. (2018)",
@@ -69,7 +69,7 @@
    "kind": "Research database",
    "cite": "Gaulier, G. and Zignago, S. (2010) <i>BACI: International Trade Database at the Product-Level. The 1994–2007 Version</i>. CEPII Working Paper 2010-23. Data: BACI HS22, version 202601. Paris: CEPII.",
    "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
-   "data": "UN Comtrade reconciled by CEPII (one figure per route from both reports), 2023, records with known quantity"
+   "data": "UN Comtrade reconciled by CEPII (both reports combined into one per route), 2023, records with known quantity"
   },
   "ipen2023": {
    "short": "IPEN (2023)",
@@ -135,12 +135,11 @@
    "year": 2014,
    "published": 15990000,
    "source": "wang2020",
-   "rule": "larger",
    "measure": {
     "from": "*",
     "to": "*"
    },
-   "why": "Taking the larger report for each route gives more than the study, because the two sides often book the same shipment to different partners, such as Hong Kong re-exports. The study's total sits between the site's exporters' and importers' figures."
+   "why": "Within 3%. The study's yearly totals are the countries' own reports; only its network takes the larger report per route."
   },
   {
    "group": "World",
@@ -152,7 +151,7 @@
     "from": "*",
     "to": "*"
    },
-   "why": "Within 8% of exporters' figures. Comtrade's own estimate of China's 2016 import weight is replaced by partners' weights."
+   "why": "Within 8% of exporters' reports. Comtrade's own estimate of China's 2016 import weight is replaced by partners' weights."
   },
   {
    "group": "World",
@@ -175,7 +174,7 @@
     "from": "*",
     "to": "*"
    },
-   "why": "Within 3% of exporters' figures."
+   "why": "Within 3% of exporters' reports."
   },
   {
    "group": "World",
@@ -183,12 +182,60 @@
    "year": 2017,
    "published": 13690000,
    "source": "wang2020",
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1% of importers' reports."
+  },
+  {
+   "group": "World",
+   "label": "World trade, 2008–2017 total",
+   "years": [
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017
+   ],
+   "agg": "sum",
+   "published": 146280000,
+   "source": "wang2020",
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1% of exporters' reports."
+  },
+  {
+   "group": "World",
+   "label": "World trade in the study's network, 2008–2017 total",
+   "years": [
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017
+   ],
+   "agg": "sum",
+   "published": 177890000,
+   "source": "wang2020",
    "rule": "larger",
    "measure": {
     "from": "*",
     "to": "*"
    },
-   "why": "As for 2014. The study's total is within 1% of the site's importers' figures."
+   "why": "22% above the study's own 2008–2017 total. Its network takes the larger report per route, which counts the same tonnes twice where the exporter books a shipment to Hong Kong and China's customs book it to the country of origin. The site's larger-report total is within 5%."
   },
   {
    "group": "World",
@@ -212,7 +259,7 @@
     "from": "*",
     "to": "*"
    },
-   "why": "The study used Comtrade as of mid-2020. Later reports and revisions add about 0.9 Mt to exporters' figures."
+   "why": "The study used Comtrade as of mid-2020. Later reports and revisions add about 0.9 Mt to exporters' reports."
   },
   {
    "group": "World",
@@ -292,7 +339,7 @@
     "from": "*",
     "to": "*"
    },
-   "why": "Within 2 points of exporters' figures."
+   "why": "Within 2 points of exporters' reports."
   },
   {
    "group": "China and Hong Kong",
@@ -372,7 +419,7 @@
     "from": "*",
     "to": "OECD"
    },
-   "why": "Within 1% of importers' figures."
+   "why": "Within 1% of importers' reports."
   },
   {
    "group": "OECD",
@@ -389,7 +436,7 @@
     "from": "*",
     "to": "*"
    },
-   "why": "Within 5 points of importers' figures."
+   "why": "Within 5 points of importers' reports."
   },
   {
    "group": "European Union",
@@ -420,7 +467,7 @@
     "from": "EU27",
     "to": "!EU27"
    },
-   "why": "Matches exporters' figures. Türkiye records more from the EU than EU countries record sending."
+   "why": "Matches exporters' reports. Türkiye records more from the EU than EU countries record sending."
   },
   {
    "group": "European Union",
@@ -470,7 +517,7 @@
     "from": "EU27",
     "to": "!EU27"
    },
-   "why": "Within 5% of exporters' figures."
+   "why": "Within 5% of exporters' reports."
   },
   {
    "group": "European Union",
@@ -489,7 +536,7 @@
     "from": "EU27",
     "to": "!EU27"
    },
-   "why": "Matches exporters' figures. Türkiye records more from the EU than EU countries record sending."
+   "why": "Matches exporters' reports. Türkiye records more from the EU than EU countries record sending."
   },
   {
    "group": "European Union",
@@ -541,7 +588,7 @@
     ],
     "to": "*"
    },
-   "why": "962 million lb. Within 1% of exporters' figures, which are the US's own."
+   "why": "962 million lb. Within 1% of exporters' reports, which are the US's own."
   },
   {
    "group": "United States",
@@ -555,7 +602,7 @@
     ],
     "to": "*"
    },
-   "why": "918 million lb. Within 4% of exporters' figures, which are the US's own."
+   "why": "918 million lb. Within 4% of exporters' reports, which are the US's own."
   },
   {
    "group": "United States",
@@ -649,7 +696,7 @@
      842
     ]
    },
-   "why": "Matches importers' figures, which are the US's own."
+   "why": "Matches importers' reports, which are the US's own."
   },
   {
    "group": "United States",
@@ -950,7 +997,7 @@
    "paper": "Recovered paper (HS 4707)"
   },
   "why": {
-   "rags": "India books large imports of worn clothing as rags, so importers' figures are about twice exporters'.",
+   "rags": "India books large imports of worn clothing as rags, so importers' reports are about twice exporters'.",
    "fibre": "BACI fills routes where only one side reported; the site keeps the two sides apart.",
    "rdf": "BACI fills routes where only one side reported; the site keeps the two sides apart.",
    "weee": "HS 8549 began in 2022 and fewer importers use it yet.",
@@ -961,7 +1008,7 @@
   {
    "title": "China's 2016 imports",
    "status": "Fixed: partners' weights used.",
-   "text": "Comtrade had replaced China's 2016 import weight with its own estimate (8.80 Mt at US$420 a tonne), against the 7.35 Mt China reported. The site now takes each partner's reported weight for those routes, which gives 7.95 Mt. China's own figures for 2008 to 2015 are as reported."
+   "text": "Comtrade had replaced China's 2016 import weight with its own estimate (8.80 Mt at US$420 a tonne), against the 7.35 Mt China reported. The site now takes each partner's reported weight for those routes, which gives 7.95 Mt. China's own reports for 2008 to 2015 are used as filed."
   },
   {
    "title": "Hong Kong's 2013 exports",
@@ -970,18 +1017,18 @@
   },
   {
    "title": "Hong Kong re-exports",
-   "status": "Same as the published studies.",
-   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way."
+   "status": "Same as the published studies. Part of China removes it.",
+   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way. With Hong Kong counted as part of China, the resolved world total for 2014 is 14.0 Mt instead of 16.2 Mt."
   },
   {
    "title": "Larger of the two reports",
-   "status": "For the resolved-figure decision.",
-   "text": "Taking the larger report for each route gives world totals 20 to 30% above either side's total, because exporters and importers often book the same shipment to different partners. Any single resolved figure per route inherits part of this."
+   "status": "For the decision on resolving reports.",
+   "text": "Taking the larger report for each route gives world totals 20 to 30% above either side's total, because exporters and importers often book the same shipment to different partners. Any single resolved value per route inherits part of this."
   },
   {
    "title": "Partners' reports for US and EU exports",
    "status": "Shown as reported.",
-   "text": "US and EU exporters' figures match US Census and Eurostat closely. Importers record more: Malaysia records three times what the US reports sending in 2023, and in 2022 Türkiye recorded a fifth more than the EU reported sending."
+   "text": "US and EU exporters' reports match US Census and Eurostat closely. Importers record more: Malaysia records three times what the US reports sending in 2023, and in 2022 Türkiye recorded a fifth more than the EU reported sending."
   },
   {
    "title": "Plastic in recovered paper",

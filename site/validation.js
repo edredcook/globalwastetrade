@@ -18,7 +18,7 @@ function chip(d){
   if(d==null)return "";
   var a=Math.abs(d),cls=a<=0.1?"ok":a<=0.25?"warn":"bad";
   var s=(d>0?"+":d<0?"−":"±")+Math.round(a*100)+"%";
-  return '<span class="d '+cls+'" title="Difference from the published figure">'+s+"</span>";
+  return '<span class="d '+cls+'" title="Difference from the published study">'+s+"</span>";
 }
 
 fetch("data/validation.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(v){
@@ -79,6 +79,18 @@ fetch("data/validation.json",{cache:"no-cache"}).then(function(r){return r.json(
   });
 
   drawWorld(v);
+  // Save and share, as on every chart
+  if(window.GWTShare){
+    var wt="World trade in plastic waste (HS 3915)",wn="Plastic scrap: HS 3915. This site's exporters' and importers' reports, against published studies. Source: UN Comtrade. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.";
+    document.getElementById("world").appendChild(GWTShare.bar("world"));
+    GWTShare.page={title:function(){return wt},link:function(){var u=new URL(location.href);u.hash="world";return u.toString()},
+      file:function(k,f){
+        if(f==="csv"){var rows=[];v.world.years.forEach(function(y,i){rows.push({year:y,series:"This site, exporters' reports",tonnes:Math.round(v.world.x[i])});rows.push({year:y,series:"This site, importers' reports",tonnes:Math.round(v.world.m[i])})});
+          v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"}).forEach(function(c){rows.push({year:c.year,series:S[c.source]?S[c.source].short:c.source,tonnes:c.published})});
+          return Promise.resolve(["gwt-world-trade-hs3915.csv",GWTShare.csv(["year","series","tonnes"],rows,[wt,wn,"Cite as: Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0"])])}
+        var svg=GWTShare.domSVG(document.getElementById("world"),{note:wn,collapse:".gwt-bar"});
+        return f==="svg"?Promise.resolve(["gwt-world-trade-hs3915.svg",svg]):GWTShare.svgToPNG(svg).then(function(b){return ["gwt-world-trade-hs3915.png",b]})}};
+    GWTShare.arrive()}
   var redraw;window.addEventListener("resize",function(){clearTimeout(redraw);redraw=setTimeout(function(){drawWorld(v)},150)});
 }).catch(function(e){console.error(e)});
 
@@ -87,11 +99,11 @@ function drawWorld(v){
   var W=Math.max(320,el.clientWidth),H=Math.round(Math.min(420,Math.max(260,W*0.42)));
   var m={t:12,r:16,b:28,l:46},w=W-m.l-m.r,h=H-m.t-m.b;
   var yrs=v.world.years,out=css("--out"),inn=css("--in"),ink=css("--ink");
-  var pts=v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"});
+  var pts=v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"});
   var x=d3.scaleLinear().domain(d3.extent(yrs)).range([0,w]);
   var ymax=d3.max(v.world.x.concat(v.world.m,pts.map(function(c){return Math.max(c.published,c.larger||0)})));
   var y=d3.scaleLinear().domain([0,ymax*1.05]).nice().range([h,0]);
-  var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's figures and published figures");
+  var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's reports and published studies");
   var g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   g.append("g").attr("class","grid").call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat("")).call(function(s){s.select(".domain").remove()});
   g.append("g").attr("class","axis").attr("transform","translate(0,"+h+")").call(d3.axisBottom(x).ticks(Math.min(yrs.length,Math.floor(w/48))).tickFormat(d3.format("d")));
