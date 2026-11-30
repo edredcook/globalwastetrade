@@ -38,6 +38,22 @@ window.GWTShare=(function(){
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   const api={page:null};
 
+  // ---------- share cards ----------
+  // Social sites read a link's preview from the page's tags and never run its scripts, so each chart has a small page
+  // under /s/ with its own title and picture (pipeline/social_cards.js writes both) that forwards people to the chart.
+  const CARDS={
+    "index.html":{"h-mb":"waste-traded-by-material","h-paper":"paper-imports-china-india","h-steel":"steel-scrap-imports-turkey-india","h-pl":"home-plastic-by-destination"},
+    "plastics.html":{"p-mat":"plastic-traded-by-material","p-dest":"plastic-traded-by-destination","p-hic":"high-income-plastic-exports","p-recv":"largest-plastic-receivers","p-cards":"largest-plastic-receivers-by-material"},
+    "tyres.html":{"ty-box":"tyres-shipped-to-india-map","t-share":"india-share-of-tyre-trade","t-from":"india-tyre-suppliers"},
+    "trends.html":{"A":"trends-total","B":"trends-where-it-goes","C":"trends-high-to-middle-low-income","E":"trends-receivers","W":"trends-who-reported","F":"trends-senders","G":"trends-compare-years"},
+    "validation.html":{"world":"validation-world-trade"}
+  };
+  const pageName=()=>location.pathname.split("/").pop()||"index.html";
+  // the chart's link, sent through its card page; the card page passes the query on and adds the chart's anchor
+  function viaCard(url,k){const c=(CARDS[pageName()]||{})[k];if(!c)return url;
+    try{const u=new URL(url,location.href);return `${u.origin}/s/${c}.html${u.search}`}catch(e){return url}}
+  api.cards=CARDS;
+
   // ---------- files ----------
   const TYPES={json:"application/json",csv:"text/csv",svg:"image/svg+xml",png:"image/png"};
   function download(name,data){
@@ -150,6 +166,7 @@ window.GWTShare=(function(){
     const P=k==="page"?{}:(api.page||{});let title="",url=pageURL();
     try{title=(P.title&&P.title(k,btn))||""}catch(e){}
     try{url=(P.link&&P.link(k,btn))||url}catch(e){}
+    try{if(k!=="page"&&!(P.plain&&P.plain(k)))url=viaCard(url,k)}catch(e){}
     title=(title||document.title).replace(/\s+/g," ").trim();
     const text=shareText(title);
     cur={k,title,text,url,file:null};
