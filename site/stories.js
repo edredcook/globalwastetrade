@@ -924,5 +924,5 @@ function shareInit(){
   document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.addEventListener("click",()=>history.replaceState(null,"",viewURL())));
   GWTShare.arrive()}
 
-Promise.all([fetch("data/stories.json").then(r=>r.json()),fetch("data/world-110m.json").then(r=>r.json())]).then(([d,w])=>{D=d;W=w;renderFoot(d.built||"");show();shareInit()});
+Promise.all([fetch("data/stories.json",{cache:"no-cache"}).then(r=>r.json()),fetch("data/world-110m.json").then(r=>r.json())]).then(([d,w])=>{D=d;W=w;renderFoot(d.built||"");show();shareInit()});
 show();
