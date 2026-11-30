@@ -24,6 +24,12 @@ class OecdMembers(unittest.TestCase):
         self.assertTrue(t.is_oecd(self.m, 842, 2008))    # United States, founder
         self.assertFalse(t.is_oecd(self.m, 156, 2026))   # China is not a member
 
+    def test_pages_load_membership(self):
+        # Routes "OECD -> non-OECD" and "Among OECD countries" read this file; without it they show 0 t.
+        self.assertTrue((ROOT / "site" / "data" / "oecd.json").exists())
+        for page in ("explorer.html", "trends.js"):
+            self.assertIn('fetch("data/oecd.json"', (ROOT / "site" / page).read_text(encoding="utf-8"), page)
+
 
 if __name__ == "__main__":
     unittest.main()
