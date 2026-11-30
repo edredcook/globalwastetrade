@@ -46,7 +46,8 @@ class Materials(unittest.TestCase):
         self.assertIn([1, 842, 792, 2500.0, 700_000, 0], out["fe"])
 
     def test_page_names_every_stream_and_sources_every_share(self):
-        page = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        # The material definitions live in site/controls.js, shared by the Explorer and Trends pages.
+        page = (ROOT / "site" / "controls.js").read_text(encoding="utf-8")
         for mat, cfg in b.MATERIALS.items():
             block = page[page.index(f"  {mat}:{{n:\"{cfg['name']}\",noun:"):]
             block = block[:block.index("dlk:")]
@@ -56,6 +57,21 @@ class Materials(unittest.TestCase):
             for m in re.finditer(r"(\w+):\{n:\"[^\"]+\",codes:\"[^\"]+\",f:([\d.]+)(,[^}]*)?\}", block):
                 if "core:true" not in (m.group(3) or ""):
                     self.assertRegex(m.group(3) or "", r"src:\"(Source|Assumption)", (mat, m.group(1)))
+
+    def test_explorer_and_trends_share_the_material_controls(self):
+        for page in ("explorer.html", "trends.html"):
+            html = (ROOT / "site" / page).read_text(encoding="utf-8")
+            self.assertIn('src="controls.js', html, page)
+            self.assertIn('href="controls.css', html, page)
+            self.assertIn('id="mgroups"', html, page)
+            self.assertIn('id="mcount"', html, page)
+            self.assertIn('id="resmethod"', html, page)
+            self.assertIn('id="lout"', html, page)
+            # shares are fixed for readers (Ed, 30 Nov 2026): no share editing or loading
+            for gone in ('id="hpreset"', 'id="hpsave"', 'id="hpload"', 'data-kf=', 'data-kb='):
+                self.assertNotIn(gone, html, (page, gone))
+        js = (ROOT / "site" / "controls.js").read_text(encoding="utf-8")
+        self.assertNotIn('type="range"', js)
 
     def test_codes_and_stream_keys_unique_across_groups(self):
         codes = [c for m in b.MATERIALS for c in b.material_codes(m)]
