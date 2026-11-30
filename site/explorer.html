@@ -546,7 +546,8 @@ footer b{color:var(--ink);font-weight:600}
         <option value="mean">Mean of exporter's and importer's reports</option>
         <option value="imp">Importer report preferred</option>
         <option value="exp">Exporter report preferred</option>
-        <option value="max">Larger report</option>
+        <option value="high">High case: mean plus persistent one-way gaps</option>
+        <option value="max">Larger report (ceiling)</option>
       </select></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
@@ -756,7 +757,7 @@ let OECD={};
 const VIEWS=["exporters' reports","importers' reports","resolved reports"];
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
-const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer report preferred",exp:"exporter report preferred",max:"larger report"};
+const RMETH={mean:"mean of exporter's and importer's reports",imp:"importer report preferred",exp:"exporter report preferred",high:"high case: mean plus persistent one-way gaps",max:"larger report (ceiling)"};
 let VERSION="UN Comtrade";
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
@@ -1034,13 +1035,19 @@ let R=[];
 const HAS_HID=Object.values(HROWS).some(x=>x.length);
 const hidOn=()=>!HAS_HID?[]:Object.keys(HS).filter(k=>HON[k].on&&(CNT[k].f>0||INCS.some(i=>CNT[k].inc[i]>0)));
 const embOn=()=>hidOn().filter(k=>!HS[k].core&&HROWS[k].length),coreOn=()=>hidOn().filter(k=>HS[k].core&&HROWS[k].length);
-function pairUp(RAW){
+// High case: persistence of the gap on each route (0 to 1), from data/highcase_<year>.json (see pipeline/build_high_case.py).
+let HFR={},HFH={},HFY=null;
+async function loadHigh(){if(HFY===YEAR)return;const o=await fetch(`data/highcase_${YEAR}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  HFR=(o.plastic||{}).routes||{};HFH={};for(const g of GROUPS){const h=(o[g]||{}).hidden||{};for(const k in h)if(!(k in HFH)||HOME[k]===g)HFH[k]=h[k]}HFY=YEAR}
+function pairUp(RAW,fk=HFR){
   const m=new Map();for(const r of RAW){const k=r.ex+">"+r.rc;if(!m.has(k))m.set(k,[null,null]);m.get(k)[r.v]=r}
   const out=[];
   for(const [k,[x,i]] of m){
     let t,usd,est,basis,pt=null,pu=null;
     if(x&&i){basis="both reported";
-      if(S.resolve==="mean"){t=(x.t+i.t)/2;usd=(x.usd+i.usd)/2;est=x.est&&i.est;if(x.pt&&i.pt){pt=x.pt.map((a,j)=>(a+i.pt[j])/2);pu=x.pu.map((a,j)=>(a+i.pu[j])/2)}}
+      if(S.resolve==="mean"||S.resolve==="high"){t=(x.t+i.t)/2;usd=(x.usd+i.usd)/2;est=x.est&&i.est;if(x.pt&&i.pt){pt=x.pt.map((a,j)=>(a+i.pt[j])/2);pu=x.pu.map((a,j)=>(a+i.pu[j])/2)}
+        const f=S.resolve==="high"&&fk?fk[k]||0:0;
+        if(f>0){const p=x.t>=i.t?x:i;t+=f*(p.t-t);usd+=f*(p.usd-usd);if(pt&&p.pt){pt=pt.map((a,j)=>a+f*(p.pt[j]-a));pu=pu.map((a,j)=>a+f*(p.pu[j]-a))}}}
       else{const pick=S.resolve==="imp"?i:S.resolve==="exp"?x:(x.t>=i.t?x:i);t=pick.t;usd=pick.usd;est=pick.est;pt=pick.pt;pu=pick.pu}}
     else if(x){t=x.t;usd=x.usd;est=x.est;basis="exporter only";pt=x.pt;pu=x.pu}
     else{t=i.t;usd=i.usd;est=i.est;basis="importer only";pt=i.pt;pu=i.pu}
@@ -1048,7 +1055,7 @@ function pairUp(RAW){
   }
   return out;
 }
-const hViews=k=>{if(VIEWK[k])return VIEWK[k].flatMap(hViews);const rs=HROWS[k];return rs.concat(S.imp?HIMP[k]:[],pairUp(rs))};
+const hViews=k=>{if(VIEWK[k])return VIEWK[k].flatMap(hViews);const rs=HROWS[k];return rs.concat(S.imp?HIMP[k]:[],pairUp(rs,HFH[HS[k].sk]))};
 const hTot=(k,v)=>d3.sum(hViews(k),r=>r.v===v?r.t:0);
 function resolve(){
   const nz=a=>polyAll()?a:a.filter(r=>r.t>0||r.usd>0);
@@ -2002,13 +2009,14 @@ pressed("#imp","i",S.imp?"1":"0");pressed("#hk","h",HKM);
  const HOW=[["mean","Mean of exporter's and importer's reports","The two reports for the same route, added and halved. Where only one side reports, that report is used.","80 t",[1,2]],
   ["imp","Importer report preferred","The importer's report where both sides report, otherwise the one report. Customs often check imports more closely, because duties are paid on them.","60 t",[3]],
   ["exp","Exporter report preferred","The exporter's report where both sides report, otherwise the one report.","100 t",[4]],
-  ["max","Larger report","The larger of the two reports, on the view that both sides under-report. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
+  ["high","High case: mean plus persistent one-way gaps","The mean of the two reports, plus the part of the gap that points the same way on that route year after year. Gaps that swing both ways over the years add nothing. Routes to or from China or Hong Kong and routes between two EU members keep the mean, because their gaps mostly come from the same goods booked to different routes. So do reports with weights estimated from value.","80 t to 100 t",[]],
+  ["max","Larger report (ceiling)","The larger of the two reports, which gives a ceiling. Where the two sides name different partners for the same shipment, as with waste sent on through Hong Kong, the same tonnes are counted twice.","100 t",[5]]];
  const pop=$("#rmpop"),btn=$("#rmhelp"),sel=$("#resmethod");
  for(const h of HOW){const o=sel.querySelector(`option[value="${h[0]}"]`);if(o)o.title=h[2]}
  const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
  const open=()=>{const cur=sel.value;
   pop.innerHTML=`<button type="button" class="linkbtn x" aria-label="Close">Close</button><p class="ex">Example: country A reports 100 t sent to country B, and B reports 60 t received.</p><dl>`+
-   HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${h[3]}</b>. <sup>${h[4].join(",")}</sup></dd>`).join("")+
+   HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${h[3]}</b>. ${h[4].length?`<sup>${h[4].join(",")}</sup>`:""}</dd>`).join("")+
    `</dl><ol>${SRCS.map(s=>`<li>${esc(s[0])} <a href="${s[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`;
   pop.hidden=false;btn.setAttribute("aria-expanded","true");const r=btn.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
   pop.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+"px";pop.style.top=Math.max(16,Math.min(r.bottom+6,innerHeight-hh-16))+"px";pop.querySelector(".x").onclick=close};
@@ -2020,7 +2028,7 @@ segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk",v)}catch(e){}const u=new
   if(S.sel)u.searchParams.set("c",v==="cn"&&S.sel==="344"?"156":S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");location.href=u.toString()});
 $("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
-$("#resmethod").onchange=e=>{S.resolve=e.target.value;resolve();render();hpRefresh()};
+$("#resmethod").onchange=async e=>{S.resolve=e.target.value;if(S.resolve==="high")await loadHigh();resolve();render();hpRefresh()};
 segment("#measure","m",v=>{S.measure=v;render()});
 segment("#incf","f",v=>{S.incf=v;render()});
 const LOS={r:"Within a region",i:"Within an income group",m:"Among middle- and low-income countries",e:"Among OECD countries"};
