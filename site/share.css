@@ -34,4 +34,13 @@
 .gwt-share .gs-more:hover{border-color:var(--out,#e0531f);color:var(--out,#e0531f)}
 .gwt-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink,#13212a);color:var(--panel,#fff);padding:8px 14px;border-radius:8px;font:400 14px/1.3 var(--body,system-ui,sans-serif);z-index:61;max-width:calc(100vw - 32px)}
 .gwt-note[hidden]{display:none}
-@media print{.gwt-bar,.gwt-sharebtn,.gwt-share{display:none!important}}
+.gwt-pageshare{border-top:1px solid var(--border,#c3cfd4);background:var(--panel,#fff);color:var(--ink,#13212a)}
+.gwt-pageshare .gps-in{max-width:1360px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(26px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.gwt-pageshare h2{margin:0;font:800 20px/1.1 var(--display,"Archivo","Arial Narrow",system-ui,sans-serif);font-stretch:85%;letter-spacing:0;text-transform:none;color:var(--ink,#13212a)}
+.gwt-pageshare .gps-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gwt-pageshare .gps-copy{display:inline-flex;align-items:center;gap:7px;font:600 14px/1 var(--body,system-ui,sans-serif);border:1px solid var(--out,#e0531f);background:var(--out,#e0531f);color:#fff;border-radius:999px;padding:10px 16px;cursor:pointer}
+.gwt-pageshare .gps-net,.gwt-pageshare .gps-more{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--border,#c3cfd4);background:var(--raise,#eef3f5);color:var(--ink,#13212a);cursor:pointer;text-decoration:none}
+.gwt-pageshare .gps-net svg{width:20px;height:20px}
+.gwt-pageshare .gps-more svg{width:17px!important;height:17px!important}
+.gwt-pageshare .gps-net:hover,.gwt-pageshare .gps-net:focus-visible,.gwt-pageshare .gps-more:hover,.gwt-pageshare .gps-more:focus-visible{border-color:var(--out,#e0531f)}
+@media print{.gwt-pageshare,.gwt-bar,.gwt-sharebtn,.gwt-share{display:none!important}}

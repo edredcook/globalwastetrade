@@ -103,7 +103,7 @@ window.GWTShare=(function(){
     d.innerHTML=`<span class="save"><span class="lab">${esc(o.label||"Save chart")}</span>${f.map(x=>`<button type="button" data-gsave="${esc(k)}" data-fmt="${x}">${x.toUpperCase()}</button>`).join("")}</span>${shareButton(k)}`;
     return d}
   // existing save bars on the Explorer and Trends get the Share button next to them
-  function upgrade(root=document){root.querySelectorAll("[data-share]:not(.gwt-sharebtn)").forEach(b=>{b.classList.add("gwt-sharebtn");b.setAttribute("aria-haspopup","dialog");if(!b.querySelector("svg"))b.innerHTML=ICON+`<span>${esc(b.textContent.trim()||"Share")}</span>`})}
+  function upgrade(root=document){root.querySelectorAll("[data-share]:not(.gwt-sharebtn):not(.gps-net):not(.gps-more)").forEach(b=>{b.classList.add("gwt-sharebtn");b.setAttribute("aria-haspopup","dialog");if(!b.querySelector("svg"))b.innerHTML=ICON+`<span>${esc(b.textContent.trim()||"Share")}</span>`})}
 
   // ---------- the share menu ----------
   let menu=null,opener=null,pngP=null,cur=null;
@@ -147,11 +147,11 @@ window.GWTShare=(function(){
     if(!menu)build();
     if(opener===btn&&!menu.hidden){close();return}
     if(opener)opener.setAttribute("aria-expanded","false");
-    const P=api.page||{};let title="",url=location.href;
+    const P=k==="page"?{}:(api.page||{});let title="",url=pageURL();
     try{title=(P.title&&P.title(k,btn))||""}catch(e){}
-    try{url=(P.link&&P.link(k,btn))||location.href}catch(e){}
+    try{url=(P.link&&P.link(k,btn))||url}catch(e){}
     title=(title||document.title).replace(/\s+/g," ").trim();
-    const text=/Global Waste Trade/i.test(title)?title:`${title} | ${SITE}`;
+    const text=shareText(title);
     cur={k,title,text,url,file:null};
     menu.querySelector(".gs-link input").value=url;
     menu.querySelectorAll("a.gs-net").forEach(a=>{const f=NETS.find(n=>n[0]===a.dataset.net)[1];a.href=f(url,text)});
@@ -163,14 +163,34 @@ window.GWTShare=(function(){
     menu.querySelector(".gs-copy").focus({preventScroll:true})}
 
   document.addEventListener("click",async e=>{
-    const s=e.target.closest("[data-share]");if(s){e.preventDefault();open(s,s.dataset.share);return}
+    const s=e.target.closest("[data-share]");if(s){e.preventDefault();open(s,s.dataset.share);if(s.dataset.net==="Mastodon"&&menu&&!menu.hidden)menu.querySelector('[data-net="Mastodon"]').click();return}
     const b=e.target.closest("[data-gsave]");if(!b)return;const P=api.page;if(!P||!P.file)return;
     try{const [n,d]=await P.file(b.dataset.gsave,b.dataset.fmt);download(n,d)}catch(err){console.error(err);note("Couldn't build that file. Try another format.")}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
+  // ---------- share this page: a band at the foot of every page ----------
+  const pageURL=()=>{const u=new URL(location.href);u.hash="";return u.toString()};
+  const shareText=t=>{t=(t||document.title).replace(/\s+/g," ").trim();return /Global Waste Trade/i.test(t)?t:`${t} | ${SITE}`};
+  function pageBand(){
+    if(document.querySelector(".gwt-pageshare"))return;
+    const mains=document.querySelectorAll("main"),last=mains[mains.length-1];if(!last)return;
+    const d=document.createElement("section");d.className="gwt-pageshare";d.setAttribute("aria-label","Share this page");
+    d.innerHTML=`<div class="gps-in"><h2>Share this page</h2><div class="gps-row">
+      <button type="button" class="gps-copy">${LINK_ICON}<span>Copy link</span></button>
+      ${NETS.map(([n,f])=>f?`<a class="gps-net" data-net="${n}" href="#" target="_blank" rel="noopener noreferrer" aria-label="${n}" title="${n}">${netIcon(n)}</a>`:`<button type="button" class="gps-net" data-net="${n}" data-share="page" aria-label="${n}" title="${n}">${netIcon(n)}</button>`).join("")}
+      <button type="button" class="gps-more" data-share="page" aria-label="More ways to share" title="More">${ICON}</button></div></div>`;
+    last.after(d);
+    // links are built when used, so they carry the view as it is then
+    d.addEventListener("click",e=>{const a=e.target.closest("a.gps-net");if(!a)return;const f=NETS.find(n=>n[0]===a.dataset.net)[1];a.href=f(pageURL(),shareText(document.title))},true);
+    d.querySelector(".gps-copy").onclick=async e=>{const b=e.currentTarget,l=b.querySelector("span"),u=pageURL();let ok=false;
+      try{await navigator.clipboard.writeText(u);ok=true}catch(err){}
+      if(!ok){open(b,"page");return}
+      l.textContent="Copied";clearTimeout(b.t);b.t=setTimeout(()=>l.textContent="Copy link",2200)}}
+
   // a shared link with #id scrolls to that chart's card once the page has drawn
   function arrive(){const h=location.hash.slice(1);if(!h)return;const t=document.getElementById(h);if(!t)return;const c=t.closest(".card,.ty-card,section,.p-sec")||t;requestAnimationFrame(()=>c.scrollIntoView({block:"start"}))}
 
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>upgrade());else upgrade();
+  const ready=()=>{upgrade();pageBand()};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
   return Object.assign(api,{download,svgToPNG,domSVG,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
 })();
