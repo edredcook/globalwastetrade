@@ -458,15 +458,18 @@ function glanceSVG(){const el=$("#cF"),boxes=[...el.querySelectorAll(".m")];if(!
     const s=b.querySelector("svg").cloneNode(true),inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",44);inner.setAttribute("width",160);inner.setAttribute("height",50);inner.setAttribute("viewBox","0 0 160 50");
     while(s.firstChild)inner.appendChild(s.firstChild);g.appendChild(inner)});
   return svg}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-save]");if(!b)return;const c=b.dataset.save,f=b.dataset.fmt;
-  try{const title=TITLE[c](),base=c==="W"?`gwt-trends-who-reported-hs3915`:c==="G"?`gwt-trends-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-trends-${slug(title)}-${slug(matShort())}-${Y[0]}-${LAST}`;
-    if(f==="csv"){if(c==="W"){const r=await fetch("data/completeness.csv");if(!r.ok)throw new Error(r.status);return saveFile(base+".csv",await r.blob())}
-      if(!ROWS[c])return toast("Nothing to save for this selection.");const [keys,rows]=ROWS[c]();
-      return saveFile(base+".csv",toCSV(keys,rows)+"\n\n"+csvCell(caption(c))+"\n"+csvCell("Cite as: "+CITE))}
-    const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg)return toast("Nothing to save for this selection.");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-save]");if(!b)return;
+  try{const r=await makeFile(b.dataset.save,b.dataset.fmt);if(r)saveFile(r[0],r[1])}catch(err){console.error(err);toast("Couldn't build that file. Try another format.")}});
+// Builds a saved file as [filename, data], or null when there is nothing to save; the share menu also uses it.
+async function makeFile(c,f){
+  {const title=TITLE[c](),base=c==="W"?`gwt-trends-who-reported-hs3915`:c==="G"?`gwt-trends-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-trends-${slug(title)}-${slug(matShort())}-${Y[0]}-${LAST}`;
+    if(f==="csv"){if(c==="W"){const r=await fetch("data/completeness.csv");if(!r.ok)throw new Error(r.status);return [base+".csv",await r.blob()]}
+      if(!ROWS[c]){toast("Nothing to save for this selection.");return null}const [keys,rows]=ROWS[c]();
+      return [base+".csv",toCSV(keys,rows)+"\n\n"+csvCell(caption(c))+"\n"+csvCell("Cite as: "+CITE)]}
+    const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg){toast("Nothing to save for this selection.");return null}
     const st=standalone(svg,c==="W"?title:`${title} · ${matShort()}`,caption(c),LEG[c]&&$(LEG[c]),c==="F");
-    return f==="svg"?saveFile(base+".svg",st):saveFile(base+".png",await svgToPNG(st))}
-  catch(err){console.error(err);toast("Couldn't build that file. Try another format.")}});
+    return f==="svg"?[base+".svg",st]:[base+".png",await svgToPNG(st)]}}
+GWTShare.page={title:c=>c==="W"?TITLE[c]():`${TITLE[c]()} · ${matShort()}`,link:c=>{const u=new URL(location.href);u.searchParams.set("hk",S.hk);u.hash="c"+c;return u.toString()},file:async(c,f)=>{const r=await makeFile(c,f);if(!r)throw new Error("nothing");return r}};
 
 // ---------- filter controls ----------
 // Grouped choices for the From / To pickers.

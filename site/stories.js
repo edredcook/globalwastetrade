@@ -169,6 +169,7 @@ const fmtBn=u=>(u/1e9).toFixed(u>=1e10?0:1);
 const VIEW={"0":"exporters' reports","1":"importers' reports","2":"resolved reports"};
 const S={hv:"2",hpk:"all",hps:"dest",pv:"2",pk:"all",hk:"in",pm:"t",ry:2023};
 let D,W,drawn={};
+const ROWS={}; // CSV rows for each chart, by its svg id
 let cur=document.body.dataset.page;
 function show(){
   const p=cur;
@@ -227,6 +228,7 @@ function stackChart(sel,keys,get,o={}){
   const hid=hatch(f,sel.slice(1)+"h");
   const rows=D.years.map((y,i)=>Object.fromEntries([["y",y],...keys.map(k=>[k[0],get(k[0],i)])]));
   const st=d3.stack().keys(keys.map(k=>k[0]))(rows);
+  ROWS[sel.slice(1)]=()=>{const c=keys.map(k=>k[1]+", tonnes");return [["year",...c],D.years.map((y,i)=>Object.assign({year:y},...keys.map((k,j)=>({[c[j]]:Math.round(get(k[0],i)||0)}))))]};
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
@@ -399,6 +401,7 @@ function drawPlastics(){
   const tt=(g,i)=>sumG(g,i), mlicY=(c,i)=>"UML".includes((D.countries[c].inc||"N".repeat(19))[i]);
   const pk=Object.keys(C).filter(c=>D.countries[c]).map(c=>{let b=0,by=2008;D.years.forEach((y,i)=>{if(y<2026&&mlicY(c,i)&&tt(C[c],i)>b){b=tt(C[c],i);by=y}});return {c,n:D.countries[c].n,b,by}})
     .sort((a,b)=>b.b-a.b).slice(0,12);
+  ROWS["p-cards"]=()=>[["country","year",...MKEYS.map(m=>m[1]+", tonnes")],pk.flatMap(({c,n})=>D.years.map((y,i)=>Object.assign({country:n,year:y},...MKEYS.map(m=>({[m[1]+", tonnes"]:C[c][m[0]]?Math.round(C[c][m[0]][i]):0})))))];
   pk.forEach(({c,n,b,by},k)=>{
     const g=C[c];
     const el=document.createElement("div"); el.className="p-card";
@@ -831,5 +834,64 @@ function stopPlay(){clearInterval(bTimer);bTimer=null;const b=document.getElemen
 document.getElementById("b-play")?.addEventListener("click",e=>{if(bTimer){stopPlay();e.target.dataset.paused="1"}else startPlay()});
 document.getElementById("b-range")?.addEventListener("input",e=>{stopPlay();document.getElementById("b-play").dataset.paused="1";setYear(+e.target.value)});
 
-Promise.all([fetch("data/stories.json").then(r=>r.json()),fetch("data/world-110m.json").then(r=>r.json())]).then(([d,w])=>{D=d;W=w;renderFoot(d.built||"");show()});
+// ---------------- save and share ----------------
+// Each chart card gets the site's bar: Save chart (PNG, SVG, CSV) and Share. Links carry the page's choices.
+const S0={...S};
+const SEGV=k=>[...document.querySelectorAll(`.seg[data-k="${k}"] button`)].map(b=>b.dataset.v);
+{const q=new URLSearchParams(location.search);for(const k in S){const v=q.get(k);if(v!=null&&SEGV(k).includes(v))S[k]=v}
+  document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(S[sg.dataset.k])))))}
+function viewURL(hash){const u=new URL(location.href),p=u.searchParams;
+  for(const k in S){if(!SEGV(k).length)continue;if(String(S[k])!==String(S0[k]))p.set(k,S[k]);else p.delete(k)}
+  if(hash!==undefined)u.hash=hash||"";return u.toString()}
+const nmC=c=>D.countries[c]?D.countries[c].n:c==="699"?"India":c;
+const INC=["High income","Upper middle income","Lower middle income","Low income"],INCL={H:INC[0],U:INC[1],M:INC[2],L:INC[3]};
+const rnd=v=>Math.round(v||0);
+Object.assign(ROWS,{
+  "h-paper":()=>[["year","China, tonnes","India, tonnes"],D.years.map((y,i)=>({year:y,"China, tonnes":rnd(D.paper["1"].China[i]),"India, tonnes":rnd(D.paper["1"].India[i])}))],
+  "t-share":()=>{const T=D.tyresIndia[S.pv];return [["year","India, tonnes","World, tonnes","India's share"],D.years.map((y,i)=>({year:y,"India, tonnes":rnd(T.india[i]),"World, tonnes":rnd(T.world[i]),"India's share":T.world[i]?+(T.india[i]/T.world[i]).toFixed(4):""}))]},
+  "t-from":()=>{const i=D.years.indexOf(2025),R=D.tyreRoutes[S.pv][i].filter(r=>r[1]==="699").sort((a,b)=>b[2]-a[2]),t=d3.sum(R,r=>r[2]);
+    return [["year","supplier","tonnes","share"],R.map(r=>({year:2025,supplier:nmC(r[0]),tonnes:rnd(r[2]),share:t?+(r[2]/t).toFixed(4):""}))]},
+  "ty-box":()=>[["year","exporter","importer","tonnes"],D.years.flatMap((y,i)=>D.tyreRoutes[S.pv][i].map(r=>({year:y,exporter:nmC(r[0]),importer:nmC(r[1]),tonnes:rnd(r[2])})))],
+  "p-hic":()=>{const X=D.hicX,mats=S.pk==="all"?MKEYS:MKEYS.slice(0,1),exps=[...X.top.filter(c=>!(S.hk==="out"&&c==="344")),"other"],ex=c=>c==="other"?"Other high-income":X.names[c]?X.names[c][1]:nmC(c);
+    return [["year","exporter","material","recipient's income group","tonnes"],D.years.flatMap((y,i)=>X.data[S.pv][i].filter(r=>exps.includes(r[0])&&mats.some(m=>m[0]===r[1])).map(r=>({year:y,exporter:ex(r[0]),material:r[1],"recipient's income group":INC[r[2]],tonnes:rnd(r[3])})))]},
+  "p-recv":()=>{const C=D.csel[S.pv],n=D.years.length,cs=Object.keys(C).filter(c=>D.countries[c]),mc=MKEYS.map(m=>m[1]+", tonnes");
+    return [["year","country","income group",...mc,"total, tonnes"],D.years.flatMap((y,i)=>cs.filter(c=>"UML".includes((D.countries[c].inc||"N".repeat(n))[i])).map(c=>{const v=MKEYS.map(m=>C[c][m[0]]?C[c][m[0]][i]:0);
+      return Object.assign({year:y,country:D.countries[c].n,"income group":INCL[D.countries[c].inc[i]]},...mc.map((k,j)=>({[k]:rnd(v[j])})),{"total, tonnes":rnd(d3.sum(v))})}).sort((a,b)=>b["total, tonnes"]-a["total, tonnes"]))]}
+});
+const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
+const HSP="Plastic scrap: HS 3915.",HSE="Embedded plastic at estimated plastic shares of used clothing (HS 6309), rags, twine and rope (6310), synthetic fibre (5505.10), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707); used tyres and rubber (4012.20, 4004, 4017) counted whole.";
+const HST="Used tyres and rubber: HS 4012.20, 4004 and 4017.",HSPA="Paper and card for recycling: HS 4707.";
+const cap1=t=>t[0].toUpperCase()+t.slice(1)+".";
+function chartNote(k){const pl=all=>all?HSP+" "+HSE:HSP,p=[];
+  if(k==="h-pl")p.push(pl(S.hpk==="all"),cap1(VIEW[S.hv]));
+  else if(k==="p-mat"||k==="p-recv"||k==="p-cards")p.push(pl(true),cap1(VIEW[S.pv]));
+  else if(k==="p-dest")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]));
+  else if(k==="p-hic")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]),S.hk==="out"?"Hong Kong excluded.":"");
+  else if(k==="h-paper")p.push(HSPA,"Importers' reports.");
+  else if(/^t-|^ty-/.test(k))p.push(HST,cap1(VIEW[S.pv]));
+  if(k!=="t-from")p.push("2026 is modelled.");
+  p.push("Source: UN Comtrade. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
+  return p.filter(Boolean).join(" ")}
+const cardOf=k=>k==="p-cards"?document.getElementById("p-cards"):(document.getElementById(k)||document.body).closest(".card,.ty-card");
+function chartTitle(k){if(k==="p-cards")return "Largest middle- and low-income receivers: plastic received by material";
+  const c=cardOf(k),h=c&&c.querySelector("h2,h3");if(!h)return document.title;
+  const t=[...h.childNodes].filter(n=>n.nodeType===3||n.tagName!=="SMALL").map(n=>n.textContent).join("").trim();
+  return k==="ty-box"?`${t}, ${document.getElementById("ty-yr").textContent.replace("*"," (modelled)")}`:k==="p-hic"?`${t}, ${document.getElementById("sk-year").textContent}`:t}
+GWTShare.page={
+  title:chartTitle,
+  link:k=>viewURL(k),
+  async file(k,f){const t=chartTitle(k),base="gwt-"+GWTShare.slug(t);
+    if(f==="csv"){if(!ROWS[k])throw new Error("no rows");const [keys,rows]=ROWS[k]();return [base+".csv",GWTShare.csv(keys,rows,[t,chartNote(k),"Cite as: "+CITE])]}
+    const el=cardOf(k),ty=el.classList.contains("ty-card");
+    const svg=GWTShare.domSVG(el,{note:chartNote(k),title:k==="p-cards"?t:null,skip:"button,input,select,.gwt-bar,.ctls,.sk-bar",collapse:".ctls,.sk-bar,.gwt-bar",mutedVar:ty?"--hero-muted":"--muted",bg:getComputedStyle(document.body).backgroundColor});
+    return f==="svg"?[base+".svg",svg]:[base+".png",await GWTShare.svgToPNG(svg)]}};
+function shareInit(){
+  document.querySelectorAll("main.page .card,main.page .ty-card").forEach(c=>{if(c.querySelector(".gwt-bar"))return;
+    const s=c.querySelector("svg.chart[id]"),k=s?s.id:c.querySelector("#ty-box")?"ty-box":null;if(!k)return;
+    c.appendChild(GWTShare.bar(k,{formats:ROWS[k]?["png","svg","csv"]:["png","svg"]}))});
+  const pc=document.getElementById("p-cards");if(pc&&!pc.nextElementSibling?.classList.contains("gwt-bar"))pc.after(GWTShare.bar("p-cards",{label:"Save charts"}));
+  document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.addEventListener("click",()=>history.replaceState(null,"",viewURL())));
+  GWTShare.arrive()}
+
+Promise.all([fetch("data/stories.json").then(r=>r.json()),fetch("data/world-110m.json").then(r=>r.json())]).then(([d,w])=>{D=d;W=w;renderFoot(d.built||"");show();shareInit()});
 show();
