@@ -3,6 +3,7 @@
 // The cards are listed in site/share.js (CARDS). Each picture is the chart's own saved image in the page's default view.
 //
 // Run from the repository root after the site data is built:  node pipeline/social_cards.js
+// The monthly data refresh (.github/workflows/refresh-data.yml) runs it too.
 // Needs Node and Playwright with Chromium. The site is read from disk; nothing is served.
 "use strict";
 const fs=require("fs"),path=require("path");
@@ -28,7 +29,7 @@ const PREP={
 async function main(){
   const browser=await chromium.launch();
   const ctx=await browser.newContext({viewport:{width:1100,height:900},deviceScaleFactor:1,colorScheme:"light",reducedMotion:"reduce"});
-  await ctx.route("**/*",r=>{const u=new URL(r.request().url());if(u.hostname!=="gwt.local")return r.abort();
+  await ctx.route("**/*",r=>{const u=new URL(r.request().url());if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return r.continue();if(u.hostname!=="gwt.local")return r.abort();
     let p=decodeURIComponent(u.pathname);if(p.endsWith("/"))p+="index.html";const f=path.join(ROOT,p);
     if(!f.startsWith(ROOT)||!fs.existsSync(f))return r.fulfill({status:404,body:"not found"});
     r.fulfill({status:200,contentType:MIME[f.split(".").pop()]||"application/octet-stream",body:fs.readFileSync(f)})});
