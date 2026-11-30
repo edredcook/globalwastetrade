@@ -237,7 +237,7 @@ function stackChart(sel,keys,get,o={}){
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
   yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Share of exported tonnes":"Million tonnes");
-  f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>css(keys[i][2]));
+  f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>kcol(keys[i][2]));
   f.g.append("rect").attr("x",x(2025)).attr("y",0).attr("width",x(2026)-x(2025)).attr("height",f.ih).attr("fill",`url(#${hid})`);
   // event labels sit in a band above the plot: year on one line, the event below, each kept clear of the others
   if(compact) EL.forEach((e,k)=>{
@@ -287,15 +287,17 @@ function hbars(sel,rows,keys,o={}){
   rows.forEach((r,i)=>{
     let x0=0; const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`);
     g.append("text").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end").attr("font-size",15.5).style("fill",css("--ink")).text(r.label);
-    keys.forEach(k=>{const v=r.vals[k[0]]||0; if(!v)return; g.append("rect").attr("x",x(x0)).attr("y",4).attr("height",rh-8).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",css(k[2])); x0+=v;});
+    keys.forEach(k=>{const v=r.vals[k[0]]||0; if(!v)return; g.append("rect").attr("x",x(x0)).attr("y",4).attr("height",rh-8).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(k[2])); x0+=v;});
     g.append("text").attr("x",x(x0)+6).attr("y",rh/2+4).attr("font-size",14.5).text(fmtMt(x0));
   });
 }
 
 // ---------------- keys ----------------
 const DKEYS=[["China","China","--d1"],["Hong Kong","Hong Kong","--d2"],["SEA","Malaysia, Vietnam, Indonesia and Thailand","--d3"],["Turkey","Turkey","--d4"],["India","India","--d5"],["Pakistan","Pakistan","--d7"],["OtherM","Other middle- and low-income","--d8"],["EU","EU-27","--d9"],["OtherH","Other high-income","--d10"]];
-const MKEYS=[["Plastic scrap","Plastic scrap","--m4"],["Textiles","Textiles (plastic fraction)","--m3"],["Rubber and tyres","Rubber & tyres","--m5"],["Refuse-derived fuel","Refuse-derived fuel (plastic fraction)","--m7"],["Paper and card","Paper & card (plastic contamination)","--m2"],["E-waste","E-waste (plastic fraction)","--m6"]];
-const legend=(sel,keys)=>d3.selectAll(sel).html(keys.map(k=>{const m=k[1].match(/^(.*?) (\(.*\))$/);return `<li><i style="background:var(${k[2]})"></i><span>${m?`${m[1]}<small>${m[2]}</small>`:k[1]}</span></li>`}).join(""));
+// A key colour is a CSS variable name or a colour
+const kcol=c=>c.startsWith("--")?css(c):c;
+const MKEYS=[["Plastic scrap","Plastic scrap",matCol("Plastic scrap","dark")],["Textiles","Textiles (plastic fraction)",matCol("Textiles","dark")],["Rubber and tyres","Rubber & tyres",matCol("Rubber and tyres","dark")],["Refuse-derived fuel","Refuse-derived fuel (plastic fraction)",matCol("Refuse-derived fuel","dark")],["Paper and card","Paper & card (plastic contamination)",matCol("Paper and card","dark")],["E-waste","E-waste (plastic fraction)",matCol("E-waste","dark")]];
+const legend=(sel,keys)=>d3.selectAll(sel).html(keys.map(k=>{const m=k[1].match(/^(.*?) (\(.*\))$/);return `<li><i style="background:${k[2].startsWith("--")?`var(${k[2]})`:k[2]}"></i><span>${m?`${m[1]}<small>${m[2]}</small>`:k[1]}</span></li>`}).join(""));
 const EVENTS=[[2018,"China's import ban"],[2021,"Basel plastic rules"],[2026,"EU ban on exports to non-OECD"]];
 
 // Two-country import charts (paper and card; iron and steel scrap): direct labels, optional event marker, end values
@@ -340,10 +342,6 @@ function steelChart(){
   twoLines("#h-steel",[{n:"Turkey",v:P.Turkey,c:"#f0b955"},{n:"India",v:P.India,c:"#ff82c0"}],{ymax:28e6,peak:[0,D.years[d3.maxIndex(P.Turkey.slice(0,-2))]]});
 }
 
-// One colour per material group, for use wherever materials sit side by side (tuned for the dark chart cards)
-const MATCOL={"Metals":"#8fa3ad","Slag and ash":"#b9a98f","Paper and card":"#6fa8e6","Wood":"#b9804f","Textiles":"#e08ab0",
-  "Plastic scrap":"#ff7a3d","Glass":"#5cc3c6","Rubber and tyres":"#c9d3d8","Animal and organic":"#8fc25c","Refuse-derived fuel":"#c9be62",
-  "E-waste":"#7fbca7","Hazardous":"#f0b955","Ships for breaking":"#b79ae0"};
 // Material bars: one row per group, ranked, each labelled with tonnes, value and share
 function matBars(){
   const i=D.years.indexOf(2023), v=S.hv, hm=S.ht==="hm", M=D.homeMat[v];
@@ -356,7 +354,7 @@ function matBars(){
   document.getElementById("h-mat-title").textContent=(hm?"Waste exported from high-income to middle- and low-income countries":"Waste traded between countries")+", by material, 2023, "+VIEW[v];
   document.getElementById("h-mb").innerHTML=
     `<div class="mb-r mb-h"><span>Material</span><span></span><span>Million tonnes</span><span>US$ billion</span><span>${hm?"Share of the material's trade":"Share of total"}</span></div>`+
-    rows.map(r=>`<div class="mb-r"><span class="mb-n">${r.k}</span><span class="mb-b">${hm?`<i class="all" style="width:${r.t/max*100}%;background:${MATCOL[r.k]}"></i>`:""}<i style="width:${(hm?r.h:r.t)/max*100}%;background:${MATCOL[r.k]}"></i></span><span class="num">${mtx(hm?r.h:r.t)}</span><span class="num">${ux(hm?r.hu:r.u)}</span><span class="num mb-s">${hm?pc(r.h/r.t):pc(r.t/T)}</span></div>`).join("")+
+    rows.map(r=>`<div class="mb-r"><span class="mb-n">${r.k}</span><span class="mb-b">${hm?`<i class="all" style="width:${r.t/max*100}%;background:${matCol(r.k,"dark")}"></i>`:""}<i style="width:${(hm?r.h:r.t)/max*100}%;background:${matCol(r.k,"dark")}"></i></span><span class="num">${mtx(hm?r.h:r.t)}</span><span class="num">${ux(hm?r.hu:r.u)}</span><span class="num mb-s">${hm?pc(r.h/r.t):pc(r.t/T)}</span></div>`).join("")+
     `<div class="mb-r mb-t"><span class="mb-n">Total</span><span></span><span class="num">${mtx(hm?H:T)}</span><span class="num">${ux(hm?HU:U)}</span><span class="num mb-s">${hm?pc(H/T):"100%"}</span></div>`;
   const leg=document.getElementById("h-mb-leg"); leg.hidden=!hm;
   leg.innerHTML=hm?`<li><i style="background:var(--ink)"></i><span>High-income to middle- and low-income</span></li><li><i style="background:var(--ink);opacity:.3"></i><span>All trade in the material</span></li>`:"";
@@ -436,7 +434,7 @@ function drawPlastics(){
     const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
     const y=d3.scaleLinear().domain([0,d3.max(st[st.length-1],d=>d[1])*1.08]).nice(3).range([f.ih,0]);
     yAxis(f,y,3,v=>v?String(+(v/1e6).toFixed(2)):"0","Million tonnes");
-    f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>css(MKEYS[i][2]));
+    f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>kcol(MKEYS[i][2]));
     f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(d3.range(2008,2027,innerWidth<400?6:3)).tickFormat(d3.format("d")).tickSizeOuter(0));
   });
   // embedded table
@@ -698,7 +696,7 @@ function setRaceYear(y,dt){
   const g=f.g.select(".bars").selectAll("g.r").data(top,r=>r.c).join(en=>{const g=en.append("g").attr("class","r");
     MKEYS.forEach(()=>g.append("rect"));g.append("text").attr("class","rc-n").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end");g.append("text").attr("class","rc-v").attr("y",rh/2+4);return g});
   g.attr("transform",r=>`translate(0,${r.py})`).style("opacity",r=>Math.max(0,Math.min(1,1-(r.py-(N-1)*rh)/rh))*(dimRow(r)?DIM.row:1));
-  g.each(function(r){const e=d3.select(this);let x0=0;e.selectAll("rect").each(function(_,j){const v=r.vals[j];d3.select(this).attr("x",x(x0)).attr("y",3).attr("height",rh-6).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",css(MKEYS[j][2])).style("opacity",mf>=0&&j!==mf?DIM.seg:1);x0+=v});
+  g.each(function(r){const e=d3.select(this);let x0=0;e.selectAll("rect").each(function(_,j){const v=r.vals[j];d3.select(this).attr("x",x(x0)).attr("y",3).attr("height",rh-6).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(MKEYS[j][2])).style("opacity",mf>=0&&j!==mf?DIM.seg:1);x0+=v});
     e.select(".rc-n").text(r.label);e.select(".rc-v").attr("x",x(x0)+6).text(fmtMt(x0))});
   // everyone else, pinned below the race
   const O=f.g.select(".other"), oy=N*rh+10;
@@ -794,9 +792,9 @@ function setSankeyYear(y,instant){
   MN.forEach((mn,mi)=>RN.forEach((rn,gi)=>{const v=sum(r=>r[1]===mats[mi][0]&&r[2]===gi),h=v*k;ribs.push({key:mn.key+rn.key,col:rn.col,x0:xm+nw,x1:xr,s0:oMr[mi],t0:oR[gi],h});oMr[mi]+=h;oR[gi]+=h}));
   const band=r=>{const c=(r.x0+r.x1)/2;return `M${r.x0},${r.s0}C${c},${r.s0} ${c},${r.t0} ${r.x1},${r.t0}L${r.x1},${r.t0+r.h}C${c},${r.t0+r.h} ${c},${r.s0+r.h} ${r.x0},${r.s0+r.h}Z`};
   const t=d3.transition().duration(instant?0:450).ease(d3.easeCubicInOut);
-  f.g.select(".ribs").selectAll("path").data(ribs,r=>r.key).join("path").attr("class","rib").attr("fill",r=>css(r.col)).transition(t).attr("d",band);
+  f.g.select(".ribs").selectAll("path").data(ribs,r=>r.key).join("path").attr("class","rib").attr("fill",r=>kcol(r.col)).transition(t).attr("d",band);
   const nodes=[...LN,...MN,...RN];
-  f.g.select(".nodes").selectAll("rect").data(nodes,n=>n.key).join("rect").attr("fill",n=>css(n.col)).attr("x",n=>n.x).attr("width",nw)
+  f.g.select(".nodes").selectAll("rect").data(nodes,n=>n.key).join("rect").attr("fill",n=>kcol(n.col)).attr("x",n=>n.x).attr("width",nw)
     .transition(t).attr("y",n=>n.y0).attr("height",n=>Math.max(1,n.h));
   const pct=v=>T?Math.round(v/T*100)+"%":"";
   const rx=f.iw+SK.Rm-(narrow?16:22), rt=RN[0].y0+12, rb=RN[3].y0+Math.max(RN[3].h,1)-6;
