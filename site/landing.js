@@ -9,13 +9,13 @@
   const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const num=(v,dp)=>Number(v).toLocaleString("en-GB",{minimumFractionDigits:dp,maximumFractionDigits:dp});
 
-  function tokens(L){
+  function tokens(L,built){
     const v="2";   // Resolved, the site default
     return {first:L.first,last:L.last,nyears:L.nyears,year:L.year,streams:L.streams,groups:L.groups,codes:L.codes,
       total:num(L.total[v][0]/1e6,0),usd:num(L.total[v][1]/1e9,0),scored:L.scored,national:L.national.countries,
       national_sources:L.national.sources.join(" and ")||"national statistics offices",months:L.months,imputed:L.imputed,
       plastic:num(L.plastic[v][1]/1e6,1),scrap:num(L.plastic[v][0]/1e6,1),valid:L.validation[0],checks:L.validation[1],
-      routes:L.routes.length};
+      routes:L.routes.length,records:num(L.records/1e6,1),updated:built?new Date(built+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):""};
   }
   const fill=(s,T)=>String(s==null?"":s).replace(/\{(\w+)\}/g,(m,k)=>k in T?T[k]:m);
 
@@ -70,7 +70,7 @@
   }
 
   Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
-    const L=D.landing,T=tokens(L);routes=L.routes;
+    const L=D.landing,T=tokens(L,D.built);routes=L.routes;
     document.querySelectorAll("[data-t]").forEach(el=>{const v=C[el.dataset.t];if(v!=null)el.textContent=fill(v,T)});
     $("#ld-lede").textContent=fill(C.lede,T);
     $("#ld-capt").textContent=fill(C.map_caption,T);

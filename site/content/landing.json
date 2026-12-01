@@ -1,6 +1,6 @@
 {
   "title": "Global Waste Trade Observatory",
-  "lede": "Open data on the waste traded between countries, {first} to {last}.",
+  "lede": "Open data on the waste traded between countries, {first} to {last}, free to use under CC BY 4.0.",
   "map_caption": "{routes} largest routes, all wastes, {year}, resolved",
   "pages_title": "Start with a page",
   "tiles": [
@@ -10,6 +10,13 @@
       "title": "Nearly 20 years of waste traded between countries, {first} to {last}",
       "link_text": "Trends",
       "link": "trends.html"
+    },
+    {
+      "number": "{records}",
+      "unit": " million",
+      "title": "trade reports cleaned, checked and consolidated into one consistent dataset",
+      "link_text": "Validation",
+      "link": "validation.html"
     },
     {
       "number": "{streams}",
@@ -28,15 +35,8 @@
     {
       "number": "3",
       "unit": "",
-      "title": "views of every route: exporters' reports, importers' reports and resolved",
+      "title": "views of every route: exporters' reports, importers' reports and resolved, weighted by how closely each of {scored} countries' reports agree with their partners'",
       "link_text": "How reports are resolved",
-      "link": "about.html#resolved"
-    },
-    {
-      "number": "{scored}",
-      "unit": "",
-      "title": "countries scored on how closely their reports agree with their partners', to weight each resolved value",
-      "link_text": "Reliability-weighted mean",
       "link": "about.html#resolved"
     },
     {
@@ -82,11 +82,11 @@
       "link": "validation.html"
     },
     {
-      "number": "Free",
-      "unit": "",
-      "title": "to use, cite and share under CC BY 4.0, updated monthly",
-      "link_text": "About",
-      "link": "about.html"
+      "number": "12",
+      "unit": " updates a year",
+      "title": "New UN Comtrade returns and national statistics added on the 1st of every month. Last updated {updated}",
+      "link_text": "Trends",
+      "link": "trends.html"
     }
   ]
 }

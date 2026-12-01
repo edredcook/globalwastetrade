@@ -736,6 +736,18 @@ def stage12(store):
     def loc(c):
         e = C.get(c) or [None, c, None, None]
         return [bsd.MAP_ID.get(c, e[3]), e[4:6] if len(e) > 5 else None, e[1]]
+    # Reports cleaned and consolidated: one per reporter, flow, partner, stream and year, as each
+    # group file keeps them (before imputation; the paper total that repeats its four grades is left out)
+    import sitefiles
+    rec = 0
+    for f in glob.glob(D + '*_[12][0-9][0-9][0-9].json'):
+        g = sitefiles.group_of(f)
+        if g not in streams:
+            continue
+        d = sitefiles.read(f)
+        rec += len(d.get('routes', [])) + sum(len(r) for k, r in (d.get('hidden') or {}).items()
+                                               if not sitefiles.is_claim(g, k) and not (g == 'paper' and k == 'paper'))
+    out['records'] = rec
     out['routes'] = [loc(a) + loc(b) + [round(sum(g.values())), max(g, key=g.get)] for (a, b), g in top]
     store['landing'] = out
 

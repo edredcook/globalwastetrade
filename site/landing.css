@@ -24,8 +24,8 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-b::after{content:"\2192"}
 .ld-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border-block:1px solid var(--ln)}
 .ld-tile{background:var(--bg);padding:clamp(24px,3vw,40px) clamp(18px,2vw,28px);display:flex;flex-direction:column;min-width:0}
-.ld-tile .disp{font-size:clamp(48px,5.2vw,76px);color:var(--c,var(--or));white-space:nowrap}
-.ld-tile .disp small{font-size:.42em;margin-left:.06em}
+.ld-tile .disp{font-size:clamp(48px,5.2vw,76px);color:var(--c,var(--or))}
+.ld-tile .disp small{font-size:.42em;margin-left:.06em;white-space:nowrap}
 .ld-tile p{font-size:18px;font-weight:600;line-height:1.35;margin:10px 0 12px;color:var(--ink)}
 .ld-tile a{margin-top:auto;color:var(--mu);font-size:15px;text-decoration:none}
 .ld-tile a::after{content:" \2192"}

@@ -137,7 +137,7 @@ class Content(unittest.TestCase):
         self.assertEqual(used - known, set())
         L = json.loads((SITE / "data" / "stories_landing.json").read_text(encoding="utf-8"))["landing"]
         for k in ("first", "last", "year", "streams", "groups", "codes", "total", "plastic", "national",
-                  "months", "imputed", "scored", "validation", "routes"):
+                  "months", "imputed", "scored", "validation", "records", "routes"):
             self.assertIn(k, L)
         self.assertTrue(L["routes"])
 
