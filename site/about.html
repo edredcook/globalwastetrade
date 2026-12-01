@@ -106,7 +106,11 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .shares th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .shares td:nth-child(2){font-family:var(--mono);white-space:nowrap}
 .tw{overflow-x:auto}
-.why{margin-top:0}
+.why{display:grid;grid-template-columns:160px 1fr;gap:12px 28px;padding:24px;align-items:start;max-width:960px}
+.why h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px;line-height:1.1}
+.why p{margin:10px 0 0;font-size:15px;line-height:1.6;max-width:68ch}
+.why p:first-child{margin-top:0}
+@media (max-width:640px){.why{grid-template-columns:1fr}}
 .bio h2 .post{margin-left:6px;font-family:var(--body);font-stretch:100%;font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .why+.bio{margin-top:20px}
 
@@ -124,7 +128,8 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 </div></header>
 <main class="wrap">
   <h1>About</h1>
-  <section class="card sec why" id="why">
+  <section class="card why" id="why">
+    <h2 data-t="why_title">Purpose</h2>
     <div class="md" data-md="why"></div>
   </section>
   <section class="card bio">
