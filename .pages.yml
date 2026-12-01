@@ -262,8 +262,11 @@ content:
   path: site/content/about.json
   format: json
   fields:
+  - name: why_title
+    label: Purpose heading
+    type: string
   - name: why
-    label: Why this site exists
+    label: Purpose text
     type: text
     description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
   - name: letters
