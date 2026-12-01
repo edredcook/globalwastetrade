@@ -35,7 +35,7 @@
 
 <main class="page dk" id="p-plastics">
   <section class="wrap p-hero">
-    <div><h1>Plastic waste trade</h1><div class="p-intro prose" data-text="p.intro"></div></div>
+    <div><h1 data-t="title">Plastic waste trade</h1><div class="p-intro prose" data-text="intro"></div></div>
     <div>
       <div class="c-row" style="margin:0 0 10px"><span class="c-kicker" style="margin:0">Plastic traded, 2023</span><div class="ctl"><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: a weighted mean of the two reports where both countries report, leaning on the country whose reports agree more with its partners', otherwise whichever reported.">Resolved</button></div></div></div>
       <div class="p-tiles" id="p-tiles"></div>
@@ -52,7 +52,7 @@
 
 
   <section class="wrap">
-    <div class="p-sec"><div class="top"><h2>Before and after China's ban</h2><div class="prose" data-text="p.history"></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="history.title">Before and after China's ban</h2><div class="prose" data-text="history.text"></div></div>
       <div class="card"><header><h2 id="p-dest-title">Plastic traded, including embedded plastic, by destination</h2>
           <div class="ctls">
             <div class="ctl"><span>Plastic</span><div class="seg" data-k="pk"><button aria-pressed="false" data-v="scrap">Plastic scrap</button><button aria-pressed="true" data-v="all">Including embedded</button></div></div>
@@ -61,7 +61,7 @@
     </div>
 
 
-    <div class="p-sec"><div class="top"><h2>From high-income countries</h2><div class="prose" data-text="p.hic"></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="hic.title">From high-income countries</h2><div class="prose" data-text="hic.text"></div></div>
       <div class="card">
         <header><h2>Plastic exported by high-income countries: exporter, material and the recipient's income group</h2>
           <div class="ctls">
@@ -70,14 +70,14 @@
           </div></header>
         <div class="sk-yr"><b id="sk-year">2016</b><span id="sk-total"></span></div>
         <svg class="chart" id="p-hic" role="img" aria-label="Plastic exported by high-income countries, flowing from the exporter to each material and on to the recipient's income group, by year"></svg>
-        <div class="sk-key prose" data-text="p.riskkey"></div>
+        <div class="sk-key prose" data-text="risk_key"></div>
         <div class="sk-bar"><button type="button" class="sk-play" id="sk-play">Play</button>
           <div class="sk-track"><div class="sk-ev" id="sk-ev"></div><input type="range" id="sk-range" min="2008" max="2026" step="0.25" value="2016" aria-label="Year"><div class="sk-ticks" id="sk-ticks"></div><ul class="sk-evkey" id="sk-evkey"></ul></div></div>
       </div>
-      <div class="top"><div></div><div class="prose" data-text="p.hic2"></div></div>
+      <div class="top"><div></div><div class="prose" data-text="hic_more"></div></div>
     </div>
 
-    <div class="p-sec"><div class="top"><h2>The largest receivers</h2><div><div class="prose" data-text="p.receivers"></div><p style="margin:14px 0 0"><a class="more" href="tyres.html">Used tyres and rubber</a></p></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="receivers.title">The largest receivers</h2><div><div class="prose" data-text="receivers.text"></div><p style="margin:14px 0 0"><a class="more" href="tyres.html">Used tyres and rubber</a></p></div></div>
       <div class="card">
         <header><h2 id="p-recv-title">Middle- and low-income countries receiving the most plastic</h2></header>
         <div class="rc-wrap"><svg class="chart" id="p-recv" role="img" aria-label="Largest middle- and low-income receivers of plastic by material, by year"></svg><div class="rc-cap prose" id="rc-cap" aria-live="polite"></div></div>
@@ -98,6 +98,7 @@
 <script src="vendor/topojson-client.min.js"></script>
 <script src="share.js?v=4"></script>
 <script src="matcol.js?v=1"></script>
-<script src="stories.js?v=10"></script>
+<script src="text.js?v=1"></script>
+<script src="stories.js?v=11"></script>
 </body>
 </html>
