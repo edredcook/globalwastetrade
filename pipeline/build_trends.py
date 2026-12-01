@@ -32,6 +32,7 @@ from build_site_data import MATERIALS
 from impute import impute
 import polymers
 
+import sitefiles
 GROUPS = ["HIC", "UMC", "LMC", "LIC", "NS"]
 HK_CN = {"344", "156"}  # Hong Kong and mainland China
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
@@ -224,7 +225,7 @@ def write(name, out):
 def main():
     files = sorted(SITE_DATA.glob("plastic_*.json"), key=lambda p: int(p.stem.split("_")[1]))
     years = [int(p.stem.split("_")[1]) for p in files]
-    data = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    data = [sitefiles.read(p) for p in files]
     schemes = data[-1]["schemes"]
     per = [(d["routes"], d["countries"]) for d in data]
     write("trends.json", summarise(years, per))
@@ -276,7 +277,7 @@ def main():
         mdata = []
         for i, y in enumerate(years):
             p = SITE_DATA / f"{mat}_{y}.json"
-            mdata.append(json.loads(p.read_text(encoding="utf-8")) if p.exists() else None)
+            mdata.append(sitefiles.read(p) if p.exists() else None)
         if not any(mdata):
             continue
         mats.append(mat)

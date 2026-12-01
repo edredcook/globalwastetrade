@@ -1,4 +1,4 @@
-// Home, Plastics and Tyres pages: text, sources and charts. Data: data/stories.json (pipeline/build_stories.py).
+// Home, Plastics and Tyres pages: text, sources and charts. Data: data/stories_<page>.json (pipeline/build_stories.py).
 // ---------------- page footer: last updated, cite this page, credits ----------------
 function renderFoot(DATA_BUILT){
   const PAGES={home:{name:null,url:"https://globalwastetrade.org/",refs:"h-refs"},plastics:{name:"Plastics",url:"https://globalwastetrade.org/plastics.html",refs:"p-refs"},tyres:{name:"Used tyres and rubber",url:"https://globalwastetrade.org/tyres.html",refs:"t-refs"}};
@@ -845,5 +845,6 @@ function shareInit(){
   document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.addEventListener("click",()=>history.replaceState(null,"",viewURL())));
   GWTShare.arrive()}
 
-Promise.all([fetch("data/stories.json",{cache:"no-cache"}).then(r=>r.json()),fetch("data/world-110m.json").then(r=>r.json()),TEXT_READY]).then(([d,w])=>{D=d;W=w;renderFoot(d.built||"");show();shareInit()});
+const PG=document.body.dataset.page;
+Promise.all([GWTData.fetch(`stories_${PG}.json`).then(r=>r.json()),PG==="tyres"?GWTData.fetch("world-110m.json").then(r=>r.json()):null,TEXT_READY]).then(([d,w])=>{D=d;W=w;renderFoot(d.built||"");show();shareInit()});
 show();

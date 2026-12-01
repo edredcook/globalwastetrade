@@ -30,6 +30,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+import sitefiles
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REPORTS = Path(__file__).resolve().parent / "reports"
 CHINA_HK = {156, 344}
@@ -119,7 +120,7 @@ def main():
     out = defaultdict(dict)
     rows = []
     for g, years in sorted(G.items()):
-        data = {y: json.loads((SITE_DATA / f"{g}_{y}.json").read_text()) for y in years}
+        data = {y: sitefiles.read(SITE_DATA / f"{g}_{y}.json") for y in years}
         streams = {"": {y: d.get("routes", []) for y, d in data.items()}}
         for y, d in data.items():
             for k, r in (d.get("hidden") or {}).items():

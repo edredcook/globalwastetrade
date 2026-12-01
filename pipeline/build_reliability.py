@@ -36,6 +36,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+import sitefiles
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REPORTS = Path(__file__).resolve().parent / "reports"
 SKIP = {"imputed", "polymers", "trends", "flows", "highcase"}
@@ -61,7 +62,7 @@ def stream_rows(found):
     out = defaultdict(dict)
     for g, years in found.items():
         for y, f in years.items():
-            d = json.loads(f.read_text())
+            d = sitefiles.read(f)
             if d.get("routes"):
                 out[g + ":routes"][y] = d["routes"]
             for k, rows in (d.get("hidden") or {}).items():

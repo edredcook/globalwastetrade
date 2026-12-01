@@ -64,8 +64,8 @@ const sent=()=>S.v===1?"received":S.v===2?"traded":"sent";
 let OECD={};
 const D={codes:[],idx:new Map(),names:[],inc:[],regions:{},years:null,mats:{},nc:0,span:[0,0],modelled:[]};
 // Agreement scores for the reliability-weighted mean (pipeline/build_reliability.py).
-let REL={scores:{},median:{}};const RELP=fetch("data/reliability.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(o=>{if(o)REL=o}).catch(()=>{});
-async function load(k){await RELP;if(D.mats[k])return;const r=await fetch(k==="plastic"?"data/flows.json":`data/flows_${k}.json`,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const d=await r.json();
+let REL={scores:{},median:{}};const RELP=GWTData.fetch("reliability.json").then(r=>r.ok?r.json():null).then(o=>{if(o)REL=o}).catch(()=>{});
+async function load(k){await RELP;if(D.mats[k])return;const r=await GWTData.fetch(k==="plastic"?"flows.json":`flows_${k}.json`);if(!r.ok)throw new Error(r.status);const d=await r.json();
   if(!D.years){D.years=d.years;D.modelled=d.modelled||[]}
   const map=d.codes.map((c,j)=>{let g=D.idx.get(c);if(g==null){g=D.codes.length;D.codes.push(c);D.idx.set(c,g);D.names.push(d.names[j]);D.inc.push(d.inc[j]);for(const sch in d.regions)(D.regions[sch]||(D.regions[sch]=[]))[g]=d.regions[sch][j]}return g});
   const remap=fl=>[0,1].map(v=>fl[String(v)].map(a=>{const o=Float64Array.from(a);for(let p=0;p<o.length;p+=4){o[p]=map[o[p]];o[p+1]=map[o[p+1]]}return o}));
@@ -88,7 +88,7 @@ function hkApply(M){const hi=D.idx.get("344"),ci=D.idx.get("156"),on=S.hk==="cn"
 // gap that persists one way on that route (highcase files); max: the larger report.
 let HC={};
 async function loadHigh(){const ys=D.years.filter(y=>!(y in HC));if(!ys.length)return;
-  await Promise.all(ys.map(y=>fetch(`data/highcase_${y}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>HC[y]=o)))}
+  await Promise.all(ys.map(y=>GWTData.fetch(`highcase_${y}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>HC[y]=o)))}
 // Persistence of the gap on each route for stream k: plastic scrap and its polymers use the scrap routes, other streams
 // their home group's entry, else any group's.
 function highMap(k,y){const o=HC[y]||{};if(k==="plastic"||PKEYS.includes(k))return (o.plastic||{}).routes||{};
@@ -293,7 +293,7 @@ function chartE(){const el=$("#cE");el.innerHTML="";const ramp=dark()?RAMP_D:RAM
 
 // ---------- who reported (HS 3915) ----------
 let WR=null,WY=null;
-async function loadWR(){if(WR)return WR;const r=await fetch("data/completeness.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);return WR=await r.json()}
+async function loadWR(){if(WR)return WR;const r=await GWTData.fetch("completeness.json");if(!r.ok)throw new Error(r.status);return WR=await r.json()}
 function chartW(){const el=$("#cW");if(!WR){loadWR().then(chartW).catch(()=>empty(el));return}
   const W0=WR,yrs=W0.years.filter((y,i)=>W0.universe[i]!=null),ix=y=>W0.years.indexOf(y);
   if(!yrs.length)return empty(el,$("#lW"));
@@ -498,7 +498,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-save
 // Builds a saved file as [filename, data], or null when there is nothing to save; the share menu also uses it.
 async function makeFile(c,f){
   {const title=TITLE[c](),base=c==="W"?`gwt-trends-who-reported-hs3915`:c==="G"?`gwt-trends-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-trends-${slug(title)}-${slug(matShort())}-${Y[0]}-${LAST}`;
-    if(f==="csv"){if(c==="W"){const r=await fetch("data/completeness.csv");if(!r.ok)throw new Error(r.status);return [base+".csv",await r.blob()]}
+    if(f==="csv"){if(c==="W"){const r=await GWTData.fetch("completeness.csv");if(!r.ok)throw new Error(r.status);return [base+".csv",await r.blob()]}
       if(!ROWS[c]){toast("Nothing to save for this selection.");return null}const [keys,rows]=ROWS[c]();
       return [base+".csv",toCSV(keys,rows)+"\n\n"+csvCell(caption(c))+"\n"+csvCell("Cite as: "+CITE)]}
     const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg){toast("Nothing to save for this selection.");return null}
@@ -678,7 +678,7 @@ $("#csort").onchange=e=>{S.csort=e.target.value;chartG()};$("#cn").oninput=e=>{S
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>D&&drawTab(),150)});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>D&&drawTab());
 S.gq="";
-try{const r=await fetch("data/oecd.json",{cache:"no-cache"});if(r.ok)OECD=(await r.json()).members||{}}catch(e){}
+try{const r=await GWTData.fetch("oecd.json");if(r.ok)OECD=(await r.json()).members||{}}catch(e){}
 buildHS();
 await setMats();
 if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)requestAnimationFrame(()=>t.scrollIntoView())}

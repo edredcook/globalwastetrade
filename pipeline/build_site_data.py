@@ -20,6 +20,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sitefiles  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "pipeline" / "reference"
 RAW = ROOT / "pipeline" / "raw"
@@ -857,7 +860,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     own, rules = mixed_streams(rows, factor, cfg["streams"], scrap_prices(mat, year))
     apply_shares(own, cfg.get("shares", {}))
     ppath = SITE_DATA / f"plastic_{year}.json"
-    plastic = load(ppath) if ppath.exists() else {"hidden": {}, "countries": {}, "meta": {}}
+    plastic = sitefiles.read(ppath) if ppath.exists() else {"hidden": {}, "countries": {}, "meta": {}}
     borrowed = {k: plastic["hidden"].get(k, []) for k in cfg["borrow"]}
     hidden = {k: v for k, v in {**own, **borrowed}.items() if v}
     all_routes = [r for rs in hidden.values() for r in rs]
@@ -870,7 +873,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     own_t = {v: sum(r[3] for k in cfg["streams"] for r in own.get(k, []) if r[0] == v) for v in (0, 1)}
     prev = None
     if out_path.exists():
-        old = load(out_path)
+        old = sitefiles.read(out_path)
         prev = {v: sum(r[3] for k in cfg["streams"] for r in old["hidden"].get(k, []) if r[0] == v) for v in (0, 1)}
         for v in (0, 1):
             if prev[v] and own_t[v] < min_ratio * prev[v]:
@@ -939,8 +942,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     if warn:
         print("\n".join(warn), file=sys.stderr)
         raise SystemExit(f"Checks failed for {mat} {year}; the site data was not changed. See the report.")
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     print(f"Wrote {out_path}: {sum(len(v) for v in hidden.values()):,} routes in {len(hidden)} streams, {len(new)} new countries.")
 
 
@@ -955,7 +957,7 @@ def build_borrowed(year, mat):
     ppath = SITE_DATA / f"plastic_{year}.json"
     if not ppath.exists():
         raise SystemExit(f"No plastic_{year}.json: build the plastic file for {year} first.")
-    plastic = load(ppath)
+    plastic = sitefiles.read(ppath)
     hidden = {k: plastic["hidden"][k] for k in cfg["borrow"] if plastic["hidden"].get(k)}
     if not hidden:
         raise SystemExit(f"Checks failed for {mat} {year}: no routes in plastic_{year}.json.")
@@ -975,8 +977,7 @@ def build_borrowed(year, mat):
             "aliases": plastic.get("aliases") or load(REF / "aliases.json"), "hidden": hidden,
             "reporting": reporting(rows, load(REF / "countries.json"), load(REF / "income_history.json"), year)}
     out_path = SITE_DATA / f"{mat}_{year}.json"
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     print(f"Wrote {out_path}: {sum(len(v) for v in hidden.values()):,} routes from plastic_{year}.json.")
 
 
@@ -989,7 +990,7 @@ def add_streams(year, mat, name, factor=10.0):
     """
     cfg = MATERIALS[mat]
     out_path = SITE_DATA / f"{mat}_{year}.json"
-    data = load(out_path)
+    data = sitefiles.read(out_path)
     rows = load(RAW / f"comtrade_{name}_{year}.json")["data"]
     got = {s(r.get("cmdCode")) for r in rows}
     keys = {k: cs for k, cs in cfg["streams"].items() if got & set(cs)}
@@ -1003,8 +1004,7 @@ def add_streams(year, mat, name, factor=10.0):
     countries, new = countries_for([r for rs in own.values() for r in rs], rows, data["countries"], map_ids)
     apply_income(countries, load(REF / "income_history.json"), year)
     data["countries"] = countries
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     rep = REPORTS / f"{mat}_{year}.md"
     if rep.exists():
         with open(rep, "a", encoding="utf-8") as f:
@@ -1119,8 +1119,7 @@ def main():
         print("\n".join(warn), file=sys.stderr)
         raise SystemExit("Checks failed; the site data was not changed. See the report.")
 
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     years = sorted(int(p.stem.split("_")[1]) for p in SITE_DATA.glob("plastic_*.json"))
     with open(SITE_DATA / "manifest.json", "w", encoding="utf-8") as f:
         json.dump({"latest": max(years), "years": years}, f)

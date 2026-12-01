@@ -1,4 +1,4 @@
-"""Build site/data/stories.json for the Home, Plastics and Tyres pages.
+"""Build site/data/stories_<page>.json for the Home, Plastics and Tyres pages.
 
 Reads the per-stream flow files written by build_site_data.py (site/data/flows*.json and the
 country files) and pre-computes every series those pages draw, for each reporter type:
@@ -14,7 +14,25 @@ import json
 import os
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data") + os.sep
-OUT = D + "stories.json"
+OUT = D + "stories_{}.json"
+
+# Each page downloads only the series it draws (site/stories.js). A key not listed here goes to
+# every page; an empty tuple means no page draws it (computed for the record, not published).
+PAGES = ("home", "plastics", "tyres")
+ONLY = {
+    "homeMat": ("home",), "paper": ("home",), "steel": ("home",),
+    "dest": ("home", "plastics"), "destAll": ("home", "plastics"), "streams": ("home", "plastics"),
+    "countries": ("plastics", "tyres"),
+    "csel": ("plastics",), "hicX": ("plastics",), "rcTot": ("plastics",), "hicCN": ("plastics",),
+    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",),
+    "routes": (), "routesAll": (), "hic": (), "hicNoHK": (), "hicAll": (), "recv": (), "indiaFrom": (),
+    "materials": (), "world_trade_2023": (),
+}
+
+
+def pages(store):
+    """{page: the part of the store that page draws}."""
+    return {p: {k: v for k, v in store.items() if p in ONLY.get(k, PAGES)} for p in PAGES}
 
 # Plastic share of each stream, as the Explorer's defaults (each one's source is named in the
 # Explorer's Plastics pop-outs and on the About page, #embedded-plastic).
@@ -533,7 +551,7 @@ def build():
 
 
 if __name__ == "__main__":
-    data = build()
-    with open(OUT, "w") as f:
-        json.dump(data, f, separators=(",", ":"))
-    print("wrote", OUT, os.path.getsize(OUT), "bytes")
+    for page, part in pages(build()).items():
+        with open(OUT.format(page), "w") as f:
+            json.dump(part, f, separators=(",", ":"))
+        print("wrote", OUT.format(page), os.path.getsize(OUT.format(page)), "bytes")

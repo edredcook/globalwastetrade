@@ -657,6 +657,7 @@ footer b{color:var(--ink);font-weight:600}
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
+<script src="gwtdata.js?v=1"></script>
 <script src="share.js?v=4"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
@@ -766,15 +767,18 @@ function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},
     o.countries["156"]=c;delete o.countries["344"]}
   return o}
 // The map draws as soon as the year's routes and the world outline are in; the trend files (one per stream) follow.
-try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=fetch("data/world-110m.json").then(ok);getW.catch(()=>{});MAN=await fetch("data/manifest.json",{cache:"no-cache"}).then(ok);
+try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTData.fetch("world-110m.json").then(ok);getW.catch(()=>{});MAN=await GWTData.manifest();
   if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
-  getOE=fetch("data/oecd.json",{cache:"no-cache"}).then(ok).then(d=>d.members||{}).catch(()=>({}));
-  getPD=GROUPS.includes("plastic")?fetch(`data/polymers_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null):Promise.resolve(null);
-  const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?[["",1]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).map(k=>[HS[k].sk,CNT[k].f/100])).filter(x=>x[1]>0).map(([k,w])=>fetch(k?`data/trends_${k}.json`:"data/trends.json",{cache:"no-cache"}).then(ok).then(T=>[T,w,k]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?fetch("data/trends.json",{cache:"no-cache"}).then(ok):Promise.all(cores.map(k=>fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
-  if(COMBO){const get=f=>fetch(f,{cache:"no-cache"}).then(ok),[ds,ims]=await Promise.all([Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/plastic_${yr}.json`:`data/${g}_${yr}.json`))),
-      Promise.all(GROUPS.map(g=>get(g==="plastic"?`data/imputed_${yr}.json`:`data/imputed_${g}_${yr}.json`).catch(()=>null)))]);
+  getOE=GWTData.fetch("oecd.json").then(ok).then(d=>d.members||{}).catch(()=>({}));
+  getPD=GROUPS.includes("plastic")?GWTData.fetch(`polymers_${yr}.json`).then(ok).catch(()=>null):Promise.resolve(null);
+  const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?[["",1]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).map(k=>[HS[k].sk,CNT[k].f/100])).filter(x=>x[1]>0).map(([k,w])=>GWTData.fetch(k?`trends_${k}.json`:"trends.json").then(ok).then(T=>[T,w,k]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?GWTData.fetch("trends.json").then(ok):Promise.all(cores.map(k=>GWTData.fetch(`trends_${k}.json`).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
+  if(COMBO){const get=f=>GWTData.fetch(f).then(ok),[ds,ims]=await Promise.all([Promise.all(GROUPS.map(g=>get(g==="plastic"?`plastic_${yr}.json`:`${g}_${yr}.json`))),
+      Promise.all(GROUPS.map(g=>get(g==="plastic"?`imputed_${yr}.json`:`imputed_${g}_${yr}.json`).catch(()=>null)))]);
+    // Streams a group file carries for other groups sit in data/claims/ (pipeline/sitefiles.py): fetched when the count uses them.
+    {const SKS=new Set(Object.values(HS).map(s=>s.sk)),have=new Set(ds.flatMap(d=>Object.keys(d.hidden||{})));
+      await Promise.all(ds.map((d,j)=>(d.claims||[]).some(k=>CONTENT||(SKS.has(k)&&!have.has(k)))?get(`claims/${GROUPS[j]}_${yr}.json`).then(c=>{d.hidden={...d.hidden,...c.hidden}}):null))}
     const pi=GROUPS.indexOf("plastic"),d0=ds[Math.max(0,pi)];
     data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
       routes:pi>=0?ds[pi].routes:[],hidden:{},countries:Object.assign({},...ds.map(d=>d.countries)),aliases:Object.assign({},...ds.map(d=>d.aliases||{})),schemes:{}};
@@ -782,7 +786,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=fetch(
     ds.forEach((d,j)=>{for(const k in d.hidden)if(!(k in data.hidden)||HOME[k]===GROUPS[j])data.hidden[k]=d.hidden[k]});
     IMP={};ims.forEach((m,j)=>{if(m)for(const k in m)if(!(k in IMP)||HOME[k]===GROUPS[j])IMP[k]=m[k]});
     world=await getW;TRWAIT=getTR().catch(()=>null)}
-  else [data,world,TR,IMP]=await Promise.all([fetch(PLAS?`data/plastic_${yr}.json`:`data/${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok),getW,getTR().catch(()=>null),fetch(PLAS?`data/imputed_${yr}.json`:`data/imputed_${MAT}_${yr}.json`,{cache:"no-cache"}).then(ok).catch(()=>null)]);}
+  else [data,world,TR,IMP]=await Promise.all([GWTData.fetch(PLAS?`plastic_${yr}.json`:`${MAT}_${yr}.json`).then(ok),getW,getTR().catch(()=>null),GWTData.fetch(PLAS?`imputed_${yr}.json`:`imputed_${MAT}_${yr}.json`).then(ok).catch(()=>null)]);}
 catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";return;}
 PD=await getPD;OECD=await getOE;
 // Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
@@ -868,12 +872,12 @@ const embOn=()=>hidOn().filter(k=>!HS[k].core&&HROWS[k].length),coreOn=()=>hidOn
 // Reliability-weighted mean: each country's agreement score for this year (pipeline/build_reliability.py). Where both
 // sides report, the exporter's report gets weight s(importer) / (s(exporter) + s(importer)), so the country whose reports
 // agree more with its partners' counts more. A country with no score takes the typical score.
-const RELO=await fetch("data/reliability.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+const RELO=await GWTData.fetch("reliability.json").then(r=>r.ok?r.json():null).catch(()=>null);
 const RSC=(RELO&&RELO.scores[YEAR])||{},RMED=(RELO&&RELO.median[YEAR])||.5;
 const relW=(ex,rc)=>{const a=RSC[ex]??RMED,b=RSC[rc]??RMED;return a+b>0?b/(a+b):.5};
 // High case: persistence of the gap on each route (0 to 1), from data/highcase_<year>.json (see pipeline/build_high_case.py).
 let HFR={},HFH={},HFY=null;
-async function loadHigh(){if(HFY===YEAR)return;const o=await fetch(`data/highcase_${YEAR}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+async function loadHigh(){if(HFY===YEAR)return;const o=await GWTData.fetch(`highcase_${YEAR}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}));
   HFR=(o.plastic||{}).routes||{};HFH={};for(const g of GROUPS){const h=(o[g]||{}).hidden||{};for(const k in h)if(!(k in HFH)||HOME[k]===g)HFH[k]=h[k]}HFY=YEAR}
 function pairUp(RAW,fk=HFR){
   const m=new Map();for(const r of RAW){const k=r.ex+">"+r.rc;if(!m.has(k))m.set(k,[null,null]);m.get(k)[r.v]=r}
@@ -1937,7 +1941,7 @@ function hpRefresh(){
 // After a polymer tick: rescale the HS 3915 routes, and the trend line to the ticked polymers.
 const TRP={};let TR0;
 async function polyTR(){if(!HASP||TRWAIT)return;if(TR0===undefined)TR0=TR;let T=TR0;
-  if(!polyAll()&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=fetch(`data/trends_${k}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))));
+  if(!polyAll()&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=GWTData.fetch(`trends_${k}.json`).then(r=>r.ok?r.json():null).catch(()=>null))));
     if(fs.every(Boolean)){const P=hkTR(mergeTR(fs));T=TRCORE?mergeTR([P,TRCORE]):P}}
   else if(!polyOn().length)T=TRCORE;
   if(T&&T!==TR){TR=T;drawTrend()}}

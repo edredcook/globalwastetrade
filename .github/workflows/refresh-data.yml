@@ -30,6 +30,8 @@ jobs:
       YEARS: ${{ github.event.inputs.years }}
       SCHEDULE: ${{ github.event.schedule }}
       ANNUAL_ONLY: ${{ github.event.inputs.annual_only }}
+      # Same output for the same data (Python's set order), so unchanged files keep their hash and stay cached.
+      PYTHONHASHSEED: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -127,6 +129,7 @@ jobs:
           python pipeline/build_flags.py
           python pipeline/build_validation.py
           python pipeline/build_stories.py
+          python pipeline/build_versions.py
       - name: Keep the check report even if the build stopped
         if: always()
         uses: actions/upload-artifact@v4
