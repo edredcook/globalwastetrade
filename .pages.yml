@@ -164,7 +164,7 @@ content:
       type: text
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
 - name: ewaste
-  label: E-waste (not yet in the menu)
+  label: E-waste
   type: file
   path: site/content/ewaste.json
   format: json
