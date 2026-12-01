@@ -266,6 +266,10 @@ content:
     label: Why this site exists
     type: text
     description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
+  - name: letters
+    label: Letters after name
+    type: string
+    description: 'Shown in small text after "Ed Cook". For example: PhD, MSc, MCIWM'
   - name: bio
     label: Biography
     type: text
