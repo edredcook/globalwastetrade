@@ -882,7 +882,7 @@ function drawTextiles(){
     `<div class="all"><b class="num">${fmtMt(cl[i23])}<small>Mt</small></b><span>Used clothing</span></div>`+
     `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All used and waste textiles</span></div>`+
     `<div><b class="num">${Math.round(ml/cl[i23]*100)}%</b><span>Of used clothing, received by middle- and low-income countries</span></div>`+
-    `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)/10)*10)}</b><span>US$ a tonne, used clothing</span></div>`;
+    `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)))}</b><span>US$ a tonne, used clothing</span></div>`;
   // 1. every textile stream
   legend("#x-all-leg",XKEYS);
   stackChart("#x-all",XKEYS,(k,i)=>xsum(v,k,"streams")(i),{});
