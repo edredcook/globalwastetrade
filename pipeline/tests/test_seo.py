@@ -10,7 +10,7 @@ BASE = "https://globalwastetrade.org/"
 PAGES = {"index.html": "", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "explorer.html": "explorer.html",
          "trends.html": "trends.html", "validation.html": "validation.html", "about.html": "about.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
-DRAFTS = {"ewaste.html"}
+DRAFTS = set()
 
 
 def head(page):
