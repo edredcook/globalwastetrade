@@ -231,8 +231,106 @@ content:
       label: Text
       type: text
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+- name: textiles
+  label: Textiles
+  type: file
+  path: site/content/textiles.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+  - name: intro
+    label: Introduction
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: what
+    label: What is traded
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: value
+    label: A traded good with a price
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: where
+    label: Where used clothing goes
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: waste
+    label: How much becomes waste?
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: fate
+    label: Where the waste goes
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: estimates
+    label: Waste estimates chart
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{study}'
+    fields:
+    - name: study
+      label: Study
+      type: string
+    - name: place
+      label: Place and year
+      type: string
+    - name: mid
+      label: Central estimate (%)
+      type: string
+    - name: low
+      label: Low (%)
+      type: string
+    - name: high
+      label: High (%)
+      type: string
+    - name: kind
+      label: Basis type
+      type: string
+      description: 'Weighed or counted, or Reported by retailers'
+    - name: basis
+      label: What was measured
+      type: string
 - name: sources
-  label: Story sources (Home, Plastics, Tyres, E-waste)
+  label: Story sources (Home, Plastics, Tyres, E-waste, Textiles)
   type: file
   path: site/content/sources.json
   format: json

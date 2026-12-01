@@ -1,4 +1,4 @@
-"""Build site/data/stories_<page>.json for the Home, Plastics, Tyres and E-waste pages.
+"""Build site/data/stories_<page>.json for the Home, Plastics, Tyres, E-waste and Textiles pages.
 
 Reads the per-stream flow files written by build_site_data.py (site/data/flows*.json and the
 country files) and pre-computes every series those pages draw, for each reporter type:
@@ -18,13 +18,13 @@ OUT = D + "stories_{}.json"
 
 # Each page downloads only the series it draws (site/stories.js). A key not listed here goes to
 # every page; an empty tuple means no page draws it (computed for the record, not published).
-PAGES = ("home", "plastics", "tyres", "ewaste")
+PAGES = ("home", "plastics", "tyres", "ewaste", "textiles")
 ONLY = {
     "homeMat": ("home",), "paper": ("home",), "steel": ("home",),
     "dest": ("home", "plastics"), "destAll": ("home", "plastics"), "streams": ("home", "plastics"),
     "countries": ("plastics", "tyres"),
     "csel": ("plastics",), "hicX": ("plastics",), "rcTot": ("plastics",), "hicCN": ("plastics",),
-    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",),
+    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",), "textiles": ("textiles",),
     "routes": (), "routesAll": (), "hic": (), "hicNoHK": (), "hicAll": (), "recv": (), "indiaFrom": (),
     "materials": (), "world_trade_2023": (),
 }
@@ -596,9 +596,77 @@ def stage10(store):
     store['ewaste'] = ew
 
 
+# Textiles page streams: used clothing, rags, and textile fibre waste (the Textiles group's own streams).
+TX = ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']
+
+
+def stage11(store):
+    # Textiles page: every textile stream by year, with its value; used clothing (HS 6309) by the
+    # receiver's income group and World Bank region, and its largest senders and receivers.
+    # Hong Kong is counted with mainland China, as across the site by default.
+    cache = {s: json.load(open(D + f'flows_{s}.json')) for s in TX if os.path.exists(D + f'flows_{s}.json')}
+    if 'clothing' not in cache:
+        return
+    ys = cache['clothing']['years']; n = len(ys)
+    inc, reg, names = {}, {}, {}
+    for d in cache.values():
+        for c, ii, rg, nm in zip(d['codes'], d['inc'], d['regions']['wb'], d['names']):
+            inc[c] = ii; reg[c] = rg; names[c] = nm[1]
+    hk = lambda c: '156' if c == '344' else c
+    def view(d, v, i):
+        out = {}
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (hk(d['codes'][A[k]]), hk(d['codes'][A[k + 1]]))
+                if key[0] == key[1]:
+                    continue
+                t, u = out.get(key, (0, 0)); out[key] = (t + A[k + 2], u + A[k + 3])
+        return out
+    def routes(s, v, i):
+        if v != '2':
+            return view(cache[s], v, i)
+        x = view(cache[s], '0', i); m = view(cache[s], '1', i)
+        out = {}
+        for k in set(x) | set(m):
+            if k in x and k in m:
+                out[k] = (wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
+            else:
+                out[k] = x.get(k, m.get(k))
+        return out
+    REG = ['Sub-Saharan Africa', 'Middle East, North Africa, Afghanistan & Pakistan', 'South Asia',
+           'East Asia & Pacific', 'Latin America & Caribbean', 'Europe & Central Asia', 'North America']
+    tx = {'streams': {}, 'usd': {}, 'toInc': {}, 'toReg': {}, 'hm': {}, 'from': {}, 'to': {}, 'regions': REG}
+    for v in '012':
+        st = {s: [0] * n for s in cache}; us = {s: [0] * n for s in cache}
+        ti = {g: [0] * n for g in 'HUML'}; tr = {r: [0] * n for r in REG}; hm = [0] * n
+        fr = [dict() for _ in range(n)]; to = [dict() for _ in range(n)]
+        for i in range(n):
+            for s in cache:
+                for (a, b), (t, u) in routes(s, v, i).items():
+                    st[s][i] += t; us[s][i] += u
+                    if s != 'clothing':
+                        continue
+                    g = (inc.get(b) or 'N' * n)[i]
+                    if g in ti: ti[g][i] += t
+                    if reg.get(b) in tr: tr[reg[b]][i] += t
+                    if (inc.get(a) or 'N' * n)[i] == 'H' and g in 'UML': hm[i] += t
+                    fr[i][a] = fr[i].get(a, 0) + t; to[i][b] = to[i].get(b, 0) + t
+        top = lambda dd: [[c, round(t)] for c, t in sorted(dd.items(), key=lambda kv: -kv[1])[:15] if t >= 500]
+        r = lambda a: [round(x) for x in a]
+        tx['streams'][v] = {s: r(a) for s, a in st.items()}
+        tx['usd'][v] = {s: r(a) for s, a in us.items()}  # thousand US$, as reported (exporters FOB, importers CIF)
+        tx['toInc'][v] = {g: r(a) for g, a in ti.items()}
+        tx['toReg'][v] = {g: r(a) for g, a in tr.items()}
+        tx['hm'][v] = r(hm)
+        tx['from'][v] = [top(dd) for dd in fr]; tx['to'][v] = [top(dd) for dd in to]
+    tx['names'] = {c: ('China' if c == '156' else nm) for c, nm in names.items() if c != '344'}
+    store['textiles'] = tx
+
+
 def build():
     store = {}
-    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10):
+    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11):
         stage(store)
     store["built"] = datetime.date.today().isoformat()
     return store

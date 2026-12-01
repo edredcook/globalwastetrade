@@ -219,6 +219,26 @@
       "key": "wcohs22",
       "reference": "World Customs Organization (2022) HS Nomenclature 2022 Edition, with amendments effective from 1 January 2022. Brussels: World Customs Organization.",
       "link": "https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs-nomenclature-2022-edition.aspx"
+    },
+    {
+      "key": "skinner2019",
+      "reference": "Skinner, J.B. (2019) Fashioning waste: considering the global and local impacts of the secondhand clothing trade in Accra, Ghana and charting an inclusive path forward. Master of Community Planning thesis. University of Cincinnati.",
+      "link": "https://theordev2.s3.amazonaws.com/2023-01/JBransonSkinnerThesis.pdf"
+    },
+    {
+      "key": "orwlr2022",
+      "reference": "Ricketts, L. and Skinner, B. (2022) Waste landscape report. The Or Foundation, January.",
+      "link": "https://theordev2.s3.amazonaws.com/2023-01/Waste%20Landscape%20Report%20-%20Compressed.pdf"
+    },
+    {
+      "key": "etc2023",
+      "reference": "Lingås, D., Manshoven, S., Mortensen, L.F. and Paulsen, F. (2023) EU exports of used textiles in Europe's circular economy. ETC/CE Report 2023/4. European Topic Centre on Circular Economy and Resource Use, for the European Environment Agency.",
+      "link": "https://www.eionet.europa.eu/etcs/etc-ce/products/etc-ce-report-2023-4-eu-exports-of-used-textiles-in-europe2019s-circular-economy"
+    },
+    {
+      "key": "watson2016",
+      "reference": "Watson, D. and Palm, D. (2016) Exports of Nordic used textiles: fate, benefits and impacts. Policy brief. Copenhagen: Nordic Council of Ministers.",
+      "link": "https://doi.org/10.6027/ANP2016-789"
     }
   ]
 }
