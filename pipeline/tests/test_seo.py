@@ -9,6 +9,8 @@ SITE = Path(__file__).resolve().parents[2] / "site"
 BASE = "https://globalwastetrade.org/"
 PAGES = {"index.html": "", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "explorer.html": "explorer.html",
          "trends.html": "trends.html", "validation.html": "validation.html", "about.html": "about.html"}
+# Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
+DRAFTS = {"ewaste.html"}
 
 
 def head(page):
@@ -53,8 +55,15 @@ class Sitemap(unittest.TestCase):
     def test_sitemap_lists_every_page(self):
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = {e.text for e in ET.parse(SITE / "sitemap.xml").findall(".//s:loc", ns)}
-        self.assertEqual(locs, {BASE + p for p in PAGES.values()})
+        self.assertEqual(locs, {BASE + p for k, p in PAGES.items() if k not in DRAFTS})
         self.assertEqual(set(PAGES), {p.name for p in SITE.glob("*.html")})
+
+    def test_drafts_are_hidden(self):
+        for page in DRAFTS:
+            self.assertIn('<meta name="robots" content="noindex">', head(page))
+            for other in SITE.glob("*.html"):
+                if other.name != page:
+                    self.assertNotIn(f'href="{page}"', other.read_text(encoding="utf-8"), other.name)
 
     def test_robots_points_to_sitemap(self):
         self.assertIn(f"Sitemap: {BASE}sitemap.xml", (SITE / "robots.txt").read_text())

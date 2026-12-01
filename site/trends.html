@@ -11,10 +11,10 @@
 <meta property="og:description" content="How the international trade in plastic waste has changed since 2008, including exports from high-income to middle- and low-income countries and plastic carried in other traded wastes.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/trends.html">
-<meta property="og:image" content="https://globalwastetrade.org/img/social-card.jpg">
+<meta property="og:image" content="https://globalwastetrade.org/img/share/trends-total.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Map of plastic waste trade routes between countries">
+<meta property="og:image:alt" content="Plastic scrap traded worldwide since 2008">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
@@ -67,7 +67,7 @@ main.wrap{padding-block:20px 64px}
 .top-row{margin-bottom:12px}
 h1{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:28px;line-height:1.1;margin-right:auto}
 .ctl{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%}
-.ctl > span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ctl > span,.ctlh > span,.lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 select{max-width:100%;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink)}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
 .seg button{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
@@ -193,28 +193,73 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
 .save .lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:4px}
 .save button{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--raise);color:var(--ink);padding:3px 9px;border-radius:5px;cursor:pointer;font-family:var(--mono)}
 .save button:hover{border-color:var(--out);color:var(--out)}
+.ctlh{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
+.ctlh .sublink{align-self:auto;font-size:11px}
+.sublink{font-size:12px;color:var(--muted);text-underline-offset:2px;align-self:flex-start}
+.sublink:hover{color:var(--ink)}
+.linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--out);cursor:pointer;padding:0;text-decoration:underline}
+main .mats{margin:0 0 8px}
+.adv>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.adv[open]>summary::before{transform:rotate(45deg)}
+.controls>.adv{flex:0 1 auto}
+.controls>.adv[open]{flex:1 1 auto}
+.advin{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px}
+.advin>.ctl[hidden]{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 </style>
-<link rel="stylesheet" href="share.css?v=1">
+<link rel="stylesheet" href="share.css?v=4">
+<link rel="stylesheet" href="controls.css?v=1">
+<script src="swipe.js?v=1"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap">
   <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Hub</a>
   <span class="betab">Beta</span>
   <nav class="top" aria-label="Pages">
-    <a href="./">Home</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="ewaste.html">E-waste</a><a href="explorer.html">Explorer</a><a href="trends.html" aria-current="page">Trends</a><a href="validation.html">Validation</a><a href="about.html">About</a>
+    <a href="./">Home</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="explorer.html">Explorer</a><a href="trends.html" aria-current="page">Trends</a><a href="validation.html">Validation</a><a href="about.html">About</a>
   </nav>
 </div></header>
 <main class="wrap">
   <div class="top-row"><h1>Trends</h1></div>
+  <section class="mats" aria-label="Material">
+    <div class="mtabs">
+      <div class="ctl mcnt"><span class="lab hint" tabindex="0" data-tip="How each tonne is counted. Applies to every chart and download.">Count</span>
+      <div class="seg" id="mcount">
+        <button data-count="whole" aria-pressed="true" class="hint" data-tip="Trade as reported by customs: each product code at its full weight, counted once in its own group.">Whole shipments</button>
+        <button data-count="content" aria-pressed="false" class="hint" data-tip="What the shipments contain: each material in its own total, including material found inside other shipments, such as plastic in paper bales. Shares are estimated.">Material content</button>
+      </div></div>
+      <div class="ctl mmat"><span class="lab">Material</span>
+      <div class="seg" id="mgroups"></div>
+      <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
+    </div>
+    <div class="card mdet" id="mdet" hidden>
+      <span class="macts"><button class="linkbtn" id="hpshape">Select all</button><button class="linkbtn" id="hpclear">Clear all</button><button class="linkbtn" id="hpoff" aria-pressed="false">Own shipments only</button></span>
+      <div class="mcomp" id="hpgrid"></div>
+    </div>
+  </section>
+  <div class="hpop" id="hpop" role="dialog" aria-modal="false" hidden></div>
   <div class="controls" aria-label="Data">
-    <div class="ctl"><span>Material</span><details class="dd" id="mats"><summary id="matsum">Plastic scrap (HS 3915)</summary><div class="ddm" id="matmenu"></div></details></div>
-    <div class="ctl" id="countctl" hidden><span class="hint" tabindex="0" data-tip="How each tonne is counted.">Count</span><div class="seg" data-k="count"><button data-v="whole" class="hint" data-tip="Trade as reported by customs: each product code at its full weight.">Whole shipments</button><button data-v="plastic" class="hint" data-tip="The plastic inside each stream, at its estimated plastic share. Shares are estimated.">Plastic content</button></div></div>
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one: their mean, otherwise the one report.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
-    <div class="ctl" id="impctl"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><div class="seg" data-k="imp"><button data-v="1">Imputed</button><button data-v="0">As reported</button></div></div>
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Separate: Hong Kong as its own customs territory, a high-income economy. Part of China: Hong Kong counted with mainland China, in China's income group, so trade between the two (mostly re-exports) drops out.">Hong Kong</span><div class="seg" data-k="hk"><button data-v="sep">Separate</button><button data-v="cn">Part of China</button></div></div>
+    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
+    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
+      <select id="resmethod" aria-label="How to resolve the two sets of reports">
+        <option value="rel" selected>Reliability-weighted mean</option>
+        <option value="mean">Mean of export and import reports</option>
+        <option value="imp">Importer report preferred</option>
+        <option value="exp">Exporter report preferred</option>
+        <option value="high">High case: mean plus persistent one-way gaps</option>
+        <option value="max">Larger report (ceiling)</option>
+      </select></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes or value in US dollars.">Measure</span><div class="seg" data-k="m"><button data-v="t">Tonnes</button><button data-v="usd">US$</button></div></div>
+    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade sent from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade sent from OECD members to other countries, counting membership from the year a country joined.">Routes</span><details class="dd lnk" id="lout"><summary id="loutsum" title="Exclude these flows from every chart. Income groups are each country's World Bank group in that year, regions follow the region type, and OECD membership counts from the year a country joined.">Leave out trade</summary><div class="ddm">
+        <label><input type="checkbox" value="r"><span>Within a region</span></label>
+        <label><input type="checkbox" value="i"><span>Within an income group</span></label>
+        <label><input type="checkbox" value="m"><span>Among middle- and low-income countries</span></label>
+        <label><input type="checkbox" value="e"><span>Among OECD countries</span></label>
+      </div></details></div>
+      <div class="seg" data-k="incf"><button data-v="all">All</button><button data-v="hl">High → middle- and low-income</button><button data-v="oe">OECD → non-OECD</button></div></div>
   </div>
   <section class="controls filters" aria-label="Filters">
       <div class="ctl pick"><span>From</span><div class="pickbox" data-p="from"><input placeholder="Country, region or income group" aria-label="Add senders" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
@@ -223,13 +268,16 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
       <div class="ctl"><span>Years<b id="yrs"></b></span><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
       <label class="ctl"><span>Top senders<b id="tsv"></b></span><input type="range" id="ts" min="0" max="8" step="1" value="0"></label>
       <label class="ctl"><span>Top receivers<b id="trv"></b></span><input type="range" id="tr" min="0" max="8" step="1" value="0"></label>
-      <div class="ctl"><span class="hint" tabindex="0" data-tip="Exclude these flows from every chart. Income groups are each country's World Bank group in that year, and OECD membership counts from the year a country joined.">Leave out trade</span><div class="seg tog"><button id="xr" aria-pressed="false">Within a region</button><button id="xi" aria-pressed="false">Within an income group</button><button id="xm" aria-pressed="false">Among middle- and low-income countries</button><button id="xe" aria-pressed="false">Among OECD countries</button></div></div>
+      <details class="ctl adv" id="advset"><summary>Advanced data settings</summary><div class="advin">
+        <div class="ctl" id="impctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="#reported">Who reported</a></div><div class="seg" data-k="imp"><button data-v="1">Imputed</button><button data-v="0">As reported</button></div></div>
+        <div class="ctl"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span><div class="seg" data-k="hk"><button data-v="cn">Counted with mainland China</button><button data-v="sep">Shown separately</button></div></div>
+      </div></details>
       <button class="reset" id="reset">Reset</button>
   </section>
   <div class="tabs" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="glance" aria-selected="false">At a glance</button><button role="tab" data-tab="compare" aria-selected="false">Compare two years</button></div>
   <div class="grid" id="p-overview">
     <section class="card wide"><div class="hd"><h2>Total</h2></div><div class="chart" id="cA"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="A" data-fmt="png">PNG</button><button type="button" data-save="A" data-fmt="svg">SVG</button><button type="button" data-save="A" data-fmt="csv">CSV</button><button type="button" data-share="A">Share</button></span></div></section>
-    <section class="card"><div class="hd"><h2 id="hB">Where it goes</h2><div class="cbar"><label class="ctl"><span>Split</span><select id="split" aria-label="Split by"><option value="rg">By recipient's income group</option><option value="sg">By sender's income group</option><option value="rr">By recipient's region</option><option value="sr">By sender's region</option><option value="mt">By material</option></select></label><div class="ctl"><span>Show</span><div class="seg" data-k="bmode"><button data-v="t">Amount</button><button data-v="s">Share</button></div></div></div></div>
+    <section class="card"><div class="hd"><h2 id="hB">Where it goes</h2><div class="cbar"><label class="ctl"><span>Split</span><select id="split" aria-label="Split by"><option value="rg">By recipient's income group</option><option value="sg">By sender's income group</option><option value="rr">By recipient's region</option><option value="sr">By sender's region</option><option value="mt">By material</option><option value="gp">By material group</option></select></label><div class="ctl"><span>Show</span><div class="seg" data-k="bmode"><button data-v="t">Amount</button><button data-v="s">Share</button></div></div></div></div>
       <div class="chart" id="cB"></div><div class="legend" id="lB"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="B" data-fmt="png">PNG</button><button type="button" data-save="B" data-fmt="svg">SVG</button><button type="button" data-save="B" data-fmt="csv">CSV</button><button type="button" data-share="B">Share</button></span></div></section>
     <section class="card"><div class="hd"><h2>From high-income to middle- and low-income countries</h2></div>
       <div class="chart" id="cC"></div><div class="legend" id="lC"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="C" data-fmt="png">PNG</button><button type="button" data-save="C" data-fmt="svg">SVG</button><button type="button" data-save="C" data-fmt="csv">CSV</button><button type="button" data-share="C">Share</button></span></div></section>
@@ -267,8 +315,12 @@ input[type=range]{accent-color:var(--out);width:180px;max-width:100%}
 
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="rmpop" id="rmpop" role="dialog" aria-label="How each method works" hidden></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
-<script src="share.js?v=1"></script>
-<script src="trends.js?v=19"></script>
+<script src="gwtdata.js?v=1"></script>
+<script src="share.js?v=4"></script>
+<script src="matcol.js?v=1"></script>
+<script src="controls.js?v=1"></script>
+<script src="trends.js?v=22"></script>
 </body>
 </html>

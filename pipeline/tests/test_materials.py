@@ -31,6 +31,13 @@ class Materials(unittest.TestCase):
             for k in cfg["borrow"]:
                 self.assertIn(k, b.STREAMS, mat)
 
+    def test_groups_of_borrowed_streams_fetch_nothing(self):
+        # A group made only of plastic-file streams (refuse-derived fuel) has no download of its own.
+        for mat, cfg in b.MATERIALS.items():
+            if not cfg["streams"]:
+                self.assertTrue(cfg["borrow"], mat)
+                self.assertNotIn(cfg.get("raw", mat), b.raw_names(), mat)
+
     def test_streams_summed_by_code_views_apart(self):
         rows = [row(842, "X", 792, 2_000_000, 600_000, "720449"), row(842, "X", 792, 1_000_000, 300_000, "720410"),
                 row(792, "M", 842, 2_500_000, 700_000, "720449")]
@@ -39,7 +46,8 @@ class Materials(unittest.TestCase):
         self.assertIn([1, 842, 792, 2500.0, 700_000, 0], out["fe"])
 
     def test_page_names_every_stream_and_sources_every_share(self):
-        page = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        # The material definitions live in site/controls.js, shared by the Explorer and Trends pages.
+        page = (ROOT / "site" / "controls.js").read_text(encoding="utf-8")
         for mat, cfg in b.MATERIALS.items():
             block = page[page.index(f"  {mat}:{{n:\"{cfg['name']}\",noun:"):]
             block = block[:block.index("dlk:")]
@@ -49,6 +57,21 @@ class Materials(unittest.TestCase):
             for m in re.finditer(r"(\w+):\{n:\"[^\"]+\",codes:\"[^\"]+\",f:([\d.]+)(,[^}]*)?\}", block):
                 if "core:true" not in (m.group(3) or ""):
                     self.assertRegex(m.group(3) or "", r"src:\"(Source|Assumption)", (mat, m.group(1)))
+
+    def test_explorer_and_trends_share_the_material_controls(self):
+        for page in ("explorer.html", "trends.html"):
+            html = (ROOT / "site" / page).read_text(encoding="utf-8")
+            self.assertIn('src="controls.js', html, page)
+            self.assertIn('href="controls.css', html, page)
+            self.assertIn('id="mgroups"', html, page)
+            self.assertIn('id="mcount"', html, page)
+            self.assertIn('id="resmethod"', html, page)
+            self.assertIn('id="lout"', html, page)
+            # shares are fixed for readers (Ed, 30 Nov 2026): no share editing or loading
+            for gone in ('id="hpreset"', 'id="hpsave"', 'id="hpload"', 'data-kf=', 'data-kb='):
+                self.assertNotIn(gone, html, (page, gone))
+        js = (ROOT / "site" / "controls.js").read_text(encoding="utf-8")
+        self.assertNotIn('type="range"', js)
 
     def test_codes_and_stream_keys_unique_across_groups(self):
         # A code split by price between groups (HS 7112.99) is listed once; its parts are

@@ -13,5 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: YAML parser for the admin editor check
+        run: pip install pyyaml
       - name: Pipeline and data tests
         run: python -m unittest discover -s pipeline/tests -v

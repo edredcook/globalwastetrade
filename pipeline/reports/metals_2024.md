@@ -90,3 +90,13 @@ Whole stream tonnes, code by code.
 | sn | 8002 | 99,338 | 28,810 | 5 / 9 / 12 / 70 |
 | pm | 711291, 711292, 711299@!1-15 | 96,407 | 152,422 | 132 / 264 / 243 / 421 |
 | om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 236,289 | 190,353 | 29 / 39 / 35 / 165 |
+
+## Metals: streams added from metalspm
+
+Whole stream tonnes, code by code.
+
+| Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
+|---|---|---:|---:|---|
+| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 96,407 | 152,422 | 132 / 264 / 243 / 421 |
+
+Importers' values, records: 0 own FOB value, 0 CIF divided by each code's median CIF/FOB ratio, 0 already FOB, 1,751 left CIF.

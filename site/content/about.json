@@ -1,0 +1,127 @@
+{
+  "bio": "Ed is a plastic pollution and waste management researcher specialising in circular economy in the Global South. He was a core member of the team behind the P2O model and *Breaking the Plastic Wave* (2020), helped build the waste component of the OECD's *Global Plastics Outlook*, and co-developed the SPOT model, a global plastic pollution model published in *Nature* (Cottom et al. 2024). He is lead author of the World Bank's *What a Waste 3.0* (2026).",
+  "licence": "Text, charts and data presented on this site are open access under a [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/). Anyone may copy, share and adapt them for any purpose, as long as they cite the site using the citation stated above and explain any additional processing or amendments made.\n\nThe source data keep their own terms. Data derived from UN Comtrade should also carry \"Source: UN Comtrade\". The UN Comtrade licence covers re-use of its original records.",
+  "method": "### Trade records\n\nAnnual trade for each waste code, 2008 to 2025, comes from the UN Comtrade database. Exporters' and importers' reports of the same trade often differ, so they are shown as separate views and never added together. A third, 'resolved' view uses a weighted mean where both sides of the transaction have reported, giving more weight to the country whose reports agree more closely with its partners' reports, and the one available report otherwise.\n\n### One report per route\n\nFor each reporter, partner and direction, the total across all customs procedures and transport modes is used, taken from the partner-2 'World' record where there is one and otherwise from the sum of the detail.\n\n### Cleaning\n\nRule A\n: Missing weights are filled from the partner's report of the same trade or, failing that, from the value at the median price per tonne for that code.\nRule B\n: Weights whose price per tonne is more than ten times above or below the median for that code are replaced by the partner's report, where that report is in range.\nRule C\n: Other odd records are left as reported and flagged.\nRule D\n: Where there is no usable partner report and the price is more than 100 times above or below the median, the weight is estimated from the value. This is not applied to refuse-derived fuel, which can move at a gate fee.\nRule E\n: Weights that UN Comtrade estimated for a short list of reporters and years, where the estimate is clearly wrong, are replaced by the partner's report or by the reporter's own price per tonne in nearby years.\n\n### Imputation\n\n'Imputed' is shown by default and can be switched off by selecting 'As reported'. Where a country has not filed for a particular year, its trade is imputed separately in each view, in this order:\n\n1. from its partners' records, scaled by the gap between its own and its partners' reports in its nearest reporting years (limited to between half and double);\n2. for a gap of one or two years inside a run of its own reports, on a straight line between the years either side;\n3. from its nearest own report up to three years away, moved by the change among countries that reported in both years.\n\nEach imputed route is labelled with the method used. Territories inside another country's customs reports (such as San Marino in Italy's) are not counted as missing.\n\n### Modelled years\n\nMany countries do not submit data to UN Comtrade consistently, and there is often a time lag before a reliable global dataset becomes available. The Global Waste Trade Data Hub therefore models recent data to give a complete and up-to-date picture of the international trade, acknowledging the shortcomings of modelled data.\n\nThe current year is shown before annual returns exist. Each country's monthly returns so far (UN Comtrade monthly data) are scaled to a full year by its own pattern in the previous year, then gaps are imputed as above. Months that EU members and the UK have not yet sent to UN Comtrade are taken from Eurostat and HM Revenue &amp; Customs, converted to US dollars at the rate implied by months both sources hold.\n\nThese reports are provisional. The site opens by default on the most recent year in which coverage is more or less complete.\n\n### Income groups\n\nIncome groups follow the World Bank's classification for the year in which the trade takes place, so a country that moves group is counted in the group it was in at the time.\n\n### Other and embedded plastics {#embedded-plastic}\n\nMany waste materials and products are composites, assemblies or mixtures. Used clothing, e-waste and refuse-derived fuel, for example, all contain plastic. Users can include these flows in the charts so that the full range of plastic in traded waste can be analysed. Their tonnages also come from UN Comtrade and are cleaned in the same way.\n\nThe quantity of plastic in each stream rests on an assumption. Each is set to the default value shown below, with its source, and can be edited by users as new information becomes available. Scientifically justified suggestions or improvements to these assumptions are welcome; please contact the site owner at [ed@globalwastetrade.org](mailto:ed@globalwastetrade.org).",
+  "sources": [
+    {
+      "reference": "Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) *Global Transboundary E-waste Flows Monitor – 2022*. Bonn: United Nations Institute for Training and Research (UNITAR).",
+      "link": "https://ewastemonitor.info/wp-content/uploads/2022/06/Global-TBM_webversion_june_2_pages.pdf",
+      "accessed": "27 November 2026",
+      "used_for": "the price window that picks circuit-board scrap out of HS 7112.99 (US$1 to 15 per kg, p. 22), and the method and 2019 total (3.3 Mt, p. 8) behind the estimate of e-waste shipped as used goods.",
+      "anchor": "src-balde2022"
+    },
+    {
+      "reference": "Baldé, C.P., Kuehr, R., Yamamoto, T., McDonald, R., D'Angelo, E., Althaf, S., Bel, G., Deubzer, O., Fernandez-Cubillo, E., Forti, V., Gray, V., Herat, S., Honda, S., Iattoni, G., Khetriwal, D.S., Luda di Cortemiglia, V., Lobuntsova, Y., Nnorom, I., Pralat, N. and Wagner, M. (2024) *Global E-waste Monitor 2024*. Geneva and Bonn: International Telecommunication Union and United Nations Institute for Training and Research.",
+      "link": "",
+      "accessed": "",
+      "used_for": "total e-waste generated in 2022, the denominator of the e-waste plastic share.",
+      "anchor": ""
+    },
+    {
+      "reference": "Bostock, M. (no date) *World Atlas TopoJSON*, version 2.",
+      "link": "https://github.com/topojson/world-atlas",
+      "accessed": "25 November 2026",
+      "used_for": "the country outlines of the map, built from Natural Earth.",
+      "anchor": ""
+    },
+    {
+      "reference": "Bostock, M., Ogievetsky, V. and Heer, J. (2011) 'D3: Data-Driven Documents', *IEEE Transactions on Visualization and Computer Graphics*, 17(12), pp. 2301–2309.",
+      "link": "https://doi.org/10.1109/TVCG.2011.185",
+      "accessed": "",
+      "used_for": "drawing every map and chart.",
+      "anchor": ""
+    },
+    {
+      "reference": "Bustos, S., Jackson, E., Torun, D., Leonard, B., Tuzcu, N., Lukaszuk, P., White, A., Hausmann, R. and Yildirim, M.A. (2025) *Tackling Discrepancies in Trade Data: The Harvard Growth Lab International Trade Datasets*. Growth Lab Working Paper 251. Cambridge, MA: Harvard Kennedy School.",
+      "link": "https://growthlab.hks.harvard.edu/wp-content/uploads/2025/10/2025-07-glwp-251-tackling-discrepancies-in-trade-data.pdf",
+      "accessed": "30 November 2026",
+      "used_for": "a model for the reliability-weighted mean.",
+      "anchor": ""
+    },
+    {
+      "reference": "Eurostat (2026) *EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)*. Luxembourg: Eurostat.",
+      "link": "https://ec.europa.eu/eurostat/web/international-trade-in-goods/database",
+      "accessed": "25 November 2026",
+      "used_for": "monthly trade of EU members not yet in UN Comtrade, for the modelled years (provisional).",
+      "anchor": ""
+    },
+    {
+      "reference": "Gaulier, G. and Zignago, S. (2010) *BACI: International Trade Database at the Product-Level. The 1994–2007 Version*. CEPII Working Paper 2010-23. Paris: CEPII.",
+      "link": "",
+      "accessed": "",
+      "used_for": "checking the 2023 tonnages of the wastes that carry plastic, and as a model for the cleaning rules and for the reliability-weighted mean. BACI data appear only on the Validation page.",
+      "anchor": ""
+    },
+    {
+      "reference": "Gerassimidou, S., Velis, C.A., Williams, P.T. and Komilis, D. (2020) 'Characterisation and composition identification of waste-derived fuels obtained from municipal solid waste using thermogravimetry: a review', *Waste Management &amp; Research*, 38(9), pp. 942–965.",
+      "link": "https://doi.org/10.1177/0734242X20941085",
+      "accessed": "",
+      "used_for": "the plastic and textile content of refuse-derived fuel.",
+      "anchor": ""
+    },
+    {
+      "reference": "HM Revenue &amp; Customs (2026) *UK Trade Info: overseas trade statistics*. London: HMRC.",
+      "link": "https://www.uktradeinfo.com",
+      "accessed": "25 November 2026",
+      "used_for": "monthly UK trade not yet in UN Comtrade, for the modelled years (provisional).",
+      "anchor": ""
+    },
+    {
+      "reference": "Natural Earth (no date) *1:110m Cultural Vectors: Admin 0 – Countries*.",
+      "link": "https://www.naturalearthdata.com",
+      "accessed": "25 November 2026",
+      "used_for": "the map, through World Atlas TopoJSON. Natural Earth is in the public domain.",
+      "anchor": "src-naturalearth"
+    },
+    {
+      "reference": "OECD (2022) *Global Plastics Outlook: Economic Drivers, Environmental Impacts and Policy Options*. Paris: OECD Publishing.",
+      "link": "https://doi.org/10.1787/de747aef-en",
+      "accessed": "",
+      "used_for": "the tonnage of plastic in e-waste in 2022, the numerator of the e-waste plastic share.",
+      "anchor": ""
+    },
+    {
+      "reference": "OECD (no date) *Members and partners*.",
+      "link": "https://www.oecd.org/en/about/members-partners.html",
+      "accessed": "25 November 2026",
+      "used_for": "the OECD / non-OECD region grouping.",
+      "anchor": ""
+    },
+    {
+      "reference": "Textile Exchange (2023) *Materials Market Report 2023*. Textile Exchange.",
+      "link": "",
+      "accessed": "",
+      "used_for": "the synthetic share of fibre, applied to worn clothing and rags.",
+      "anchor": ""
+    },
+    {
+      "reference": "United Nations (2026) *UN Comtrade Database*. New York: United Nations Statistics Division.",
+      "link": "https://comtradeplus.un.org",
+      "accessed": "25 November 2026",
+      "used_for": "every trade report on the site, for HS 3915 and for the wastes that carry plastic, 2008 to 2025, and the monthly returns behind the modelled current year. Downloaded through the UN Comtrade API and refreshed monthly.",
+      "anchor": "src-comtrade"
+    },
+    {
+      "reference": "United Nations Statistics Division (no date) *Standard Country or Area Codes for Statistical Use (M49)*.",
+      "link": "https://unstats.un.org/unsd/methodology/m49/",
+      "accessed": "25 November 2026",
+      "used_for": "the UN regions and sub-regions.",
+      "anchor": ""
+    },
+    {
+      "reference": "World Bank (2026) *World Bank Country and Lending Groups: Historical Classification by Income*. Washington, DC: World Bank.",
+      "link": "https://ddh-openapi.worldbank.org/resources/DR0095334/download",
+      "accessed": "25 November 2026",
+      "used_for": "each country's income group in each year. The World Bank regions follow the World Bank's current country classification.",
+      "anchor": "src-wb-income"
+    },
+    {
+      "reference": "World Customs Organization (2022) *Harmonized Commodity Description and Coding System*, 2022 edn. Brussels: World Customs Organization.",
+      "link": "",
+      "accessed": "",
+      "used_for": "the definitions of the waste codes. The e-waste codes under heading 8549 exist only from the 2022 edition.",
+      "anchor": ""
+    }
+  ],
+  "built_with": "Built with Claude, by Anthropic. The Home, Plastics, Tyres, Explorer, Trends and Validation pages draw their maps and charts with d3; the Explorer also uses d3-sankey for its flow charts and topojson-client for the world map. All pages use the Archivo and IBM Plex typefaces."
+}

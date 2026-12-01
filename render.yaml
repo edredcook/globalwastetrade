@@ -15,9 +15,18 @@ services:
       - path: /data/*
         name: Cache-Control
         value: public, max-age=3600
+      # Data files fetched by the pages with their content hash (d/<file>?v=<hash>, site/gwtdata.js):
+      # a new hash means a new address, so these can be kept for a year.
+      - path: /d/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
       - path: /vendor/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /d/*
+        destination: /data/*
     domains:
       - globalwastetrade.org
       - www.globalwastetrade.org

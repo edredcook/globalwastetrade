@@ -22,8 +22,9 @@
 <meta name="theme-color" content="#13212a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="stories.css?v=3">
-<link rel="stylesheet" href="share.css?v=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="stories.css?v=4">
+<link rel="stylesheet" href="share.css?v=4">
 </head>
 <body data-page="ewaste">
 
@@ -35,23 +36,23 @@
 
 <main class="page dk" id="p-ewaste">
   <section class="wrap p-hero">
-    <div><h1>E-waste trade</h1><div class="p-intro prose" data-text="e.intro"></div></div>
+    <div><h1 data-t="title">E-waste trade</h1><div class="p-intro prose" data-text="intro"></div></div>
     <div>
       <div class="c-row" style="margin:0 0 10px"><span class="c-kicker" style="margin:0" id="e-tiles-title">E-waste traded, 2023</span><div class="ctl"><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div>
       <div class="p-tiles" id="e-tiles"></div>
     </div>
   </section>
   <section class="wrap">
-    <div class="p-sec"><div class="top"><h2>Declared as waste, or as used goods</h2><div class="prose" data-text="e.routes"></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="routes.title">Declared as waste, or as used goods</h2><div class="prose" data-text="routes.text"></div></div>
     <div class="card">
       <header><h2>E-waste traded: customs records and shipments as used goods</h2>
         <div class="ctls"><div class="ctl"><span>Reporter type</span><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div></header>
       <svg class="chart" id="e-all" role="img" aria-label="E-waste traded each year, 2008 to 2026: customs records by type, and an estimate with its range for e-waste shipped as used goods"></svg>
       <ul class="legend below" id="e-all-leg"></ul>
     </div>
-    <div class="top"><h2>How the used-goods estimate is made</h2><div class="prose" data-text="e.method"></div></div>
+    <div class="top"><h2 data-t="method.title">How the used-goods estimate is made</h2><div class="prose" data-text="method.text"></div></div>
     </div>
-    <div class="p-sec"><div class="top"><h2>Where it goes</h2><div class="prose" data-text="e.where"></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="where.title">Where it goes</h2><div class="prose" data-text="where.text"></div></div>
       <div class="p-grid2">
         <div class="card"><header><h2>E-waste in customs records, by the receiving country's income group</h2></header>
           <svg class="chart" id="e-inc" role="img" aria-label="E-waste in customs records each year by the receiving country's income group"></svg><ul class="legend below" id="e-inc-leg"></ul></div>
@@ -59,7 +60,7 @@
           <svg class="chart" id="e-ginc" role="img" aria-label="Estimated e-waste shipped as used goods each year by the receiving country's income group"></svg><ul class="legend below" id="e-ginc-leg"></ul></div>
       </div>
     </div>
-    <div class="p-sec"><div class="top"><h2>Senders and receivers</h2><div class="prose" data-text="e.who"></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="who.title">Senders and receivers</h2><div class="prose" data-text="who.text"></div></div>
       <div class="card"><header><h2 id="e-top-title">Largest senders and receivers of e-waste, 2023</h2>
         <div class="ctls"><div class="ctl"><span>Year</span><div class="seg" data-k="ey"><button aria-pressed="false" data-v="2019">2019</button><button aria-pressed="false" data-v="2022">2022</button><button aria-pressed="true" data-v="2023">2023</button><button aria-pressed="false" data-v="2024">2024</button></div></div><div class="ctl"><span>Reporter type</span><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div></header>
         <div class="p-grid2"><div><h3 class="e-sub">Senders</h3><svg class="chart" id="e-from" role="img" aria-label="Largest senders of e-waste"></svg></div>
@@ -67,7 +68,7 @@
         <ul class="legend below" id="e-top-leg"></ul>
       </div>
     </div>
-    <div class="p-sec"><div class="top"><h2>Waste batteries</h2><div class="prose" data-text="e.bat"></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="batteries.title">Waste batteries</h2><div class="prose" data-text="batteries.text"></div></div>
       <div class="card"><header><h2>Waste batteries traded, by type</h2>
         <div class="ctls"><div class="ctl"><span>Reporter type</span><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" title="Resolved: the mean of the two reports where both countries report, otherwise whichever reported. The method is still being agreed.">Resolved</button></div></div></div></header>
         <svg class="chart" id="e-bat" role="img" aria-label="Waste batteries traded each year by type, 2008 to 2026"></svg>
@@ -75,7 +76,7 @@
       </div>
     </div>
 
-    <div class="refs" id="e-refs"><h2>Sources</h2><ol></ol></div>
+    <details class="refs" id="e-refs"><summary><h2>Sources</h2></summary><ol></ol></details>
     <footer class="pfoot" data-page="ewaste" data-updated="2026-11-30"></footer>
   </section>
 </main>
@@ -83,7 +84,10 @@
 <div id="pop" hidden role="dialog" aria-label="Source"></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="share.js?v=1"></script>
-<script src="stories.js?v=5"></script>
+<script src="gwtdata.js?v=1"></script>
+<script src="share.js?v=4"></script>
+<script src="matcol.js?v=1"></script>
+<script src="text.js?v=1"></script>
+<script src="stories.js?v=13"></script>
 </body>
 </html>

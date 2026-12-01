@@ -28,7 +28,7 @@ class OecdMembers(unittest.TestCase):
         # Routes "OECD -> non-OECD" and "Among OECD countries" read this file; without it they show 0 t.
         self.assertTrue((ROOT / "site" / "data" / "oecd.json").exists())
         for page in ("explorer.html", "trends.js"):
-            self.assertIn('fetch("data/oecd.json"', (ROOT / "site" / page).read_text(encoding="utf-8"), page)
+            self.assertIn('GWTData.fetch("oecd.json"', (ROOT / "site" / page).read_text(encoding="utf-8"), page)
 
 
 if __name__ == "__main__":

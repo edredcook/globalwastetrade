@@ -1,0 +1,305 @@
+# Admin editor for page text (Pages CMS). Log in at globalwastetrade.org/admin.
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      update: 'Edit page text: {path} (via admin)'
+content:
+- name: home
+  label: Home
+  type: file
+  path: site/content/home.json
+  format: json
+  fields:
+  - name: kicker
+    label: Kicker above the headline numbers
+    type: string
+  - name: lede
+    label: Opening text
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: why
+    label: Why waste is traded
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: risks
+    label: The risks
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: rules
+    label: Rules and rerouting
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: plastics
+    label: Plastics
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: hidden
+    label: Trade that official records miss
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: about
+    label: About the data hub
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+- name: plastics
+  label: Plastics
+  type: file
+  path: site/content/plastics.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+  - name: intro
+    label: Introduction
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: history
+    label: Before and after China's ban
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: hic
+    label: From high-income countries
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: risk_key
+    label: Key under the flow chart
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: hic_more
+    label: Text after the flow chart
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: receivers
+    label: The largest receivers
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+- name: tyres
+  label: Tyres
+  type: file
+  path: site/content/tyres.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+  - name: intro
+    label: Introduction
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: pyrolysis
+    label: Pyrolysis in India
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+- name: ewaste
+  label: E-waste (not yet in the menu)
+  type: file
+  path: site/content/ewaste.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+  - name: intro
+    label: Introduction
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: routes
+    label: Declared as waste, or as used goods
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: method
+    label: How the used-goods estimate is made
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: where
+    label: Where it goes
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: who
+    label: Senders and receivers
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: batteries
+    label: Waste batteries
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+- name: sources
+  label: Story sources (Home, Plastics, Tyres, E-waste)
+  type: file
+  path: site/content/sources.json
+  format: json
+  fields:
+  - name: sources
+    label: Sources
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{key}'
+    fields:
+    - name: key
+      label: Code
+      type: string
+      required: true
+      description: Cite it in text as [[code]] or [[code|note]].
+    - name: reference
+      label: Reference (Harvard)
+      type: text
+    - name: link
+      label: Link
+      type: string
+- name: about
+  label: About
+  type: file
+  path: site/content/about.json
+  format: json
+  fields:
+  - name: bio
+    label: Biography
+    type: text
+    description: '*italic*, **bold**, [link text](https://…).'
+  - name: licence
+    label: Licence
+    type: text
+    description: Blank line = new paragraph.
+  - name: method
+    label: How the data were created
+    type: text
+    description: 'Blank line = new paragraph. ### Heading {#anchor}. Numbered list: 1. … Rules: a line with the rule name, then a line starting ": " with its text.'
+  - name: sources
+    label: Sources
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{reference}'
+    fields:
+    - name: reference
+      label: Reference (Harvard)
+      type: text
+      description: Up to the link. *italic* for titles.
+    - name: link
+      label: Link
+      type: string
+    - name: accessed
+      label: Accessed
+      type: string
+      description: 'For example: 25 November 2026'
+    - name: used_for
+      label: Used for
+      type: text
+    - name: anchor
+      label: Anchor
+      type: string
+      description: Only for sources other pages link to, such as src-comtrade.
+  - name: built_with
+    label: Built with
+    type: text

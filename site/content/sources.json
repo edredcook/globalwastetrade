@@ -1,0 +1,224 @@
+{
+  "sources": [
+    {
+      "key": "gwt",
+      "reference": "Cook, E. (2026) Global Waste Trade Data Hub. Data from UN Comtrade, 2008 to 2026, cleaned, with imputed values for countries that did not report. 2025 is partly and 2026 fully modelled.",
+      "link": "https://globalwastetrade.org/"
+    },
+    {
+      "key": "shares",
+      "reference": "Cook, E. (2026) Global Waste Trade Data Hub: About, plastic shares of other wastes, with the source of each share.",
+      "link": "https://globalwastetrade.org/about.html#embedded-plastic"
+    },
+    {
+      "key": "comtrade",
+      "reference": "United Nations (2026) UN Comtrade Database. New York: United Nations Statistics Division. (Accessed: 25 November 2026).",
+      "link": "https://comtradeplus.un.org"
+    },
+    {
+      "key": "wb",
+      "reference": "World Bank (2026) World Bank Country and Lending Groups: Historical Classification by Income. Washington, DC: World Bank. (Accessed: 25 November 2026).",
+      "link": "https://ddh-openapi.worldbank.org/resources/DR0095334/download"
+    },
+    {
+      "key": "china2017",
+      "reference": "World Trade Organization (2017) Notification G/TBT/N/CHN/1211: Solid wastes. Committee on Technical Barriers to Trade, 18 July 2017.",
+      "link": "https://apps1.unep.org/resolutions/uploads/2017-world_trade_organization-chn1211_1.pdf"
+    },
+    {
+      "key": "waste360",
+      "reference": "Bodamer, D. (2017) 'China notifies WTO of intent to ban 24 types of solid waste imports', Waste360, 19 July.",
+      "link": "https://www.waste360.com/waste-recycling/china-notifies-wto-of-intent-to-ban-24-types-of-solid-waste-imports"
+    },
+    {
+      "key": "china2020",
+      "reference": "Ministry of Ecology and Environment of the People's Republic of China et al. (2020) Announcement on the comprehensive ban on the import of solid waste, effective 1 January 2021. Summarised in: IEA (2021) Policies database.",
+      "link": "https://www.iea.org/policies/21296"
+    },
+    {
+      "key": "brooks",
+      "reference": "Brooks, A.L., Wang, S. and Jambeck, J.R. (2018) 'The Chinese import ban and its impact on global plastic waste trade', Science Advances, 4(6), eaat0131.",
+      "link": "https://doi.org/10.1126/sciadv.aat0131"
+    },
+    {
+      "key": "basel",
+      "reference": "UNEP (1989) Basel Convention on the Control of Transboundary Movements of Hazardous Wastes and their Disposal. Geneva: Secretariat of the Basel Convention.",
+      "link": "https://www.basel.int/TheConvention/Overview/tabid/1271/Default.aspx"
+    },
+    {
+      "key": "baselP",
+      "reference": "Secretariat of the Basel Convention (2019) Basel Convention Plastic Waste Amendments (decision BC-14/12), adopted May 2019, in effect from 1 January 2021.",
+      "link": "https://www.basel.int/Implementation/Plasticwaste/Amendments/Overview/tabid/8426/Default.aspx"
+    },
+    {
+      "key": "wco",
+      "reference": "World Customs Organization (2020) 'New international rules for import and export of plastic waste come into effect on 1 January 2021', WCO News, December.",
+      "link": "https://www.wcoomd.org/en/media/newsroom/2020/december/new-international-rules-for-import-and-export-of-plastic-waste-come-into-effect-on-1-january-2021.aspx"
+    },
+    {
+      "key": "baselE",
+      "reference": "Secretariat of the Basel Convention (2022) Basel Convention E-waste Amendments, adopted at COP-15 in June 2022, in effect from 1 January 2025.",
+      "link": "https://www.basel.int/Implementation/Ewaste/EwasteAmendments/Overview/tabid/9266/Default.aspx"
+    },
+    {
+      "key": "euwsr",
+      "reference": "European Parliament and Council of the European Union (2024) Regulation (EU) 2024/1157 of 11 April 2024 on shipments of waste. Official Journal of the European Union, L series.",
+      "link": "https://eur-lex.europa.eu/eli/reg/2024/1157/oj"
+    },
+    {
+      "key": "ecplastic",
+      "reference": "European Commission (2026) Plastic waste shipments. Brussels: Directorate-General for Environment. (Accessed: 27 November 2026).",
+      "link": "https://environment.ec.europa.eu/topics/waste-and-recycling/waste-shipments/plastic-waste-shipments_en"
+    },
+    {
+      "key": "velis2021",
+      "reference": "Velis, C.A. and Cook, E. (2021) 'Mismanagement of plastic waste through open burning with emphasis on the Global South: a systematic review of risks to occupational and public health', Environmental Science & Technology, 55(11), pp. 7186–7207.",
+      "link": "https://doi.org/10.1021/acs.est.0c08536"
+    },
+    {
+      "key": "cook2022",
+      "reference": "Cook, E., Velis, C.A. and Cottom, J.W. (2022) 'Scaling up resource recovery of plastics in the emergent circular economy to prevent plastic pollution: assessment of risks to health and safety in the Global South', Waste Management & Research, 40(12), pp. 1680–1707.",
+      "link": "https://doi.org/10.1177/0734242X221105415"
+    },
+    {
+      "key": "bishop",
+      "reference": "Bishop, G., Styles, D. and Lens, P.N.L. (2020) 'Recycling of European plastic is a pathway for plastic debris in the ocean', Environment International, 142, 105893.",
+      "link": "https://doi.org/10.1016/j.envint.2020.105893"
+    },
+    {
+      "key": "orfound",
+      "reference": "The Or Foundation (2024) Stop Waste Colonialism. The Or Foundation. (Accessed: 27 November 2026).",
+      "link": "https://stopwastecolonialism.org/stop-waste-colonialism/"
+    },
+    {
+      "key": "manieson",
+      "reference": "Manieson, L.A. and Ferrero-Regis, T. (2023) 'Castoff from the West, pearls in Kantamanto? A critique of second-hand clothes trade', Journal of Industrial Ecology, 27(3), pp. 811–821.",
+      "link": "https://doi.org/10.1111/jiec.13238"
+    },
+    {
+      "key": "aperkoh",
+      "reference": "Aperkoh, P. and Perry, P. (2026) 'The final stop in the fast fashion supply chain: waste management practices in Ghana's second-hand clothing trade', in Hannibal, C., Perry, P. and Benstead, A.V. (eds) De Gruyter Handbook of Fashion Supply Chains and Operations. Berlin: De Gruyter, pp. 207–224.",
+      "link": "https://doi.org/10.1515/9783111384771-015"
+    },
+    {
+      "key": "cottom",
+      "reference": "Cottom, J.W., Cook, E. and Velis, C.A. (2024) 'A local-to-global emissions inventory of macroplastic pollution', Nature, 633(8028), pp. 101–108.",
+      "link": "https://doi.org/10.1038/s41586-024-07758-6"
+    },
+    {
+      "key": "waw3",
+      "reference": "Cook, E., Ionkova, K., Bhada-Tata, P., Yadav, S. and van Woerden, F. (2026) What a Waste 3.0: Global Snapshot of Solid Waste Management Toward Circularity until 2050. Urban Development Series. Washington, DC: World Bank. doi:10.1596/978-1-4648-2309-1.",
+      "link": "https://doi.org/10.1596/978-1-4648-2309-1"
+    },
+    {
+      "key": "gwmo",
+      "reference": "Wilson, D.C., Rodic, L., Modak, P., Soos, R., Carpintero Rogero, A., Velis, C.A., Iyer, M. and Simonett, O. (2015) Global Waste Management Outlook. Nairobi: United Nations Environment Programme and International Solid Waste Association. ISBN 978-92-807-3479-9.",
+      "link": "https://wedocs.unep.org/handle/20.500.11822/9672"
+    },
+    {
+      "key": "interpol",
+      "reference": "INTERPOL (2020) Strategic analysis report: emerging criminal trends in the global plastic waste market since January 2018. Lyon: INTERPOL, August.",
+      "link": "https://www.interpol.int/en/News-and-Events/News/2020/INTERPOL-report-alerts-to-sharp-rise-in-plastic-waste-crime"
+    },
+    {
+      "key": "gem",
+      "reference": "Baldé, C.P., Kuehr, R., Yamamoto, T., McDonald, R. et al. (2024) Global E-waste Monitor 2024. Geneva and Bonn: International Telecommunication Union and United Nations Institute for Training and Research.",
+      "link": "https://www.itu.int/pub/D-GEN-E_WASTE.01-2024"
+    },
+    {
+      "key": "pip",
+      "reference": "Odeyingbo, O., Nnorom, I. and Deubzer, O. (2017) Person in the Port Project: Assessing Import of Used Electrical and Electronic Equipment into Nigeria. Bonn: UNU-ViE SCYCLE and BCCC Africa.",
+      "link": "https://collections.unu.edu/view/UNU:6349"
+    },
+    {
+      "key": "eurostat",
+      "reference": "Eurostat (2026) EU trade since 1988 by HS2-4-6 and CN8 (DS-045409). Luxembourg: Eurostat. (Accessed: 25 November 2026).",
+      "link": "https://ec.europa.eu/eurostat/web/international-trade-in-goods/database"
+    },
+    {
+      "key": "hmrc",
+      "reference": "HM Revenue & Customs (2026) UK Trade Info: overseas trade statistics. London: HMRC. (Accessed: 25 November 2026).",
+      "link": "https://www.uktradeinfo.com"
+    },
+    {
+      "key": "smep",
+      "reference": "Wang, J. and Wang, R. (2026) Trade in Secondhand Clothing: Analysis of Markets in Uganda, the United Republic of Tanzania and the United States of America. Sustainable Manufacturing and Environmental Pollution (SMEP) Programme and UN Trade and Development (UNCTAD).",
+      "link": "https://smepprogramme.org/wp-content/uploads/2026/07/SMEP-UNCTAD-Trade-in-Secondhand-Clothing-Full-Study.pdf"
+    },
+    {
+      "key": "giz",
+      "reference": "Engelhardt, C., Berste, E. and Kölsch, F. (2024) Assessment study: used textiles at Kantamanto market. Bonn and Eschborn: Deutsche Gesellschaft für Internationale Zusammenarbeit (GIZ), for the German Federal Ministry for Economic Cooperation and Development, May. Copy hosted by Humana People to People Austria.",
+      "link": "https://humana.at/wp-content/uploads/2024/08/humana-people-to-people-oesterreich-giz-studie-used-textiles-at-kantamanto-market-mai-2024-01.pdf"
+    },
+    {
+      "key": "oxford",
+      "reference": "Oxford Economics (2024) The socioeconomic impact of second-hand clothes in Africa and the EU27+. Report for Humana People to People and Sympany+, 12 November.",
+      "link": "https://www.oxfordeconomics.com/resource/the-socioeconomic-impact-of-second-hand-clothes-in-africa-and-the-eu27/"
+    },
+    {
+      "key": "ea",
+      "reference": "Environment Agency (2025) The Environment Agency's regulation of waste pneumatic tyres and their export: internal review, final report (redacted). Bristol: Environment Agency.",
+      "link": "https://www.gov.uk/government/publications/the-environment-agencys-regulation-of-waste-pneumatic-tyres-and-their-export"
+    },
+    {
+      "key": "niti",
+      "reference": "Verma, A., Gandhi, P., Anand, A., Bhattacharya, S. and Jash, A. (2026) Enhancing Circular Economy of Waste Tyres in India. New Delhi: NITI Aayog, with TERI.",
+      "link": "https://www.niti.gov.in/sites/default/files/2026-01/Enhancing-Circular-Economy-of-Waste-Tyres-in-India.pdf"
+    },
+    {
+      "key": "cse",
+      "reference": "Centre for Science and Environment (2025) Waste-Tyre Dialogue: A Review of Pathways and Regulatory Gaps. New Delhi: CSE.",
+      "link": "https://www.cseindia.org/waste-tyre-dialogue-a-review-of-pathways-and-regulatory-gaps-12796"
+    },
+    {
+      "key": "sop2015",
+      "reference": "Ministry of Environment, Forest and Climate Change (2015) Standard Operating Procedures with regard to recycling from waste pneumatic tyres and recovery of TPO from tyre scrap. Office Memorandum F. No. 23-61/2015-HSMD, 24 November.",
+      "link": "https://cpcb.nic.in/uploads/Projects/Hadzardous-Waste/SOPs_Recycling_waste.pdf"
+    },
+    {
+      "key": "cpcb",
+      "reference": "Central Pollution Control Board (2021) Interim report on study of advance batch automated tyre pyrolysis plants in the matter of O.A. No. 400 of 2019 (Social Action for Forest & Environment v. Union of India). Report to the National Green Tribunal.",
+      "link": "https://www.greentribunal.gov.in/sites/default/files/news_updates/Interim%20Report%20in%20O.A%20No.%20400%20of%202019%20(Social%20Action%20Forest%20for%20&%20Environment%20(SAFE)%20Vs.%20Union%20of%20India%20&%20Ors.).pdf"
+    },
+    {
+      "key": "ngt2022",
+      "reference": "Central Pollution Control Board (2025) Response in E.A. No. 39 of 2023 in O.A. No. 400 of 2019 (Social Action for Forest & Environment v. Union of India), 30 April. Filing to the National Green Tribunal.",
+      "link": "https://www.greentribunal.gov.in/sites/default/files/news_updates/Response%20by%20CPCB%20in%20EA%20No%2039%20of%202023%20IN%20OA%20No%20400%20of%202019%20(SAFE%20vs%20UOI%20&%20Ors.).pdf"
+    },
+    {
+      "key": "khan",
+      "reference": "Khan, W., Shyamal, D.S. and Kazmi, A.A. (2024) 'Management of end-of-life tyres in India: current practices, regulatory framework, challenges, and opportunities', Journal of Material Cycles and Waste Management, 26(3), pp. 1310–1325.",
+      "link": "https://doi.org/10.1007/s10163-024-01937-3"
+    },
+    {
+      "key": "tex",
+      "reference": "Textile Exchange (2023) Materials Market Report 2023. Textile Exchange.",
+      "link": "https://textileexchange.org/knowledge-center/reports/materials-market-report-2023/"
+    },
+    {
+      "key": "oecd",
+      "reference": "OECD (2022) Global Plastics Outlook: Economic Drivers, Environmental Impacts and Policy Options. Paris: OECD Publishing.",
+      "link": "https://doi.org/10.1787/de747aef-en"
+    },
+    {
+      "key": "ger",
+      "reference": "Gerassimidou, S., Velis, C.A., Williams, P.T. and Komilis, D. (2020) 'Characterisation and composition identification of waste-derived fuels obtained from municipal solid waste using thermogravimetry: a review', Waste Management & Research, 38(9), pp. 942–965.",
+      "link": "https://doi.org/10.1177/0734242X20941085"
+    },
+    {
+      "key": "turkstat",
+      "reference": "Turkish Statistical Institute (TurkStat) (2026) Foreign trade statistics: exports and imports by HS code and country. Ankara: TurkStat. (Accessed: 1 December 2026).",
+      "link": "https://biruni.tuik.gov.tr/disticaretapp/"
+    },
+    {
+      "key": "balde2022",
+      "reference": "Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) Global Transboundary E-waste Flows Monitor – 2022. Bonn: United Nations Institute for Training and Research (UNITAR).",
+      "link": "https://ewastemonitor.info/wp-content/uploads/2022/06/Global-TBM_webversion_june_2_pages.pdf"
+    },
+    {
+      "key": "wcohs22",
+      "reference": "World Customs Organization (2022) HS Nomenclature 2022 Edition, with amendments effective from 1 January 2022. Brussels: World Customs Organization.",
+      "link": "https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs-nomenclature-2022-edition.aspx"
+    }
+  ]
+}
