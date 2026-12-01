@@ -867,7 +867,7 @@ function ebars(sel,rows,keys,lab){
 // ================= TEXTILES =================
 const XKEYS=[["clothing","Used clothing and other worn textile articles (HS 6309)","--d5",["clothing"]],["rags","Rags, scrap twine and rope (HS 6310)","--m3",["rags"]],
   ["fibre","Synthetic and artificial fibre waste (HS 5505)","--d7",["fibre","tartif"]],["natural","Cotton, wool, silk and flax waste (HS 5202, 5103, 5104, 5003, 5301.30)","--m6",["tcotton","twool","tsilk"]],
-  ["plant","Other plant fibres with their tow and waste (HS 5302 to 5305)","--m1",["tplant"]]];
+  ["plant","Plant fibres, including fibre ready for spinning (HS 5302 to 5305)","--m1",["tplant"]]];
 const XREG=[["Sub-Saharan Africa","Sub-Saharan Africa","--d5"],["Middle East, North Africa, Afghanistan & Pakistan","Middle East, North Africa, Afghanistan and Pakistan","--d7"],["South Asia","South Asia","--d1"],["East Asia & Pacific","East Asia and Pacific","--d2"],["Latin America & Caribbean","Latin America and Caribbean","--d9"],["Europe & Central Asia","Europe and Central Asia","--d10"],["North America","North America","--d8"]];
 const XSHORT={clothing:"Used clothing",rags:"Rags",fibre:"Synthetic fibre",natural:"Natural fibre"};
 const XEST=[["Weighed or counted","--in"],["Reported by retailers","--d7"]];
@@ -880,7 +880,7 @@ function drawTextiles(){
   const ml=d3.sum(["U","M","L"],g=>X.toInc[v][g][i23]);
   document.getElementById("x-tiles").innerHTML=
     `<div class="all"><b class="num">${fmtMt(cl[i23])}<small>Mt</small></b><span>Used clothing</span></div>`+
-    `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All textiles</span></div>`+
+    `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All used and waste textiles</span></div>`+
     `<div><b class="num">${Math.round(ml/cl[i23]*100)}%</b><span>Of used clothing, received by middle- and low-income countries</span></div>`+
     `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)/10)*10)}</b><span>US$ a tonne, used clothing</span></div>`;
   // 1. every textile stream
@@ -995,7 +995,7 @@ Object.assign(ROWS,{
     return [["year","role","country","in customs records, tonnes","used goods central, tonnes","used goods low, tonnes","used goods high, tonnes"],rows]},
   "e-bat":()=>{const E=D.ewaste,v=S.pv;return [["year",...BKEYS.map(k=>k[1]+", tonnes")],D.years.map((y,i)=>Object.assign({year:y},...BKEYS.map(k=>({[k[1]+", tonnes"]:rnd((E.batteries[v][k[0]]||[])[i])}))))]}
 });
-const XCODES="Textiles: used clothing (HS 6309), rags (6310), fibre waste (5505, 5202, 5103, 5104, 5003, 5301.30) and other plant fibres with their tow and waste (5302 to 5305).";
+const XCODES="Textiles: used clothing (HS 6309), rags (6310), fibre waste (5505, 5202, 5103, 5104, 5003, 5301.30) and plant fibres such as jute and sisal, including fibre ready for spinning (5302 to 5305).";
 Object.assign(ROWS,{
   "x-from":()=>{const X=D.textiles,v=S.pv,yr=+S.xy,iy=D.years.indexOf(yr),rows=[];
     ["from","to"].forEach(side=>(X[side][v][iy]||[]).forEach(([c,t])=>rows.push({year:yr,role:side==="from"?"sender":"receiver",country:X.names[c]||c,"used clothing, tonnes":rnd(t)})));
