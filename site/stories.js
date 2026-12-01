@@ -880,7 +880,7 @@ function drawTextiles(){
   const ml=d3.sum(["U","M","L"],g=>X.toInc[v][g][i23]);
   document.getElementById("x-tiles").innerHTML=
     `<div class="all"><b class="num">${fmtMt(cl[i23])}<small>Mt</small></b><span>Used clothing</span></div>`+
-    `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All textiles</span></div>`+
+    `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All used and waste textiles</span></div>`+
     `<div><b class="num">${Math.round(ml/cl[i23]*100)}%</b><span>Of used clothing, received by middle- and low-income countries</span></div>`+
     `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)/10)*10)}</b><span>US$ a tonne, used clothing</span></div>`;
   // 1. every textile stream
