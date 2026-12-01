@@ -2,7 +2,7 @@
 // Text fields use a small Markdown subset: blank line = new paragraph, *italic*, **bold**,
 // [link text](url), "### Heading {#anchor}", "1. " numbered and "- " bulleted lists, and
 // "Term" + ": definition" lines for a definition list. [[source|note]] citations are left for
-// stories.js. Plain HTML in a field is passed through as is.
+// stories.js; harvard() turns "(Author, year)" citations into that form. Plain HTML in a field is passed through as is.
 window.GWTText=(function(){
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   function link(t,u){
@@ -41,5 +41,63 @@ window.GWTText=(function(){
     root.querySelectorAll("[data-t]").forEach(el=>{const v=pick(C,el.dataset.t);if(v!=null)el.textContent=v});
     root.querySelectorAll("[data-md]").forEach(el=>{const v=pick(C,el.dataset.md);if(v!=null)el.innerHTML=blocks(v,o)});
   }
-  return {inline,paras,blocks,load,fill,pick,esc};
+  // Harvard in-text citations, matched to Story sources by first author and year:
+  // "(Baldé et al., 2022)", "(Baldé et al., 2022, p. 12; UNEP, 1989)" and "Baldé et al. (2022)"
+  // become [[code]] or [[code|note]]. Text that matches no source, or more than one, is left as typed.
+  const YR="(?:1[89]|20)\\d{2}";
+  const norm=s=>String(s).replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+  function harvard(sources){
+    const S=[];
+    (sources||[]).forEach(r=>{
+      const m=String(r.reference||"").match(new RegExp(`^(.+?)\\s*\\((${YR})[a-z]?\\)`));
+      if(!r.key||!m)return;
+      const etal=/,?\s*et al\.?$/.test(m[1]), A=m[1].replace(/,?\s*et al\.?$/,"").trim();
+      const e={key:r.key,y:m[2]};
+      const sn=[...A.matchAll(/(?:^|,\s*|\s+and\s+)([^,]+?),\s*(?:[A-Z][a-z]?\.\s*-?)+(?=,|\s+and\s|$)/g)].map(x=>x[1].trim());
+      if(/^[^,]+,\s*[A-Z][a-z]?\./.test(A)&&sn.length){
+        e.first=norm(sn[0]);e.second=sn[1]&&norm(sn[1]);e.n=etal?3:sn.length;
+        e.cite=(e.n===1?sn[0]:e.n===2?`${sn[0]} and ${sn[1]}`:`${sn[0]} et al.`)+", "+e.y;
+      }else{
+        const inner=(A.match(/\(([^()]+)\)/)||[])[1], bare=A.replace(/\s*\([^()]*\)/g,"");
+        e.orgs=[A,bare,inner].filter(Boolean).map(norm);
+        e.cite=(inner||bare)+(etal?" et al.":"")+", "+e.y;
+      }
+      S.push(e);
+    });
+    function find(name,y){
+      const raw=String(name).replace(/,?\s*\bet al\b\.?/,""), te=raw!==String(name), t=norm(raw);
+      const parts=raw.split(/\s*,\s*|\s+(?:and|&|&amp;)\s+/).map(norm).filter(Boolean);
+      let c=S.filter(e=>e.y===y&&(e.orgs?e.orgs.includes(t):e.first===parts[0]));
+      if(c.length>1)c=c.filter(e=>!e.orgs&&(te||parts.length>2?e.n>=3:parts.length===2?e.n===2&&e.second===parts[1]:e.n===1));
+      return c.length===1?c[0]:null;
+    }
+    const tag=(e,note)=>`[[${e.key}${note?"|"+note.trim():""}]]`;
+    const PAREN=new RegExp(`\\s*\\(([^()]*?\\b${YR}[a-z]?\\b[^()]*)\\)`,"g");
+    const PART=new RegExp(`^(.+?),?\\s+(${YR})(?:\\s*[,:]\\s*(.+))?$`);
+    const NARR=new RegExp(`\\s\\((${YR})(?:\\s*[,:]\\s*([^()]+))?\\)`,"g");
+    function convert(txt){
+      txt=String(txt==null?"":txt).replace(PAREN,(m,body)=>{
+        let out="";
+        for(const part of body.split(/\s*;\s*/)){
+          const p=part.trim().match(PART), e=p&&find(p[1],p[2]);
+          if(!e)return m;
+          out+=tag(e,p[3]);
+        }
+        return out;
+      });
+      return txt.replace(NARR,(m,y,note,off,all)=>{
+        const w=all.slice(Math.max(0,off-200),off).replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).slice(-10);
+        for(let i=0;i<w.length;i++){
+          if(!/^[A-Z\u00C0-\u00DE]/.test(w[i]))continue;
+          const e=find(w.slice(i).join(" "),y);
+          if(e)return tag(e,note);
+        }
+        return m;
+      });
+    }
+    convert.sources=S;
+    return convert;
+  }
+  return {inline,paras,blocks,load,fill,pick,esc,harvard};
 })();

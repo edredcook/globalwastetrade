@@ -34,11 +34,13 @@ renderFoot("");
 const REFS={};
 const ref=k=>REFS[k]||{t:`Missing source "${k}": add it under Sources at /admin.`,u:""};
 
-// ---------------- text: content/<page>.json, edited at /admin ([[source|note]] marks a citation) ----------------
+// ---------------- text: content/<page>.json, edited at /admin ([[source|note]] or "(Author, year)" marks a citation) ----------------
 
 // citation rendering: numbers in order of first use on each page
 const CITES={home:[],plastics:[],tyres:[],ewaste:[]};
+let HARVARD=null; // "(Baldé et al., 2022)" to [[balde2022]], set up once the sources have loaded
 function cited(page,txt){
+  if(HARVARD)txt=HARVARD(txt);
   txt=txt.replace(/((?:\[\[[^\]]+\]\])+)([,;:])/g,"$2$1");
   return txt.replace(/((?:\[\[[^\]]+\]\])+)/g,run=>'<span class="cites">'+citeRun(page,run)+'</span>');
 }
@@ -57,6 +59,7 @@ function renderText(C){
 }
 const TEXT_READY=Promise.all([GWTText.load(document.body.dataset.page),GWTText.load("sources")]).then(([C,S])=>{
   (S.sources||[]).forEach(r=>{if(r.key)REFS[r.key]={t:r.reference||"",u:r.link||""}});
+  HARVARD=GWTText.harvard(S.sources);
   renderText(C);
 });
 function openRef(){const t=location.hash&&document.getElementById(location.hash.slice(1));const d=t&&t.closest("details");if(d){d.open=true;t.scrollIntoView()}}

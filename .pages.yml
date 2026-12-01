@@ -18,7 +18,7 @@ content:
   - name: lede
     label: Opening text
     type: text
-    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: why
     label: Why waste is traded
     type: object
@@ -29,7 +29,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: risks
     label: The risks
     type: object
@@ -40,7 +40,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: rules
     label: Rules and rerouting
     type: object
@@ -51,7 +51,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: plastics
     label: Plastics
     type: object
@@ -62,7 +62,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: hidden
     label: Trade that official records miss
     type: object
@@ -73,7 +73,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: about
     label: About the data hub
     type: object
@@ -84,7 +84,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
 - name: plastics
   label: Plastics
   type: file
@@ -97,7 +97,7 @@ content:
   - name: intro
     label: Introduction
     type: text
-    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: history
     label: Before and after China's ban
     type: object
@@ -108,7 +108,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: hic
     label: From high-income countries
     type: object
@@ -119,15 +119,15 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: risk_key
     label: Key under the flow chart
     type: text
-    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: hic_more
     label: Text after the flow chart
     type: text
-    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: receivers
     label: The largest receivers
     type: object
@@ -138,7 +138,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
 - name: tyres
   label: Tyres
   type: file
@@ -151,7 +151,7 @@ content:
   - name: intro
     label: Introduction
     type: text
-    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: pyrolysis
     label: Pyrolysis in India
     type: object
@@ -162,7 +162,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
 - name: ewaste
   label: E-waste (not yet in the menu)
   type: file
@@ -175,7 +175,7 @@ content:
   - name: intro
     label: Introduction
     type: text
-    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: routes
     label: Declared as waste, or as used goods
     type: object
@@ -186,7 +186,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: method
     label: How the used-goods estimate is made
     type: object
@@ -197,7 +197,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: where
     label: Where it goes
     type: object
@@ -208,7 +208,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: who
     label: Senders and receivers
     type: object
@@ -219,7 +219,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: batteries
     label: Waste batteries
     type: object
@@ -230,7 +230,7 @@ content:
     - name: text
       label: Text
       type: text
-      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
 - name: sources
   label: Story sources (Home, Plastics, Tyres, E-waste)
   type: file
@@ -249,7 +249,7 @@ content:
       label: Code
       type: string
       required: true
-      description: Cite it in text as [[code]] or [[code|note]].
+      description: 'Cite it in text by first author and year, as in the reference: (Baldé et al., 2022), (UNEP, 1989). Where two sources share an author and year, use [[code]] or [[code|note]].'
     - name: reference
       label: Reference (Harvard)
       type: text
