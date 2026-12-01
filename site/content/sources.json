@@ -199,6 +199,11 @@
       "key": "ger",
       "reference": "Gerassimidou, S., Velis, C.A., Williams, P.T. and Komilis, D. (2020) 'Characterisation and composition identification of waste-derived fuels obtained from municipal solid waste using thermogravimetry: a review', Waste Management & Research, 38(9), pp. 942–965.",
       "link": "https://doi.org/10.1177/0734242X20941085"
+    },
+    {
+      "key": "turkstat",
+      "reference": "Turkish Statistical Institute (TurkStat) (2026) Foreign trade statistics: exports and imports by HS code and country. Ankara: TurkStat. (Accessed: 1 December 2026).",
+      "link": "https://biruni.tuik.gov.tr/disticaretapp/"
     }
   ]
 }
