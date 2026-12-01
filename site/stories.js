@@ -1,7 +1,7 @@
 // Home, Plastics, Tyres, E-waste and Textiles pages: text, sources and charts. Data: data/stories_<page>.json (pipeline/build_stories.py).
 // ---------------- page footer: last updated, cite this page, credits ----------------
 function renderFoot(DATA_BUILT){
-  const PAGES={home:{name:null,url:"https://globalwastetrade.org/",refs:"h-refs"},plastics:{name:"Plastics",url:"https://globalwastetrade.org/plastics.html",refs:"p-refs"},tyres:{name:"Used tyres and rubber",url:"https://globalwastetrade.org/tyres.html",refs:"t-refs"},ewaste:{name:"E-waste trade",url:"https://globalwastetrade.org/ewaste.html",refs:"e-refs"},textiles:{name:"Textiles trade",url:"https://globalwastetrade.org/textiles.html",refs:"x-refs"}};
+  const PAGES={home:{name:"Overview",url:"https://globalwastetrade.org/overview.html",refs:"h-refs"},plastics:{name:"Plastics",url:"https://globalwastetrade.org/plastics.html",refs:"p-refs"},tyres:{name:"Used tyres and rubber",url:"https://globalwastetrade.org/tyres.html",refs:"t-refs"},ewaste:{name:"E-waste trade",url:"https://globalwastetrade.org/ewaste.html",refs:"e-refs"},textiles:{name:"Textiles trade",url:"https://globalwastetrade.org/textiles.html",refs:"x-refs"}};
   const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const fmt=d=>`${d.getUTCDate()} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   const now=new Date();

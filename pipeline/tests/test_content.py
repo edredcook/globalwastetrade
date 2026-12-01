@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 CONTENT = SITE / "content"
-PAGES = {"index.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
+PAGES = {"index.html": "landing", "overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
          "textiles.html": "textiles", "about.html": "about"}
 
 
@@ -50,7 +50,7 @@ class Content(unittest.TestCase):
                     self.assertTrue(v.strip())
             pos = html.find('src="text.js')
             self.assertGreater(pos, 0, page)
-            self.assertLess(pos, html.find('src="stories.js' if name != "about" else 'src="about.js'), page)
+            self.assertLess(pos, html.find({"about": 'src="about.js', "landing": 'src="landing.js'}.get(name, 'src="stories.js')), page)
 
     def test_citations_name_a_story_source(self):
         S = load("sources")["sources"]
@@ -128,6 +128,18 @@ class Content(unittest.TestCase):
                 if "data-def=" in html or 'src="stories.js' in html:
                     self.assertIn('src="glossary.js', html)
         self.assertIn("about.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
+
+    def test_landing_words_are_filled_from_the_data(self):
+        # every {word} in the Home text is one landing.js fills, from data it finds in stories_landing.json
+        js = (SITE / "landing.js").read_text(encoding="utf-8")
+        known = set(re.findall(r"(\w+):", re.search(r"return \{first:(.*?)\};", js, re.S).group(0)))
+        used = {w for t in strings(load("landing")) for w in re.findall(r"\{(\w+)\}", t)}
+        self.assertEqual(used - known, set())
+        L = json.loads((SITE / "data" / "stories_landing.json").read_text(encoding="utf-8"))["landing"]
+        for k in ("first", "last", "year", "streams", "groups", "codes", "total", "plastic", "national",
+                  "months", "imputed", "scored", "validation", "routes"):
+            self.assertIn(k, L)
+        self.assertTrue(L["routes"])
 
     def test_editor_fields_match_the_files(self):
         try:

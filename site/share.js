@@ -42,7 +42,7 @@ window.GWTShare=(function(){
   // Social sites read a link's preview from the page's tags and never run its scripts, so each chart has a small page
   // under /s/ with its own title and picture (pipeline/social_cards.js writes both) that forwards people to the chart.
   const CARDS={
-    "index.html":{"h-mb":"waste-traded-by-material","h-paper":"paper-imports-china-india","h-steel":"steel-scrap-imports-turkey-india","h-pl":"home-plastic-by-destination"},
+    "overview.html":{"h-mb":"waste-traded-by-material","h-paper":"paper-imports-china-india","h-steel":"steel-scrap-imports-turkey-india","h-pl":"home-plastic-by-destination"},
     "plastics.html":{"p-mat":"plastic-traded-by-material","p-dest":"plastic-traded-by-destination","p-hic":"high-income-plastic-exports","p-recv":"largest-plastic-receivers","p-cards":"largest-plastic-receivers-by-material"},
     "tyres.html":{"ty-box":"tyres-shipped-to-india-map","t-share":"india-share-of-tyre-trade","t-from":"india-tyre-suppliers"},
     "trends.html":{"A":"trends-total","B":"trends-where-it-goes","C":"trends-high-to-middle-low-income","E":"trends-receivers","W":"trends-who-reported","F":"trends-senders","G":"trends-compare-years"},
