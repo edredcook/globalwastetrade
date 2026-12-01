@@ -262,6 +262,10 @@ content:
   path: site/content/about.json
   format: json
   fields:
+  - name: why
+    label: Why this site exists
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
   - name: bio
     label: Biography
     type: text
