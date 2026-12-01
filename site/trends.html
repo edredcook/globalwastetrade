@@ -242,7 +242,7 @@ main .mats{margin:0 0 8px}
   </section>
   <div class="hpop" id="hpop" role="dialog" aria-modal="false" hidden></div>
   <div class="controls" aria-label="Data">
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
+    <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span><div class="seg" data-k="v"><button data-v="0"><span class="dot" style="background:var(--out)"></span>Exporters'</button><button data-v="1"><span class="dot" style="background:var(--in)"></span>Importers'</button><button data-v="2" data-def="res"><span class="dot" style="background:var(--res)"></span>Resolved</button></div></div>
     <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of reports">
         <option value="rel" selected>Reliability-weighted mean</option>
@@ -319,8 +319,9 @@ main .mats{margin:0 0 8px}
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
 <script src="share.js?v=4"></script>
+<script src="glossary.js?v=1"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="trends.js?v=22"></script>
+<script src="trends.js?v=23"></script>
 </body>
 </html>

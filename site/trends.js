@@ -45,6 +45,8 @@ const S={...DEF,
   y0:+q.get("y0")||0, y1:+q.get("y1")||0, ya:+q.get("ya")||0, yb:+q.get("yb")||0,
   split:pick(q.get("split"),["rg","sg","rr","sr","mt","gp"],"rg"), cgrp:pick(q.get("cgrp"),["c","r","g"],"c"), cdir:pick(q.get("cdir"),["in","out"],"in"), gdir:pick(q.get("gdir"),["in","out"],"out")};
 
+// The 'resolved' pop-out (glossary.js) names the Resolve by choice.
+if(window.GWTDef)GWTDef.method=()=>S.res;
 // ---------- helpers ----------
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
@@ -240,7 +242,7 @@ function chartA(){const el=$("#cA");const w0=sl(A[0].tot),w1=sl(A[1].tot),w2=sl(
     svg.append("path").attr("fill","none").attr("stroke",css(c)).attr("stroke-width",v===S.v?3:1.6).attr("opacity",v===S.v?1:.6).attr("stroke-dasharray",v===S.v?null:dash).attr("stroke-linecap","round")
       .attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(d3.curveMonotoneX)(s));
     svg.append("circle").attr("cx",x(LAST)).attr("cy",y(s[N-1])).attr("r",3.5).attr("fill",css(c));
-    svg.append("text").attr("class","lbl").attr("x",x(LAST)+8).attr("y",ly[v]+4).attr("fill",css(c)).attr("font-weight",v===S.v?700:null).text(name)});
+    svg.append("text").attr("class","lbl").attr("x",x(LAST)+8).attr("y",ly[v]+4).attr("fill",css(c)).attr("font-weight",v===S.v?700:null).attr("data-def",v===2?"res":null).text(name)});
   const s=W[S.v],pk=d3.maxIndex(s);
   if(N>2&&s[pk])svg.append("text").attr("class","lbl").attr("x",Math.min(x(Y[pk]),f.W-200)).attr("y",y(s[pk])-10).attr("text-anchor","middle").attr("fill",css("--ink")).text("Peak "+fV(s[pk])+", "+Y[pk]);
   const t0=sl(A[0].ti),t1=sl(A[1].ti),im=i=>S.imp==="1"&&S.v!==2?[t0,t1][S.v][i]:0;

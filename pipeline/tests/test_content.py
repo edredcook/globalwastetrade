@@ -115,8 +115,19 @@ class Content(unittest.TestCase):
         anchors = {s["anchor"] for s in A["sources"] if s.get("anchor")}
         anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"]))
         # anchors other pages link to
-        for a in ("src-comtrade", "src-wb-income", "embedded-plastic"):
+        for a in ("src-comtrade", "src-wb-income", "embedded-plastic", "resolved"):
             self.assertIn(a, anchors)
+
+    def test_resolved_has_its_pop_out(self):
+        # every page that marks 'resolved' (data-def) or shows story text loads glossary.js, which explains
+        # the term and links to about.html#resolved; no Resolved control keeps an old title tooltip
+        for page in [p.name for p in SITE.glob("*.html")]:
+            html = (SITE / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertNotRegex(html, r'title="Resolved:')
+                if "data-def=" in html or 'src="stories.js' in html:
+                    self.assertIn('src="glossary.js', html)
+        self.assertIn("about.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
 
     def test_editor_fields_match_the_files(self):
         try:

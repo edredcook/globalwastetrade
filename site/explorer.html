@@ -659,6 +659,7 @@ footer b{color:var(--ink);font-weight:600}
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
 <script src="share.js?v=4"></script>
+<script src="glossary.js?v=1"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
 <script>
@@ -672,6 +673,7 @@ const gcol=g=>css("--g-"+(g||"NS").toLowerCase());
 const LOWER=new Set(["UMC","LMC","LIC"]);
 let OECD={};
 const VIEWS=["exporters' reports","importers' reports","resolved reports"];
+const viewHTML=v=>v===2?'<span data-def="res">resolved</span> reports':VIEWS[v]; // with the 'resolved' pop-out (glossary.js)
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
 let VERSION="UN Comtrade";
@@ -1348,7 +1350,7 @@ function drawRegionMap(){
   const total=within?d3.sum(nodes,gr):d3.sum(flows,f=>f[m]),all=d3.sum(rs,r=>r[m]);
   $("#maptitle").textContent=S.region?`${S.region}: ${fmt(total,m)} of ${PW()} ${({both:"traded with other regions",out:"leaving for other regions",in:"arriving from other regions",within:"traded within the region"})[S.rdir]}, ${YL}`
     :`${fmt(total,m)} of ${PW()} ${within?"was traded within":"was traded between"} ${SCHEMES[sch]}, ${YL} (${d3.format(".0%")(total/all)} of all trade)`;
-  $("#legend").innerHTML=IO?(within?"":lk("--out","--in","leaves","arrives")+pk("exports","imports"))+`<span>${VIEWS[S.view]}</span>`
+  $("#legend").innerHTML=IO?(within?"":lk("--out","--in","leaves","arrives")+pk("exports","imports"))+`<span>${viewHTML(S.view)}</span>`
     :nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join("");
   $("#mapnote").textContent=within?"Each circle is trade between countries in the same region. Click a region to focus on it.":"Trade between countries in the same region is excluded. Click a region to focus on it.";
 }
@@ -1358,8 +1360,8 @@ function bars(arr,color,m,lab=name){const vals=arr.map(d=>d[1]).filter(v=>v!=nul
 function topBy(rs,key,m,n){const g=d3.rollups(rs,v=>agg(v),r=>r[key]).map(([k,a])=>[k,mval(a,m),a]).filter(d=>d[1]!=null);
   if(m==="ppt")g.sort((a,b)=>b[2].t-a[2].t);else g.sort((a,b)=>b[1]-a[1]);return g.slice(0,n).map(d=>[d[0],d[1]])}
 function ledger(){const v=S.view;if(v===2){const rs=routes(2);const b=d3.rollup(rs,x=>d3.sum(x,r=>r.t),r=>r.basis);const t=d3.sum(rs,r=>r.t)||1;
-  return `Resolved by ${RMETH[S.resolve]}. ${d3.format(".0%")((b.get("both reported")||0)/t)} of the tonnage is reported by both sides, ${d3.format(".0%")((b.get("exporter only")||0)/t)} by the exporter only and ${d3.format(".0%")((b.get("importer only")||0)/t)} by the importer only.`}
-  const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. Resolved: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
+  return `<span data-def="res">Resolved</span> by ${RMETH[S.resolve]}. ${d3.format(".0%")((b.get("both reported")||0)/t)} of the tonnage is reported by both sides, ${d3.format(".0%")((b.get("exporter only")||0)/t)} by the exporter only and ${d3.format(".0%")((b.get("importer only")||0)/t)} by the importer only.`}
+  const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. <span data-def="res">Resolved</span>: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
 // The summary's breakdown: one bar per selected material, then one per stream.
 function hidBars(rs,lab="By stream"){let out="";if(GROUPS.length>1){const A=new Map(GROUPS.map(g=>[g,0]));for(const r of rs){if(S.scrap&&A.has("plastic"))A.set("plastic",A.get("plastic")+d3.sum(scrapParts(r),x=>x[1]));if(r.hs)for(const k in r.hs)A.set(HS[k].own,A.get(HS[k].own)+r.hs[k])}
     out=`<div><h4>By material</h4><div class="bars">${bars([...A].sort((a,b)=>b[1]-a[1]),g=>GWTC.gcol(g),"t",g=>MCFG[g].n)}</div></div>`}
@@ -1371,7 +1373,7 @@ function side(){
     const sch=S.scheme,rs=R.filter(r=>r.v===S.view&&passInc(r)),mm=m==="ppt"?"t":m,fl=regionFlows(sch,rs);
     const out=d3.rollups(fl,v=>d3.sum(v,f=>f[mm]),f=>f.a).sort((a,b)=>b[1]-a[1]),inn=d3.rollups(fl,v=>d3.sum(v,f=>f[mm]),f=>f.b).sort((a,b)=>b[1]-a[1]);
     const top=fl.slice().sort((a,b)=>b[mm]-a[mm]).slice(0,8).map(f=>[f.a+" → "+f.b,f[mm]]);
-    el.innerHTML=`<div class="col"><div><span class="pill">${SCHEMES[sch]} · ${YL} · ${VIEWS[S.view]}</span><h3 style="margin-top:8px">${fmt(d3.sum(fl,f=>f[mm]),mm)}</h3><div class="sub">traded between regions, with trade inside each region excluded</div></div>
+    el.innerHTML=`<div class="col"><div><span class="pill">${SCHEMES[sch]} · ${YL} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(d3.sum(fl,f=>f[mm]),mm)}</h3><div class="sub">traded between regions, with trade inside each region excluded</div></div>
       <div><h4>Biggest region-to-region flows</h4><div class="bars">${bars(top,css("--out"),mm,k=>k)}</div></div></div>
       <div><h4>Exports to other regions</h4><div class="bars">${bars(out,k=>rcol(k,sch),mm,k=>k)}</div></div>
       <div><h4>Imports from other regions</h4><div class="bars">${bars(inn,k=>rcol(k,sch),mm,k=>k)}</div></div>`;
@@ -1380,7 +1382,7 @@ function side(){
   }
   if(!S.sel){
     const rs=routes(),tot=agg(rs);
-    el.innerHTML=`<div class="col"><div><span class="pill">${esc(S.region||"World")} · ${YL} · ${VIEWS[S.view]}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div></div>
+    el.innerHTML=`<div class="col"><div><span class="pill">${esc(S.region||"World")} · ${YL} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div></div>
     <div class="kpis"><div class="kpi"><span>Weight</span><b>${fT(tot.t)}</b></div><div class="kpi"><span>Value</span><b>${fU(tot.usd)}</b><em>${fP(mval(tot,"ppt"))} average</em></div>${greyKpi()}</div>
     <div class="trend" id="trend"></div>
     <div class="mirror">${ledger()} ${tot.t?d3.format(".0%")(tot.est/tot.t)+" of the tonnage here is an estimated weight.":""}</div>${hidBars(rs)}</div>
@@ -1400,7 +1402,7 @@ function side(){
     const self=ag(0),mir=ag(1),res=ag(2),sv=mval(self,mm),mv=mval(mir,mm),rv=mval(res,mm),ratio=sv>0?mv/sv:null;
     const flag=ratio==null?`<span class="flag warn">No export report from ${esc(me[1])}</span>`:(ratio>0.67&&ratio<1.5)?`<span class="flag ok">Reports broadly agree</span>`:`<span class="flag warn">Reports disagree, check before use</span>`;
     const mx=Math.max(sv,mv,rv)||1;
-    el.innerHTML=`<div class="col"><div><span class="pill">${INC[me[2]]||me[2]} · ${esc(regOf(c)||"")}</span><h3 style="margin-top:8px">${esc(me[1])}</h3><div class="sub">${esc(me[0])} · ${PW()} · ${YL} · ${VIEWS[S.view]}</div></div>
+    el.innerHTML=`<div class="col"><div><span class="pill">${INC[me[2]]||me[2]} · ${esc(regOf(c)||"")}</span><h3 style="margin-top:8px">${esc(me[1])}</h3><div class="sub">${esc(me[0])} · ${PW()} · ${YL} · ${viewHTML(S.view)}</div></div>
     <div class="kpis"><div class="kpi out"><span>Sent abroad</span><b>${fT(out.t)}</b><em>${fU(out.usd)} · ${fP(mval(out,"ppt"))}</em></div>
       <div class="kpi in"><span>Received</span><b>${fT(inn.t)}</b><em>${fU(inn.usd)} · ${fP(mval(inn,"ppt"))}</em></div></div>
     <div class="trend" id="trend"></div>
@@ -2040,12 +2042,8 @@ segment("#bnorm","v",v=>{B.norm=v;drawChart()});
 segment("#btcol","v",v=>{B.tcol=v;drawChart()});
 segment("#blabt","v",v=>{B.labt=v;drawChart()});
 $("#o-bnlab").textContent=B.nlab;$("#bnlab").addEventListener("input",e=>{B.nlab=+e.target.value;$("#o-bnlab").textContent=B.nlab;drawChart()});
-// A reminder of what Resolved means wherever the word appears.
-{const resTip=()=>`<b>Resolved</b><br>One value for each route, combining the exporter's and the importer's reports: ${RMETH[S.resolve]}. Where only one side reports, that report is used.`;
- let on=null;document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-def]");if(el){on=el;showTip(e,resTip())}else if(on){on=null;hideTip()}});
- document.addEventListener("mousemove",e=>{if(on)showTip(e,resTip())});
- document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-def]");if(el){const r=el.getBoundingClientRect();showTip({clientX:r.left,clientY:r.bottom},resTip());on=el}});
- document.addEventListener("focusout",()=>{if(on){on=null;hideTip()}})}
+// The 'resolved' pop-out (glossary.js) names the Resolve by choice.
+if(window.GWTDef)GWTDef.method=()=>S.resolve;
 $("#bscheme").onchange=e=>{B.scheme=e.target.value;drawChart()};
 const setTop=v=>{v=Math.max(1,Math.min(200,Math.round(+v||1)));B.top=v;$("#btopn").value=v;$("#btopr").value=Math.min(60,v);drawChart()};
 $("#btopn").addEventListener("change",e=>setTop(e.target.value));
