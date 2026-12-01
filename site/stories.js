@@ -40,6 +40,7 @@ const ref=k=>REFS[k]||{t:`Missing source "${k}": add it under Sources at /admin.
 // citation rendering: numbers in order of first use on each page
 const CITES={home:[],plastics:[],tyres:[],ewaste:[],textiles:[]};
 let HARVARD=null; // "(Baldé et al., 2022)" to [[balde2022]], set up once the sources have loaded
+const wrapDef=s=>window.GWTDef?GWTDef.wrap(s):s; // each 'resolved' gets its pop-out (glossary.js)
 function cited(page,txt){
   if(HARVARD)txt=HARVARD(txt);
   txt=txt.replace(/((?:\[\[[^\]]+\]\])+)([,;:])/g,"$2$1");
@@ -55,7 +56,7 @@ function renderText(C){
   const page=document.body.dataset.page;
   document.querySelectorAll("[data-t]").forEach(el=>{const v=GWTText.pick(C,el.dataset.t);if(v!=null)el.textContent=v});
   document.querySelectorAll("[data-text]").forEach(el=>{
-    el.innerHTML=GWTText.paras(GWTText.pick(C,el.dataset.text)).map(p=>"<p>"+cited(page,GWTText.inline(p))+"</p>").join("");
+    el.innerHTML=GWTText.paras(GWTText.pick(C,el.dataset.text)).map(p=>"<p>"+wrapDef(cited(page,GWTText.inline(p)))+"</p>").join("");
   });
 }
 const TEXT_READY=Promise.all([GWTText.load(document.body.dataset.page),GWTText.load("sources")]).then(([C,S])=>{
@@ -77,7 +78,7 @@ document.addEventListener("click",e=>{
   if(!b){ if(!e.target.closest("#pop")) pop.hidden=true; return; }
   e.preventDefault();
   const r=ref(b.dataset.ref), n=CITES[b.dataset.page].indexOf(b.dataset.ref)+1;
-  pop.innerHTML=`<div class="n">${n}</div><div>${r.t}</div>${b.dataset.note?`<div class="note">${b.dataset.note}</div>`:""}${r.u?`<a href="${r.u}" target="_blank" rel="noopener">Open the source</a>`:""}`;
+  pop.innerHTML=`<div class="n">${n}</div><div>${r.t}</div>${b.dataset.note?`<div class="note">${wrapDef(b.dataset.note)}</div>`:""}${r.u?`<a href="${r.u}" target="_blank" rel="noopener">Open the source</a>`:""}`;
   pop.hidden=false;
   const rc=b.getBoundingClientRect(), w=pop.offsetWidth;
   pop.style.left=Math.max(12,Math.min(scrollX+rc.left-20,scrollX+document.documentElement.clientWidth-w-12))+"px";
@@ -275,7 +276,7 @@ function matBars(){
   const pc=x=>x>=.995?"99%":x>=.1?Math.round(x*100)+"%":x>=.0005?(x*100).toFixed(1)+"%":"<0.1%";
   const mtx=t=>t>=1e7?(t/1e6).toFixed(0):t>=5e4?(t/1e6).toFixed(1):"<0.1";
   const ux=u=>u>=1e10?(u/1e9).toFixed(0):u>=5e7?(u/1e9).toFixed(1):"<0.1";
-  document.getElementById("h-mat-title").textContent=(hm?"Waste exported from high-income to middle- and low-income countries":"Waste traded between countries")+", by material, 2023, "+VIEW[v];
+  document.getElementById("h-mat-title").innerHTML=wrapDef((hm?"Waste exported from high-income to middle- and low-income countries":"Waste traded between countries")+", by material, 2023, "+VIEW[v]);
   document.getElementById("h-mb").innerHTML=
     `<div class="mb-r mb-h"><span>Material</span><span></span><span>Million tonnes</span><span>US$ billion</span><span>${hm?"Share of the material's trade":"Share of total"}</span></div>`+
     rows.map(r=>`<div class="mb-r"><span class="mb-n">${r.k}</span><span class="mb-b">${hm?`<i class="all" style="width:${r.t/max*100}%;background:${matCol(r.k,"dark")}"></i>`:""}<i style="width:${(hm?r.h:r.t)/max*100}%;background:${matCol(r.k,"dark")}"></i></span><span class="num">${mtx(hm?r.h:r.t)}</span><span class="num">${ux(hm?r.hu:r.u)}</span><span class="num mb-s">${hm?pc(r.h/r.t):pc(r.t/T)}</span></div>`).join("")+
@@ -293,7 +294,7 @@ function drawHome(){
   document.getElementById("h-big").innerHTML=
     `<div class="exp"><b class="num">${fmtMt(tot("0"))}<small>Mt</small></b><span>Exporters' reports &middot; US$${fmtBn(usd("0"))}bn</span></div>`+
     `<div class="imp"><b class="num">${fmtMt(tot("1"))}<small>Mt</small></b><span>Importers' reports &middot; US$${fmtBn(usd("1"))}bn</span></div>`+
-    `<div class="res" title="Resolved: a weighted mean of the two reports where both countries report, leaning on the country whose reports agree more with its partners', otherwise whichever reported."><b class="num">${fmtMt(tot("2"))}<small>Mt</small></b><span>Resolved &middot; US$${fmtBn(usd("2"))}bn</span></div>`;
+    `<div class="res"><b class="num">${fmtMt(tot("2"))}<small>Mt</small></b><span><span data-def="res" tabindex="0">Resolved</span> &middot; US$${fmtBn(usd("2"))}bn</span></div>`;
   matBars();
   paperChart(); steelChart();
   // plastics chart
@@ -406,7 +407,7 @@ function drawMap(){
 function setYear(y,instant){
   bYear=y; const v=S.pv, i=D.years.indexOf(y);
   document.getElementById("b-year").textContent=y;
-  document.getElementById("b-yrnote").textContent=(y===2026?"Modelled · ":"")+(S.pk==="all"?"Including embedded · ":"Plastic scrap · ")+VIEW[v].replace(/^./,c=>c.toUpperCase());
+  document.getElementById("b-yrnote").innerHTML=wrapDef((y===2026?"Modelled · ":"")+(S.pk==="all"?"Including embedded · ":"Plastic scrap · ")+VIEW[v].replace(/^./,c=>c.toUpperCase()));
   document.getElementById("b-range").value=y;
   const R=(S.pk==="all"?D.routesAll:D.routes)[v][i].filter(r=>bCent[r[0]]&&bCent[r[1]]).slice(0,180);
   const wS=d3.scaleSqrt().domain([0,2.5e6]).range([0,Math.max(10,bW/90)]), key=r=>r[0]+"-"+r[1];
