@@ -21,7 +21,7 @@ function chip(d){
   return '<span class="d '+cls+'" title="Difference from the published study">'+s+"</span>";
 }
 
-fetch("data/validation.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(v){
+GWTData.fetch("validation.json").then(function(r){return r.json()}).then(function(v){
   var S=v.sources;
   function srcLink(k){var s=S[k];return s?'<a href="#ref-'+esc(k)+'">'+esc(s.short)+"</a>":esc(k)}
 

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from build_site_data import MATERIALS
 
+import sitefiles
 ROOT = Path(__file__).resolve().parent.parent
 SITE_DATA = ROOT / "site" / "data"
 REFERENCE = ROOT / "pipeline" / "reference"
@@ -27,8 +28,7 @@ MLIC = {"UMC", "LMC", "LIC"}
 
 
 def load_year(year, mat=None):
-    with open(SITE_DATA / (f"{mat}_{year}.json" if mat else f"plastic_{year}.json"), encoding="utf-8") as f:
-        return json.load(f)
+    return sitefiles.read(SITE_DATA / (f"{mat}_{year}.json" if mat else f"plastic_{year}.json"))
 
 
 def member(spec, d):
