@@ -7,11 +7,11 @@
   },
   "risks": {
     "title": "The risks",
-    "text": "Despite the benefits, the international trade has substantial potential drawbacks. Receiving countries may not have the capacity to manage or regulate sorting, reprocessing and recovery facilities.[[interpol|Since China's 2018 ban, difficulties in treating and monitoring the plastic waste surplus have opened doors to illegal trade and illegal waste treatment.]][[waw3]] Material rejected during recycling may be mismanaged: burned, dumped on land or thrown into waterways and coastal waters.[[bishop|Estimates how much of the polyethylene the EU exports for recycling ends up in the ocean.]] Some countries with tough regulations may also exploit poorer countries that are willing to treat or dispose of hazardous waste more cheaply.[[basel]]"
+    "text": "Despite the benefits, the international waste trade has substantial drawbacks. Many importers already struggle to manage their own waste and they not have the capacity to manage or regulate reprocessing facilities.[[interpol|Since China's 2018 ban, difficulties in treating and monitoring the plastic waste surplus have opened doors to illegal trade and illegal waste treatment.]][[waw3]] This means that sorting rejects are at risk of being burned, dumped on land, or thrown into waterways.[[bishop|Estimates how much of the polyethylene the EU exports for recycling ends up in the ocean.]] Some countries with tough regulations may also exploit poorer countries that are willing to treat or dispose of hazardous waste more cheaply.[[basel]]"
   },
   "rules": {
-    "title": "Rules and rerouting",
-    "text": "The Basel Convention on the Control of Transboundary Movements of Hazardous Wastes and their Disposal has sought to address many of these shortcomings by restricting trade in hazardous waste.[[basel]] In 2019 its parties agreed that most plastic waste, the mixed and contaminated kinds most likely to cause environmental damage when mismanaged, can only be exported with the receiving country's prior consent. That rule took effect in 2021,[[baselP]][[wco]] and it has applied to all e-waste since 2025.[[baselE]] The EU has also responded: from November 2026 it bans exports of plastic waste to non-OECD countries.[[euwsr]][[ecplastic]]"
+    "title": "Rules",
+    "text": "The Basel Convention (1989) sought to address these shortcomings by restricting trade in hazardous waste.[[basel]] In 2019 its parties agreed that most plastic waste, the mixed and contaminated kinds most likely to cause environmental damage when mismanaged, can only be exported with the receiving country's prior consent. That rule took effect in 2021,[[baselP]][[wco]] and it has applied to all e-waste since 2025.[[baselE]] The EU has also responded: from November 2026 it banned exports of plastic waste to non-OECD countries.[[euwsr]][[ecplastic]]"
   },
   "plastics": {
     "title": "Plastics",
