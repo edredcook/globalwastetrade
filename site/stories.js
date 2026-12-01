@@ -10,8 +10,8 @@ function renderFoot(DATA_BUILT){
     const upd=new Date([f.dataset.updated,DATA_BUILT].sort().pop()+"T00:00:00Z");
     const yr=upd.getUTCFullYear();
     const html=P.name
-      ?`Cook, E. (${yr}) '${P.name}', <i>Global Waste Trade Data Hub</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`
-      :`Cook, E. (${yr}) <i>Global Waste Trade Data Hub</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`;
+      ?`Cook, E. (${yr}) '${P.name}', <i>Global Waste Trade Observatory</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`
+      :`Cook, E. (${yr}) <i>Global Waste Trade Observatory</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`;
     f.innerHTML=`<div><h2>Last updated</h2><p class="upd"><time datetime="${upd.toISOString().slice(0,10)}">${fmt(upd)}</time></p>
       <h2>Cite this page</h2><div class="cite">${html}</div><button type="button" class="copy">Copy citation</button></div>
       <div><h2>Credits</h2><dl>
@@ -1003,7 +1003,7 @@ Object.assign(ROWS,{
     return [["year","role","country","used clothing, tonnes"],rows]}
 });
 
-const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
+const CITE="Cook, E. (2026) Global Waste Trade Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const HSP="Plastic scrap: HS 3915.",HSE="Embedded plastic at estimated plastic shares of used clothing (HS 6309), rags, twine and rope (6310), synthetic fibre (5505.10), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707); used tyres and rubber (4012.20, 4004, 4017) counted whole.";
 const HST="Used tyres and rubber: HS 4012.20, 4004 and 4017.",HSPA="Paper and card for recycling: HS 4707.",HSFE="Iron and steel scrap: HS 7204.";
 const HKN="Hong Kong trade counted with mainland China.",INCN="Income groups: World Bank historical classification of each country in that year.";
@@ -1025,10 +1025,10 @@ function chartNote(k){const pl=all=>all?HSP+" "+HSE:HSP,p=[];
   else if(k==="x-all")p.push(XCODES,cap1(VIEW[S.pv]),HKN);
   else if(k==="x-price")p.push("Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",cap1(VIEW[S.pv]),HKN);
   else if(k==="x-reg"||k==="x-from")p.push("Used clothing: HS 6309.",cap1(VIEW[S.pv]),"Regions: current World Bank regions.",HKN);
-  else if(k==="x-est")p.push("Sources: Wang and Wang (2026), SMEP and UNCTAD; Ricketts and Skinner (2022), The Or Foundation; Engelhardt et al. (2024), GIZ; Skinner (2019), University of Cincinnati. Skinner's range is his 95% confidence interval; Engelhardt et al.'s high value adds the authors' safety factor of two. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
+  else if(k==="x-est")p.push("Sources: Wang and Wang (2026), SMEP and UNCTAD; Ricketts and Skinner (2022), The Or Foundation; Engelhardt et al. (2024), GIZ; Skinner (2019), University of Cincinnati. Skinner's range is his 95% confidence interval; Engelhardt et al.'s high value adds the authors' safety factor of two. Global Waste Trade Observatory, globalwastetrade.org, CC BY 4.0.");
   if(k==="x-est")return p.join(" ");
   if(k!=="t-from"&&k!=="h-mb"&&k!=="e-from"&&k!=="x-from")p.push("2026 is modelled.");
-  p.push("Source: UN Comtrade. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
+  p.push("Source: UN Comtrade. Global Waste Trade Observatory, globalwastetrade.org, CC BY 4.0.");
   return p.filter(Boolean).join(" ")}
 const cardOf=k=>k==="p-cards"?document.getElementById("p-cards"):(document.getElementById(k)||document.body).closest(".card,.ty-card");
 function chartTitle(k){if(k==="p-cards")return "Largest middle- and low-income receivers: plastic received by material";

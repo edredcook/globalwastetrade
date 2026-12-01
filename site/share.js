@@ -4,7 +4,7 @@
 // GWTShare.bar(k) builds the standard bar (Save chart PNG SVG CSV, Share) for pages without their own.
 window.GWTShare=(function(){
   "use strict";
-  const SITE="Global Waste Trade Data Hub";
+  const SITE="Global Waste Trade Observatory";
   const enc=encodeURIComponent;
   const NETS=[
     ["LinkedIn",(u)=>`https://www.linkedin.com/sharing/share-offsite/?url=${enc(u)}`],
