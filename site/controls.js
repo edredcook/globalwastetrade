@@ -34,7 +34,7 @@ const MCFG={
     hs:{fe:{n:"Iron and steel",codes:"HS 7204 (not 7204.21)",f:100,core:true},ss:{n:"Stainless steel",codes:"HS 7204.21",f:100,core:true},
       al:{n:"Aluminium",codes:"HS 7602",f:100,core:true},cu:{n:"Copper",codes:"HS 7404",f:100,core:true},pb:{n:"Lead",codes:"HS 7802",f:100,core:true},
       zn:{n:"Zinc",codes:"HS 7902",f:100,core:true},ni:{n:"Nickel",codes:"HS 7503",f:100,core:true},sn:{n:"Tin",codes:"HS 8002",f:100,core:true},
-      pm:{n:"Precious metals",codes:"HS 7112.91, 7112.92, 7112.99",f:100,core:true},om:{n:"Other metals",codes:"HS 81 waste and scrap",f:100,core:true},
+      pm:{n:"Precious metals",codes:"HS 7112.91, 7112.92; HS 7112.99 outside US$1 to 15 per kg",f:100,core:true},om:{n:"Other metals",codes:"HS 81 waste and scrap",f:100,core:true},
       omix:{n:"Minor metals with unwrought metal and articles",codes:"HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113 (codes include products)",f:100,core:true},
       weee:{n:"Electronic assemblies and boards (metal fraction)",codes:"HS 8549.31, 8549.39",f:50,src:"Source: "+GEM},
       weeeo:{n:"Other electrical scrap (metal fraction)",codes:"HS 8549.91, 8549.99",f:50,src:"Assumption, using "+GEM}},
@@ -53,11 +53,18 @@ const MCFG={
     grp:[["Clothing and rags",["clothing","rags"],1],["Fibres",["fibre","tartif","tcotton","twool","tsilk","tplant"],1],["Refuse-derived fuel",["rdf"]]],
     dlk:{plastic_scrap_t:"used_textiles_t",hidden_plastic_t:"textiles_in_other_materials_t",hidden_detail:"by_stream"}},
   ewaste:{n:"E-waste",noun:"e-waste",word:"e-waste",core:"E-waste",emb:"",embHead:"",only:"",embTip:"",
-    hs:{ebatt:{n:"Batteries",codes:"HS 8549.11 to 8549.19 (HS 8548.10 before 2022)",f:100,core:true},eprec:{n:"Scrap for precious-metal recovery",codes:"HS 8549.21, 8549.29",f:100,core:true},
+    hs:{eprec:{n:"Scrap for precious-metal recovery",codes:"HS 8549.21, 8549.29",f:100,core:true},epcb:{n:"Circuit-board scrap",codes:"HS 7112.99 at US$1 to 15 per kg",f:100,core:true},
       weee:{n:"Electronic assemblies and boards",codes:"HS 8549.31, 8549.39",f:100,core:true},weeeo:{n:"Other electrical and electronic scrap",codes:"HS 8549.91, 8549.99",f:100,core:true}},
-    col:{ebatt:"#e15759",eprec:"#edc948",weee:"#4e79a7",weeeo:"#a0cbe8"},
-    grp:[["Batteries",["ebatt"],1],["Electrical and electronic",["eprec","weee","weeeo"],1]],
+    col:{eprec:"#edc948",epcb:"#9d7660",weee:"#4e79a7",weeeo:"#a0cbe8"},
+    grp:[["Electrical and electronic",["eprec","weee","weeeo"],1],["Circuit boards in precious-metal scrap",["epcb"],1]],
     dlk:{plastic_scrap_t:"ewaste_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}},
+  batteries:{n:"Batteries",noun:"batteries",word:"waste batteries",core:"Waste batteries",emb:"",embHead:"",only:"",embTip:"",
+    hs:{bpba:{n:"Lead-acid batteries",codes:"HS 8549.11",f:100,core:true},bpbo:{n:"Other batteries with lead, cadmium or mercury",codes:"HS 8549.12",f:100,core:true},
+      bsort:{n:"Sorted by type, no lead, cadmium or mercury",codes:"HS 8549.13",f:100,core:true},bunsort:{n:"Unsorted, no lead, cadmium or mercury",codes:"HS 8549.14",f:100,core:true},
+      both:{n:"Other battery waste",codes:"HS 8549.19",f:100,core:true},ball:{n:"All waste batteries (to 2021)",codes:"HS 8548.10",f:100,core:true}},
+    col:{bpba:"#5f5f5f",bpbo:"#e15759",bsort:"#59a14f",bunsort:"#edc948",both:"#bab0ac",ball:"#8a8a8a"},
+    grp:[["From 2022",["bpba","bpbo","bsort","bunsort","both"],1],["To 2021",["ball"],1]],
+    dlk:{plastic_scrap_t:"batteries_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}},
   glass:{n:"Glass",noun:"glass",word:"glass cullet",core:"Glass",emb:"",embHead:"",only:"",embTip:"",
     hs:{gcullet:{n:"Cullet and glass scrap",codes:"HS 7001",f:100,core:true}},
     col:{gcullet:"#76b7b2"},
@@ -110,8 +117,8 @@ const MCFG={
 // HS 3915 by polymer: the four six-digit codes under plastic scrap.
 const POLY={pe:{n:"Ethylene polymers (PE)",s:"PE",codes:"HS 3915.10",col:"#0f7f86"},ps:{n:"Styrene polymers (PS)",s:"PS",codes:"HS 3915.20",col:"#86bcb6"},
   pvc:{n:"Vinyl chloride polymers (PVC)",s:"PVC",codes:"HS 3915.30",col:"#b6992d"},pother:{n:"Other plastics (incl. PET and PP)",s:"other plastics",codes:"HS 3915.90",col:"#59a14f"}},PKEYS=Object.keys(POLY);
-const GORD=["plastic","paper","metals","textiles","ewaste","glass","wood","slag","hazardous","organic","ships","rdf"];
-const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1",ewaste:"#e15759",glass:"#76b7b2",wood:"#9c755f",slag:"#79706e",hazardous:"#6b4fb3",organic:"#59a14f",ships:"#3d5a73",rdf:"#a0522d"};
+const GORD=["plastic","paper","metals","textiles","ewaste","batteries","glass","wood","slag","hazardous","organic","ships","rdf"];
+const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1",ewaste:"#e15759",batteries:"#8a6d3b",glass:"#76b7b2",wood:"#9c755f",slag:"#79706e",hazardous:"#6b4fb3",organic:"#59a14f",ships:"#3d5a73",rdf:"#a0522d"};
 // Each stream's home group is the group whose shipments it is.
 const HOME={scrap:"plastic",paper:"paper"};
 for(const g of GORD)for(const k in MCFG[g].hs)if(MCFG[g].hs[k].core)HOME[k]=g;
@@ -159,7 +166,7 @@ function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (201
 // since they follow the light or dark theme.
 const gcol=g=>window.matCol?window.matCol(g):GCOL[g];
 // Material group buttons, the same on every page.
-const GLAB={plastic:"Plastics",paper:"Paper &amp; card",metals:"Metals",textiles:"Textiles",ewaste:"E-waste",glass:"Glass",wood:"Wood",slag:"Slag &amp; ash",hazardous:"Hazardous",organic:"Animal &amp; organic",ships:"Ships for breaking",rdf:"Refuse-derived fuel"};
+const GLAB={plastic:"Plastics",paper:"Paper &amp; card",metals:"Metals",textiles:"Textiles",ewaste:"E-waste",batteries:"Batteries",glass:"Glass",wood:"Wood",slag:"Slag &amp; ash",hazardous:"Hazardous",organic:"Animal &amp; organic",ships:"Ships for breaking",rdf:"Refuse-derived fuel"};
 const groupButtons=on=>GORD.map(g=>`<button data-mat="${g}" aria-pressed="${on.includes(g)}"><i style="background:${gcol(g)}"></i>${GLAB[g]}</button>`).join("");
 // The pop-out for a share of material found in other shipments. Shares are fixed (Ed, 30 Nov 2026): it shows the
 // value and its source, and only the Include tick can change.

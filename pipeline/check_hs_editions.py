@@ -33,12 +33,16 @@ URL = "https://comtradeapi.un.org/files/v1/app/reference/{}.json"
 # Streams with no clean code before a given edition. Before it, the trade sits inside a
 # wider code that also holds products, so it is left out rather than over-counted.
 FROM = {"weee": "H6", "weeeo": "H6", "eprec": "H6", "zrad": "H6",       # inside 8548, 2844.40 etc.
-        "ebatt": "H1", "wagglo": "H4", "wpellet": "H4",
+        "wagglo": "H4", "wpellet": "H4",
         "rdf": "H2", "zsludge": "H2", "zclin": "H2", "zsolv": "H2",       # 3825 starts in HS 2002;
-        "zfluid": "H2", "zchem": "H2", "zpharm": "H2", "sinc": "H2"}      # 2621.00 is counted in sother
+        "zfluid": "H2", "zchem": "H2", "zpharm": "H2", "sinc": "H2",      # 2621.00 is counted in sother
+        "bpba": "H6", "bpbo": "H6", "bsort": "H6", "bunsort": "H6", "both": "H6"}  # inside 8548.10
 # Known gaps, with the reason (shown in the report, not counted as problems).
 KNOWN = {("wood:wsaw", "H4"): "HS 2012 has no code for loose sawdust and wood waste alone: it sits in "
-                              "4401.39 with agglomerated wood other than pellets, counted in wagglo"}
+                              "4401.39 with agglomerated wood other than pellets, counted in wagglo",
+         ("batteries:ball", "H6"): "HS 2022 splits waste batteries by type (8549.11-.19), counted in the "
+                                   "battery type streams",
+         ("ewaste:epcb", "H1"): "HS 1996 has only 7112.90 for all precious-metal scrap, counted in Metals"}
 # Editions still used by some reporters since 2008 (see the check reports).
 IN_USE = ["H1", "H2", "H3", "H4", "H5", "H6"]
 # HS 2028, in force from 1 January 2028. Once Comtrade publishes its list this check
@@ -70,7 +74,7 @@ def streams():
     out = {"hs3915": ["3915"], "polymers": sorted(POLY.values())}
     out.update(b.STREAMS)
     for m, cfg in b.MATERIALS.items():
-        out.update({f"{m}:{k}": v for k, v in cfg["streams"].items()})
+        out.update({f"{m}:{k}": [b.code_window(c)[0] for c in v] for k, v in cfg["streams"].items()})
     return out
 
 

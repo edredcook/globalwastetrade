@@ -86,14 +86,15 @@ Each stream lists the code of every HS edition reporters used since 2008 (Comtra
 | textiles:tplant | 530590 |  |  | x |  |  |  |  |
 | textiles:tplant | 530591 | x | x |  |  |  |  |  |
 | textiles:tplant | 530599 | x | x |  |  |  |  |  |
-| ewaste:ebatt | 854810 |  | x | x | x | x | x |  |
-| ewaste:ebatt | 854911 |  |  |  |  |  |  | x |
-| ewaste:ebatt | 854912 |  |  |  |  |  |  | x |
-| ewaste:ebatt | 854913 |  |  |  |  |  |  | x |
-| ewaste:ebatt | 854914 |  |  |  |  |  |  | x |
-| ewaste:ebatt | 854919 |  |  |  |  |  |  | x |
 | ewaste:eprec | 854921 |  |  |  |  |  |  | x |
 | ewaste:eprec | 854929 |  |  |  |  |  |  | x |
+| ewaste:epcb | 711299 |  |  | x | x | x | x | x |
+| batteries:bpba | 854911 |  |  |  |  |  |  | x |
+| batteries:bpbo | 854912 |  |  |  |  |  |  | x |
+| batteries:bsort | 854913 |  |  |  |  |  |  | x |
+| batteries:bunsort | 854914 |  |  |  |  |  |  | x |
+| batteries:both | 854919 |  |  |  |  |  |  | x |
+| batteries:ball | 854810 |  | x | x | x | x | x |  |
 | glass:gcullet | 700100 | x | x | x | x | x | x | x |
 | wood:wsaw | 440130 | x | x | x | x |  |  |  |
 | wood:wsaw | 440140 |  |  |  |  |  | x |  |
@@ -148,8 +149,10 @@ Each stream lists the code of every HS edition reporters used since 2008 (Comtra
 ## Known gaps
 
 - wood:wsaw, HS 2012: HS 2012 has no code for loose sawdust and wood waste alone: it sits in 4401.39 with agglomerated wood other than pellets, counted in wagglo
+- batteries:ball, HS 2022: HS 2022 splits waste batteries by type (8549.11-.19), counted in the battery type streams
+- ewaste:epcb, HS 1996: HS 1996 has only 7112.90 for all precious-metal scrap, counted in Metals
 
-Streams with no code before an edition: weee (from HS 2022), weeeo (from HS 2022), eprec (from HS 2022), zrad (from HS 2022), ebatt (from HS 1996), wagglo (from HS 2012), wpellet (from HS 2012), rdf (from HS 2002), zsludge (from HS 2002), zclin (from HS 2002), zsolv (from HS 2002), zfluid (from HS 2002), zchem (from HS 2002), zpharm (from HS 2002), sinc (from HS 2002).
+Streams with no code before an edition: weee (from HS 2022), weeeo (from HS 2022), eprec (from HS 2022), zrad (from HS 2022), wagglo (from HS 2012), wpellet (from HS 2012), rdf (from HS 2002), zsludge (from HS 2002), zclin (from HS 2002), zsolv (from HS 2002), zfluid (from HS 2002), zchem (from HS 2002), zpharm (from HS 2002), sinc (from HS 2002), bpba (from HS 2022), bpbo (from HS 2022), bsort (from HS 2022), bunsort (from HS 2022), both (from HS 2022).
 
 ## Problems
 

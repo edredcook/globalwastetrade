@@ -221,8 +221,15 @@ function chartA(){const el=$("#cA");const w0=sl(A[0].tot),w1=sl(A[1].tot),w2=sl(
   {const u=unit(),t0=sl(A[0].ti),t1=sl(A[1].ti);ROWS.A=()=>[["year","modelled","exporters_reports_"+u,"importers_reports_"+u,"resolved_"+u,...(S.imp==="1"?["imputed_in_exporters_reports_"+u,"imputed_in_importers_reports_"+u]:[])],
     Y.map((y,i)=>({year:y,modelled:D.modelled.includes(y)?"yes":"",["exporters_reports_"+u]:rnd(w0[i]),["importers_reports_"+u]:rnd(w1[i]),["resolved_"+u]:rnd(w2[i]),["imputed_in_exporters_reports_"+u]:rnd(t0[i]),["imputed_in_importers_reports_"+u]:rnd(t1[i])}))]}
   const f=frame(el,300,{l:62,r:120,t:30,b:28});const {svg,x}=f;
-  const y=d3.scaleLinear().domain([0,(d3.max([...w0,...w1,...w2])||1)*1.08]).nice().range([300-28,30]);
+  const gr=greyRows(),gs=W[S.v],ghi=gr?Y.map((yy,i)=>gs[i]+gr[i].high_t):[];
+  const y=d3.scaleLinear().domain([0,(d3.max([...w0,...w1,...w2,...ghi])||1)*1.08]).nice().range([300-28,30]);
   axes(f,y,fAx);marks(f);
+  if(gr){const c=css("--res"),at=k=>Y.map((yy,i)=>gs[i]+gr[i][k]),lo=at("low_t"),mid=at("central_t");
+    const g=svg.append("g").attr("data-k","grey");g.append("title").text("Estimate, not customs records: the Global E-waste Monitor's method (Baldé et al. 2022). Exports of electrical goods from high-income countries priced far below normal, scaled so that 2019 matches its 3.3 Mt, of which 33 to 70% is e-waste. The band is that range, added to the customs figures.");
+    g.append("path").attr("fill",c).attr("opacity",.16).attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo[i])).y1((d,i)=>y(ghi[i])).curve(d3.curveMonotoneX)(Y));
+    g.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.4).attr("stroke-dasharray","2 4").attr("d",d3.line().x((d,i)=>x(Y[i])).y((d,i)=>y(mid[i])).curve(d3.curveMonotoneX)(Y));
+    g.append("text").attr("class","lbl").attr("x",x(LAST)+8).attr("y",y(ghi[N-1])-12).attr("fill",c).text("With e-waste shipped").append("tspan").attr("x",x(LAST)+8).attr("dy",13).text("as used goods (est.)");
+    const R0=ROWS.A;ROWS.A=()=>{const [h,r]=R0();return [h.concat(["ewaste_as_used_goods_low_t","ewaste_as_used_goods_central_t","ewaste_as_used_goods_high_t"]),r.map((o,i)=>({...o,ewaste_as_used_goods_low_t:gr[i].low_t,ewaste_as_used_goods_central_t:gr[i].central_t,ewaste_as_used_goods_high_t:gr[i].high_t}))]}}
   if(S.imp==="1"&&S.v!==2){const s=W[S.v],ti=sl(A[S.v].ti);ensureHatch(svg);
     svg.append("path").attr("fill","url(#mhatch)").attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(s[i]-ti[i])).y1(d=>y(d)).curve(d3.curveMonotoneX)(s))}
   const LN=[[0,w0,"--out","Exporters' reports",null],[1,w1,"--in","Importers' reports","5 4"],[2,w2,"--res","Resolved","1.5 3.5"]];
@@ -237,7 +244,12 @@ function chartA(){const el=$("#cA");const w0=sl(A[0].tot),w1=sl(A[1].tot),w2=sl(
   const s=W[S.v],pk=d3.maxIndex(s);
   if(N>2&&s[pk])svg.append("text").attr("class","lbl").attr("x",Math.min(x(Y[pk]),f.W-200)).attr("y",y(s[pk])-10).attr("text-anchor","middle").attr("fill",css("--ink")).text("Peak "+fV(s[pk])+", "+Y[pk]);
   const t0=sl(A[0].ti),t1=sl(A[1].ti),im=i=>S.imp==="1"&&S.v!==2?[t0,t1][S.v][i]:0;
-  hover(f,i=>`<b>${Y[i]}${D.modelled.includes(Y[i])?" (modelled)":""}</b><br>Exporters' reports ${fV(w0[i])}<br>Importers' reports ${fV(w1[i])}<br>Resolved ${fV(w2[i])}${im(i)?`<br>of which imputed ${fV(im(i))}`:""}`)}
+  hover(f,i=>`<b>${Y[i]}${D.modelled.includes(Y[i])?" (modelled)":""}</b><br>Exporters' reports ${fV(w0[i])}<br>Importers' reports ${fV(w1[i])}<br>Resolved ${fV(w2[i])}${im(i)?`<br>of which imputed ${fV(im(i))}`:""}${gr?`<br>E-waste shipped as used goods, estimate: ${fV(gr[i].low_t)} to ${fV(gr[i].high_t)}`:""}`)}
+// The Global E-waste Monitor's estimate of e-waste shipped as used goods, added as a band to the
+// world total of e-waste in whole tonnes. It has no routes, so any filter or other material hides it.
+const EWK=["eprec","epcb","weee","weeeo"];
+function greyRows(){if(!GREY||S.m!=="t"||S.content||S.groups.join()!=="ewaste"||!EWK.every(k=>!HON[k]||HON[k].on)||S.from.length||S.to.length||S.ts||S.tr||S.lo.length||S.incf!=="all")return null;
+  const by=new Map(GREY.years.map(r=>[r.year,r]));if(!Y.every(y=>by.has(y)))return null;return Y.map(y=>by.get(y))}
 
 const BTITLE={rg:"Where it goes",sg:"Where it comes from",rr:"Where it goes",sr:"Where it comes from",mt:"By material",gp:"By material group"};
 function chartB(){const el=$("#cB");$("#hB").textContent=BTITLE[S.split];const sp=cur().split,inc=S.split[1]==="g",mt=S.split==="mt",gp=S.split==="gp";
@@ -422,7 +434,7 @@ function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H
 // ---------- saving ----------
 // Every chart saves as PNG, SVG (title, legend and a source caption) and CSV.
 const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
-const ROWS={};
+const ROWS={};let GREY=null;
 const unit=()=>S.m==="usd"?"usd":"t";
 const rnd=v=>v==null?"":Math.round(v);
 const wide=(list,who)=>[[who,"iso3","reporter_type",...Y.map(String)],list.map(d=>Object.assign({[who]:name(d.j),iso3:D.names[d.j][0],reporter_type:VN[S.v]},Object.fromEntries(Y.map((y,i)=>[String(y),rnd(d.s[i])]))))];
@@ -680,6 +692,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>D&&draw
 S.gq="";
 try{const r=await GWTData.fetch("oecd.json");if(r.ok)OECD=(await r.json()).members||{}}catch(e){}
 buildHS();
+try{const r=await GWTData.fetch("grey_ewaste.json");if(r.ok)GREY=await r.json()}catch(e){}
 await setMats();
 if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)requestAnimationFrame(()=>t.scrollIntoView())}
 })();

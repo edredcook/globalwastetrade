@@ -209,6 +209,16 @@
       "key": "turkstat",
       "reference": "Turkish Statistical Institute (TurkStat) (2026) Foreign trade statistics: exports and imports by HS code and country. Ankara: TurkStat. (Accessed: 1 December 2026).",
       "link": "https://biruni.tuik.gov.tr/disticaretapp/"
+    },
+    {
+      "key": "balde2022",
+      "reference": "Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) Global Transboundary E-waste Flows Monitor – 2022. Bonn: United Nations Institute for Training and Research (UNITAR).",
+      "link": "https://ewastemonitor.info/wp-content/uploads/2022/06/Global-TBM_webversion_june_2_pages.pdf"
+    },
+    {
+      "key": "wcohs22",
+      "reference": "World Customs Organization (2022) HS Nomenclature 2022 Edition, with amendments effective from 1 January 2022. Brussels: World Customs Organization.",
+      "link": "https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs-nomenclature-2022-edition.aspx"
     }
   ]
 }

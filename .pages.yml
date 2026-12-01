@@ -163,8 +163,76 @@ content:
       label: Text
       type: text
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+- name: ewaste
+  label: E-waste (not yet in the menu)
+  type: file
+  path: site/content/ewaste.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+  - name: intro
+    label: Introduction
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: routes
+    label: Declared as waste, or as used goods
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: method
+    label: How the used-goods estimate is made
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: where
+    label: Where it goes
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: who
+    label: Senders and receivers
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
+  - name: batteries
+    label: Waste batteries
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). [[code]] or [[code|note]] cites a source from Story sources.
 - name: sources
-  label: Story sources (Home, Plastics, Tyres)
+  label: Story sources (Home, Plastics, Tyres, E-waste)
   type: file
   path: site/content/sources.json
   format: json
