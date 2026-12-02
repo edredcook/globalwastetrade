@@ -1,0 +1,87 @@
+"""Temporary: look at national trade data sites from a GitHub runner (removed before merge)."""
+import re, sys, json, urllib.request, urllib.parse, ssl, http.cookiejar
+
+jar = http.cookiejar.CookieJar()
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+
+
+def fetch(url, data=None, headers=None, n=3000, show=True):
+    h = dict(UA); h.update(headers or {})
+    try:
+        r = op.open(urllib.request.Request(url, data=data, headers=h), timeout=90)
+        body = r.read()
+        txt = body.decode("utf-8", "replace")
+        print(f"\n=== {url} -> {r.status} {r.headers.get('Content-Type')} {len(body)} bytes")
+        if show:
+            print(txt[:n])
+        return txt
+    except Exception as e:
+        print(f"\n=== {url} -> ERROR {e}")
+        try:
+            print(e.read()[:800].decode("utf-8", "replace"))
+        except Exception:
+            pass
+        return ""
+
+
+def grep(txt, pat, n=80):
+    out = sorted(set(re.findall(pat, txt)))
+    print(f"--- {pat}: {len(out)}")
+    for x in out[:n]:
+        print("   ", x)
+    return out
+
+
+what = sys.argv[1:] or ["korea", "abs", "statcan"]
+
+if "korea" in what:
+    base = "https://tradedata.go.kr"
+    for p in ["/cts/hmpg/openETS0100148Q.do", "/cts/index.do", "/cts/hmpg/openETS0100037Q.do"]:
+        t = fetch(base + p, n=600)
+        js = grep(t, r'src="([^"]+\.js[^"]*)"')
+        grep(t, r"[\"'](/cts/[A-Za-z0-9_/]+\.do)")
+        grep(t, r"url\s*:\s*[\"']([^\"']+)")
+        grep(t, r'name="([A-Za-z0-9_]+)"')
+        for j in js:
+            if "jquery" in j.lower() or "lib" in j.lower():
+                continue
+            jt = fetch(urllib.parse.urljoin(base + p, j), show=False)
+            grep(jt, r"[\"'](/cts/[A-Za-z0-9_/]+\.do)")
+            grep(jt, r"url\s*:\s*[\"']([^\"']+)")
+    # menu page listing all queries
+    t = fetch(base + "/cts/hmpg/retrieveSiteMap.do", n=200)
+    grep(t, r"(openETS[0-9A-Z]+\.do)[^<]{0,40}", n=200)
+
+if "abs" in what:
+    t = fetch("https://api.data.abs.gov.au/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
+    try:
+        js = json.loads(t)
+        for f in js["data"]["dataflows"]:
+            if "MERCH" in f["id"] or "TRADE" in f["id"].upper() or "trade" in f.get("name", "").lower():
+                print("DATAFLOW", f["id"], f.get("version"), f.get("name"))
+    except Exception as e:
+        print("abs parse", e, t[:500])
+    for df in ("MERCH_EXP", "MERCH_IMP"):
+        fetch(f"https://api.data.abs.gov.au/datastructure/ABS/{df}?references=codelist", headers={"Accept": "application/vnd.sdmx.structure+json"}, n=200)
+        t = fetch(f"https://api.data.abs.gov.au/dataflow/ABS/{df}?references=all", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
+        try:
+            js = json.loads(t)
+            for d in js["data"].get("dataStructures", []):
+                for dim in d["dataStructureComponents"]["dimensionList"]["dimensions"]:
+                    print(df, "DIM", dim["id"], dim.get("localRepresentation", {}).get("enumeration"))
+                for m in d["dataStructureComponents"].get("measureList", {}).get("measures", [])  or [d["dataStructureComponents"]["measureList"].get("primaryMeasure")]:
+                    print(df, "MEASURE", m)
+            for cl in js["data"].get("codelists", []):
+                codes = cl.get("codes", [])
+                print(df, "CODELIST", cl["id"], len(codes), [c["id"] + ":" + str(c.get("name"))[:30] for c in codes[:6]])
+        except Exception as e:
+            print("abs parse", e, t[:300])
+        fetch(f"https://api.data.abs.gov.au/data/ABS,{df}/all?startPeriod=2026-08&endPeriod=2026-10&detail=serieskeysonly", headers={"Accept": "application/vnd.sdmx.data+csv"}, n=1500)
+
+if "statcan" in what:
+    for u in ["https://www150.statcan.gc.ca/t1/cimt-cicm/en", "https://www150.statcan.gc.ca/n1/en/catalogue/65F0013X",
+              "https://www150.statcan.gc.ca/n1/pub/71-607-x/2021004/index-eng.htm"]:
+        t = fetch(u, n=300)
+        grep(t, r'href="([^"]+\.(?:zip|csv)[^"]*)"')
+        grep(t, r'href="([^"]*(?:cimt|CIMT)[^"]*)"')
