@@ -37,7 +37,7 @@ Group keys: plastic, paper, metals, textiles, ewaste, batteries, glass, wood, sl
 ## Pages
 
 - [Explorer](https://globalwastetrade.org/explorer.html): map, flows and charts with every filter; 'Get the data' downloads the current view
-- [Trends](https://globalwastetrade.org/trends.html): yearly series by country, region and income group
+- [Explorer, Time series tab](https://globalwastetrade.org/explorer.html#time-series): yearly series by country, region and income group
 - [Validation](https://globalwastetrade.org/validation.html): comparison with published studies and official statistics, and every record changed in cleaning
 - [About](https://globalwastetrade.org/about.html): sources, methods, licence and how to cite
 

@@ -4,6 +4,19 @@
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
 const GER="Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1";
+// Non-plastic content of HS 3915 plastic scrap (Ed, 27 Nov and 2 Dec 2026): per cent of traded weight by polymer code and
+// period, as [last year, paper and labels, metal, other non-plastic (glass, dirt, moisture and the rest)]. Fixed and shown
+// read-only. Counting material content takes it out of Plastics: paper goes to Paper and card, metal to Metals, and
+// other non-plastic sits in no group. Whole shipments count plastic scrap at its full weight.
+const NP={pe:[[9999,2,.5,4.5]],ps:[[9999,1,.5,3.5]],pvc:[[9999,.5,1,1.5]],pother:[[2020,4,2.5,8.5],[9999,3,1.5,5.5]]};
+const NPWHY={pe:"Assumption, from film bale audits (about 6% loose non-plastic) and stuck-on residue on LDPE film (about 8%), set lower because much PE scrap is clean industrial film (CEC 2024; Schmuck et al. 2026).",
+  ps:"Assumption: mostly industrial scrap and foam; no bale audit found.",pvc:"Assumption: mostly industrial scrap such as profiles, pipe and cable; no bale audit found.",
+  pother:"Assumption, from mixed rigid bale audits (13 to 18% loose non-plastic) plus stuck-on residue, lower from 2021 as fewer mixed bales were traded (CEC 2024; Schmuck et al. 2026)."};
+const NPREF=[["Commission for Environmental Cooperation (CEC) (2024) Milestone study on plastics waste management in the US and Canada. Montreal: CEC.","https://www.cec.org/wp-content/uploads/Plastics_Full-Study.pdf"],
+  ["Schmuck, A. et al. (2026) Analysis of trade-offs of post-sorting plastic packaging. Nature 654, 383–390.","https://doi.org/10.1038/s41586-026-10606-4"]];
+const NPSRC="Assumption, by polymer and year, from hand-sort audits of plastic bales (Commission for Environmental Cooperation 2024) and stuck-on residue (Schmuck et al. 2026, Nature 654).";
+// Shares (0 to 1) of polymer p's scrap in year y: {paper, metal, other, np: all non-plastic}.
+const npOf=(p,y)=>{const r=(NP[p]||NP.pother).find(r=>y<=r[0]);return {paper:r[1]/100,metal:r[2]/100,other:r[3]/100,np:(r[1]+r[2]+r[3])/100}};
 const MCFG={
   plastic:{n:"Plastics",noun:"plastic",word:"plastic waste",core:"Plastic scrap",emb:"Plastic in other materials",embHead:"Other and embedded plastics",only:"Plastic scrap only",
     embTip:"Plastic carried inside other traded wastes. Each stream's tonnage is multiplied by its plastic share.",
@@ -25,9 +38,10 @@ const MCFG={
     embTip:"Paper carried inside other traded wastes. Each stream's tonnage is multiplied by its paper share.",
     hs:{pkraft:{n:"Kraft and corrugated",codes:"HS 4707.10",f:100,core:true},pbleach:{n:"Bleached paper and board",codes:"HS 4707.20",f:100,core:true},
       pmech:{n:"Newspapers and magazines",codes:"HS 4707.30",f:100,core:true},pmixed:{n:"Mixed and unsorted",codes:"HS 4707.90",f:100,core:true},
-      rdf:{n:"Refuse-derived fuel (paper fraction)",codes:"HS 3825.10",f:50,src:"Source: "+GER+" (50% paper and card)."}},
-    col:{pkraft:"#9c755f",pbleach:"#edc948",pmech:"#76b7b2",pmixed:"#bab0ac",rdf:"#59a14f"},
-    grp:[["Grades",["pkraft","pbleach","pmech","pmixed"],1],["Refuse-derived fuel",["rdf"]]],
+      rdf:{n:"Refuse-derived fuel (paper fraction)",codes:"HS 3825.10",f:50,src:"Source: "+GER+" (50% paper and card)."},
+      scrap:{n:"Paper and labels in plastic scrap",codes:"HS 3915",f:null,np:"paper",src:NPSRC}},
+    col:{pkraft:"#9c755f",pbleach:"#edc948",pmech:"#76b7b2",pmixed:"#bab0ac",rdf:"#59a14f",scrap:"#0f7f86"},
+    grp:[["Grades",["pkraft","pbleach","pmech","pmixed"],1],["Refuse-derived fuel",["rdf"]],["Plastic scrap",["scrap"]]],
     dlk:{plastic_scrap_t:"recovered_paper_t",hidden_plastic_t:"paper_in_other_materials_t",hidden_detail:"by_stream"}},
   metals:{n:"Metals",noun:"metal",word:"metal scrap",core:"Metal scrap",emb:"Metal in other materials",embHead:"Other and embedded metals",only:"Metal scrap only",
     embTip:"Metal carried inside other traded wastes. Each stream's tonnage is multiplied by its metal share.",
@@ -37,9 +51,10 @@ const MCFG={
       pm:{n:"Precious metals",codes:"HS 7112.91, 7112.92; HS 7112.99 outside US$1 to 15 per kg",f:100,core:true},om:{n:"Other metals",codes:"HS 81 waste and scrap",f:100,core:true},
       omix:{n:"Minor metals with unwrought metal and articles",codes:"HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113 (codes include products)",f:100,core:true},
       weee:{n:"Electronic assemblies and boards (metal fraction)",codes:"HS 8549.31, 8549.39",f:50,src:"Source: "+GEM},
-      weeeo:{n:"Other electrical scrap (metal fraction)",codes:"HS 8549.91, 8549.99",f:50,src:"Assumption, using "+GEM}},
-    col:{fe:"#4e79a7",ss:"#a0cbe8",al:"#bab0ac",cu:"#e15759",pb:"#5f5f5f",zn:"#76b7b2",ni:"#59a14f",sn:"#8cd17d",pm:"#edc948",om:"#9c755f",omix:"#d7b5a6",weee:"#b07aa1",weeeo:"#ff9da7"},
-    grp:[["Ferrous",["fe","ss"],1],["Non-ferrous",["al","cu","pb","zn","ni","sn"],1],["Precious and other",["pm","om","omix"],1],["E-waste",["weee","weeeo"]]],
+      weeeo:{n:"Other electrical scrap (metal fraction)",codes:"HS 8549.91, 8549.99",f:50,src:"Assumption, using "+GEM},
+      scrap:{n:"Metal in plastic scrap",codes:"HS 3915",f:null,np:"metal",src:NPSRC}},
+    col:{fe:"#4e79a7",ss:"#a0cbe8",al:"#bab0ac",cu:"#e15759",pb:"#5f5f5f",zn:"#76b7b2",ni:"#59a14f",sn:"#8cd17d",pm:"#edc948",om:"#9c755f",omix:"#d7b5a6",weee:"#b07aa1",weeeo:"#ff9da7",scrap:"#0f7f86"},
+    grp:[["Ferrous",["fe","ss"],1],["Non-ferrous",["al","cu","pb","zn","ni","sn"],1],["Precious and other",["pm","om","omix"],1],["E-waste",["weee","weeeo"]],["Plastic scrap",["scrap"]]],
     dlk:{plastic_scrap_t:"metal_scrap_t",hidden_plastic_t:"metal_in_other_materials_t",hidden_detail:"by_stream"}},
   textiles:{n:"Textiles",noun:"textiles",word:"used textiles",core:"Used textiles",emb:"Textiles in other materials",embHead:"Other and embedded textiles",only:"Textiles only",
     embTip:"Textiles carried inside other traded wastes. Each stream's tonnage is multiplied by its textile share.",
@@ -133,6 +148,10 @@ function atoms(k,sh){const h=HOME[k]||null,P=sh("plastic",k),T=sh("textiles",k),
   const s=A.reduce((s,a)=>s+a.f,0);if(s>1)A.forEach(a=>a.f/=s);A.push({n:"other",f:Math.max(0,1-s),p:0,g:[]});
   if(h)A.forEach(a=>{if(!a.g.includes(h))a.g=a.g.concat(h)});
   return A.filter(a=>a.f>1e-9)}
+// The parts of polymer p's scrap in year y, in the same form as atoms(): plastic, then paper, metal and other non-plastic.
+const scrapAtoms=(p,y)=>{const o=npOf(p,y);return atoms("scrap",g=>g==="plastic"?1-o.np:g==="paper"?o.paper:g==="metals"?o.metal:0)};
+// The range of a non-plastic part's share across polymers and years, for its pop-out.
+const npRange=n=>{const i=n==="paper"?1:2,v=Object.values(NP).flat().map(r=>r[i]),a=Math.min(...v),b=Math.max(...v);return a===b?a+"%":a+" to "+b+"%"};
 // How each Resolve by method works: a pop-out with the same worked example for every method, and its sources.
 // Each method names who used it ("Method used by") apart from sources it only borrows an idea from ("Idea drawn from").
 function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (2010) BACI: international trade database at the product-level. The 1994–2007 version. CEPII Working Paper 2010-23.","https://www.cepii.fr/PDF_PUB/wp/2010/wp2010-23.pdf"],
@@ -173,10 +192,18 @@ const groupButtons=on=>GORD.map(g=>`<button data-mat="${g}" aria-pressed="${on.i
 const sharePop=(k,h,noun,on)=>`<div class="ph"><b>${esc(h.n)}</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
     <small>${esc(h.codes)} · <span id="hpt"></span></small>
     <label class="incl"><input type="checkbox" data-k="${k}" ${on?"checked":""}> Include</label>
-    <div class="shv"><span>${esc(noun.charAt(0).toUpperCase()+noun.slice(1))} share</span><b>${+h.f}%</b></div>
+    <div class="shv"><span>${esc(noun.charAt(0).toUpperCase()+noun.slice(1))} share</span><b>${h.np?npRange(h.np):+h.f+"%"}</b></div>
     <small class="src">${esc(h.src||"")}</small>
     <div class="add"><span id="hpal"></span><b id="hpa"></b></div>`;
+// The pop-out for the non-plastic content of plastic scrap in year y: the shares by polymer, their basis and sources.
+const npPop=y=>{const pc=x=>d3f(x*100)+"%",d3f=x=>String(Math.round(x*10)/10);
+  return `<div class="ph"><b>Non-plastic in plastic scrap</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <small>HS 3915 · ${y} · per cent of traded weight</small>
+    <table class="nptab"><thead><tr><th>Polymer</th><th>Paper</th><th>Metal</th><th>Other</th><th>Total</th></tr></thead><tbody>${PKEYS.map(p=>{const o=npOf(p,y);
+      return `<tr><td title="${esc(NPWHY[p])}">${esc(POLY[p].s==="other plastics"?"Other":POLY[p].s)} <small>${POLY[p].codes.slice(3)}</small></td><td>${pc(o.paper)}</td><td>${pc(o.metal)}</td><td>${pc(o.other)}</td><td><b>${pc(o.np)}</b></td></tr>`}).join("")}</tbody></table>
+    <small class="src">${PKEYS.map(p=>`${esc(POLY[p].s==="other plastics"?"Other plastics":POLY[p].s)}: ${esc(NPWHY[p])}`).join(" ")}</small>
+    <ol class="npref">${NPREF.map(r=>`<li>${esc(r[0])} <a href="${r[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`};
 // Info icon on each share's button.
 const INFO=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>`;
-window.GWTC={MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,RMETH,atoms,resolveHelp,sharePop,INFO};
+window.GWTC={MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms};
 })();

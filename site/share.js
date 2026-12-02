@@ -46,7 +46,7 @@ window.GWTShare=(function(){
     "overview.html":{"h-mb":"waste-traded-by-material","h-paper":"paper-imports-china-india","h-steel":"steel-scrap-imports-turkey-india","h-pl":"home-plastic-by-destination"},
     "plastics.html":{"p-mat":"plastic-traded-by-material","p-dest":"plastic-traded-by-destination","p-hic":"high-income-plastic-exports","p-recv":"largest-plastic-receivers","p-cards":"largest-plastic-receivers-by-material"},
     "tyres.html":{"ty-box":"tyres-shipped-to-india-map","t-share":"india-share-of-tyre-trade","t-from":"india-tyre-suppliers"},
-    "trends.html":{"A":"trends-total","B":"trends-where-it-goes","C":"trends-high-to-middle-low-income","E":"trends-receivers","W":"trends-who-reported","F":"trends-senders","G":"trends-compare-years"},
+    "explorer.html":{"T":"trends-total","E":"trends-receivers","F":"trends-senders","G":"trends-compare-years","W":"trends-who-reported"},
     "validation.html":{"world":"validation-world-trade"}
   };
   const pageName=()=>location.pathname.split("/").pop()||"index.html";
