@@ -5,7 +5,7 @@
 // Events: chart saves ("save:<chart>:<format>"), shares ("share:<chart>:<network>"), data downloads
 // ("data:<format>") and clicks to other sites ("out:<host>").
 (function(){
-  var SITE="";  // GoatCounter site code: SITE.goatcounter.com
+  var SITE="globalwastetrade";  // GoatCounter site code: SITE.goatcounter.com
   window.GWTUsage={site:SITE,endpoint:SITE?"https://"+SITE+".goatcounter.com/count":""};
   var live=/(^|\.)globalwastetrade\.org$/.test(location.hostname);
   var nav=window.navigator||{};
