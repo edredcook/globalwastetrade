@@ -2,12 +2,12 @@
   "sources": [
     {
       "key": "gwt",
-      "reference": "Cook, E. (2026) Global Waste Trade Observatory. Data from UN Comtrade, 2008 to 2026, cleaned, with imputed values for countries that did not report. 2025 is partly and 2026 fully modelled.",
+      "reference": "Cook, E. (2026) Global Waste Trade Data Observatory. Data from UN Comtrade, 2008 to 2026, cleaned, with imputed values for countries that did not report. 2025 is partly and 2026 fully modelled.",
       "link": "https://globalwastetrade.org/"
     },
     {
       "key": "shares",
-      "reference": "Cook, E. (2026) Global Waste Trade Observatory: About, plastic shares of other wastes, with the source of each share.",
+      "reference": "Cook, E. (2026) Global Waste Trade Data Observatory: About, plastic shares of other wastes, with the source of each share.",
       "link": "https://globalwastetrade.org/about.html#embedded-plastic"
     },
     {
