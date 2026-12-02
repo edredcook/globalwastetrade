@@ -31,6 +31,8 @@ Writes, in site/api/v1/:
   country-totals/<group>.csv      each economy's exports and imports, by year
   routes/<group>/<year>.csv       every route, stream by stream, with the three readings
   imputed/<group>/<year>.csv      routes filled in for economies that did not report
+  compact/                        the same numbers as small JSON files for the AI connector (mcp/):
+                                  index.json, totals.json, country-totals/<group>.json, routes/<group>/<year>.json
 """
 import csv
 import io
@@ -50,6 +52,7 @@ HK, CN = "344", "156"
 CITE = ("Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org "
         "(Accessed: <date>). Licensed under CC BY 4.0.")
 INCOMES = {"HIC", "UMC", "LMC", "LIC"}
+INCOME_LETTER = {"HIC": "H", "UMC": "U", "LMC": "M", "LIC": "L"}   # compact/index.json: one letter per year
 
 
 def income(cmap, code):
@@ -188,6 +191,29 @@ def fmt_u(v):
     return "" if v is None else "%d" % round(v)
 
 
+def rnd(v):
+    return None if v is None else round(v, 1)
+
+
+def num_or_none(s):
+    return None if s == "" else (float(s) if "." in str(s) else int(s))
+
+
+def write_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+
+
+def write_compact_routes(path, y, status, g, crow):
+    """Routes for the connector: stream and economy names as lists, rows as numbers."""
+    ks, cs = sorted({r[0] for r in crow}), sorted({r[1] for r in crow} | {r[2] for r in crow})
+    ki, ci = {k: i for i, k in enumerate(ks)}, {c: i for i, c in enumerate(cs)}
+    write_json(path, {"year": y, "year_status": status, "group": g, "streams": ks, "iso3": cs,
+                      "cols": ["stream", "exporter", "importer", "resolved_t", "exporter_report_t",
+                               "importer_report_t", "resolved_usd"],
+                      "rows": [[ki[r[0]], ci[r[1]], ci[r[2]]] + r[3:] for r in crow]})
+
+
 def write_csv(path, header, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as f:
@@ -273,7 +299,7 @@ def main(out=None, groups=None, years=None):
     streams = {r["stream"]: r for r in read_csv(meta_dir / "streams.csv")}
     glab = {r["group"]: r["group_name"] for r in streams.values()}
     OUT.mkdir(parents=True, exist_ok=True)
-    for sub in ("routes", "imputed", "country-totals"):
+    for sub in ("routes", "imputed", "country-totals", "compact"):
         if (OUT / sub).exists():
             shutil.rmtree(OUT / sub)
     if OUT != meta_dir:
@@ -302,7 +328,7 @@ def main(out=None, groups=None, years=None):
             iso = lambda code: (cmap.get(code) or [""])[0] or "M49:" + code
             name = lambda code: (cmap.get(code) or [None, "Code " + code])[1]
             sv = rel.of(y)
-            rows = []
+            rows, crow = [], []
             exp_tot, imp_tot = defaultdict(lambda: [0.0] * 4), defaultdict(lambda: [0.0] * 4)
             for k, rr in own_streams(g, data).items():
                 for (ex, rc), pair in sorted(views(rr).items(), key=lambda kv: -max(v[0] for v in kv[1].values())):
@@ -311,6 +337,7 @@ def main(out=None, groups=None, years=None):
                                  fmt_t(rt), fmt_t(xt), fmt_t(mt), fmt_u(ru), fmt_u(xu), fmt_u(mu),
                                  FLAG.get(pair.get(0, [0, 0, 0])[2], "") if 0 in pair else "",
                                  FLAG.get(pair.get(1, [0, 0, 0])[2], "") if 1 in pair else ""])
+                    crow.append([k, iso(ex), iso(rc), rnd(rt), rnd(xt), rnd(mt), round(ru)])
                 # World and country totals: Hong Kong counted with mainland China (site default).
                 tt = [0.0] * 6
                 merged = views(rr, merge_hk=True)
@@ -330,6 +357,7 @@ def main(out=None, groups=None, years=None):
             path = OUT / "routes" / g / ("%d.csv" % y)
             write_csv(path, ROUTE_COLS, rows)
             files.append(("routes", g, y, path, len(rows)))
+            write_compact_routes(OUT / "compact" / "routes" / g / ("%d.json" % y), y, status[y], g, crow)
             for code in sorted(set(exp_tot) | set(imp_tot), key=lambda c: -(exp_tot[c][0] + imp_tot[c][0])):
                 e, i = exp_tot[code], imp_tot[code]
                 nm = "China incl. Hong Kong" if code == CN and HK in cmap else name(code)
@@ -356,6 +384,11 @@ def main(out=None, groups=None, years=None):
         path = OUT / "country-totals" / ("%s.csv" % g)
         write_csv(path, CT_COLS, ct_rows)
         files.append(("country-totals", g, None, path, len(ct_rows)))
+        write_json(OUT / "compact" / "country-totals" / ("%s.json" % g), {
+            "group": g, "cols": ["year", "iso3", "exports_resolved_t", "exports_exporter_reports_t",
+                                 "exports_importer_reports_t", "imports_resolved_t", "imports_exporter_reports_t",
+                                 "imports_importer_reports_t", "exports_resolved_usd", "imports_resolved_usd"],
+            "rows": [[r[0], r[3]] + [num_or_none(v) for v in r[7:]] for r in ct_rows]})
 
     path = OUT / "totals.csv"
     write_csv(path, TOTAL_COLS, totals)
@@ -396,6 +429,19 @@ def main(out=None, groups=None, years=None):
         "sizes": {f[3].relative_to(OUT).as_posix(): {"rows": f[4], "bytes": f[3].stat().st_size} for f in files},
     }
     (OUT / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_json(OUT / "compact" / "totals.json", {
+        "cols": ["year", "group", "stream", "resolved_t", "exporter_reports_t", "importer_reports_t",
+                 "resolved_usd", "routes"],
+        "rows": [[r[0], r[2], r[3], num_or_none(r[5]), num_or_none(r[6]), num_or_none(r[7]), num_or_none(r[8]), r[11]]
+                 for r in totals]})
+    write_json(OUT / "compact" / "index.json", {
+        "built": index["built"], "years": years, "default_year": index["default_year"],
+        "year_status": index["year_status"], "rules": index["rules"], "cite_as": CITE, "licence": index["licence"],
+        "groups": {g["group"]: {"name": g["name"], "years": g["years"], "streams": g["streams"]} for g in index["groups"]},
+        "streams": {k: {"name": v["stream_name"], "group": v["group"], "hs": v["hs_codes"]} for k, v in streams.items()},
+        "countries": {c["iso3"]: [c["name"], c["region"], "".join(INCOME_LETTER.get(c["income"].get(y), "N") for y in years)]
+                      for c in countries.values()},
+    })
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     print("Wrote %d files, %.1f MB, to %s" % (sum(1 for p in OUT.rglob("*") if p.is_file()), size / 1e6, OUT))
 

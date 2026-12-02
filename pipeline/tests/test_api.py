@@ -78,6 +78,14 @@ class ApiBuild(unittest.TestCase):
         self.assertTrue(imp)
         self.assertLessEqual({r["filled_view"] for r in imp}, {"exporter_report", "importer_report"})
 
+    def test_compact_files_for_the_connector(self):
+        ix = json.loads((self.tmp / "compact" / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(ix["countries"]["IND"][2][ix["years"].index(2023)], "M")   # India, lower-middle income
+        self.assertEqual(ix["countries"]["USA"][2][ix["years"].index(2023)], "H")
+        r = json.loads((self.tmp / "compact" / "routes" / "plastic" / "2023.json").read_text(encoding="utf-8"))
+        site = sum(num(x["resolved_t"]) for x in self.routes)
+        self.assertAlmostEqual(sum(row[3] for row in r["rows"]), site, delta=len(r["rows"]) * 0.05 + 1)
+
     def test_index_lists_files(self):
         idx = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))
         self.assertIn("routes/plastic/2023.csv", idx["sizes"])
