@@ -28,7 +28,6 @@ jobs:
           MONTHS: ${{ github.event.inputs.months }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-          KCS_SERVICE_KEY: ${{ secrets.KCS_SERVICE_KEY }}
         run: |
           ARGS=""
           for m in $MONTHS; do ARGS="$ARGS --month $m"; done
