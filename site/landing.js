@@ -59,7 +59,7 @@
     $("#ld-bands").innerHTML=(C.tiles||[]).map((t,i)=>{
       const n=fill(t.number,T),u=fill(t.unit,T),title=window.GWTDef?GWTDef.wrap(esc(fill(t.title,T))):esc(fill(t.title,T));
       let ch="";try{ch=CH[t.chart]?CH[t.chart](L):""}catch(e){console.error(e)}
-      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n ld-rv" data-n="${esc(n)}">${esc(n)}<small>${esc(u)}</small></div>`+
+      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n ld-rv" data-n="${esc(n)}">${esc(n)}<small class="${u.trim().length>8?"long":/^\s/.test(u)?"sp":""}">${esc(u.trim())}</small></div>`+
         `<div class="ld-rv"><h2>${title}</h2>${ch}${t.link?`<a class="more" href="${esc(t.link)}">${esc(t.link_text||t.link)}</a>`:""}</div></div></section>`;
     }).join("");
   }
