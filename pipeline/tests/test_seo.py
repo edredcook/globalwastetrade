@@ -8,8 +8,10 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[2] / "site"
 BASE = "https://globalwastetrade.org/"
 PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "textiles.html": "textiles.html", "explorer.html": "explorer.html",
-         "trends.html": "trends.html", "validation.html": "validation.html", "about.html": "about.html",
+         "validation.html": "validation.html", "about.html": "about.html",
          "terms.html": "terms.html"}
+# Old pages that only forward readers to where their content now lives, and are kept out of search engines.
+FORWARDS = {"trends.html": "explorer.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
 DRAFTS = {"textiles.html"}
 
@@ -75,7 +77,17 @@ class Sitemap(unittest.TestCase):
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = {e.text for e in ET.parse(SITE / "sitemap.xml").findall(".//s:loc", ns)}
         self.assertEqual(locs, {BASE + p for k, p in PAGES.items() if k not in DRAFTS})
-        self.assertEqual(set(PAGES), {p.name for p in SITE.glob("*.html")})
+        self.assertEqual(set(PAGES) | set(FORWARDS), {p.name for p in SITE.glob("*.html")})
+
+    def test_old_pages_forward_and_stay_out_of_search(self):
+        for page, target in FORWARDS.items():
+            html = (SITE / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertIn('<meta name="robots" content="noindex', html)
+                self.assertIn(f'location.replace("{target}', html)
+                self.assertNotIn(page, (SITE / "sitemap.xml").read_text(encoding="utf-8"))
+                for other in PAGES:
+                    self.assertNotIn(f'href="{page}"', (SITE / other).read_text(encoding="utf-8"), other)
 
     def test_drafts_are_hidden(self):
         for page in DRAFTS:

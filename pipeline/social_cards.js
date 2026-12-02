@@ -15,11 +15,10 @@ const W=1200,H=630;
 const MIME={html:"text/html",js:"application/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",png:"image/png",csv:"text/csv",jpg:"image/jpeg",webp:"image/webp"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-// Charts that sit on another tab of their page.
-const TAB={"trends.html":{F:"glance",G:"compare"}};
+// Charts that sit on another tab of their page, by the tab's address.
+const TAB={"explorer.html":{T:"time-series",E:"year-by-year",F:"at-a-glance",G:"compare-two-years",W:"reporting-coverage"}};
 // Titles for cards whose chart title leans on its page for meaning.
-const TITLE={"trends.html":{A:"Plastic scrap traded worldwide since 2008",B:"Where traded plastic scrap goes, since 2008",C:"Plastic scrap traded from high-income to middle- and low-income countries",
-  E:"Countries receiving plastic scrap, year by year",F:"Countries sending plastic scrap, at a glance"}};
+const TITLE={"explorer.html":{T:"Plastics traded worldwide since 2008",E:"Countries importing plastics, year by year",F:"Countries exporting plastics, at a glance"}};
 // Pages that animate through the years are stopped on the last full year before their pictures are taken.
 const PREP={
   "tyres.html":()=>{const y=Math.max(...D.years)-1;tyAuto=true;tyStop();setTyYear(y,true)},
@@ -60,7 +59,7 @@ async function main(){
     if(PREP[name]){await pg.evaluate(PREP[name]);await pg.waitForTimeout(1500)}
     const desc=await pg.evaluate(()=>(document.querySelector('meta[property="og:description"]')||{}).content||"");
     for(const [k,card] of Object.entries(list)){
-      if(TAB[name]&&TAB[name][k]){await pg.click(`.tabs button[data-tab="${TAB[name][k]}"]`);await pg.waitForTimeout(1500)}
+      if(TAB[name]&&TAB[name][k]){await pg.evaluate(h=>{location.hash=h},TAB[name][k]);await pg.waitForTimeout(5000)}
       const [title,link]=await pg.evaluate(k=>[GWTShare.page.title(k),GWTShare.page.link(k)],k);
       const hash=new URL(link).hash.slice(1);
       fs.writeFileSync(path.join(out,card+".png"),await picture(pg,k));

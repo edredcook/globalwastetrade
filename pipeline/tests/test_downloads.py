@@ -111,7 +111,7 @@ class Downloads(unittest.TestCase):
         self.assertTrue(notes["Net weight (tonnes)"])
 
     def test_every_page_loads_download_js_after_share_js(self):
-        for page in ("explorer", "trends", "overview", "plastics", "tyres", "ewaste", "textiles", "validation"):
+        for page in ("explorer", "overview", "plastics", "tyres", "ewaste", "textiles", "validation"):
             html = (SITE / f"{page}.html").read_text(encoding="utf-8")
             self.assertLess(html.find('src="share.js'), html.find('src="download.js'), page)
 

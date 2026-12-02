@@ -152,10 +152,10 @@ window.GWTDown=(function(){
     e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
     return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 
-  // Who reported plastic scrap trade, by country and year (data/completeness.csv), for Trends and the Explorer
+  // Reporting coverage of plastic scrap trade, by country and year (data/completeness.csv), for the Explorer
   async function whoSpec(link){const r=await GWTData.fetch("completeness.csv");if(!r.ok)throw new Error(r.status);
   const rows=d3.csvParse(await r.text()),INCW={HIC:"High income",UMC:"Upper-middle income",LMC:"Lower-middle income",LIC:"Low income",NS:"Not classified"};
-  return {name:["plastic scrap","who reported","world",`${rows[0].year}-${rows[rows.length-1].year}`],title:"Who reported plastic scrap trade, by country and year",
+  return {name:["plastic scrap","reporting coverage","world",`${rows[0].year}-${rows[rows.length-1].year}`],title:"Reporting coverage of plastic scrap trade, by country and year",
     eachRow:"One country and year: whether it reported its plastic scrap exports and imports, and how much it and its partners reported",
     materials:"Plastic scrap (HS 3915).",reporter:"Each country's own reports beside its partners' reports for the same trade",filters:"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
     source:"UN Comtrade",link,

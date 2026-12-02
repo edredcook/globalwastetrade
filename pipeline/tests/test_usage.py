@@ -16,8 +16,11 @@ def site_code():
 class Counting(unittest.TestCase):
     def test_every_public_page_loads_the_counter(self):
         for page in SITE.glob("*.html"):
+            html = page.read_text(encoding="utf-8")
+            if '<meta name="robots" content="noindex' in html and "location.replace(" in html:
+                continue  # an old address that only forwards to its new page
             with self.subTest(page=page.name):
-                self.assertIn('<script src="usage.js?v=', page.read_text(encoding="utf-8"))
+                self.assertIn('<script src="usage.js?v=', html)
 
     def test_counter_is_self_hosted_and_skips_admin(self):
         js = (SITE / "usage.js").read_text(encoding="utf-8")
