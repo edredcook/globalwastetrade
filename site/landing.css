@@ -4,11 +4,11 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld a{color:inherit}
 .ld .disp{font-family:var(--display);font-stretch:112%;font-weight:850;letter-spacing:-.02em;line-height:1.02}
 .ld-stage{position:relative;height:min(100svh - 52px,860px);min-height:540px;background:#0e1a21;overflow:hidden}
-.ld-stage svg{position:absolute;inset:0;width:100%;height:100%}
+.ld-stage svg,.ld-stage .ld-glow{position:absolute;inset:0;width:100%;height:100%}
 .ld-land{fill:#22343f;stroke:#13212a;stroke-width:.6}
 .ld-arc{fill:none;stroke-linecap:round}
-.ld-glow{will-change:opacity}
-.ld-glow path{fill:none;stroke-linecap:round;opacity:.35}
+.ld-glow{will-change:opacity;pointer-events:none;user-select:none}
+#ld-land{pointer-events:none}
 .ld-flow{stroke-dasharray:5 11;animation:ld-run 1.6s linear infinite}
 @keyframes ld-run{to{stroke-dashoffset:-16}}
 /* first view: each route is drawn from its exporter, a bright head leads it in, and the importer pings on arrival */

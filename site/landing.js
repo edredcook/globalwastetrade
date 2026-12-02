@@ -163,7 +163,7 @@
 
   // the map: the largest routes in the default year, coloured by the material with most tonnes on each
   let world=null,routes=[],played=false,size="";
-  const stage=$("#ld-stage"),svg=$("#ld-map");
+  const stage=$("#ld-stage"),svg=$("#ld-map"),land=$("#ld-land"),halo=$("#ld-glow");
   function draw(){
     if(!world||!routes.length||!stage.clientWidth)return;
     const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700;
@@ -189,7 +189,14 @@
         `<path class="ld-arc ld-flow" d="${p}" stroke="${d3.color(c).brighter(.8)}" stroke-width="${Math.max(1.6,sw*.6).toFixed(1)}" style="animation:${run}${intro?`,ld-in .6s ease ${dl+DUR}ms both`:""}" pointer-events="none"/>`+
         (intro?`<path class="ld-arc ld-tip" pathLength="1" d="${p}" stroke="${d3.color(c).brighter(1.6)}" stroke-width="${(sw+2.5).toFixed(1)}" style="animation-delay:${dl}ms" pointer-events="none"/>`+
           `<circle class="ld-ping" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${(sw+5).toFixed(1)}" stroke="${d3.color(c).brighter(1)}" style="animation-delay:${dl+DUR-80}ms"/>`:""))});
-    svg.innerHTML=`<defs><filter id="ld-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${narrow?3:5}"/></filter></defs><g>${feats.map(f=>`<path class="ld-land" d="${path(f)||""}"/>`).join("")}</g><g class="ld-glow" filter="url(#ld-glow)"${intro?` style="animation:ld-in 1.5s ease ${SPAN+DUR-500}ms both"`:""}>${glow.join("")}</g><g>${arcs.join("")}</g>`;
+    // Land, glow and routes sit on three stacked layers. The blurred glow is drawn once into a picture and faded in
+    // as a whole, so the moving dashes above it never make the browser blur it again on every frame.
+    land.innerHTML=feats.map(f=>`<path class="ld-land" d="${path(f)||""}"/>`).join("");
+    const pic=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><filter id="b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${narrow?3:5}"/></filter><style>path{fill:none;stroke-linecap:round;opacity:.35}</style><g filter="url(#b)">${glow.join("")}</g></svg>`;
+    if(halo.src.startsWith("blob:"))URL.revokeObjectURL(halo.src);
+    halo.src=URL.createObjectURL(new Blob([pic],{type:"image/svg+xml"}));
+    halo.style.animation=intro?`ld-in 1.5s ease ${SPAN+DUR-500}ms both`:"";
+    svg.innerHTML=arcs.join("");
   }
 
   Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
