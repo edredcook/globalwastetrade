@@ -70,6 +70,25 @@ if "korea2" in what:
         if t:
             break
 
+if "korea3" in what:
+    base = "https://tradedata.go.kr"
+    fetch(base + "/cts/index.do", show=False)
+    for meth in ("POST", "GET"):
+        url = base + "/cts/hmpg/openETS0100037Q.do"
+        data = urllib.parse.urlencode({"menuId": "ETS_MNK_20101000"}).encode()
+        t = fetch(url if meth == "POST" else url + "?menuId=ETS_MNK_20101000", data=data if meth == "POST" else None,
+                  headers={"Content-Type": "application/x-www-form-urlencoded", "Referer": base + "/cts/index.do"}, n=400)
+        if "ETS0100037Q.js" in t or "시스템 에러" not in t:
+            break
+    js = grep(t, r'src="(/cts/js/ets/[^"]+\.js[^"]*)"')
+    grep(t, r'(?:name|id)="([A-Za-z0-9_]+)"', n=200)
+    for m in re.finditer(r"<select[^>]*>.*?</select>", t, re.S):
+        print("SELECT", re.sub(r"\s+", " ", m.group(0))[:600])
+    for j in js:
+        jt = fetch(base + j, show=False)
+        print(f"##### {j}")
+        print(jt[:60000])
+
 if "abs" in what:
     t = fetch("https://data.api.abs.gov.au/rest/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
     try:
