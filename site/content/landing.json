@@ -15,7 +15,7 @@
     {
       "number": "{records}",
       "unit": " million",
-      "title": "trade reports cleaned, checked and consolidated into one consistent dataset",
+      "title": "trade reports cleaned, checked and consolidated into a consistent dataset",
       "chart": "records",
       "link_text": "Validation",
       "link": "validation.html"
