@@ -28,6 +28,7 @@ Sources and what they need:
 import argparse
 import base64
 import datetime as dt
+import http.client
 import http.cookiejar
 import json
 import os
@@ -82,7 +83,8 @@ def get(url, headers=None, tries=4, raw=False, wait=10, retry=(429, 500, 502, 50
                 continue
             msg = e.read()[:400].decode("utf-8", "replace")
             raise RuntimeError(f"HTTP {e.code} from {url.split('?')[0]}: {msg}")
-        except urllib.error.URLError:
+        except (urllib.error.URLError, ConnectionError, http.client.HTTPException, socket.timeout):
+            # e.g. "Remote end closed connection without response" (http.client.RemoteDisconnected)
             if i < tries - 1:
                 time.sleep(10 * (i + 1))
                 continue
