@@ -53,8 +53,25 @@ if "korea" in what:
     t = fetch(base + "/cts/hmpg/retrieveSiteMap.do", n=200)
     grep(t, r"(openETS[0-9A-Z]+\.do)[^<]{0,40}", n=200)
 
+if "korea2" in what:
+    base = "https://tradedata.go.kr"
+    fetch(base + "/cts/index.do", show=False)
+    mj = fetch(base + "/cts/js/menu.js", show=False)
+    i = mj.find("retrieveMenuList")
+    print(mj[max(0, i - 1500):i + 1500])
+    for meth in ("POST", "GET"):
+        t = fetch(base + "/cts/hmpg/retrieveMenuList.do", data=b"" if meth == "POST" else None,
+                  headers={"X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/javascript, */*",
+                           "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, n=1500)
+        for m in re.finditer(r'\{[^{}]*?(?:MENU|menu)[^{}]*?\}', t):
+            x = m.group(0)
+            if any(k in x for k in ("품목", "국가")):
+                print("MENU", x[:400])
+        if t:
+            break
+
 if "abs" in what:
-    t = fetch("https://api.data.abs.gov.au/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
+    t = fetch("https://data.api.abs.gov.au/rest/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
     try:
         js = json.loads(t)
         for f in js["data"]["dataflows"]:
@@ -63,8 +80,8 @@ if "abs" in what:
     except Exception as e:
         print("abs parse", e, t[:500])
     for df in ("MERCH_EXP", "MERCH_IMP"):
-        fetch(f"https://api.data.abs.gov.au/datastructure/ABS/{df}?references=codelist", headers={"Accept": "application/vnd.sdmx.structure+json"}, n=200)
-        t = fetch(f"https://api.data.abs.gov.au/dataflow/ABS/{df}?references=all", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
+        fetch(f"https://data.api.abs.gov.au/rest/datastructure/ABS/{df}?references=codelist", headers={"Accept": "application/vnd.sdmx.structure+json"}, n=200)
+        t = fetch(f"https://data.api.abs.gov.au/rest/dataflow/ABS/{df}?references=all", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
         try:
             js = json.loads(t)
             for d in js["data"].get("dataStructures", []):
@@ -77,7 +94,7 @@ if "abs" in what:
                 print(df, "CODELIST", cl["id"], len(codes), [c["id"] + ":" + str(c.get("name"))[:30] for c in codes[:6]])
         except Exception as e:
             print("abs parse", e, t[:300])
-        fetch(f"https://api.data.abs.gov.au/data/ABS,{df}/all?startPeriod=2026-08&endPeriod=2026-10&detail=serieskeysonly", headers={"Accept": "application/vnd.sdmx.data+csv"}, n=1500)
+        fetch(f"https://data.api.abs.gov.au/rest/data/ABS,{df}/all?startPeriod=2026-08&endPeriod=2026-10&detail=serieskeysonly", headers={"Accept": "application/vnd.sdmx.data+csv"}, n=1500)
 
 if "statcan" in what:
     for u in ["https://www150.statcan.gc.ca/t1/cimt-cicm/en", "https://www150.statcan.gc.ca/n1/en/catalogue/65F0013X",
