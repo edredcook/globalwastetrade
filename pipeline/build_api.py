@@ -23,7 +23,7 @@ three ways of reading them and the default choices are the Explorer's.
 
 Writes, in site/api/v1/:
   index.json                      catalogue: groups, streams, years, files, columns, licence
-  dictionary.csv                  every column of every file, with its meaning and unit
+  dictionary.csv                  every column of every file, with its plain label, meaning and unit
   countries.csv                   economies: codes, names, regions, income group each year
   streams.csv                     every stream: its group and HS codes (kept in the repository)
   shares.csv                      shares of material found in other groups' streams (kept in the repository)
@@ -237,30 +237,30 @@ TOTAL_COLS = ["year", "year_status", "group", "stream", "stream_name",
               "resolved_usd", "exporter_reports_usd", "importer_reports_usd", "routes"]
 
 DICTIONARY = [
-    # (column, files, meaning, unit)
-    ("year", "all", "Calendar year of the trade.", "year"),
-    ("year_status", "all", "'reported': annual returns. 'part modelled': some reporters' annual returns are not out yet, so their year is built from the monthly returns published so far. 'modelled': the current year, built from monthly returns and national monthly downloads, provisional.", ""),
-    ("group", "all", "Material group, as on the site's material buttons (see index.json 'groups').", ""),
-    ("stream", "routes, imputed, totals, streams", "Stream key: one waste code or set of codes (see streams.csv).", ""),
-    ("stream_name", "totals, streams", "Name of the stream.", ""),
-    ("exporter_iso3 / importer_iso3 / iso3", "routes, imputed, country-totals", "ISO 3166 alpha-3 code. Areas with no ISO code (such as 'Areas, nes') use the code in countries.csv, which starts with an underscore or 'M49:'.", ""),
-    ("exporter / importer / economy", "routes, imputed, country-totals", "Economy name as used on the site.", ""),
-    ("resolved_t", "routes, totals", "Resolved weight: one number per route from the exporter's and importer's reports, by the reliability-weighted mean (the site default). Where only one side reports, that report.", "tonnes"),
-    ("exporter_report_t / exporter_reports_t", "routes, totals", "Weight as reported by the exporting economy. Blank in a route file: the exporter did not report this route.", "tonnes"),
-    ("importer_report_t / importer_reports_t", "routes, totals", "Weight as reported by the importing economy. Blank in a route file: the importer did not report this route.", "tonnes"),
-    ("resolved_usd", "routes, totals, country-totals", "Resolved value, same weights as resolved_t.", "US$, FOB"),
-    ("exporter_report_usd / exporter_reports_usd", "routes, totals", "Value as reported by the exporter (FOB).", "US$, FOB"),
-    ("importer_report_usd / importer_reports_usd", "routes, totals", "Value as reported by the importer, put on an FOB basis (CIF values divided by that year's median CIF/FOB ratio for the code).", "US$, FOB"),
-    ("exporter_report_weight_estimated / importer_report_weight_estimated", "routes", "Blank: weight as reported. 'reporter': the reporter (or Comtrade) estimated the weight. 'cleaning': the weight was re-estimated in this site's cleaning (see the Validation page).", ""),
-    ("filled_view", "imputed", "Which reading the route fills: 'exporter_report' (the exporter did not report that year) or 'importer_report' (the importer did not report). Never add it to the other reading.", ""),
-    ("tonnes / usd", "imputed", "Imputed weight and value.", "tonnes / US$"),
-    ("method", "imputed", "'partner reports': partner's report scaled by the economy's usual gap with its partners. 'straight line': between reported years, for gaps of one or two years. 'trend': carried from the nearest reported year, last resort.", ""),
-    ("income_group", "country-totals, countries", "World Bank income group for that year (historical classification): HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income, NS not classified.", ""),
-    ("region", "country-totals, countries", "World Bank region (current).", ""),
-    ("exports_resolved_t, exports_exporter_reports_t, exports_importer_reports_t", "country-totals", "The economy's exports, whole shipments, all streams of the group: resolved; as the economy itself reported; as its partners reported receiving.", "tonnes"),
-    ("imports_resolved_t, imports_exporter_reports_t, imports_importer_reports_t", "country-totals", "The economy's imports: resolved; as its partners reported sending; as the economy itself reported.", "tonnes"),
-    ("routes", "totals", "Number of exporter-importer routes with any report.", "count"),
-    ("share_pct", "shares", "Share of a stream's weight counted as this group's material when the site counts material content (Explorer: Count, Material content). Fixed by the site, with its source.", "per cent"),
+    # (column, label, files, meaning, unit); label is the plain name the site's Excel downloads use
+    ("year", "Year", "all", "Calendar year of the trade.", "year"),
+    ("year_status", "Year status", "all", "'reported': annual returns. 'part modelled': some reporters' annual returns are not out yet, so their year is built from the monthly returns published so far. 'modelled': the current year, built from monthly returns and national monthly downloads, provisional.", ""),
+    ("group", "Material group", "all", "Material group, as on the site's material buttons (see index.json 'groups').", ""),
+    ("stream", "Stream", "routes, imputed, totals, streams", "Stream key: one waste code or set of codes (see streams.csv).", ""),
+    ("stream_name", "Stream name", "totals, streams", "Name of the stream.", ""),
+    ("exporter_iso3 / importer_iso3 / iso3", "Exporter ISO3 code / Importer ISO3 code / ISO3 code", "routes, imputed, country-totals", "ISO 3166 alpha-3 code. Areas with no ISO code (such as 'Areas, nes') use the code in countries.csv, which starts with an underscore or 'M49:'.", ""),
+    ("exporter / importer / economy", "Exporter / Importer / Country", "routes, imputed, country-totals", "Economy name as used on the site.", ""),
+    ("resolved_t", "Resolved (tonnes)", "routes, totals", "Resolved weight: one number per route from the exporter's and importer's reports, by the reliability-weighted mean (the site default). Where only one side reports, that report.", "tonnes"),
+    ("exporter_report_t / exporter_reports_t", "Exporter's report (tonnes) / Exporters' reports (tonnes)", "routes, totals", "Weight as reported by the exporting economy. Blank in a route file: the exporter did not report this route.", "tonnes"),
+    ("importer_report_t / importer_reports_t", "Importer's report (tonnes) / Importers' reports (tonnes)", "routes, totals", "Weight as reported by the importing economy. Blank in a route file: the importer did not report this route.", "tonnes"),
+    ("resolved_usd", "Value, resolved (US$)", "routes, totals, country-totals", "Resolved value, same weights as resolved_t.", "US$, FOB"),
+    ("exporter_report_usd / exporter_reports_usd", "Value, exporter's report (US$) / Value, exporters' reports (US$)", "routes, totals", "Value as reported by the exporter (FOB).", "US$, FOB"),
+    ("importer_report_usd / importer_reports_usd", "Value, importer's report (US$) / Value, importers' reports (US$)", "routes, totals", "Value as reported by the importer, put on an FOB basis (CIF values divided by that year's median CIF/FOB ratio for the code).", "US$, FOB"),
+    ("exporter_report_weight_estimated / importer_report_weight_estimated", "Exporter's weight estimated / Importer's weight estimated", "routes", "Blank: weight as reported. 'reporter': the reporter (or Comtrade) estimated the weight. 'cleaning': the weight was re-estimated in this site's cleaning (see the Validation page).", ""),
+    ("filled_view", "Reading filled", "imputed", "Which reading the route fills: 'exporter_report' (the exporter did not report that year) or 'importer_report' (the importer did not report). Never add it to the other reading.", ""),
+    ("tonnes / usd", "Net weight (tonnes) / Value (US$)", "imputed", "Imputed weight and value.", "tonnes / US$"),
+    ("method", "Imputation method", "imputed", "'partner reports': partner's report scaled by the economy's usual gap with its partners. 'straight line': between reported years, for gaps of one or two years. 'trend': carried from the nearest reported year, last resort.", ""),
+    ("income_group", "Income group", "country-totals, countries", "World Bank income group for that year (historical classification): HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income, NS not classified.", ""),
+    ("region", "Region", "country-totals, countries", "World Bank region (current).", ""),
+    ("exports_resolved_t, exports_exporter_reports_t, exports_importer_reports_t", "Exports, resolved (tonnes) / Exports, own reports (tonnes) / Exports, partners' reports (tonnes)", "country-totals", "The economy's exports, whole shipments, all streams of the group: resolved; as the economy itself reported; as its partners reported receiving.", "tonnes"),
+    ("imports_resolved_t, imports_exporter_reports_t, imports_importer_reports_t", "Imports, resolved (tonnes) / Imports, partners' reports (tonnes) / Imports, own reports (tonnes)", "country-totals", "The economy's imports: resolved; as its partners reported sending; as the economy itself reported.", "tonnes"),
+    ("routes", "Routes", "totals", "Number of exporter-importer routes with any report.", "count"),
+    ("share_pct", "Share (%)", "shares", "Share of a stream's weight counted as this group's material when the site counts material content (Explorer: Count, Material content). Fixed by the site, with its source.", "per cent"),
 ]
 
 
@@ -396,7 +396,7 @@ def main(out=None, groups=None, years=None):
     write_csv(OUT / "countries.csv", ["iso3", "m49", "name", "region"] + ["income_%d" % y for y in years],
               [[c["iso3"], c["code"], c["name"], c["region"]] + [c["income"].get(y, "") for y in years]
                for c in sorted(countries.values(), key=lambda c: c["name"])])
-    write_csv(OUT / "dictionary.csv", ["column", "files", "meaning", "unit"], DICTIONARY)
+    write_csv(OUT / "dictionary.csv", ["column", "label", "files", "meaning", "unit"], DICTIONARY)
 
     index = {
         "name": "Global Waste Trade Data Observatory: data API",

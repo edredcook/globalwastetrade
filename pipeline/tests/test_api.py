@@ -86,6 +86,16 @@ class ApiBuild(unittest.TestCase):
         site = sum(num(x["resolved_t"]) for x in self.routes)
         self.assertAlmostEqual(sum(row[3] for row in r["rows"]), site, delta=len(r["rows"]) * 0.05 + 1)
 
+    def test_dictionary_labels(self):
+        d = rows(self.tmp / "dictionary.csv")
+        self.assertEqual(list(d[0]), ["column", "label", "files", "meaning", "unit"])
+        for r in d:
+            self.assertTrue(r["label"])
+            self.assertEqual(len(re.split(r" / |, ", r["column"])), len(r["label"].split(" / ")), r["column"])
+        lab = {r["column"]: r["label"] for r in d}
+        self.assertEqual(lab["resolved_t"], "Resolved (tonnes)")
+        self.assertEqual(lab["share_pct"], "Share (%)")
+
     def test_index_lists_files(self):
         idx = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))
         self.assertIn("routes/plastic/2023.csv", idx["sizes"])
