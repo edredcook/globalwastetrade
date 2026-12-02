@@ -15,6 +15,39 @@ const NPWHY={pe:"Assumption, from film bale audits (about 6% loose non-plastic) 
 const NPREF=[["Commission for Environmental Cooperation (CEC) (2024) Milestone study on plastics waste management in the US and Canada. Montreal: CEC.","https://www.cec.org/wp-content/uploads/Plastics_Full-Study.pdf"],
   ["Schmuck, A. et al. (2026) Analysis of trade-offs of post-sorting plastic packaging. Nature 654, 383–390.","https://doi.org/10.1038/s41586-026-10606-4"]];
 const NPSRC="Assumption, by polymer and year, from hand-sort audits of plastic bales (Commission for Environmental Cooperation 2024) and stuck-on residue (Schmuck et al. 2026, Nature 654).";
+// Other material inside other groups' own shipments (Ed, 2 Dec 2026): per cent of traded weight that is neither the
+// stream's own material nor claimed by another group (dirt, stones, ceramics, acid, excess water and the rest). With
+// material content counted it sits in no group, unless ticked back into its home group. Fixed, one share for all years.
+const OTH={fe:.8,ss:.5,al:1.5,cu:.5,pb:1,ni:1,sn:1,pm:1,om:1,omix:1,zn:2,pkraft:.5,pbleach:.5,pmech:.5,pmixed:.5,
+  clothing:.5,rags:2,gcullet:.2,wsaw:.2,bpba:28.5,vship:7.3};
+// 95% ranges of those shares (Ed, 2 Dec 2026), per cent of traded weight: [low (2.5th percentile), most likely, high
+// (97.5th percentile)]. nh: all of the stream that is not its own material, its parts moving together in proportion;
+// otherwise by part (a claiming group's key, "other" or "footwear"). shape: "right" is a right-tailed beta curve from
+// zero fitted to the three values (contamination), "pert" a PERT curve (what a product is made of). The site shows the
+// most likely value; the ranges are for uncertainty.
+const NFR={nh:[.2,1,3]},PAPR={plastic:[.5,2,4.5],metals:[.1,.5,1.5],other:[.1,.5,1.5]};
+const RNG={fe:{nh:[.3,1,3]},ss:{nh:[.1,.5,1.5]},al:{nh:[1,3,8]},cu:{nh:[.5,2,6]},zn:{nh:[.5,2,5]},pb:NFR,ni:NFR,sn:NFR,pm:NFR,om:NFR,omix:NFR,
+  pkraft:PAPR,pbleach:PAPR,pmech:PAPR,pmixed:PAPR,clothing:{other:[.1,.5,1.5],footwear:[3,8,15]},rags:{nh:[.5,2,5]},
+  gcullet:{nh:[.1,.5,5]},wsaw:{nh:[.2,1,4]},rubber:{metals:[.5,5,15]},tyres:{metals:[14,20,24],shape:"pert"},
+  bpba:{metals:[59,64,67],plastic:[5,7.5,10],shape:"pert"},vship:{metals:[80,90,94],shape:"pert"}};
+// Worn footwear in used clothing (HS 6309): its share of the weight and the plastic share of the footwear.
+const FOOT={f:8,p:62};
+const EFR="EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR).";
+const ISRI="ISRI Scrap Specifications Circular 2022";
+const NFE="China's 2018 import limit for non-ferrous scrap was 1% (BIR, 2018).";
+const PAPW="EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits are 1 to 2% prohibitive material ("+ISRI+", pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions.";
+const JAIN="Jain et al. 2016, Resources, Conservation and Recycling, Table 5";
+const VEST="Vest 2002, GTZ";
+// Where each share inside a group's own shipments comes from, for the pop-out.
+const OWHY={fe:EFR+" Plastic 0.2% and other 0.8% are assumptions.",ss:"Assumption: stainless scrap is sorted and clean.",
+  al:ISRI+", p. 12: shredded grades allow 2% (Twitch) or 5% (Tweak) non-metallics, at most 1% rubber and plastics. Plastic 1.5% includes coatings (assumption).",
+  cu:"Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation by weight (Wędrychowicz et al., 2023).",
+  zn:ISRI+", p. 13: shredder zinc ('Scroll') allows trash, dirt, glass, rubber, oil and iron up to 5%.",
+  pb:NFE,ni:NFE,sn:NFE,pm:NFE,om:NFE,omix:NFE,pkraft:PAPW,pbleach:PAPW,pmech:PAPW,pmixed:PAPW,
+  clothing:"Worn footwear is about 10% of French used-textile collections (Refashion, 2023) and 19% in another French study (Watson et al., 2020); 8% is used. Footwear is 62% plastic (UNIDO, 2003, Table 23). Other 0.5% is an assumption.",
+  rags:"Assumption.",gcullet:ISRI+", p. 25: paper labels at most 0.2%; a cullet plant's impurities were about 3% before cleaning (Bellopede et al., 2020). Split by material is an assumption.",
+  wsaw:"Assumption: no audit of traded loads found.",tyres:"PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight.",rubber:"Assumption: steel wire left in rubber waste.",
+  bpba:VEST+": lead parts 63.9%, polypropylene case 5%, separators 2.5%, acid 28.6%.",vship:JAIN+": ferrous metal, non-ferrous metal and machinery 93% of a bulk carrier's lightweight, plastics 1.2%, joinery 1.3%."};
 // Shares (0 to 1) of polymer p's scrap in year y: {paper, metal, other, np: all non-plastic}.
 const npOf=(p,y)=>{const r=(NP[p]||NP.pother).find(r=>y<=r[0]);return {paper:r[1]/100,metal:r[2]/100,other:r[3]/100,np:(r[1]+r[2]+r[3])/100}};
 const MCFG={
@@ -30,18 +63,26 @@ const MCFG={
   tyres:{n:"Used tyres",codes:"HS 4012.20",f:100,core:true,shape:false,src:"Assumption: the whole tyre (natural and synthetic rubber, fillers, additives and cords) is counted in the plastics family."},
   rubber:{n:"Rubber waste and scrap",codes:"HS 4004",f:100,core:true,shape:false,src:"Assumption: all rubber, natural and synthetic, is counted in the plastics family."},
   hardrubber:{n:"Hard rubber",codes:"HS 4017",f:100,core:true,shape:false,src:"Assumption: all rubber is counted in the plastics family, and the whole code is treated as waste."},
-  paper:{n:"Paper and card (plastic contamination)",codes:"HS 4707",f:2,shape:false,src:"Assumption, for illustration."}},
-    col:{scrap:"#0f7f86",fibre:"#b07aa1",clothing:"#e15759",rags:"#ff9da7",weee:"#4e79a7",weeeo:"#a0cbe8",rdf:"#9c755f",tyres:"#3d3d3d",rubber:"#8a8a8a",hardrubber:"#5f5f5f",paper:"#edc948"},
-    grp:[["Textiles",["clothing","rags","fibre"]],["E-waste",["weee","weeeo"]],["Refuse-derived fuel",["rdf"]],["Rubber and tyres",["tyres","rubber","hardrubber"]],["Paper and card",["paper"]]],
+  paper:{n:"Paper and card (plastic contamination)",codes:"HS 4707",f:2,shape:false,src:"Assumption, for illustration."},
+  fe:{n:"Iron and steel scrap (plastic fraction)",codes:"HS 7204 (not 7204.21)",f:.2,shape:false,src:"Assumption, within 1% non-metal: "+EFR},
+  al:{n:"Aluminium scrap (plastic fraction)",codes:"HS 7602",f:1.5,shape:false,src:"Source: "+ISRI+", p. 12: at most 1% rubber and plastics in shredded grades; coatings added (assumption)."},
+  cu:{n:"Copper scrap (plastic fraction)",codes:"HS 7404",f:1.5,shape:false,src:"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation (Wędrychowicz et al., 2023)."},
+  gcullet:{n:"Glass cullet (plastic fraction)",codes:"HS 7001",f:.15,shape:false,src:"Assumption: caps, closures and labels. "+ISRI+", p. 25, caps paper labels at 0.2%."},
+  wsaw:{n:"Sawdust and wood scrap (plastic fraction)",codes:"HS 4401.41, 4401.49",f:.3,shape:false,src:"Assumption: no audit of traded loads found."},
+  bpba:{n:"Lead-acid batteries (plastic fraction)",codes:"HS 8549.11",f:7.5,shape:false,src:"Source: "+VEST+": polypropylene case 5% and separators 2.5% of a lead-acid battery."},
+  vship:{n:"Ships for breaking (plastic fraction)",codes:"HS 8908",f:1.2,shape:false,src:"Source: "+JAIN+": plastics 1.2% of a bulk carrier's lightweight."}},
+    col:{scrap:"#0f7f86",fibre:"#b07aa1",clothing:"#e15759",rags:"#ff9da7",weee:"#4e79a7",weeeo:"#a0cbe8",rdf:"#9c755f",tyres:"#3d3d3d",rubber:"#8a8a8a",hardrubber:"#5f5f5f",paper:"#edc948",fe:"#76b7b2",al:"#bab0ac",cu:"#e15759",gcullet:"#86bcb6",wsaw:"#9c755f",bpba:"#5f5f5f",vship:"#3d5a73"},
+    grp:[["Textiles",["clothing","rags","fibre"]],["E-waste",["weee","weeeo"]],["Refuse-derived fuel",["rdf"]],["Rubber and tyres",["tyres","rubber","hardrubber"]],["Paper and card",["paper"]],["Metal scrap",["fe","al","cu"]],["Glass and wood",["gcullet","wsaw"]],["Batteries and ships",["bpba","vship"]]],
     dlk:{}},
   paper:{n:"Paper and card",noun:"paper",word:"recovered paper",core:"Recovered paper",emb:"Paper in other materials",embHead:"Other and embedded paper",only:"Paper and card only",
     embTip:"Paper carried inside other traded wastes. Each stream's tonnage is multiplied by its paper share.",
     hs:{pkraft:{n:"Kraft and corrugated",codes:"HS 4707.10",f:100,core:true},pbleach:{n:"Bleached paper and board",codes:"HS 4707.20",f:100,core:true},
       pmech:{n:"Newspapers and magazines",codes:"HS 4707.30",f:100,core:true},pmixed:{n:"Mixed and unsorted",codes:"HS 4707.90",f:100,core:true},
       rdf:{n:"Refuse-derived fuel (paper fraction)",codes:"HS 3825.10",f:50,src:"Source: "+GER+" (50% paper and card)."},
-      scrap:{n:"Paper and labels in plastic scrap",codes:"HS 3915",f:null,np:"paper",src:NPSRC}},
-    col:{pkraft:"#9c755f",pbleach:"#edc948",pmech:"#76b7b2",pmixed:"#bab0ac",rdf:"#59a14f",scrap:"#0f7f86"},
-    grp:[["Grades",["pkraft","pbleach","pmech","pmixed"],1],["Refuse-derived fuel",["rdf"]],["Plastic scrap",["scrap"]]],
+      scrap:{n:"Paper and labels in plastic scrap",codes:"HS 3915",f:null,np:"paper",src:NPSRC},
+      gcullet:{n:"Glass cullet (paper labels)",codes:"HS 7001",f:.05,src:"Assumption, below the 0.2% limit for paper labels in "+ISRI+", p. 25."}},
+    col:{pkraft:"#9c755f",pbleach:"#edc948",pmech:"#76b7b2",pmixed:"#bab0ac",rdf:"#59a14f",scrap:"#0f7f86",gcullet:"#86bcb6"},
+    grp:[["Grades",["pkraft","pbleach","pmech","pmixed"],1],["Refuse-derived fuel",["rdf"]],["Plastic scrap",["scrap"]],["Glass",["gcullet"]]],
     dlk:{plastic_scrap_t:"recovered_paper_t",hidden_plastic_t:"paper_in_other_materials_t",hidden_detail:"by_stream"}},
   metals:{n:"Metals",noun:"metal",word:"metal scrap",core:"Metal scrap",emb:"Metal in other materials",embHead:"Other and embedded metals",only:"Metal scrap only",
     embTip:"Metal carried inside other traded wastes. Each stream's tonnage is multiplied by its metal share.",
@@ -52,9 +93,16 @@ const MCFG={
       omix:{n:"Minor metals with unwrought metal and articles",codes:"HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113 (codes include products)",f:100,core:true},
       weee:{n:"Electronic assemblies and boards (metal fraction)",codes:"HS 8549.31, 8549.39",f:50,src:"Source: "+GEM},
       weeeo:{n:"Other electrical scrap (metal fraction)",codes:"HS 8549.91, 8549.99",f:50,src:"Assumption, using "+GEM},
-      scrap:{n:"Metal in plastic scrap",codes:"HS 3915",f:null,np:"metal",src:NPSRC}},
-    col:{fe:"#4e79a7",ss:"#a0cbe8",al:"#bab0ac",cu:"#e15759",pb:"#5f5f5f",zn:"#76b7b2",ni:"#59a14f",sn:"#8cd17d",pm:"#edc948",om:"#9c755f",omix:"#d7b5a6",weee:"#b07aa1",weeeo:"#ff9da7",scrap:"#0f7f86"},
-    grp:[["Ferrous",["fe","ss"],1],["Non-ferrous",["al","cu","pb","zn","ni","sn"],1],["Precious and other",["pm","om","omix"],1],["E-waste",["weee","weeeo"]],["Plastic scrap",["scrap"]]],
+      scrap:{n:"Metal in plastic scrap",codes:"HS 3915",f:null,np:"metal",src:NPSRC},
+      paper:{n:"Paper and card (metal fraction)",codes:"HS 4707",f:.5,src:"Assumption: staples, foil and wire. "+PAPW},
+      gcullet:{n:"Glass cullet (metal fraction)",codes:"HS 7001",f:.1,src:"Assumption: caps and rings, which specifications require removed ("+ISRI+", p. 25)."},
+      wsaw:{n:"Sawdust and wood scrap (metal fraction)",codes:"HS 4401.41, 4401.49",f:.5,src:"Assumption: nails and fixings; no audit of traded loads found."},
+      tyres:{n:"Used tyres (steel)",codes:"HS 4012.20",f:20,off:true,src:"Source: PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight."},
+      rubber:{n:"Rubber waste and scrap (steel)",codes:"HS 4004",f:5,off:true,src:"Assumption: steel wire left in rubber waste."},
+      bpba:{n:"Lead-acid batteries (metal fraction)",codes:"HS 8549.11",f:64,src:"Source: "+VEST+": lead grids, posts and paste are 63.9% of a lead-acid battery's weight."},
+      vship:{n:"Ships for breaking (metal fraction)",codes:"HS 8908",f:90,src:"Source: "+JAIN+": ferrous metal, non-ferrous metal and machinery are 93% of a bulk carrier's lightweight; 90% for ships in general is an assumption."}},
+    col:{fe:"#4e79a7",ss:"#a0cbe8",al:"#bab0ac",cu:"#e15759",pb:"#5f5f5f",zn:"#76b7b2",ni:"#59a14f",sn:"#8cd17d",pm:"#edc948",om:"#9c755f",omix:"#d7b5a6",weee:"#b07aa1",weeeo:"#ff9da7",scrap:"#0f7f86",paper:"#c9a227",gcullet:"#86bcb6",wsaw:"#9c755f",tyres:"#3d3d3d",rubber:"#8a8a8a",bpba:"#8a6d3b",vship:"#3d5a73"},
+    grp:[["Ferrous",["fe","ss"],1],["Non-ferrous",["al","cu","pb","zn","ni","sn"],1],["Precious and other",["pm","om","omix"],1],["E-waste",["weee","weeeo"]],["Plastic scrap",["scrap"]],["Paper, glass and wood",["paper","gcullet","wsaw"]],["Tyres and rubber",["tyres","rubber"]],["Batteries and ships",["bpba","vship"]]],
     dlk:{plastic_scrap_t:"metal_scrap_t",hidden_plastic_t:"metal_in_other_materials_t",hidden_detail:"by_stream"}},
   textiles:{n:"Textiles",noun:"textiles",word:"used textiles",core:"Used textiles",emb:"Textiles in other materials",embHead:"Other and embedded textiles",only:"Textiles only",
     embTip:"Textiles carried inside other traded wastes. Each stream's tonnage is multiplied by its textile share.",
@@ -91,9 +139,10 @@ const MCFG={
       wpellet:{n:"Wood pellets",codes:"HS 4401.31",f:100,core:true},
       wagglo:{n:"Briquettes, logs and other agglomerated wood",codes:"HS 4401.32, 4401.39 (4401.39 also loose sawdust and scrap in HS 2012)",f:100,core:true},
       wcork:{n:"Cork",codes:"HS 4501.90",f:100,core:true},
-      rdf:{n:"Refuse-derived fuel (wood fraction)",codes:"HS 3825.10",f:5,src:"Source: "+GER+" (5% wood)."}},
-    col:{wsaw:"#9c755f",wpellet:"#b6992d",wagglo:"#d4a6c8",wcork:"#f1ce63",rdf:"#59a14f"},
-    grp:[["Wood and cork",["wsaw","wpellet","wagglo","wcork"],1],["Refuse-derived fuel",["rdf"]]],
+      rdf:{n:"Refuse-derived fuel (wood fraction)",codes:"HS 3825.10",f:5,src:"Source: "+GER+" (5% wood)."},
+      vship:{n:"Ships for breaking (wood fraction)",codes:"HS 8908",f:1.5,src:"Source: "+JAIN+": joinery 1.3% of a bulk carrier's lightweight; older cargo ships carry more wood."}},
+    col:{wsaw:"#9c755f",wpellet:"#b6992d",wagglo:"#d4a6c8",wcork:"#f1ce63",rdf:"#59a14f",vship:"#3d5a73"},
+    grp:[["Wood and cork",["wsaw","wpellet","wagglo","wcork"],1],["Refuse-derived fuel",["rdf"]],["Ships",["vship"]]],
     dlk:{plastic_scrap_t:"wood_t",hidden_plastic_t:"wood_in_other_materials_t",hidden_detail:"by_stream"}},
   slag:{n:"Slag and ash",noun:"slag and ash",word:"slag and ash",core:"Slag and ash",emb:"",embHead:"",only:"",embTip:"",
     hs:{sgran:{n:"Granulated slag",codes:"HS 2618",f:100,core:true},sslag:{n:"Slag, dross and scale from iron and steel",codes:"HS 2619",f:100,core:true},
@@ -138,14 +187,29 @@ const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1
 const HOME={scrap:"plastic",paper:"paper"};
 for(const g of GORD)for(const k in MCFG[g].hs)if(MCFG[g].hs[k].core)HOME[k]=g;
 // A group's claim on its own material inside another group's stream. Plastic in paper is one claim for every grade.
-const claimKey=(k,c)=>c==="plastic"&&HOME[k]==="paper"?"paper-plastic":k+"-"+c;
+// Metal in paper likewise.
+const claimKey=(k,c)=>(c==="plastic"||c==="metals")&&HOME[k]==="paper"?"paper-"+c:k+"-"+c;
+// A group's share (0 to 1) of stream k at the published values: 1 for its own streams, its claim's share otherwise.
+const defSh=(g,k)=>{if(k==="scrap")return g==="plastic"?1:0;const kk=(g==="plastic"||g==="metals")&&HOME[k]==="paper"?"paper":k,h=MCFG[g].hs[kk];return !h?0:h.core?1:h.f/100};
+// Streams whose metal is steel, so their metal part is named apart from metal in plastic scrap.
+const STEEL=new Set(["tyres","rubber"]);
 const RMETH={rel:"reliability-weighted mean",mean:"mean of export and import reports",imp:"importer report preferred",exp:"exporter report preferred",high:"high case: mean plus persistent one-way gaps",max:"larger report (ceiling)"};
-// The parts of stream k, each with its share f and the groups that can count it; sh(group, stream) gives a group's share (0 to 1).
-function atoms(k,sh){const h=HOME[k]||null,P=sh("plastic",k),T=sh("textiles",k),W=sh("wood",k);let Q=sh("paper",k),M=sh("metals",k);
-  if(h==="paper")Q=Math.max(0,1-P);if(h==="metals")M=Math.max(0,1-P);
-  const o=h==="textiles"?Math.min(P,1):k==="rdf"?Math.min(.65*T,P,T):0;
-  const A=[{n:"synthetic textile",f:o,p:1,g:["plastic","textiles"]},{n:"plastic",f:P-o,p:1,g:["plastic"]},{n:h==="textiles"?"natural and other textile":"other textile",f:T-o,p:0,g:["textiles"]},{n:"paper",f:Q,p:0,g:["paper"]},{n:"metal",f:M,p:0,g:["metals"]},{n:"wood",f:W,p:0,g:["wood"]}].filter(a=>a.f>1e-9);
-  const s=A.reduce((s,a)=>s+a.f,0);if(s>1)A.forEach(a=>a.f/=s);A.push({n:"other",f:Math.max(0,1-s),p:0,g:[]});
+// The parts of stream k, each with its share f and the groups that can count it; sh(group, stream) gives a group's share
+// (0 to 1). The home group's own material, where it counts the whole stream, is what the other groups' shares and the
+// other material (OTH) leave. Parts
+// that share a tick on the page carry the tick's name as t (both parts of worn footwear).
+function atoms(k,sh){const h=HOME[k]||null,X=(OTH[k]||0)/100;
+  const v={plastic:sh("plastic",k),textiles:sh("textiles",k),paper:sh("paper",k),metals:sh("metals",k),wood:sh("wood",k),glass:h==="glass"?1:0};
+  let A;
+  if(h==="textiles"){const F=k==="clothing"?FOOT.f/100:0,tf=Math.max(0,1-F-X),syn=Math.min(v.plastic,1)*tf;
+    A=[{n:"synthetic textile",f:syn,g:["plastic","textiles"]},{n:"natural and other textile",f:tf-syn,g:["textiles"]}];
+    if(F)A.push({n:"plastic footwear",t:"footwear",f:F*FOOT.p/100,g:["plastic"]},{n:"other footwear",t:"footwear",f:F*(1-FOOT.p/100),g:[]})}
+  else{const o=k==="rdf"?Math.min(.65*v.textiles,v.plastic,v.textiles):0;
+    if(v[h]>=1){let s=-o;for(const g in v)if(g!==h)s+=v[g];v[h]=Math.max(0,1-s-X)}
+    A=[{n:"synthetic textile",f:o,g:["plastic","textiles"]},{n:"plastic",f:v.plastic-o,g:["plastic"]},{n:"other textile",f:v.textiles-o,g:["textiles"]},{n:"paper",f:v.paper,g:["paper"]},
+      {n:STEEL.has(k)?"steel":"metal",f:v.metals,g:["metals"]},{n:"wood",f:v.wood,g:["wood"]},{n:"glass",f:v.glass,g:["glass"]}]}
+  A=A.filter(a=>a.f>1e-9);
+  const s=A.reduce((s,a)=>s+a.f,0);if(s>1)A.forEach(a=>a.f/=s);A.push({n:"other",f:Math.max(0,1-s),g:[]});
   if(h)A.forEach(a=>{if(!a.g.includes(h))a.g=a.g.concat(h)});
   return A.filter(a=>a.f>1e-9)}
 // The parts of polymer p's scrap in year y, in the same form as atoms(): plastic, then paper, metal and other non-plastic.
@@ -203,7 +267,16 @@ const npPop=y=>{const pc=x=>d3f(x*100)+"%",d3f=x=>String(Math.round(x*10)/10);
       return `<tr><td title="${esc(NPWHY[p])}">${esc(POLY[p].s==="other plastics"?"Other":POLY[p].s)} <small>${POLY[p].codes.slice(3)}</small></td><td>${pc(o.paper)}</td><td>${pc(o.metal)}</td><td>${pc(o.other)}</td><td><b>${pc(o.np)}</b></td></tr>`}).join("")}</tbody></table>
     <small class="src">${PKEYS.map(p=>`${esc(POLY[p].s==="other plastics"?"Other plastics":POLY[p].s)}: ${esc(NPWHY[p])}`).join(" ")}</small>
     <ol class="npref">${NPREF.map(r=>`<li>${esc(r[0])} <a href="${r[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`};
+// The pop-out for what a group's own shipments contain: each stream's parts (per cent of traded weight) and where
+// the shares come from. ks: the group's streams on the page.
+const partName=(n,g)=>n==="other"?(g==="plastic"?"Other non-plastic":g==="metals"?"Other non-metal":g==="paper"?"Other non-paper":g==="textiles"?"Other non-textile":g==="glass"?"Other non-glass":g==="wood"?"Other non-wood":"Other materials"):n.charAt(0).toUpperCase()+n.slice(1);
+const inRows=(g,ks)=>ks.map(k=>[k,atoms(k,defSh)]).filter(([,A])=>A.length>1);
+const inPop=(g,ks)=>{const R=inRows(g,ks),pc=x=>String(Math.round(x*1000)/10)+"%",hs=MCFG[g].hs;
+  return `<div class="ph"><b>Inside ${esc(MCFG[g].n.toLowerCase())} shipments</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <small>Per cent of traded weight, all years</small>
+    <table class="nptab"><thead><tr><th>Stream</th><th>Parts</th></tr></thead><tbody>${R.map(([k,A])=>`<tr><td>${esc(hs[k].n)} <small>${esc(hs[k].codes.replace(/^HS /,""))}</small></td><td>${A.map(a=>`${esc(partName(a.n,g))} ${pc(a.f)}`).join("; ")}</td></tr>`).join("")}</tbody></table>
+    <small class="src">${R.map(([k])=>`${esc(hs[k].n)}: ${esc(OWHY[k]||"Assumption.")}`).join(" ")}</small>`};
 // Info icon on each share's button.
 const INFO=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>`;
-window.GWTC={MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms};
+window.GWTC={MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
 })();
