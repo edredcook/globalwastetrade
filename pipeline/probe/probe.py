@@ -91,6 +91,30 @@ if "korea3" in what:
         print(f"##### {j}")
         print(jt[:200000])
 
+if "korea4" in what:
+    base = "https://tradedata.go.kr"
+    fetch(base + "/cts/index.do", show=False)
+    pg = fetch(base + "/cts/hmpg/openETS0100019Q.do", data=b"menuId=ETS_MNK_10200000",
+               headers={"Content-Type": "application/x-www-form-urlencoded"}, show=False)
+    for m in re.finditer(r'<input\b[^>]*>', pg, re.S):
+        x = re.sub(r"\s+", " ", m.group(0))
+        if re.search(r"radio|subHs|checkd|cnty|comnCd|token|csrf", x, re.I):
+            print("INPUT", x[:200], "|", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", pg[m.end():m.end() + 150]))[:60])
+    print("META", re.findall(r'<meta[^>]*(?:csrf|token)[^>]*>', pg, re.I))
+    aj = fetch(base + "/cts/js/kcs4g/kcs4g_ajax.js", show=False)
+    i = aj.find("$.ajax")
+    print(aj[max(0, i - 2500):i + 2500])
+    hdr = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/javascript, */*; q=0.01",
+           "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "Referer": base + "/cts/hmpg/openETS0100019Q.do",
+           "Origin": base}
+    for variant in [dict(subHsSgn=""), dict(subHsSgn="Y"), dict(ttwgTpcd="1000", subHsSgn="")]:
+        p = {"tradeKind": "ETS_MNK_1020000E", "priodKind": "MON", "priodFr": "202609", "priodTo": "202609",
+             "statsBase": "acptDd", "ttwgTpcd": "1", "selectPaging": "1", "showPagingLine": "100",
+             "sortColumn": "", "sortOrder": "", "cntyNm": "", "hsSgnGrpCol": "HS6_SGN", "hsSgnWhrCol": "HS6_SGN",
+             "hsSgn": "391510,391520,391530,391590,470710"}
+        p.update(variant)
+        fetch(base + "/cts/hmpg/retrieveTrade.do", data=urllib.parse.urlencode(p).encode(), headers=hdr, n=2500)
+
 if "abs" in what:
     t = fetch("https://data.api.abs.gov.au/rest/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
     try:
