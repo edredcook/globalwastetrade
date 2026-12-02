@@ -72,6 +72,75 @@ class KoreaCustoms(unittest.TestCase):
         self.assertEqual(n.kcs_rows(self.ITEMS, "202610"), [])
 
 
+class HongKongCensus(unittest.TestCase):
+    def item(self, sv, unit, figure, partner="CN", name="CHINESE MAINLAND", flow="M", period="202610"):
+        return {"period": period, "code": "391590", "sv": sv, "unitEN": unit, "figure": figure,
+                "flow": flow, "partner": partner, "partnerName": name}
+
+    def test_value_and_weight_join_one_row(self):
+        rows = n.hkcsd_rows([self.item("VCm", "HK$ '000", "5,603"), self.item("QCm", "KILOGRAM", "950212")], "202610")
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["kg"], r["value"], r["currency"]), (950212, 5603000, "HKD"))
+        self.assertEqual((r["reporterISO"], r["partnerISO"], r["flow"], r["source"]), ("HKG", "CHN", "M", "hkcsd"))
+
+    def test_quantity_not_in_kg_dropped(self):
+        rows = n.hkcsd_rows([self.item("VCm", "HK$ '000", "10"), self.item("QCm", "NUMBER", "40")], "202610")
+        self.assertEqual((rows[0]["kg"], rows[0]["value"]), (0, 10000))
+
+    def test_other_months_ignored(self):
+        self.assertEqual(n.hkcsd_rows([self.item("VCm", "HK$ '000", "10", period="202609")], "202610"), [])
+
+
+class ThaiCommerce(unittest.TestCase):
+    ITEMS = [
+        {"year": "2025", "month": "5", "country_code": "US", "country_name_en": "U.S.A.",
+         "quantity": "8561958.0000", "value_usd": "8416562.4971"},
+        {"year": "2025", "month": "5", "country_code": "DE", "country_name_en": "GERMANY",
+         "quantity": ".0000", "value_usd": ".0000"},
+    ]
+
+    def test_rows(self):
+        acc = {}
+        n.moc_rows(acc, self.ITEMS, "X", "391590", "202505", True)
+        rows = n.rows_from(acc)
+        self.assertEqual(len(rows), 1)   # partners with nothing in the month are skipped
+        r = rows[0]
+        self.assertEqual((r["reporterISO"], r["partnerISO"], r["flow"], r["cmd"], r["source"]),
+                         ("THA", "USA", "X", "391590", "moc"))
+        self.assertEqual((r["kg"], r["value"], r["currency"]), (8561958, 8416562.5, "USD"))
+
+    def test_counts_not_in_kg_give_value_only(self):
+        acc = {}
+        n.moc_rows(acc, self.ITEMS, "M", "401220", "202505", False)
+        self.assertEqual(n.rows_from(acc)[0]["kg"], 0)
+
+    def test_other_months_ignored(self):
+        acc = {}
+        n.moc_rows(acc, self.ITEMS, "X", "391590", "202506", True)
+        self.assertEqual(acc, {})
+
+
+class PhilippineStatistics(unittest.TestCase):
+    COUNTRY = {"892": "Vietnam", "856": "Uk Of Great Britain And N. Ireland"}
+    HS6 = {"1435": "391590"}
+
+    def test_value_and_weight_tables_join(self):
+        acc = {}
+        n.psa_rows(acc, [{"key": ["1435", "892", "0", "6"], "values": ["2435"]},
+                         {"key": ["1435", "856", "0", "6"], "values": [".."]}], "X", "value", self.HS6, self.COUNTRY, "202507")
+        n.psa_rows(acc, [{"key": ["1435", "892", "0", "6"], "values": ["3103.5"]}], "X", "kg", self.HS6, self.COUNTRY, "202507")
+        rows = n.rows_from(acc)
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["reporterISO"], r["partnerISO"], r["cmd"], r["source"]), ("PHL", "VNM", "391590", "psa"))
+        self.assertEqual((r["kg"], r["value"], r["currency"]), (3103.5, 2435, "USD"))
+
+    def test_psa_names(self):
+        self.assertEqual(n.PSA_ISO["Uk Of Great Britain And N. Ireland"], "GBR")
+        self.assertEqual(n.PSA_ISO["Korea, Republic Of"], "KOR")
+
+
 class TurkStat(unittest.TestCase):
     def test_partner_names_map_to_iso3(self):
         for name, iso in (("Almanya", "DEU"), ("Birleşik Krallık", "GBR"), ("ABD", "USA"),

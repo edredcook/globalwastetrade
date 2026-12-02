@@ -19,12 +19,16 @@ Sources and what they need:
     estat   Japan Customs via e-Stat. Needs ESTAT_APP_ID (free registration).
     kcs     Korea Customs Service trade statistics (tradedata.go.kr), HS6 by country. No key:
             the same query the public 'import and export results' page sends.
+    hkcsd   Hong Kong Census and Statistics Department trade data API, HS6 by country. No key.
+    moc     Thailand Ministry of Commerce trade report open data API, HS6 by country. No key.
+    psa     Philippine Statistics Authority OpenSTAT (PXWeb), tariff line by country. No key.
     tuik    Türkiye (TurkStat), special trade system, by HS 12-digit and country. No key:
             read from the public Qlik Sense app behind TurkStat's foreign trade query pages.
 """
 import argparse
 import base64
 import datetime as dt
+import http.client
 import http.cookiejar
 import json
 import os
@@ -79,7 +83,8 @@ def get(url, headers=None, tries=4, raw=False, wait=10, retry=(429, 500, 502, 50
                 continue
             msg = e.read()[:400].decode("utf-8", "replace")
             raise RuntimeError(f"HTTP {e.code} from {url.split('?')[0]}: {msg}")
-        except urllib.error.URLError:
+        except (urllib.error.URLError, ConnectionError, http.client.HTTPException, socket.timeout):
+            # e.g. "Remote end closed connection without response" (http.client.RemoteDisconnected)
             if i < tries - 1:
                 time.sleep(10 * (i + 1))
                 continue
@@ -405,6 +410,183 @@ def kcs_rows(items, period):
     return rows_from(acc)
 
 
+# ---------- Hong Kong, Census and Statistics Department (C&SD trade data API) ----------
+HKCSD = "https://tradeidds.censtatd.gov.hk/api/get"
+# Imports by country of origin (trade type 1) and total exports, domestic exports plus
+# re-exports, by destination (trade type 4): the flows Hong Kong reports to UN Comtrade.
+HKCSD_FLOWS = (("M", "1", "coclass", "co"), ("X", "4", "ccclass", "cc"))
+
+
+def hkcsd(month):
+    period = month.replace("-", "")
+    jar = http.cookiejar.CookieJar()   # the first request is redirected to set a session cookie
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    codes = product_codes_hs6()
+    items = []
+    for flow, ttype, cls, key in HKCSD_FLOWS:
+        for i in range(0, len(codes), 20):   # at most 20 commodity codes per query
+            q = {"lang": "EN", "sv": "VCm,QCm", "freq": "M", "period": f"{period},{period}", "ttype": ttype,
+                 cls: "C", key: "ALL", "codeclass": "HKHS6", "code": ",".join(codes[i:i + 20])}
+            url = HKCSD + "?" + urllib.parse.urlencode(q, safe=",")
+            for n in range(4):
+                try:
+                    with opener.open(urllib.request.Request(url, headers={"User-Agent": "globalwastetrade-pipeline",
+                                                                          "Accept": "application/json"}), timeout=180) as r:
+                        res = json.loads(r.read())
+                    break
+                except (urllib.error.URLError, json.JSONDecodeError):
+                    if n == 3:
+                        raise
+                    time.sleep(15 * (n + 1))
+            status = (res.get("header") or {}).get("status") or {}
+            if status.get("code") != 0:
+                msg = " ".join(status.get("message") or [status.get("description", "")])
+                if "is not defined" in msg:   # month not published yet
+                    return []
+                raise RuntimeError(f"C&SD answered: {msg[:200]}")
+            items += [dict(it, flow=flow, partner=it.get(key), partnerName=it.get(key + "DescEN"))
+                      for it in res.get("dataSet") or []]
+            time.sleep(0.5)
+    return hkcsd_rows(items, period)
+
+
+def hkcsd_rows(items, period):
+    """Rows from C&SD's answer: one item per partner, code and measure; values are thousand HK$
+    and quantities are kept only where the unit is the kilogram."""
+    acc = {}
+    for it in items:
+        if str(it.get("period")) != period or len(str(it.get("code", ""))) != 6:
+            continue
+        x = _num(it.get("figure"))
+        if it.get("sv") == "VCm":
+            kg, value = 0, x * 1000
+        elif it.get("sv") == "QCm" and it.get("unitEN") == "KILOGRAM":
+            kg, value = x, 0
+        else:
+            continue
+        par = str(it.get("partner") or "")
+        add(acc, "hkcsd", "HKG", iso3_from_iso2(par), it.get("partnerName") or par, it["flow"], it["code"],
+            period, kg, value, "HKD")
+    return rows_from(acc)
+
+
+# ---------- Thailand, Ministry of Commerce (trade report open data API) ----------
+MOC = "https://tradereport.moc.go.th/api"
+_MOC_KG = {}
+
+
+def moc_in_kg(hs6):
+    """True when every Thai tariff line under the HS6 code is counted in kilograms
+    (used tyres, for example, are counted in pieces)."""
+    if hs6 not in _MOC_KG:
+        lines = get(f"{MOC}/harmonizestructure?digits=11&hs_code={hs6}")
+        _MOC_KG[hs6] = bool(lines) and all(r.get("unit_code") == "KGM" for r in lines)
+    return _MOC_KG[hs6]
+
+
+def moc(month):
+    y, m = month.split("-")
+    acc = {}
+    for hs in product_codes_hs6():
+        in_kg = moc_in_kg(hs)
+        for flow, api in (("X", "exportharmonizecountries"), ("M", "importharmonizecountries")):
+            res = get(f"{MOC}/{api}?year={y}&month={int(m)}&hs_code={hs}&limit=1000")
+            if len(res) >= 1000:
+                raise RuntimeError(f"Thai Ministry of Commerce list cut at 1000 partners for {hs}")
+            moc_rows(acc, res, flow, hs, f"{y}{m}", in_kg)
+            time.sleep(0.3)
+    return rows_from(acc)
+
+
+def moc_rows(acc, items, flow, hs, period, in_kg):
+    """Partners listed with nothing in the month (they traded earlier in the year) are skipped."""
+    for it in items:
+        if f"{it.get('year')}{int(it.get('month') or 0):02d}" != period:
+            continue
+        kg, usd = _num(it.get("quantity")), _num(it.get("value_usd"))
+        if kg or usd:
+            par = str(it.get("country_code") or "")
+            add(acc, "moc", "THA", iso3_from_iso2(par), it.get("country_name_en") or par, flow, hs, period,
+                kg if in_kg else 0, usd, "USD")
+
+
+# ---------- Philippines, Philippine Statistics Authority (OpenSTAT PXWeb API) ----------
+PSA = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2L/IMT/"
+# One table a year for each measure. Values are US$ (FOB for exports, CIF for imports);
+# gross kilograms are the weights the Philippines reports to UN Comtrade as net weight.
+PSA_TABLES = (("X", "FOB", "value"), ("X", "GKE", "kg"), ("M", "CIF", "value"), ("M", "GKI", "kg"))
+PSA_ISO = CODES.get("psa_iso", {})
+_PSA = {}
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+               "October", "November", "December"]
+
+
+def psa_post(table, body):
+    req = urllib.request.Request(PSA + table, data=json.dumps(body).encode(),
+                                 headers={"User-Agent": "globalwastetrade-pipeline", "Content-Type": "application/json"})
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read())
+        except (urllib.error.URLError, json.JSONDecodeError):
+            if i == 3:
+                raise
+            time.sleep(15 * (i + 1))
+
+
+def psa_table(folder, year):
+    """(table path, {country code: name}, {period code: month name}, {commodity code: AHTN code}) or None."""
+    key = (folder, year)
+    if key not in _PSA:
+        found = [t["id"] for t in get(PSA + folder) if t.get("type") == "t" and str(t.get("text", "")).rstrip().endswith(year)]
+        if not found:
+            _PSA[key] = None
+            return None
+        path = f"{folder}/{found[0]}"
+        meta = {v["code"]: dict(zip(v.get("values", []), v.get("valueTexts", []))) for v in get(PSA + path)["variables"]}
+        country, periods = meta["Country"], meta["Period"]
+        one = psa_post(path, {"query": [{"code": "Country", "selection": {"filter": "item", "values": [next(iter(country))]}},
+                                        {"code": "Period", "selection": {"filter": "item", "values": [next(iter(periods))]}}],
+                              "response": {"format": "json-stat2"}})
+        _PSA[key] = (path, country, periods, one["dimension"]["Commodity Code"]["category"]["label"])
+    return _PSA[key]
+
+
+def psa(month):
+    y, m = month.split("-")
+    want = tuple(product_codes_hs6())
+    acc = {}
+    for flow, folder, measure in PSA_TABLES:
+        t = psa_table(folder, y)
+        if not t:
+            return []
+        path, country, periods, commodity = t
+        per = [k for k, v in periods.items() if v.rstrip("P").strip() == MONTH_NAMES[int(m) - 1]]
+        if not per:
+            return []    # month not published yet
+        sel = {k: v[:6] for k, v in commodity.items() if v.startswith(want)}
+        if not sel:
+            continue
+        res = psa_post(path, {"query": [{"code": "Commodity Code", "selection": {"filter": "item", "values": list(sel)}},
+                                        {"code": "Period", "selection": {"filter": "item", "values": per}}],
+                              "response": {"format": "json"}})
+        psa_rows(acc, res.get("data") or [], flow, measure, sel, country, f"{y}{m}")
+        time.sleep(0.5)
+    return rows_from(acc)
+
+
+def psa_rows(acc, data, flow, measure, hs6_of, country, period):
+    """data rows are {"key": [commodity, country, year, period], "values": ["123"]}; ".." means none."""
+    for r in data:
+        x = _num(r["values"][0]) if r["values"][0] not in ("..", "-", "") else 0
+        if not x:
+            continue
+        name = country.get(r["key"][1], r["key"][1])
+        iso = PSA_ISO.get(name) or iso3_from_name(name)
+        add(acc, "psa", "PHL", iso, name, flow, hs6_of[r["key"][0]], period,
+            x if measure == "kg" else 0, x if measure == "value" else 0, "USD")
+
+
 # ---------- Türkiye, TurkStat (anonymous Qlik Sense engine) ----------
 # TurkStat's foreign trade query pages (biruni.tuik.gov.tr/disticaretapp) are a front end
 # for a public Qlik Sense app. Its engine speaks JSON-RPC over a websocket, so the query
@@ -612,6 +794,9 @@ SOURCES = {
     "census": census,
     "estat": estat,
     "kcs": kcs,
+    "hkcsd": hkcsd,
+    "moc": moc,
+    "psa": psa,
     "tuik": tuik,
 }
 
@@ -630,7 +815,7 @@ def months_back(n, today=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--source", default="all", help="comext, hmrc, census, estat, kcs, tuik or all")
+    ap.add_argument("--source", default="all", help=", ".join(SOURCES) + " or all, comma separated")
     ap.add_argument("--month", action="append", help="YYYY-MM; repeat for several")
     ap.add_argument("--latest", type=int, default=0, help="also try the last N complete months")
     ap.add_argument("--parallel", action="store_true", help="download the sources side by side")
