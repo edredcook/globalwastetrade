@@ -52,7 +52,9 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .mc-res{text-align:center}
 .mc-res b{display:flex;align-items:center;justify-content:center;height:46px;border-radius:8px;background:var(--or);color:#1a0d05;font:850 20px/1 var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
 .mc-ct{font-size:15px;font-weight:600;margin:0 0 4px;color:var(--ink)}
-.mc-fig{position:relative;height:150px}
+.mc-fig{position:relative;height:230px}
+.mc-k-ptr{width:0!important;height:0!important;border-radius:0!important;border:6px solid transparent;border-top:0;border-bottom:10px solid #ffd1b5}
+.mc-k-med{height:0!important;border-top:2px dashed #eef3f5}
 .mc-fig canvas,.mc-fig svg{position:absolute;inset:0;width:100%;height:100%}
 .mc-fig text{font-size:14px;fill:var(--mu)}
 .mc-fig .mc-lab{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:#13212a;stroke-width:4px}
