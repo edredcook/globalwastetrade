@@ -47,7 +47,7 @@ content:
       label: Chart beside it
       type: select
       options:
-        values: [years, records, streams, materials, views, montecarlo, national, months, imputed, settings, plastic, validation, monthly, none]
+        values: [years, records, streams, materials, ai, views, montecarlo, national, months, imputed, settings, plastic, validation, monthly, none]
     - name: link_text
       label: Link text
       type: string

@@ -27,6 +27,10 @@
   const pc=v=>(v<1?num(v,2):v<10?num(v,1):num(v,0))+"%";
   const MCREELS=[["Resolve by",r=>MSHORT[r.m]],["Non-plastic in plastic scrap",r=>pc(r.d.np)],["Footwear in used clothing",r=>pc(r.d.foot)],["Plastic in paper and card",r=>pc(r.d.paper)]];
   const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
+  // AI-ready data: the three ways in, each with its address and a copy button
+  const AI=[["AI connector","https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp","","Claude, ChatGPT"],
+    ["Data API","https://globalwastetrade.org/api/v1/","api/v1/index.json","CSV, JSON"],
+    ["llms.txt","https://globalwastetrade.org/llms.txt","llms.txt","Any AI tool"]];
   const col=k=>matCol(k,"dark");
   const key=items=>`<ul class="lg-key">${items.map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join("")}</ul>`;
   const hatch=c=>`repeating-linear-gradient(135deg,${c} 0 2px,transparent 2px 5px)`;
@@ -50,7 +54,9 @@
     months:L=>`<div class="lg-yr" style="--n:12;--c:#5cc3c6">${MON.map((m,j)=>`<i class="${j<L.months?"":"mod"}"></i>`).join("")}</div>`+
       `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`+
       key([["#5cc3c6",`Filed, ${L.last}`],[hatch("#5cc3c6"),"Modelled"]]),
-    imputed:L=>bar(L.imputed_by,1,0,`Reports filled in, ${L.year}`),
+    imputed:L=>bar(L.imputed_by,1,0,`Imputed reports, ${L.year}`),
+    ai:()=>`<div class="lg-ai">${AI.map(([t,u,h,w])=>{const a=u.replace(/^https:\/\//,"");
+      return `<div><b>${esc(t)}</b><em>${esc(w)}</em>${h?`<a href="${esc(h)}">${esc(a)}</a>`:`<code>${esc(a)}</code>`}<button type="button" class="lg-cp" data-u="${esc(u)}" aria-label="Copy ${esc(t)} address">Copy</button></div>`}).join("")}</div>`,
     settings:()=>`<div class="lg-chips">${SETTINGS.map((x,i)=>`<span class="${[0,3,4,6,8,21].includes(i)?"on":""}">${esc(x)}</span>`).join("")}</div>`,
     plastic:L=>bar(L.plastic_by,1e6,1,`Million tonnes of plastic, ${L.year}, resolved`),
     validation:L=>`<div class="lg-dots" style="--c:#8fc25c">${Array.from({length:L.validation[1]},(x,j)=>`<i class="${j<L.validation[0]?"":"off"}"></i>`).join("")}</div>`+
@@ -79,13 +85,17 @@
     const f=now=>{const k=Math.min(1,(now-t0)/1100),e=1-(1-k)**3;el.innerHTML=(k<1?num(v*e,dp):esc(t))+uh;if(k<1)requestAnimationFrame(f)};
     requestAnimationFrame(f);
   }
+  // copy an address from the AI band
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lg-cp");if(!b)return;
+    const done=()=>{b.textContent="Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},1800)};
+    if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.u).then(done,()=>{});});
   function reveal(){
     if(!("IntersectionObserver" in window))return;
     document.documentElement.classList.add("ld-js");
     // stagger each chart's parts so they build in order, the whole chart within about a second
     document.querySelectorAll(".ld-band").forEach(b=>{
       const v=b.querySelectorAll(".lg-vb b");v.forEach((e,j)=>e.style.transitionDelay=(300+j*180)+"ms");
-      [".lg-yr i",".lg-sq i",".lg-dots i",".lg-chips span"].forEach(sel=>{const P=b.querySelectorAll(sel),step=Math.min(45,900/Math.max(1,P.length));
+      [".lg-yr i",".lg-sq i",".lg-dots i",".lg-chips span",".lg-ai>div"].forEach(sel=>{const P=b.querySelectorAll(sel),step=Math.min(45,900/Math.max(1,P.length));
         P.forEach((e,j)=>e.style.transitionDelay=Math.round(300+j*step)+"ms")})});
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("shown");
       if(e.target.dataset.n)count(e.target);io.unobserve(e.target)}),{threshold:.15});

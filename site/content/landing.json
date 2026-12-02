@@ -37,6 +37,14 @@
       "link": "overview.html"
     },
     {
+      "number": "3",
+      "unit": " ways to use the data with AI",
+      "title": "Add the AI connector to Claude or ChatGPT and ask in plain English, or point any AI tool or script at the data API or llms.txt. Free, read-only, no sign-in",
+      "chart": "ai",
+      "link_text": "Get the data",
+      "link": "explorer.html#getdata"
+    },
+    {
       "number": "{methods}",
       "unit": " calculation methods",
       "title": "and 3 views of every trade route: exporters' reports, importers' reports and resolved, building on published methods",
@@ -71,7 +79,7 @@
     {
       "number": "{imputed}",
       "unit": "",
-      "title": "missing trade reports for {year} filled in across all {groups} material groups, from partner reports, straight lines or trends, each labelled Imputed",
+      "title": "missing trade reports for {year} imputed across all {groups} material groups, from partner reports or trends",
       "chart": "imputed",
       "link_text": "Data gaps in the Data Explorer",
       "link": "explorer.html"
