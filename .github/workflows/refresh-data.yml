@@ -184,7 +184,9 @@ jobs:
             pipeline/raw/
           retention-days: 30
       - name: Tests
-        run: python -m unittest discover -s pipeline/tests -v
+        run: |
+          pip install pyyaml   # the admin editor test reads .pages.yml
+          python -m unittest discover -s pipeline/tests -v
       # Link previews: each shared chart's picture and card page, redrawn from the new data.
       # A failure here leaves the old pictures in place and does not hold back the data.
       - uses: actions/setup-node@v4
