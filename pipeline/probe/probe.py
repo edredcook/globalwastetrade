@@ -136,6 +136,24 @@ if "korea4" in what:
         except Exception as e:
             print("ERR", e)
 
+if "th" in what:
+    base = "https://tradereport.moc.go.th"
+    t = fetch(base + "/opendata/exportharmonizecountries", n=500)
+    grep(t, r'src="([^"]+\.js[^"]*)"')
+    grep(t, r"(https?://[^\"' ]*api[^\"' ]*)")
+    grep(t, r"[\"'](/[A-Za-z0-9_/]*api[A-Za-z0-9_/]*)")
+    for m in re.finditer(r"<(?:input|select)\b[^>]*>", t):
+        print("FORM", re.sub(r"\s+", " ", m.group(0))[:200])
+    for u in ["https://tradereport.moc.go.th/api/opendata/exportharmonizecountries?year=2026&month=8&hscode=391590",
+              "https://dataapi.moc.go.th/export-harmonize-countries?year=2026&month=8&hs_code=391590",
+              "https://dataapi.moc.go.th/import-harmonize-countries?year=2026&month=8&hs_code=470710"]:
+        fetch(u, n=1500)
+
+if "hk" in what:
+    for u in ["https://tradeidds.censtatd.gov.hk/api/get?lang=EN&sv=VCm,QCm&freq=M&period=202608,202608&ttype=1&coclass=C&codeclass=HKHS6&code=391590,470710",
+              "https://tradeidds.censtatd.gov.hk/api/get?lang=EN&sv=VCm,QCm&freq=M&period=202608,202608&ttype=4&ccclass=C&codeclass=HKHS6&code=391590"]:
+        fetch(u, n=3000)
+
 if "abs" in what:
     t = fetch("https://data.api.abs.gov.au/rest/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
     try:

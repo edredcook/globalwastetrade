@@ -11,12 +11,14 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of each month: the last three years
+    # Off the hour: GitHub delays scheduled runs most at the top of the hour, and the 1 Dec 2026 run
+    # set for 06:00 only started at 01:55 the next day.
+    - cron: "23 4 1 * *" # 04:23 UTC on the 1st of each month: the last three years
     # Every January, every earlier year again (Comtrade revises old years too), spread over
     # three days to stay inside the daily Comtrade call limit. Annual returns only.
-    - cron: "0 6 2 1 *"
-    - cron: "0 6 3 1 *"
-    - cron: "0 6 4 1 *"
+    - cron: "23 4 2 1 *"
+    - cron: "23 4 3 1 *"
+    - cron: "23 4 4 1 *"
 permissions:
   contents: write
   pull-requests: write
@@ -53,13 +55,23 @@ jobs:
           Y=$(date -u +%Y)
           # January back-runs: 2008-2013, 2014-2019, then 2020 up to the year before the last three
           case "$SCHEDULE" in
-            "0 6 2 1 *") YEARS="$(seq -s ' ' 2008 2013)"; ANNUAL_ONLY=true ;;
-            "0 6 3 1 *") YEARS="$(seq -s ' ' 2014 2019)"; ANNUAL_ONLY=true ;;
-            "0 6 4 1 *") YEARS="$(seq -s ' ' 2020 $((Y-4)))"; ANNUAL_ONLY=true ;;
+            "23 4 2 1 *") YEARS="$(seq -s ' ' 2008 2013)"; ANNUAL_ONLY=true ;;
+            "23 4 3 1 *") YEARS="$(seq -s ' ' 2014 2019)"; ANNUAL_ONLY=true ;;
+            "23 4 4 1 *") YEARS="$(seq -s ' ' 2020 $((Y-4)))"; ANNUAL_ONLY=true ;;
           esac
           if [ -z "$YEARS" ]; then YEARS="$((Y-3)) $((Y-2)) $((Y-1))"; fi
           echo "YEARS=$YEARS" >> "$GITHUB_ENV"
           : > failed.txt
+          if [ "$ANNUAL_ONLY" != "true" ]; then
+            # Months not yet in Comtrade, from national statistics offices (provisional). These come from
+            # other hosts than Comtrade, so they download in the background while Comtrade downloads run.
+            NOW=$(date -u +%Y%m); MONTHS=""
+            for y in $((Y-1)) $Y; do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do
+              [ "$y$m" -lt "$NOW" ] && MONTHS="$MONTHS --month $y-$m"
+            done; done
+            python pipeline/fetch_national.py --source all --parallel $MONTHS > national.log 2>&1 &
+            NATIONAL_PID=$!
+          fi
           # Every code the site uses, checked against Comtrade's code list for each HS edition
           python pipeline/check_hs_editions.py || echo "HS codes: problems, see pipeline/reports/hs_editions.md" >> failed.txt
           for y in $YEARS; do
@@ -95,12 +107,9 @@ jobs:
                   || echo "$y: no monthly download of $r" >> failed.txt
               done
             done
-            # Months not yet in Comtrade, from national statistics offices (provisional)
-            NOW=$(date -u +%Y%m); MONTHS=""
-            for y in $((Y-1)) $Y; do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do
-              [ "$y$m" -lt "$NOW" ] && MONTHS="$MONTHS --month $y-$m"
-            done; done
-            python pipeline/fetch_national.py --source all $MONTHS || echo "national data: some months not fetched" >> failed.txt
+            # National downloads (started at the top, in the background) must be in before modelling
+            wait "$NATIONAL_PID" || echo "national data: some months not fetched" >> failed.txt
+            cat national.log
             for y in $((Y-1)) $Y; do
               # Polymer shares for reporters with no annual return yet, from their months so far
               if python pipeline/fetch_comtrade.py --year "$y" --monthly --name poly --cmd "$POLY"; then

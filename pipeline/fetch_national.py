@@ -627,6 +627,7 @@ def main():
     ap.add_argument("--source", default="all", help="comext, hmrc, census, estat, kcs, tuik or all")
     ap.add_argument("--month", action="append", help="YYYY-MM; repeat for several")
     ap.add_argument("--latest", type=int, default=0, help="also try the last N complete months")
+    ap.add_argument("--parallel", action="store_true", help="download the sources side by side")
     ap.add_argument("--tuik-countries", action="store_true", help="list TurkStat partner names and stop")
     args = ap.parse_args()
     if args.tuik_countries:
@@ -637,17 +638,19 @@ def main():
         ap.error("give --month or --latest")
     names = list(SOURCES) if args.source == "all" else args.source.split(",")
     RAW.mkdir(parents=True, exist_ok=True)
-    summary, failed = [], False
-    for s in names:
+
+    def run(s):
+        """Every month of one source: (summary lines, failed)."""
+        out, bad = [], False
         for month in months:
             try:
                 rows = SOURCES[s](month)
-            except Exception as e:  # report and carry on with the other sources
-                summary.append(f"| {s} | {month} | not fetched: {str(e)[:160]} |")
-                failed = failed or s in ("comext", "hmrc")
+            except Exception as e:  # report and carry on with the other months and sources
+                out.append(f"| {s} | {month} | not fetched: {str(e)[:160]} |")
+                bad = bad or s in ("comext", "hmrc")
                 continue
             if not rows:
-                summary.append(f"| {s} | {month} | no rows yet |")
+                out.append(f"| {s} | {month} | no rows yet |")
                 continue
             (RAW / f"{s}_{month.replace('-', '')}.json").write_text(json.dumps(rows), encoding="utf-8")
             kt = {f: sum(r["kg"] for r in rows if r["flow"] == f) / 1e6 for f in "XM"}
@@ -655,7 +658,18 @@ def main():
             note = f"{len(rows)} rows, exports {kt['X']:.1f} kt, imports {kt['M']:.1f} kt"
             if unmatched:
                 note += "; partners with no ISO code: " + ", ".join(unmatched[:12])
-            summary.append(f"| {s} | {month} | {note} |")
+            out.append(f"| {s} | {month} | {note} |")
+        return out, bad
+
+    # Each source is a different host, so with --parallel they download side by side.
+    if args.parallel:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=len(names)) as pool:
+            results = list(pool.map(run, names))
+    else:
+        results = [run(s) for s in names]
+    summary = [line for out, _ in results for line in out]
+    failed = any(bad for _, bad in results)
     report = "| Source | Month | Result |\n| --- | --- | --- |\n" + "\n".join(summary)
     print(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

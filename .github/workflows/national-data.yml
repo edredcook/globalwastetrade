@@ -32,7 +32,7 @@ jobs:
           ARGS=""
           for m in $MONTHS; do ARGS="$ARGS --month $m"; done
           [ -z "$ARGS" ] && ARGS="--latest 4"
-          python pipeline/fetch_national.py --source all $ARGS
+          python pipeline/fetch_national.py --source all --parallel $ARGS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
