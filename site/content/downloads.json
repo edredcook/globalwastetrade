@@ -1,0 +1,156 @@
+{
+  "columns": [
+    {
+      "name": "Year",
+      "meaning": "Calendar year of the trade."
+    },
+    {
+      "name": "Reporter type",
+      "meaning": "Whose report the row follows: 'Resolved', 'Exporters' reports' or 'Importers' reports'. Never add exporters' and importers' reports together."
+    },
+    {
+      "name": "Resolved basis",
+      "meaning": "How the resolved value was reached: both sides reported (with the method), only one side reported, or imputed."
+    },
+    {
+      "name": "Exporter",
+      "meaning": "Country or territory that sent the shipments, as named on the site."
+    },
+    {
+      "name": "Exporter ISO3 code",
+      "meaning": "ISO 3166 three-letter code of the exporter. Areas without one, such as 'Areas, nes', use the site's own code."
+    },
+    {
+      "name": "Exporter income group",
+      "meaning": "World Bank income group of the exporter in that year (historical classification)."
+    },
+    {
+      "name": "Exporter region",
+      "meaning": "Region of the exporter, in the regional grouping chosen on the page."
+    },
+    {
+      "name": "Importer",
+      "meaning": "Country or territory that received the shipments, as named on the site."
+    },
+    {
+      "name": "Importer ISO3 code",
+      "meaning": "ISO 3166 three-letter code of the importer. Areas without one, such as 'Areas, nes', use the site's own code."
+    },
+    {
+      "name": "Importer income group",
+      "meaning": "World Bank income group of the importer in that year (historical classification)."
+    },
+    {
+      "name": "Importer region",
+      "meaning": "Region of the importer, in the regional grouping chosen on the page."
+    },
+    {
+      "name": "Country",
+      "meaning": "Country or territory, as named on the site."
+    },
+    {
+      "name": "ISO3 code",
+      "meaning": "ISO 3166 three-letter code. Areas without one use the site's own code."
+    },
+    {
+      "name": "Income group",
+      "meaning": "World Bank income group in that year (historical classification): High income, Upper-middle income, Lower-middle income or Low income."
+    },
+    {
+      "name": "Region",
+      "meaning": "Region in the regional grouping chosen on the page."
+    },
+    {
+      "name": "Net weight (tonnes)",
+      "meaning": "Weight of the goods without packaging, in tonnes."
+    },
+    {
+      "name": "Value (US$)",
+      "meaning": "Value in US dollars at current prices, free on board. Importers report values with freight and insurance (CIF); the site converts them to free on board."
+    },
+    {
+      "name": "Value, resolved (US$)",
+      "meaning": "Resolved value in US dollars at current prices, free on board."
+    },
+    {
+      "name": "Price (US$ per tonne)",
+      "meaning": "Value divided by net weight. Left blank below 50 tonnes."
+    },
+    {
+      "name": "Own report (tonnes)",
+      "meaning": "What the country reported itself."
+    },
+    {
+      "name": "Exports, own report (tonnes)",
+      "meaning": "The country's exports as it reported them itself."
+    },
+    {
+      "name": "Imports, own report (tonnes)",
+      "meaning": "The country's imports as it reported them itself."
+    },
+    {
+      "name": "Partners' reports (tonnes)",
+      "meaning": "What its trading partners reported for the same trade."
+    },
+    {
+      "name": "Mirror ratio",
+      "meaning": "Partners' reports divided by the country's own report. 1 means both sides agree."
+    },
+    {
+      "name": "Resolved (tonnes)",
+      "meaning": "One value per route from the exporter's and importer's reports, by the method named in the notes; where only one side reports, that report."
+    },
+    {
+      "name": "Weight estimated (%)",
+      "meaning": "Share of the country's own reported weight that the reporter or the site's cleaning estimated from value, because no weight was reported."
+    },
+    {
+      "name": "Weight estimated",
+      "meaning": "Blank: weight as reported. 'reporter': the reporter or UN Comtrade estimated the weight. 'cleaning': the site re-estimated it (see the Validation page)."
+    },
+    {
+      "name": "Imputed",
+      "meaning": "Blank: reported. Otherwise how the gap was filled: 'from partner reports' (the partner's report scaled by the usual gap between the two), 'straight line between reported years' (gaps of one or two years) or 'trend from nearest reported year'. 'modelled year': the year is built from monthly returns."
+    },
+    {
+      "name": "Modelled",
+      "meaning": "'yes': the year is built from monthly returns and national monthly downloads, and is provisional."
+    },
+    {
+      "name": "Number of destinations",
+      "meaning": "Number of countries the exporter sent to."
+    },
+    {
+      "name": "Number of origins",
+      "meaning": "Number of countries the importer received from."
+    },
+    {
+      "name": "Share of total (%)",
+      "meaning": "Per cent of the total shown in the chart."
+    },
+    {
+      "name": "Commodity codes",
+      "meaning": "Harmonized System (HS) codes counted in the row."
+    },
+    {
+      "name": "Source and version",
+      "meaning": "Data source, the date the data was built and the settings used."
+    },
+    {
+      "name": "(tonnes)",
+      "meaning": "Net weight in tonnes."
+    },
+    {
+      "name": "(US$)",
+      "meaning": "US dollars at current prices."
+    },
+    {
+      "name": "(%)",
+      "meaning": "Per cent."
+    },
+    {
+      "name": "(US$ per tonne)",
+      "meaning": "Value divided by net weight."
+    }
+  ]
+}

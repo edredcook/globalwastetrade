@@ -149,7 +149,7 @@ a.copy{text-decoration:none;display:inline-block}
   </section>
 
   <section class="card sec" id="checks">
-    <div class="bar"><h2>Comparisons</h2><button class="copy" id="dl">Download CSV</button></div>
+    <div class="bar"><h2>Comparisons</h2><span><button class="copy" data-vdl="csv">Download CSV</button> <button class="copy" data-vdl="xlsx">Download Excel</button></span></div>
     <div class="tw"><table class="vt" id="checktable">
       <thead><tr><th>Measure</th><th>Year</th><th class="n">Published</th><th>Source</th><th class="n">Exporters' reports</th><th class="n">Importers' reports</th><th class="n">Larger report</th><th>Finding</th></tr></thead>
       <tbody></tbody>
@@ -185,7 +185,8 @@ a.copy{text-decoration:none;display:inline-block}
 <div class="tip" id="tip" hidden></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
-<script src="share.js?v=5"></script>
+<script src="share.js?v=6"></script>
+<script src="download.js?v=1"></script>
 <script src="validation.js?v=4"></script>
 </body>
 </html>
