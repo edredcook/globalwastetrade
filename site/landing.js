@@ -92,7 +92,7 @@
     const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700;
     const feats=topojson.feature(world,world.objects.countries).features.filter(f=>+f.id!==10);
     const pr=d3.geoNaturalEarth1().fitExtent([[-W*.04,H*.04],[W*1.04,H*1.02]],{type:"Sphere"});
-    if(narrow)pr.scale(pr.scale()*1.7).center([30,30]).translate([W/2,H*.27]);
+    if(narrow)pr.scale(pr.scale()*1.7).center([30,30]).translate([W/2,H*.3]);
     const path=d3.geoPath(pr),C={};
     feats.forEach(f=>{const g=f.geometry;if(!g)return;
       const big=g.type==="MultiPolygon"?g.coordinates.map(c=>({type:"Polygon",coordinates:c})).sort((a,b)=>d3.geoArea(b)-d3.geoArea(a))[0]:f;
@@ -109,18 +109,13 @@
       return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" stroke="${matCol(r[7],"dark")}" stroke-width="${(w(r[6])*2+3).toFixed(1)}"/>`}).join("");
     svg.innerHTML=`<defs><filter id="ld-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${narrow?3:5}"/></filter></defs><g>${feats.map(f=>`<path class="ld-land" d="${path(f)||""}"/>`).join("")}</g><g class="ld-glow" filter="url(#ld-glow)">${glow}</g><g>${arcs}</g>`;
   }
-  function mapKey(){
-    const tot={};routes.forEach(r=>tot[r[7]]=(tot[r[7]]||0)+r[6]);
-    $("#ld-key").innerHTML=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).map(g=>`<li><i style="background:${matCol(g,"dark")}"></i>${esc(g)}</li>`).join("");
-  }
 
   Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
     const L=D.landing,T=tokens(L,D.built);routes=L.routes;
     document.querySelectorAll("[data-t]").forEach(el=>{const v=C[el.dataset.t];if(v!=null)el.textContent=fill(v,T)});
     $("#ld-lede").textContent=fill(C.lede,T);
-    $("#ld-capt").textContent=fill(C.map_caption,T);
     svg.setAttribute("aria-label",fill(C.map_caption,T));
-    bands(C,T,L);mapKey();reveal();draw();
+    bands(C,T,L);reveal();draw();
   }).catch(e=>console.error(e));
   GWTData.fetch("world-110m.json").then(r=>r.json()).then(t=>{world=t;draw()}).catch(e=>console.error(e));
   new ResizeObserver(()=>draw()).observe(stage);

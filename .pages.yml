@@ -20,7 +20,7 @@ content:
     type: string
     description: Words in curly brackets, such as {first} and {last}, are filled from the data. See the Tiles help for the full list.
   - name: map_caption
-    label: Map caption
+    label: Map description (read aloud by screen readers)
     type: string
   - name: pages_title
     label: Heading above the page buttons
