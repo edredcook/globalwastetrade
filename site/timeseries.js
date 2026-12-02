@@ -113,23 +113,40 @@ const polyOn=()=>PKEYS.filter(k=>PON[k]),polyAll=()=>PKEYS.every(k=>PON[k]);
 function buildHS(){HS={};HON={};
   for(const g of S.groups)for(const k in MCFG[g].hs){const h=MCFG[g].hs[k],vk=h.core?k:k+"-"+g;
     if(h.core)HS[vk]={n:h.n,codes:h.codes,f:100,core:true,src:h.src||"",own:g,sk:k,col:MCFG[g].col[k]};
-    else if(S.content)HS[vk]={n:h.n,codes:h.codes,f:h.f,claim:true,src:h.src||"",own:g,sk:k,col:MCFG[g].col[k]};
+    else if(S.content)HS[vk]={n:h.n,codes:h.codes,f:h.f,claim:true,src:h.src||"",own:g,sk:k,col:MCFG[g].col[k],np:h.np};
     else continue;
     HON[vk]={on:XHON[vk]!==false}}
   ATC.clear()}
 const gsh=(g,k)=>{if(k==="scrap")return g==="plastic"?1:0;const kk=g==="plastic"&&HOME[k]==="paper"?"paper":k,h=MCFG[g].hs[kk];return !h?0:h.core?1:h.f/100};
-const ATC=new Map(),atoms=k=>{let a=ATC.get(k);if(!a){a=GWTC.atoms(k,gsh);ATC.set(k,a)}return a};
+// Plastic scrap's parts (plastic, paper, metal, other non-plastic): their shares differ by polymer and year (GWTC.npOf),
+// so these atoms give only the names and who counts each part.
+const SATOM=GWTC.scrapAtoms("pother",9999);
+const ATC=new Map(),atoms=k=>{if(k==="scrap")return SATOM;let a=ATC.get(k);if(!a){a=GWTC.atoms(k,gsh);ATC.set(k,a)}return a};
 // Which selected group's total a part of stream k sits in, or null when it is not counted.
 function ownerOf(k,a){const h=HOME[k]||null;
   if(!S.content)return h&&S.groups.includes(h)?h:null;
   for(const c of a.g){if(c===h||!S.groups.includes(c))continue;const o=HON[claimKey(k,c)];if(o&&o.on)return c}
   return h&&S.groups.includes(h)&&!INOFF.has(h+"|"+a.n)?h:null}
-const cntSh=vk=>{const s=HS[vk];if(!S.content)return HOME[s.sk]===s.own?1:0;return d3.sum(atoms(s.sk),a=>ownerOf(s.sk,a)===s.own?a.f:0)};
+const cntSh=vk=>{const s=HS[vk];if(s.np){const a=SATOM.find(a=>a.n===s.np);return S.content&&a&&ownerOf("scrap",a)===s.own?1:0}if(!S.content)return HOME[s.sk]===s.own?1:0;return d3.sum(atoms(s.sk),a=>ownerOf(s.sk,a)===s.own?a.f:0)};
 const hasPlastic=()=>S.groups.includes("plastic");
-// Plastic scrap: HS 3915 whole, or the ticked polymers, which split it and are never added to it.
-const scrapList=()=>!hasPlastic()||!SCRAP||!polyOn().length?[]:polyAll()?[["scrap","plastic",1]]:polyOn().map(k=>["poly-"+k,k,1]);
-// Counted streams as [id, data file key, weight].
-const matList=()=>scrapList().concat(Object.keys(HS).filter(vk=>HON[vk].on&&D.mats[HS[vk].sk]).map(vk=>[vk,HS[vk].sk,cntSh(vk)]).filter(d=>d[2]>1e-9));
+// Plastic scrap: HS 3915 whole, or the ticked polymers, which split it and are never added to it. Counting material
+// content, each polymer counts the share Plastics takes of it, year by year (weights as an array by year).
+const scrapW=p=>D.years.map(y=>d3.sum(GWTC.scrapAtoms(p,y),a=>ownerOf("scrap",a)==="plastic"?a.f:0));
+// With every polymer ticked, HS 3915 whole is weighted by each year's polymer mix, so the parts add up to whole shipments
+// exactly (routes resolved polymer by polymer can add up to a little more than the routes resolved whole).
+// The mix is the world's reported tonnes by polymer (exporters' and importers' reports, from the trend files).
+let MIX=null,MIXP=null;
+const loadMix=()=>MIXP||(MIXP=Promise.all(PKEYS.map(p=>GWTData.fetch(`trends_${p}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})))
+  .then(T=>{MIX={};T[0].years.forEach((y,i)=>{const t=T.map(d=>d3.sum(["0","1"],v=>d.world[v]?d.world[v].t[i]:0)),s=d3.sum(t);MIX[y]=t.map(x=>s>0?x/s:.25)})}).catch(e=>{MIXP=null;throw e}));
+const polyMix=()=>MIX&&D.years?D.years.map(y=>MIX[y]||[.25,.25,.25,.25]):null;
+const blendW=f=>{const m=polyMix();return D.years.map((y,i)=>d3.sum(PKEYS,(p,j)=>(m?m[i][j]:.25)*f(p,y)))};
+const scrapY=(p,y)=>d3.sum(GWTC.scrapAtoms(p,y),a=>ownerOf("scrap",a)==="plastic"?a.f:0);
+const scrapList=()=>!hasPlastic()||!SCRAP||!polyOn().length?[]:S.content?polyAll()?[["scrap","plastic",blendW(scrapY)]]:polyOn().map(k=>["poly-"+k,k,scrapW(k)]):polyAll()?[["scrap","plastic",1]]:polyOn().map(k=>["poly-"+k,k,1]);
+// Paper or metal found in plastic scrap: HS 3915 at that part's share, by polymer mix and year.
+const npList=vk=>{const s=HS[vk];return cntSh(vk)>0&&D.mats.plastic?[[vk,"plastic",blendW((p,y)=>GWTC.npOf(p,y)[s.np])]]:[]};
+const wOn=w=>typeof w==="number"?w>1e-9:w.some(x=>x>1e-9);
+// Counted streams as [id, data file key, weight (a number, or an array by year)].
+const matList=()=>scrapList().filter(d=>wOn(d[2])).concat(Object.keys(HS).filter(vk=>HON[vk].on&&(HS[vk].np||D.mats[HS[vk].sk])).flatMap(vk=>HS[vk].np?npList(vk):[[vk,HS[vk].sk,cntSh(vk)]]).filter(d=>wOn(d[2])));
 const grpOf=id=>id==="scrap"||id.startsWith("poly-")?"plastic":HS[id].own;
 const idName=id=>id==="scrap"?"Plastic scrap":id.startsWith("poly-")?POLY[id.slice(5)].n:HS[id].n;
 const idCodes=id=>id==="scrap"?"HS 3915":id.startsWith("poly-")?POLY[id.slice(5)].codes:HS[id].codes;
@@ -160,7 +177,7 @@ function agg(v,lim){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch],usd=S.m==
   const tot=new Float64Array(NY),ti=new Float64Array(NY),out=new Float64Array(nc*NY),inn=new Float64Array(nc*NY),hl=new Float64Array(NY),hAll=new Float64Array(NY),split=new Map();
   const ml=matList();
   for(let i=I0;i<=I1;i++){const fm=mask(S.from,i),tm=mask(S.to,i),inc=D.incY[i],oe=lo.includes("e")||S.incf==="oe"?oecdMask(i):null;
-   for(const [id,mk,w] of ml)for(const im of S.imp==="1"&&v!==2?[0,1]:[0]){const a=v===2?resolvedArr(mk,i):D.mats[mk][im?"FI":"F"][v][i];
+   for(const [id,mk,w0] of ml){const w=typeof w0==="number"?w0:w0[i];if(!w)continue;for(const im of S.imp==="1"&&v!==2?[0,1]:[0]){const a=v===2?resolvedArr(mk,i):D.mats[mk][im?"FI":"F"][v][i];
     for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1];
       if(fm&&!fm[e]||tm&&!tm[r])continue;
       if(FM&&(fd==="out"?!FM[e]:fd==="in"?!FM[r]:!(FM[e]||FM[r])))continue;
@@ -176,7 +193,7 @@ function agg(v,lim){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch],usd=S.m==
       if(inc[e]==="H"){hAll[i]+=val;if(LW(inc[r]))hl[i]+=val}
       if(!doSplit)continue;
       const key=sk==="mt"?id:sk==="gp"?grpOf(id):sk==="rg"?inc[r]:sk==="sg"?inc[e]:sk==="rr"?(R[r]||"Other"):(R[e]||"Other");
-      let s=split.get(key);if(!s){s=new Float64Array(NY);split.set(key,s)}s[i]+=val}}}
+      let s=split.get(key);if(!s){s=new Float64Array(NY);split.set(key,s)}s[i]+=val}}}}
   return {tot,ti,out,inn,hl,hAll,split}}
 const series=(arr,j)=>{const NY=D.years.length;return Array.from(arr.slice(j*NY+I0,j*NY+I1+1))};
 function limits(){if(!S.ts&&!S.tr)return null;const base=agg(S.v,null),NY=D.years.length;
@@ -238,7 +255,7 @@ function totSeries(){const rep=S.split==="rep";
   if(S.split==="none")return [{k:vkey(S.v),v:S.v,n:"Total",c:css(VCOL[S.v]),d:sl(cur().tot)}];
   const sp=cur().split,inc=S.split[1]==="g",mt=S.split==="mt",gp=S.split==="gp";
   let keys=[...sp.keys()].filter(k=>d3.sum(sl(sp.get(k)))>0);
-  keys=inc?GL.filter(g=>keys.includes(g)):mt?matList().map(d=>d[0]).filter(k=>keys.includes(k)):gp?GORD.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||d3.sum(sl(sp.get(b)))-d3.sum(sl(sp.get(a))));
+  keys=inc?GL.filter(g=>keys.includes(g)):mt?[...new Set(matList().map(d=>d[0]))].filter(k=>keys.includes(k)):gp?GORD.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||d3.sum(sl(sp.get(b)))-d3.sum(sl(sp.get(a))));
   const col=k=>inc?css(GC[k]):mt?idCol(k):gp?GWTC.gcol(k):regCol(k),lab=k=>inc?GN[k]:mt?idName(k):gp?MCFG[k].n:k;
   return keys.map(k=>({k,n:lab(k),c:col(k),d:sl(sp.get(k))}))}
 const TL={};// column names in words for the Totals download, by code name
@@ -475,7 +492,7 @@ let toastT;const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;cl
 async function saveFile(fn,data){const type=fn.endsWith(".csv")?"text/csv":fn.endsWith(".svg")?"image/svg+xml":"image/png";
   const blob=data instanceof Blob?data:new Blob([data],{type:type+";charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`Saved ${fn}`)}
-function matDesc(){const parts=matList().map(([id,,w])=>`${idName(id)} (${idCodes(id)}${w<.9995?`, ${d3.format(".3~r")(w*100)}% counted`:""})`);
+function matDesc(){const seen=new Set(),parts=matList().filter(([id])=>!seen.has(id)&&seen.add(id)).map(([id,,w])=>`${idName(id)} (${idCodes(id)}${typeof w!=="number"?", non-plastic shares by polymer and year (assumption)":w<.9995?`, ${d3.format(".3~r")(w*100)}% counted`:""})`);
   return `${matShort()}${S.content?"":" (whole shipments)"}: ${parts.join(", ")||"nothing ticked"}`}
 const focusNote=()=>S.focus?(S.fdir==="out"?`Exports from ${S.focus.name}`:S.fdir==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`):"";
 function caption(c){const p=[];
@@ -657,9 +674,10 @@ function update(){if(!READY)return;setRange();yearsUI();cmpYears();compute();chi
 // Data files the tab needs: every counted stream, and plastic scrap or its ticked polymers. Loads them, then redraws.
 let LOADN=0;
 async function setMats(){const n=++LOADN,need=new Set();
-  if(hasPlastic()&&SCRAP){if(polyAll())need.add("plastic");else polyOn().forEach(k=>need.add(k))}
-  for(const vk in HS)if(HON[vk].on)need.add(HS[vk].sk);
-  try{await Promise.all([...need].map(load))}catch(e){$("#cT").innerHTML=`<div class="empty">The data could not load. Refresh the page to try again.</div>`;return}
+  let wantMix=false;const mix=()=>{need.add("plastic");wantMix=true};
+  if(hasPlastic()&&SCRAP){if(S.content&&polyAll())mix();else if(polyAll())need.add("plastic");else polyOn().forEach(k=>need.add(k))}
+  for(const vk in HS)if(HON[vk].on){if(HS[vk].np)mix();else need.add(HS[vk].sk)}
+  try{await Promise.all([...need].map(load).concat(wantMix?[loadMix()]:[]))}catch(e){$("#cT").innerHTML=`<div class="empty">The data could not load. Refresh the page to try again.</div>`;return}
   if(n!==LOADN)return;if(S.res==="high")await loadHigh();
   if(!D.years)return;
   setSpan();options();READY=true;update()}
@@ -691,7 +709,7 @@ function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m
 let SETT=0;
 window.GWTTS={
   // first look at the tab: load the data
-  async start(x){take(x);if(STARTED)return;STARTED=true;
+  async start(x){const ch=take(x);if(STARTED){if(ch)DIRTY=true;return}STARTED=true;
     RELP=GWTData.fetch("reliability.json").then(r=>r.ok?r.json():null).then(o=>{if(o)REL=o}).catch(()=>{});
     $("#cT").innerHTML=`<div class="empty">Loading…</div>`;
     try{const r=await GWTData.fetch("oecd.json");if(r.ok)OECD=(await r.json()).members||{}}catch(e){}
