@@ -107,13 +107,34 @@ if "korea4" in what:
     hdr = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/javascript, */*; q=0.01",
            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "Referer": base + "/cts/hmpg/openETS0100019Q.do",
            "Origin": base}
-    for variant in [dict(subHsSgn=""), dict(subHsSgn="Y"), dict(ttwgTpcd="1000", subHsSgn="")]:
+    for variant in [dict(subHsSgn=""), dict(subHsSgn="Y", hsSgnGrpCol="HS4_SGN", hsSgnWhrCol="HS4_SGN", hsSgn="3915")]:
         p = {"tradeKind": "ETS_MNK_1020000E", "priodKind": "MON", "priodFr": "202609", "priodTo": "202609",
              "statsBase": "acptDd", "ttwgTpcd": "1", "selectPaging": "1", "showPagingLine": "100",
              "sortColumn": "", "sortOrder": "", "cntyNm": "", "hsSgnGrpCol": "HS6_SGN", "hsSgnWhrCol": "HS6_SGN",
              "hsSgn": "391510,391520,391530,391590,470710"}
         p.update(variant)
-        fetch(base + "/cts/hmpg/retrieveTrade.do", data=urllib.parse.urlencode(p).encode(), headers=hdr, n=2500)
+        t = fetch(base + "/cts/hmpg/retrieveTrade.do", data=urllib.parse.urlencode(p).encode(), headers=hdr, n=0)
+        js = json.loads(t)
+        print("count", js["count"], "items", len(js["items"]))
+        for it in js["items"][:4] + js["items"][-2:]:
+            print({k: v for k, v in it.items() if v not in ("", None, 0, [], 1) or k in ("ttwgTpcd",)})
+    sys.path.insert(0, "pipeline")
+    import fetch_national as fn
+    codes = []
+    for h in fn.HS4:
+        codes += fn.HS6_OF.get(h, [h])
+    print("codes", len(codes), codes)
+    for lines, cs in [("5000", codes), ("100", codes)]:
+        p = {"tradeKind": "ETS_MNK_1020000E", "priodKind": "MON", "priodFr": "202609", "priodTo": "202609",
+             "statsBase": "acptDd", "ttwgTpcd": "1", "selectPaging": "1", "showPagingLine": lines,
+             "sortColumn": "", "sortOrder": "", "cntyNm": "", "hsSgnGrpCol": "HS6_SGN", "hsSgnWhrCol": "HS6_SGN",
+             "hsSgn": ",".join(cs), "subHsSgn": ""}
+        t = fetch(base + "/cts/hmpg/retrieveTrade.do", data=urllib.parse.urlencode(p).encode(), headers=hdr, n=300)
+        try:
+            js = json.loads(t)
+            print("lines", lines, "count", js["count"], "items", len(js["items"]))
+        except Exception as e:
+            print("ERR", e)
 
 if "abs" in what:
     t = fetch("https://data.api.abs.gov.au/rest/dataflow/ABS", headers={"Accept": "application/vnd.sdmx.structure+json"}, show=False)
