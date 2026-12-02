@@ -8,7 +8,7 @@ Cite as: Cook, E. (2026) Global Waste Trade Data Observatory. Available at: http
 
 - Every route is reported twice: by the exporting economy and by the importing economy. The two reports rarely match. They are separate readings of the same trade. Never add them together.
 - 'Resolved' is one number per route made from the two reports. The default is the reliability-weighted mean: the report of the economy whose reports agree more closely with its partners' reports counts more (weight on the exporter's report = s(importer) / (s(exporter) + s(importer))). Where only one side reports, that report is used. A lower agreement score is no judgement on a country: reports differ for ordinary reasons, such as goods sent on through a hub, shipments that cross the year end and different codes at each border.
-- Use the resolved reading unless asked for one side's reports. Sum one reading at a time.
+- Use the resolved reading unless asked for one side's reports. Sum one reading at a time. A resolved total can be larger than either side's total, because it also counts routes that only one side reported.
 - Weights are net weight in tonnes. Values are US$ on an FOB basis (importers' CIF values are converted).
 - Each stream belongs to one material group, so summing streams within a group counts each shipment once. Material found inside other groups' shipments (such as plastic in used clothing) is counted only with the shares in shares.csv, as the Explorer's 'Material content' option does.
 - Route files keep Hong Kong as reported. Country totals and world totals count Hong Kong with mainland China, so re-exports between the two are not counted twice.
@@ -19,7 +19,7 @@ Cite as: Cook, E. (2026) Global Waste Trade Data Observatory. Available at: http
 ## Data files (CSV, UTF-8, one header row)
 
 - [Catalogue](https://globalwastetrade.org/api/v1/index.json): groups, streams, years, year status, file addresses, columns and file sizes
-- [Data dictionary](https://globalwastetrade.org/api/v1/dictionary.csv): every column, its meaning and unit
+- [Data dictionary](https://globalwastetrade.org/api/v1/dictionary.csv): every column, its plain label (as in the Excel downloads), meaning and unit
 - [World totals](https://globalwastetrade.org/api/v1/totals.csv): one row per group, stream and year, with the resolved reading and both sides' reports
 - [Country totals](https://globalwastetrade.org/api/v1/country-totals/plastic.csv): each economy's exports and imports by year, one file per group: /api/v1/country-totals/{group}.csv
 - [Routes](https://globalwastetrade.org/api/v1/routes/plastic/2023.csv): every exporter-importer route, stream by stream, with the resolved reading and both reports, one file per group and year: /api/v1/routes/{group}/{year}.csv
@@ -29,6 +29,10 @@ Cite as: Cook, E. (2026) Global Waste Trade Data Observatory. Available at: http
 - [Countries](https://globalwastetrade.org/api/v1/countries.csv): ISO3 and M49 codes, names, regions and income group by year
 
 Group keys: plastic, paper, metals, textiles, ewaste, batteries, glass, wood, slag, hazardous, organic, ships, rdf.
+
+## AI connector
+
+- [MCP connector](https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp): AI apps that support MCP connectors (such as Claude and ChatGPT) can add this address as a custom connector and query the data directly. No sign-in, read only.
 
 ## Pages
 

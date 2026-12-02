@@ -44,3 +44,11 @@
 .gwt-pageshare .gps-more svg{width:17px!important;height:17px!important}
 .gwt-pageshare .gps-net:hover,.gwt-pageshare .gps-net:focus-visible,.gwt-pageshare .gps-more:hover,.gwt-pageshare .gps-more:focus-visible{border-color:var(--out,#e0531f)}
 @media print{.gwt-pageshare,.gwt-bar,.gwt-sharebtn,.gwt-share{display:none!important}}
+
+/* Site footer: the same line on every page */
+footer.sitefoot{margin:0;border-top:1px solid var(--border);background:var(--panel);color:var(--muted);font:13px/1.5 var(--body,system-ui,sans-serif)}
+footer.sitefoot .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;padding-block:14px calc(14px + env(safe-area-inset-bottom,0px))}
+footer.sitefoot nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+footer.sitefoot a{color:inherit;text-underline-offset:2px}
+footer.sitefoot a:hover{color:var(--ink)}
+@media print{footer.sitefoot{display:none}}

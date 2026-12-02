@@ -8,7 +8,8 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[2] / "site"
 BASE = "https://globalwastetrade.org/"
 PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "textiles.html": "textiles.html", "explorer.html": "explorer.html",
-         "trends.html": "trends.html", "validation.html": "validation.html", "about.html": "about.html"}
+         "trends.html": "trends.html", "validation.html": "validation.html", "about.html": "about.html",
+         "terms.html": "terms.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
 DRAFTS = {"textiles.html"}
 
@@ -49,6 +50,24 @@ class Heads(unittest.TestCase):
     def test_linked_files_exist(self):
         for f in ["robots.txt", "sitemap.xml", "favicon.svg", "favicon-48.png", "apple-touch-icon.png", "img/social-card.jpg"]:
             self.assertTrue((SITE / f).exists(), f)
+
+
+class Footer(unittest.TestCase):
+    def test_every_page_links_to_terms_and_privacy(self):
+        for page in PAGES:
+            html = (SITE / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertEqual(html.count('<footer class="sitefoot">'), 1)
+                self.assertIn('href="terms.html"', html)
+                self.assertIn('href="terms.html#privacy"', html)
+                self.assertIn('share.css', html)
+
+    def test_no_page_loads_anything_from_another_site(self):
+        for page in PAGES:
+            html = (SITE / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertIsNone(re.search(r'<(?:script|link|img|iframe)[^>]+(?:src|href)="(?:https?:)?//(?!globalwastetrade\\.org)', html.replace('rel="canonical" href=', 'rel="canonical" x=')))
+                self.assertIn('vendor/fonts/fonts.css', html)
 
 
 class Sitemap(unittest.TestCase):

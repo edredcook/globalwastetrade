@@ -22,6 +22,16 @@ services:
       - path: /d/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      # Admin pages: never cached or indexed; scripts only from this site, data only from GoatCounter.
+      - path: /admin/*
+        name: Cache-Control
+        value: no-store
+      - path: /admin/*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /admin/*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.goatcounter.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
       - path: /api/*
         name: Cache-Control
         value: public, max-age=3600

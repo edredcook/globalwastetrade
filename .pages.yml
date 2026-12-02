@@ -460,3 +460,24 @@ content:
   - name: built_with
     label: Built with
     type: text
+- name: downloads
+  label: Download column meanings
+  type: file
+  path: site/content/downloads.json
+  format: json
+  fields:
+  - name: columns
+    label: Columns
+    type: object
+    description: 'What each column in a downloaded file means, shown in the notes of every CSV and on the Notes sheet of every Excel file. Name = the column name as it appears in the Excel file. A name such as (tonnes) covers any column whose name ends that way.'
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{name}'
+    fields:
+    - name: name
+      label: Column name
+      type: string
+    - name: meaning
+      label: Meaning
+      type: text
