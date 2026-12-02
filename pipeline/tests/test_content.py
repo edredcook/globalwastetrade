@@ -140,6 +140,11 @@ class Content(unittest.TestCase):
                   "months", "imputed", "scored", "validation", "records", "routes"):
             self.assertIn(k, L)
         self.assertTrue(L["routes"])
+        # the Home counts countries for every national source the modelling can name
+        import sys
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        import build_stories, model_part_year
+        self.assertEqual(set(model_part_year.SOURCE_NAMES.values()), set(build_stories.NATIONAL))
 
     def test_editor_fields_match_the_files(self):
         try:

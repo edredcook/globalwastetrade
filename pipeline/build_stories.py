@@ -666,8 +666,9 @@ def stage11(store):
 
 
 # Stage 12: the landing Home page: the counts in its statements and the routes on its map
-NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan e-Stat": 1,
-            "Korea Customs Service": 1, "TurkStat": 1}   # countries each national source reports for
+# Countries each national source reports for, by the source names model_part_year.py writes in the data notes
+NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan Customs (e-Stat)": 1,
+            "Korea Customs Service": 1, "TurkStat": 1}
 MAP_ROUTES = 70
 
 
