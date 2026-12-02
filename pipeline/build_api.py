@@ -1,0 +1,451 @@
+"""Write the public data API: plain CSV and JSON files at stable addresses under site/api/v1/.
+
+    python pipeline/build_api.py
+
+The files are made from site/data and are what AI tools, scripts and spreadsheets read.
+They are built when the site is deployed (render.yaml), so they are not kept in the repository,
+except streams.csv and shares.csv, which come from the site's material settings in
+site/controls.js and need Node:
+
+    python pipeline/build_api.py --meta    # after changing streams or shares in site/controls.js
+
+The rest needs only Python and site/data. Nothing here changes a number on the site: the routes, the
+three ways of reading them and the default choices are the Explorer's.
+
+- Exporters' reports and importers' reports stay in separate columns and are never added.
+  The resolved column is the site default, the reliability-weighted mean
+  (pipeline/build_reliability.py): weight on the exporter's report
+  = s(importer) / (s(exporter) + s(importer)); where only one side reports, that report.
+- Route files keep Hong Kong as reported, a customs territory of its own. Country totals and
+  world totals follow the site default and count Hong Kong with mainland China, so trade
+  between the two drops out.
+- Imputed routes (pipeline/impute.py) are kept in their own files, never mixed into reports.
+
+Writes, in site/api/v1/:
+  index.json                      catalogue: groups, streams, years, files, columns, licence
+  dictionary.csv                  every column of every file, with its plain label, meaning and unit
+  countries.csv                   economies: codes, names, regions, income group each year
+  streams.csv                     every stream: its group and HS codes (kept in the repository)
+  shares.csv                      shares of material found in other groups' streams (kept in the repository)
+  totals.csv                      world totals by group, stream and year
+  country-totals/<group>.csv      each economy's exports and imports, by year
+  routes/<group>/<year>.csv       every route, stream by stream, with the three readings
+  imputed/<group>/<year>.csv      routes filled in for economies that did not report
+  compact/                        the same numbers as small JSON files for the AI connector (mcp/):
+                                  index.json, totals.json, country-totals/<group>.json, routes/<group>/<year>.json
+"""
+import csv
+import io
+import json
+import shutil
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+import sitefiles
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE_DATA = ROOT / "site" / "data"
+OUT = ROOT / "site" / "api" / "v1"
+BASE = "https://globalwastetrade.org/api/v1/"
+HK, CN = "344", "156"
+CITE = ("Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org "
+        "(Accessed: <date>). Licensed under CC BY 4.0.")
+INCOMES = {"HIC", "UMC", "LMC", "LIC"}
+INCOME_LETTER = {"HIC": "H", "UMC": "U", "LMC": "M", "LIC": "L"}   # compact/index.json: one letter per year
+
+
+def income(cmap, code):
+    c = cmap.get(code) or []
+    return c[2] if len(c) > 2 and c[2] in INCOMES else "NS"
+FLAG = {0: "", 1: "reporter", 2: "cleaning"}
+IMPUTE_METHOD = {1: "partner reports", 2: "straight line", 3: "trend"}
+
+# The order of the material groups on the site (site/controls.js GORD).
+GROUPS = ["plastic", "paper", "metals", "textiles", "ewaste", "batteries", "glass", "wood", "slag",
+          "hazardous", "organic", "ships", "rdf"]
+
+
+def controls():
+    """The site's material groups, streams, shares and sources, read from site/controls.js so the
+    API and the pages can never disagree."""
+    js = ("global.window={};global.document={addEventListener(){},querySelector(){return null},"
+          "querySelectorAll(){return []}};require(process.argv[1]);const G=window.GWTC;"
+          "process.stdout.write(JSON.stringify({MCFG:G.MCFG,HOME:G.HOME,GLAB:G.GLAB,GORD:G.GORD}))")
+    out = subprocess.run(["node", "-e", js, str(ROOT / "site" / "controls.js")],
+                         check=True, capture_output=True, text=True).stdout
+    c = json.loads(out)
+    c["GLAB"] = {k: v.replace("&amp;", "and") for k, v in c["GLAB"].items()}
+    return c
+
+
+def stream_table(C):
+    """One row per stream (its home group) and one per share of material found in it."""
+    streams, shares = {}, []
+    streams["scrap"] = {"stream": "scrap", "stream_name": "Plastic scrap", "group": "plastic",
+                        "group_name": C["GLAB"]["plastic"], "hs_codes": "HS 3915"}
+    for g in C["GORD"]:
+        for k, h in C["MCFG"][g]["hs"].items():
+            if h.get("core"):
+                streams.setdefault(k, {"stream": k, "stream_name": h["n"], "group": g,
+                                       "group_name": C["GLAB"][g], "hs_codes": h["codes"]})
+    for g in C["GORD"]:
+        cfg = C["MCFG"][g]
+        for k, h in cfg["hs"].items():
+            if not h.get("core"):
+                shares.append({"group": g, "group_name": C["GLAB"][g], "stream": k,
+                               "stream_name_in_group": h["n"], "share_pct": h["f"],
+                               "source": (h.get("src") or "").strip()})
+    return streams, shares
+
+
+def years_status(man):
+    mod, part = set(man.get("modelled", [])), set(man.get("part_modelled", []))
+    return {y: "modelled" if y in mod else "part modelled" if y in part else "reported" for y in man["years"]}
+
+
+def group_years(man, g):
+    return man["years"] if g == "plastic" else man["materials"].get(g, [])
+
+
+def group_file(g, y):
+    return SITE_DATA / ("plastic_%d.json" % y if g == "plastic" else "%s_%d.json" % (g, y))
+
+
+def imputed_file(g, y):
+    return SITE_DATA / ("imputed_%d.json" % y if g == "plastic" else "imputed_%s_%d.json" % (g, y))
+
+
+def own_streams(g, data):
+    """{stream: routes} for the streams whose shipments belong to group g."""
+    out = {}
+    if g == "plastic":
+        out["scrap"] = data.get("routes") or []
+    for k, rows in (data.get("hidden") or {}).items():
+        if not sitefiles.is_claim(g, k):
+            out[k] = rows
+    return out
+
+
+def views(rows, merge_hk=False):
+    """{(exporter, importer): {0: [t, usd, flag], 1: [...]}} with numeric codes as strings."""
+    out = defaultdict(dict)
+    for v, ex, rc, t, usd, est in rows:
+        ex, rc = str(ex), str(rc)
+        if merge_hk:
+            ex = CN if ex == HK else ex
+            rc = CN if rc == HK else rc
+            if ex == rc:
+                continue
+        cur = out[(ex, rc)].get(v)
+        if cur:
+            cur[0] += t
+            cur[1] += usd
+            cur[2] = max(cur[2], est)
+        else:
+            out[(ex, rc)][v] = [t, usd, est]
+    return out
+
+
+def resolve(x, m, sx, sm):
+    """The reliability-weighted mean of the exporter's (x) and importer's (m) reports;
+    sx, sm their agreement scores. Where only one side reports, that report."""
+    if not (x > 0) or not (m > 0):
+        return max(x, m)
+    w = sm / (sx + sm) if sx + sm > 0 else 0.5
+    return w * x + (1 - w) * m
+
+
+class Scores:
+    def __init__(self):
+        rel = json.loads((SITE_DATA / "reliability.json").read_text(encoding="utf-8"))
+        self.scores, self.median = rel.get("scores", {}), rel.get("median", {})
+
+    def of(self, y):
+        sc, med = self.scores.get(str(y), {}), self.median.get(str(y), 0.5)
+        return lambda code: sc.get(code, med)
+
+
+def three(pair, sv, ex, rc):
+    """(resolved t, exporter t, importer t, resolved US$, exporter US$, importer US$)."""
+    x = pair.get(0, [0, 0, 0])
+    m = pair.get(1, [0, 0, 0])
+    se, si = sv(ex), sv(rc)
+    xt, mt = (x[0] if 0 in pair else None), (m[0] if 1 in pair else None)
+    rt = resolve(x[0], m[0], se, si)
+    # Values follow the same weights; where one side is zero, the larger report.
+    if x[0] > 0 and m[0] > 0:
+        w = si / (se + si) if se + si > 0 else 0.5
+        ru = w * x[1] + (1 - w) * m[1]
+    else:
+        ru = max(x[1], m[1])
+    xu, mu = (x[1] if 0 in pair else None), (m[1] if 1 in pair else None)
+    return rt, xt, mt, ru, xu, mu
+
+
+def fmt_t(v):
+    return "" if v is None else ("%.2f" % v).rstrip("0").rstrip(".")
+
+
+def fmt_u(v):
+    return "" if v is None else "%d" % round(v)
+
+
+def rnd(v):
+    return None if v is None else round(v, 1)
+
+
+def num_or_none(s):
+    return None if s == "" else (float(s) if "." in str(s) else int(s))
+
+
+def write_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+
+
+def write_compact_routes(path, y, status, g, crow):
+    """Routes for the connector: stream and economy names as lists, rows as numbers."""
+    ks, cs = sorted({r[0] for r in crow}), sorted({r[1] for r in crow} | {r[2] for r in crow})
+    ki, ci = {k: i for i, k in enumerate(ks)}, {c: i for i, c in enumerate(cs)}
+    write_json(path, {"year": y, "year_status": status, "group": g, "streams": ks, "iso3": cs,
+                      "cols": ["stream", "exporter", "importer", "resolved_t", "exporter_report_t",
+                               "importer_report_t", "resolved_usd"],
+                      "rows": [[ki[r[0]], ci[r[1]], ci[r[2]]] + r[3:] for r in crow]})
+
+
+def write_csv(path, header, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(rows)
+
+
+ROUTE_COLS = ["year", "year_status", "group", "stream", "exporter_iso3", "exporter", "importer_iso3", "importer",
+              "resolved_t", "exporter_report_t", "importer_report_t",
+              "resolved_usd", "exporter_report_usd", "importer_report_usd",
+              "exporter_report_weight_estimated", "importer_report_weight_estimated"]
+IMPUTED_COLS = ["year", "year_status", "group", "stream", "exporter_iso3", "exporter", "importer_iso3", "importer",
+                "filled_view", "tonnes", "usd", "method"]
+CT_COLS = ["year", "year_status", "group", "iso3", "economy", "income_group", "region",
+           "exports_resolved_t", "exports_exporter_reports_t", "exports_importer_reports_t",
+           "imports_resolved_t", "imports_exporter_reports_t", "imports_importer_reports_t",
+           "exports_resolved_usd", "imports_resolved_usd"]
+TOTAL_COLS = ["year", "year_status", "group", "stream", "stream_name",
+              "resolved_t", "exporter_reports_t", "importer_reports_t",
+              "resolved_usd", "exporter_reports_usd", "importer_reports_usd", "routes"]
+
+DICTIONARY = [
+    # (column, label, files, meaning, unit); label is the plain name the site's Excel downloads use
+    ("year", "Year", "all", "Calendar year of the trade.", "year"),
+    ("year_status", "Year status", "all", "'reported': annual returns. 'part modelled': some reporters' annual returns are not out yet, so their year is built from the monthly returns published so far. 'modelled': the current year, built from monthly returns and national monthly downloads, provisional.", ""),
+    ("group", "Material group", "all", "Material group, as on the site's material buttons (see index.json 'groups').", ""),
+    ("stream", "Stream", "routes, imputed, totals, streams", "Stream key: one waste code or set of codes (see streams.csv).", ""),
+    ("stream_name", "Stream name", "totals, streams", "Name of the stream.", ""),
+    ("exporter_iso3 / importer_iso3 / iso3", "Exporter ISO3 code / Importer ISO3 code / ISO3 code", "routes, imputed, country-totals", "ISO 3166 alpha-3 code. Areas with no ISO code (such as 'Areas, nes') use the code in countries.csv, which starts with an underscore or 'M49:'.", ""),
+    ("exporter / importer / economy", "Exporter / Importer / Country", "routes, imputed, country-totals", "Economy name as used on the site.", ""),
+    ("resolved_t", "Resolved (tonnes)", "routes, totals", "Resolved weight: one number per route from the exporter's and importer's reports, by the reliability-weighted mean (the site default). Where only one side reports, that report.", "tonnes"),
+    ("exporter_report_t / exporter_reports_t", "Exporter's report (tonnes) / Exporters' reports (tonnes)", "routes, totals", "Weight as reported by the exporting economy. Blank in a route file: the exporter did not report this route.", "tonnes"),
+    ("importer_report_t / importer_reports_t", "Importer's report (tonnes) / Importers' reports (tonnes)", "routes, totals", "Weight as reported by the importing economy. Blank in a route file: the importer did not report this route.", "tonnes"),
+    ("resolved_usd", "Value, resolved (US$)", "routes, totals, country-totals", "Resolved value, same weights as resolved_t.", "US$, FOB"),
+    ("exporter_report_usd / exporter_reports_usd", "Value, exporter's report (US$) / Value, exporters' reports (US$)", "routes, totals", "Value as reported by the exporter (FOB).", "US$, FOB"),
+    ("importer_report_usd / importer_reports_usd", "Value, importer's report (US$) / Value, importers' reports (US$)", "routes, totals", "Value as reported by the importer, put on an FOB basis (CIF values divided by that year's median CIF/FOB ratio for the code).", "US$, FOB"),
+    ("exporter_report_weight_estimated / importer_report_weight_estimated", "Exporter's weight estimated / Importer's weight estimated", "routes", "Blank: weight as reported. 'reporter': the reporter (or Comtrade) estimated the weight. 'cleaning': the weight was re-estimated in this site's cleaning (see the Validation page).", ""),
+    ("filled_view", "Reading filled", "imputed", "Which reading the route fills: 'exporter_report' (the exporter did not report that year) or 'importer_report' (the importer did not report). Never add it to the other reading.", ""),
+    ("tonnes / usd", "Net weight (tonnes) / Value (US$)", "imputed", "Imputed weight and value.", "tonnes / US$"),
+    ("method", "Imputation method", "imputed", "'partner reports': partner's report scaled by the economy's usual gap with its partners. 'straight line': between reported years, for gaps of one or two years. 'trend': carried from the nearest reported year, last resort.", ""),
+    ("income_group", "Income group", "country-totals, countries", "World Bank income group for that year (historical classification): HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income, NS not classified.", ""),
+    ("region", "Region", "country-totals, countries", "World Bank region (current).", ""),
+    ("exports_resolved_t, exports_exporter_reports_t, exports_importer_reports_t", "Exports, resolved (tonnes) / Exports, own reports (tonnes) / Exports, partners' reports (tonnes)", "country-totals", "The economy's exports, whole shipments, all streams of the group: resolved; as the economy itself reported; as its partners reported receiving.", "tonnes"),
+    ("imports_resolved_t, imports_exporter_reports_t, imports_importer_reports_t", "Imports, resolved (tonnes) / Imports, partners' reports (tonnes) / Imports, own reports (tonnes)", "country-totals", "The economy's imports: resolved; as its partners reported sending; as the economy itself reported.", "tonnes"),
+    ("routes", "Routes", "totals", "Number of exporter-importer routes with any report.", "count"),
+    ("share_pct", "Share (%)", "shares", "Share of a stream's weight counted as this group's material when the site counts material content (Explorer: Count, Material content). Fixed by the site, with its source.", "per cent"),
+]
+
+
+META = ["streams.csv", "shares.csv"]
+STREAM_COLS = ["stream", "stream_name", "group", "group_name", "hs_codes"]
+SHARE_COLS = ["group", "group_name", "stream", "stream_name_in_group", "share_pct", "source"]
+
+
+def meta_rows(C=None):
+    """The rows of streams.csv and shares.csv, from site/controls.js."""
+    streams, shares = stream_table(C or controls())
+    return ([[s[c] for c in STREAM_COLS] for s in streams.values()],
+            [[s[c] for c in SHARE_COLS] for s in shares])
+
+
+def write_meta():
+    st, sh = meta_rows()
+    write_csv(OUT / "streams.csv", STREAM_COLS, st)
+    write_csv(OUT / "shares.csv", SHARE_COLS, sh)
+    print("Wrote streams.csv and shares.csv to", OUT)
+
+
+def read_csv(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def main(out=None, groups=None, years=None):
+    global OUT
+    if out:
+        OUT = Path(out)
+    man = json.loads((SITE_DATA / "manifest.json").read_text(encoding="utf-8"))
+    status = years_status(man)
+    rel = Scores()
+    meta_dir = ROOT / "site" / "api" / "v1"
+    streams = {r["stream"]: r for r in read_csv(meta_dir / "streams.csv")}
+    glab = {r["group"]: r["group_name"] for r in streams.values()}
+    OUT.mkdir(parents=True, exist_ok=True)
+    for sub in ("routes", "imputed", "country-totals", "compact"):
+        if (OUT / sub).exists():
+            shutil.rmtree(OUT / sub)
+    if OUT != meta_dir:
+        for m in META:
+            shutil.copy(meta_dir / m, OUT / m)
+
+    countries = {}   # code -> dict
+    totals, files = [], []
+    for g in groups or GROUPS:
+        ct_rows = []
+        for y in group_years(man, g):
+            if years and y not in years:
+                continue
+            p = group_file(g, y)
+            if not p.exists():
+                continue
+            data = sitefiles.read(p)
+            cmap = data["countries"]
+            wb = (data.get("schemes") or {}).get("wb", {})
+            for code, c in cmap.items():
+                e = countries.setdefault(code, {"code": code, "iso3": c[0] or "M49:" + code, "name": c[1],
+                                                "region": wb.get(code, ""), "income": {}})
+                e["income"][y] = c[2] if len(c) > 2 else "NS"
+                if wb.get(code):
+                    e["region"] = wb[code]
+            iso = lambda code: (cmap.get(code) or [""])[0] or "M49:" + code
+            name = lambda code: (cmap.get(code) or [None, "Code " + code])[1]
+            sv = rel.of(y)
+            rows, crow = [], []
+            exp_tot, imp_tot = defaultdict(lambda: [0.0] * 4), defaultdict(lambda: [0.0] * 4)
+            for k, rr in own_streams(g, data).items():
+                for (ex, rc), pair in sorted(views(rr).items(), key=lambda kv: -max(v[0] for v in kv[1].values())):
+                    rt, xt, mt, ru, xu, mu = three(pair, sv, ex, rc)
+                    rows.append([y, status[y], g, k, iso(ex), name(ex), iso(rc), name(rc),
+                                 fmt_t(rt), fmt_t(xt), fmt_t(mt), fmt_u(ru), fmt_u(xu), fmt_u(mu),
+                                 FLAG.get(pair.get(0, [0, 0, 0])[2], "") if 0 in pair else "",
+                                 FLAG.get(pair.get(1, [0, 0, 0])[2], "") if 1 in pair else ""])
+                    crow.append([k, iso(ex), iso(rc), rnd(rt), rnd(xt), rnd(mt), round(ru)])
+                # World and country totals: Hong Kong counted with mainland China (site default).
+                tt = [0.0] * 6
+                merged = views(rr, merge_hk=True)
+                for (ex, rc), pair in merged.items():
+                    rt, xt, mt, ru, xu, mu = three(pair, sv, ex, rc)
+                    for i, v in enumerate((rt, xt or 0, mt or 0, ru, xu or 0, mu or 0)):
+                        tt[i] += v
+                    for tot, who in ((exp_tot, ex), (imp_tot, rc)):
+                        a = tot[who]
+                        a[0] += rt
+                        a[1] += xt or 0
+                        a[2] += mt or 0
+                        a[3] += ru
+                s = streams.get(k, {"stream_name": k})
+                totals.append([y, status[y], g, k, s["stream_name"], fmt_t(tt[0]), fmt_t(tt[1]), fmt_t(tt[2]),
+                               fmt_u(tt[3]), fmt_u(tt[4]), fmt_u(tt[5]), len(merged)])
+            path = OUT / "routes" / g / ("%d.csv" % y)
+            write_csv(path, ROUTE_COLS, rows)
+            files.append(("routes", g, y, path, len(rows)))
+            write_compact_routes(OUT / "compact" / "routes" / g / ("%d.json" % y), y, status[y], g, crow)
+            for code in sorted(set(exp_tot) | set(imp_tot), key=lambda c: -(exp_tot[c][0] + imp_tot[c][0])):
+                e, i = exp_tot[code], imp_tot[code]
+                nm = "China incl. Hong Kong" if code == CN and HK in cmap else name(code)
+                ct_rows.append([y, status[y], g, iso(code), nm, income(cmap, code), wb.get(code, ""),
+                                fmt_t(e[0]), fmt_t(e[1]), fmt_t(e[2]), fmt_t(i[0]), fmt_t(i[1]), fmt_t(i[2]),
+                                fmt_u(e[3]), fmt_u(i[3])])
+            # Imputed routes, kept apart.
+            ip = imputed_file(g, y)
+            if ip.exists():
+                imp = json.loads(ip.read_text(encoding="utf-8"))
+                irows = []
+                for k, rr in imp.items():
+                    k2 = "scrap" if k == "plastic" else k
+                    if k2 not in streams or streams[k2]["group"] != g and not (g == "plastic" and k2 == "scrap"):
+                        continue
+                    for v, ex, rc, t, usd, meth in rr:
+                        ex, rc = str(ex), str(rc)
+                        irows.append([y, status[y], g, k2, iso(ex), name(ex), iso(rc), name(rc),
+                                      "exporter_report" if v == 0 else "importer_report",
+                                      fmt_t(t), fmt_u(usd), IMPUTE_METHOD.get(meth, str(meth))])
+                path = OUT / "imputed" / g / ("%d.csv" % y)
+                write_csv(path, IMPUTED_COLS, irows)
+                files.append(("imputed", g, y, path, len(irows)))
+        path = OUT / "country-totals" / ("%s.csv" % g)
+        write_csv(path, CT_COLS, ct_rows)
+        files.append(("country-totals", g, None, path, len(ct_rows)))
+        write_json(OUT / "compact" / "country-totals" / ("%s.json" % g), {
+            "group": g, "cols": ["year", "iso3", "exports_resolved_t", "exports_exporter_reports_t",
+                                 "exports_importer_reports_t", "imports_resolved_t", "imports_exporter_reports_t",
+                                 "imports_importer_reports_t", "exports_resolved_usd", "imports_resolved_usd"],
+            "rows": [[r[0], r[3]] + [num_or_none(v) for v in r[7:]] for r in ct_rows]})
+
+    path = OUT / "totals.csv"
+    write_csv(path, TOTAL_COLS, totals)
+    years = man["years"]
+    write_csv(OUT / "countries.csv", ["iso3", "m49", "name", "region"] + ["income_%d" % y for y in years],
+              [[c["iso3"], c["code"], c["name"], c["region"]] + [c["income"].get(y, "") for y in years]
+               for c in sorted(countries.values(), key=lambda c: c["name"])])
+    write_csv(OUT / "dictionary.csv", ["column", "label", "files", "meaning", "unit"], DICTIONARY)
+
+    index = {
+        "name": "Global Waste Trade Data Observatory: data API",
+        "version": "v1",
+        "site": "https://globalwastetrade.org",
+        "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+        "cite_as": CITE,
+        "source": "UN Comtrade (HS as reported), cleaned and reconciled by the Observatory; see https://globalwastetrade.org/about.html",
+        "built": max((json.loads(group_file("plastic", y).read_text(encoding="utf-8"))["meta"].get("built", "")
+                      for y in years if group_file("plastic", y).exists()), default=""),
+        "years": years, "default_year": man.get("default"), "year_status": {str(y): s for y, s in status.items()},
+        "rules": [
+            "Exporters' reports and importers' reports are separate readings of the same trade. Never add them together.",
+            "resolved_t is the site default (reliability-weighted mean). Sum one reading at a time.",
+            "Route files keep Hong Kong separate, as reported. Country totals and world totals count Hong Kong with mainland China (site default), so trade between them drops out.",
+            "Imputed routes are in their own files and are not in any total.",
+            "Streams belong to one group each, so summing streams within a group never double counts. Shares in shares.csv are only for counting material content, as the Explorer's 'Material content' option does.",
+            "Weights are tonnes (net weight); values are US$ on an FOB basis.",
+        ],
+        "groups": [{"group": g, "name": glab.get(g, g), "years": group_years(man, g),
+                    "streams": [k for k, s in streams.items() if s["group"] == g]} for g in GROUPS],
+        "files": {
+            "dictionary": BASE + "dictionary.csv", "countries": BASE + "countries.csv",
+            "streams": BASE + "streams.csv", "shares": BASE + "shares.csv", "totals": BASE + "totals.csv",
+            "country_totals": BASE + "country-totals/{group}.csv",
+            "routes": BASE + "routes/{group}/{year}.csv",
+            "imputed": BASE + "imputed/{group}/{year}.csv",
+        },
+        "columns": {"routes": ROUTE_COLS, "imputed": IMPUTED_COLS, "country_totals": CT_COLS, "totals": TOTAL_COLS},
+        "sizes": {f[3].relative_to(OUT).as_posix(): {"rows": f[4], "bytes": f[3].stat().st_size} for f in files},
+    }
+    (OUT / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_json(OUT / "compact" / "totals.json", {
+        "cols": ["year", "group", "stream", "resolved_t", "exporter_reports_t", "importer_reports_t",
+                 "resolved_usd", "routes"],
+        "rows": [[r[0], r[2], r[3], num_or_none(r[5]), num_or_none(r[6]), num_or_none(r[7]), num_or_none(r[8]), r[11]]
+                 for r in totals]})
+    write_json(OUT / "compact" / "index.json", {
+        "built": index["built"], "years": years, "default_year": index["default_year"],
+        "year_status": index["year_status"], "rules": index["rules"], "cite_as": CITE, "licence": index["licence"],
+        "groups": {g["group"]: {"name": g["name"], "years": g["years"], "streams": g["streams"]} for g in index["groups"]},
+        "streams": {k: {"name": v["stream_name"], "group": v["group"], "hs": v["hs_codes"]} for k, v in streams.items()},
+        "countries": {c["iso3"]: [c["name"], c["region"], "".join(INCOME_LETTER.get(c["income"].get(y), "N") for y in years)]
+                      for c in countries.values()},
+    })
+    size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
+    print("Wrote %d files, %.1f MB, to %s" % (sum(1 for p in OUT.rglob("*") if p.is_file()), size / 1e6, OUT))
+
+
+if __name__ == "__main__":
+    import sys
+    write_meta() if "--meta" in sys.argv[1:] else main()

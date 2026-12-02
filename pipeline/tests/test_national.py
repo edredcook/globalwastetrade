@@ -48,6 +48,30 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class KoreaCustoms(unittest.TestCase):
+    ITEMS = [
+        {"priodTitle": "총계", "expTtwg": "  29,700,138", "expUsdAmt": " 4,875", "impTtwg": " 26,031,575", "impUsdAmt": " 5,726"},
+        {"priodTitle": "2026.09", "hsSgn": "470710", "cntyCd": "TW", "expTtwg": "   7,572,820", "expUsdAmt": "   917",
+         "impTtwg": "      0", "impUsdAmt": "   0"},
+        {"priodTitle": "2026.09", "hsSgn": "391590", "cntyCd": "HK", "expTtwg": "0", "expUsdAmt": "0",
+         "impTtwg": "0", "impUsdAmt": "0"},
+        {"priodTitle": "2026.09", "hsSgn": "391590", "cntyCd": "ZZ", "expTtwg": "1,000", "expUsdAmt": "1",
+         "impTtwg": "0", "impUsdAmt": "0"},
+    ]
+
+    def test_total_and_empty_rows_dropped(self):
+        rows = n.kcs_rows(self.ITEMS, "202609")
+        self.assertEqual(sorted((r["partnerName"], r["flow"]) for r in rows), [("TW", "X"), ("ZZ", "X")])
+
+    def test_units(self):
+        tw = next(r for r in n.kcs_rows(self.ITEMS, "202609") if r["partnerName"] == "TW")
+        self.assertEqual((tw["kg"], tw["value"], tw["currency"]), (7572820, 917000, "USD"))
+        self.assertEqual((tw["reporterISO"], tw["partnerISO"], tw["cmd"], tw["source"]), ("KOR", "TWN", "470710", "kcs"))
+
+    def test_other_months_ignored(self):
+        self.assertEqual(n.kcs_rows(self.ITEMS, "202610"), [])
+
+
 class TurkStat(unittest.TestCase):
     def test_partner_names_map_to_iso3(self):
         for name, iso in (("Almanya", "DEU"), ("Birleşik Krallık", "GBR"), ("ABD", "USA"),

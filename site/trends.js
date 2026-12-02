@@ -258,7 +258,7 @@ function chartB(){const el=$("#cB");$("#hB").textContent=BTITLE[S.split];const s
   let keys=[...sp.keys()].filter(k=>d3.sum(sl(sp.get(k)))>0);
   keys=inc?GL.filter(g=>g!=="N"&&keys.includes(g)):mt?matList().map(d=>d[0]).filter(k=>keys.includes(k)):gp?GORD.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||d3.sum(sl(sp.get(b)))-d3.sum(sl(sp.get(a))));
   ROWS.B=null;if(!keys.length)return empty(el,$("#lB"));
-  {const u=unit(),gl=$("#split").selectedOptions[0].textContent.replace(/^By /,"");ROWS.B=()=>[["year","reporter_type",gl,u,"share"],Y.flatMap((y,i)=>{const t=d3.sum(keys,k=>sp.get(k)[I0+i]);return keys.map(k=>{const v=sp.get(k)[I0+i];return {year:y,reporter_type:VN[S.v],[gl]:lab(k),[u]:rnd(v),share:t?+(v/t).toFixed(4):""}})})]}
+  {const u=unit(),gl=$("#split").selectedOptions[0].textContent.replace(/^By /,"");ROWS.B=()=>[["year","reporter_type",gl,u,"share"],Y.flatMap((y,i)=>{const t=d3.sum(keys,k=>sp.get(k)[I0+i]);return keys.map(k=>{const v=sp.get(k)[I0+i];return {year:y,reporter_type:GWTDown.RT[S.v],[gl]:lab(k),[u]:rnd(v),share:t?+(v/t).toFixed(4):""}})})]}
   const col=k=>inc?css(GC[k]):mt?idCol(k):gp?GWTC.gcol(k):regCol(k),lab=k=>inc?GN[k]:mt?idName(k):gp?MCFG[k].n:k;
   const f=frame(el,280,{l:60,r:12,t:30,b:28});const {svg,x}=f;
   const rows=Y.map((yr,i)=>{const o={yr},t=d3.sum(keys,k=>sp.get(k)[I0+i]);keys.forEach(k=>{const v=sp.get(k)[I0+i];o[k]=S.bmode==="s"?(t?v/t:0):v});o._t=t;return o});
@@ -272,7 +272,7 @@ function chartB(){const el=$("#cB");$("#hB").textContent=BTITLE[S.split];const s
 
 function chartC(){const el=$("#cC");const hl=Y.map((yr,i)=>[cur().hl[I0+i],cur().hAll[I0+i]]);
   ROWS.C=null;if(!d3.max(hl,d=>d[1]))return empty(el,$("#lC"));
-  {const u=unit();ROWS.C=()=>[["year","reporter_type","to_middle_and_low_income_"+u,"all_high_income_exports_"+u,"share"],Y.map((y,i)=>({year:y,reporter_type:VN[S.v],["to_middle_and_low_income_"+u]:rnd(hl[i][0]),["all_high_income_exports_"+u]:rnd(hl[i][1]),share:hl[i][1]?+(hl[i][0]/hl[i][1]).toFixed(4):""}))]}
+  {const u=unit();ROWS.C=()=>[["year","reporter_type","to_middle_and_low_income_"+u,"all_high_income_exports_"+u,"share"],Y.map((y,i)=>({year:y,reporter_type:GWTDown.RT[S.v],["to_middle_and_low_income_"+u]:rnd(hl[i][0]),["all_high_income_exports_"+u]:rnd(hl[i][1]),share:hl[i][1]?+(hl[i][0]/hl[i][1]).toFixed(4):""}))]}
   const f=frame(el,280,{l:60,r:48,t:30,b:28});const {svg,x,W,H,m}=f;
   const y=d3.scaleLinear().domain([0,(d3.max(hl,d=>d[0])||1)*1.1]).nice().range([H-m.b,m.t]),y2=d3.scaleLinear().domain([0,1]).range([H-m.b,m.t]);
   axes(f,y,fAx);
@@ -320,7 +320,7 @@ function chartW(){const el=$("#cW");if(!WR){loadWR().then(chartW).catch(()=>empt
   const mu=d3.max(yrs,up)||1,md=d3.max(yrs,dn)||1,z=m.t+(H-m.t-m.b)*mu/(mu+md),k=(H-m.t-m.b)/(mu+md);
   const ys=d3.scaleLinear().domain([0,Math.max(.05,d3.max(yrs,share)*1.15)]).nice().range([H-m.b,m.t]);
   svg.append("g").attr("class","ax").attr("transform",`translate(${Wd-m.r},0)`).call(d3.axisRight(ys).ticks(4).tickFormat(d3.format(".0%")).tickSize(0).tickPadding(6)).select(".domain").remove();
-  const muted=css("--muted"),out=css("--out");
+  const muted=css("--muted"),out=css("--out"),labs=[];
   yrs.forEach(y=>{const i=ix(y),b=W0.both[i],one=W0.x_only[i]+W0.m_only[i],n=W0.none[i],xx=x(y),sel=y===WY;
     const g=svg.append("g").style("cursor","pointer").on("click",()=>{WY=y;chartW()})
       .on("mousemove",e=>showTip(e,`<b>${y}</b> · ${W0.universe[i]} economies<br>Exports and imports: ${b}<br>Exports only: ${W0.x_only[i]}<br>Imports only: ${W0.m_only[i]}<br>Nothing: ${n}<br>Seen only in partners' reports: ${d3.format(".1%")(share(y))} (${VN[WV()]})`)).on("mouseleave",hideTip);
@@ -328,12 +328,14 @@ function chartW(){const el=$("#cW");if(!WR){loadWR().then(chartW).catch(()=>empt
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-b*k).attr("height",b*k).attr("fill",muted).attr("opacity",.6);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-(b+one)*k).attr("height",one*k).attr("fill",muted).attr("opacity",.25);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z).attr("height",n*k).attr("fill",out).attr("opacity",.85);
-    if(bw>=16){g.append("text").attr("x",xx+bw/2).attr("y",z-(b+one)*k-4).attr("text-anchor","middle").attr("fill",muted).style("font-family","var(--mono)").style("font-size","10.5px").text(b+one);
-      g.append("text").attr("x",xx+bw/2).attr("y",z+n*k+12).attr("text-anchor","middle").attr("fill",css("--ink")).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",600).text(n)}
+    if(bw>=16)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,b+one,sel],[xx+bw/2,z+n*k+12,css("--ink"),600,n,sel]);
     g.append("text").attr("x",xx+bw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill",sel?css("--ink"):muted).style("font-family","var(--mono)").style("font-size","11px").style("font-weight",sel?600:400).text(bw<24?"’"+String(y).slice(2):y)});
   svg.append("line").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",z).attr("y2",z).attr("stroke",css("--ink")).attr("stroke-width",1);
   svg.append("path").attr("fill","none").attr("stroke",css("--in")).attr("stroke-width",2).attr("pointer-events","none").attr("d",d3.line().x(y=>x(y)+bw/2).y(y=>ys(share(y)))(yrs));
   svg.append("g").attr("pointer-events","none").selectAll("circle").data(yrs).join("circle").attr("cx",y=>x(y)+bw/2).attr("cy",y=>ys(share(y))).attr("r",2.5).attr("fill",css("--in"));
+  // counts on top, each on a box in the card colour so the share line never runs through them
+  const lg=svg.append("g").attr("pointer-events","none");
+  labs.forEach(([lx,ly,c,w,t,sel])=>GWTShare.labelBg(lg.append("text").attr("x",lx).attr("y",ly).attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",w).text(t),sel&&ly-9<H-m.b?"var(--raise)":"var(--panel)",2,0));
   $("#lW").innerHTML=`<span><i style="background:var(--muted);opacity:.6"></i>Reported exports and imports</span><span><i style="background:var(--muted);opacity:.25"></i>One flow only</span><span><i style="background:var(--out)"></i>Reported nothing</span><span><i style="background:var(--in);height:3px"></i>Seen only in partners' reports, ${VN[WV()]} (right)</span>`;
   nrList()}
 
@@ -397,7 +399,7 @@ function cmpRows(){const ia=D.years.indexOf(S.ya),ib=D.years.indexOf(S.yb),NY=D.
   if(S.csort==="pct"||S.csort==="pctf")rows=rows.filter(r=>r.a>0&&r.b>0);
   return rows.sort((p,q)=>key(p)-key(q)).slice(0,S.cn)}
 function chartG(){const el=$("#cG");el.innerHTML="";$("#cnv").textContent=S.cn;const rows=cmpRows();
-  {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u;ROWS.G=rows.length?()=>[[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp],"reporter_type",a,b,"change_"+u,"change_pct"],rows.map(r=>({[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp]]:r.lab,reporter_type:VN[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
+  {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u;ROWS.G=rows.length?()=>[[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp],"reporter_type",a,b,"change_"+u,"change_pct"],rows.map(r=>({[(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp]]:r.lab,reporter_type:GWTDown.RT[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
   $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span>`;
   if(!rows.length)return empty(el,$("#lG"));
   (S.cchart==="slope"?slope:dumbbell)(el,rows)}
@@ -435,11 +437,11 @@ function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H
 
 // ---------- saving ----------
 // Every chart saves as PNG, SVG (title, legend and a source caption) and CSV.
-const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
+const CITE="Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const ROWS={};let GREY=null;
 const unit=()=>S.m==="usd"?"usd":"t";
 const rnd=v=>v==null?"":Math.round(v);
-const wide=(list,who)=>[[who,"iso3","reporter_type",...Y.map(String)],list.map(d=>Object.assign({[who]:name(d.j),iso3:D.names[d.j][0],reporter_type:VN[S.v]},Object.fromEntries(Y.map((y,i)=>[String(y),rnd(d.s[i])]))))];
+const wide=(list,who)=>[[who,"iso3","reporter_type",...Y.map(String)],list.map(d=>Object.assign({[who]:name(d.j),iso3:D.names[d.j][0],reporter_type:GWTDown.RT[S.v]},Object.fromEntries(Y.map((y,i)=>[String(y),rnd(d.s[i])]))))];
 const csvCell=v=>{const t=v==null?"":String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
 const toCSV=(keys,rows)=>[keys.map(csvCell).join(","),...rows.map(r=>keys.map(k=>csvCell(r[k])).join(","))].join("\n");
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
@@ -459,7 +461,7 @@ function caption(c){const p=[];
     if(S.incf==="hl")p.push("Only trade from high-income to middle- and low-income countries.");if(S.incf==="oe")p.push("Only trade from OECD to non-OECD countries (membership by year).");
     if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]}).`);if(S.lo.includes("i"))p.push("Trade within an income group excluded.");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded.");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year).");if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
     const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" modelled.")}
-  p.push(`Source: UN Comtrade${c==="W"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
+  p.push(`Source: UN Comtrade${c==="W"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
 const TITLE={A:()=>"Total",B:()=>$("#hB").textContent,C:()=>"From high-income to middle- and low-income countries",E:()=>$("#hE").textContent,W:()=>"Who reported plastic scrap trade",F:()=>$("#hF").textContent,G:()=>`Compare ${S.ya} and ${S.yb}`};
 const LEG={A:null,B:"#lB",C:"#lC",E:"#lE",W:"#lW",F:null,G:"#lG"};
 const mctx=document.createElement("canvas").getContext("2d");
@@ -512,12 +514,40 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-save
 // Builds a saved file as [filename, data], or null when there is nothing to save; the share menu also uses it.
 async function makeFile(c,f){
   {const title=TITLE[c](),base=c==="W"?`gwt-trends-who-reported-hs3915`:c==="G"?`gwt-trends-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-trends-${slug(title)}-${slug(matShort())}-${Y[0]}-${LAST}`;
-    if(f==="csv"){if(c==="W"){const r=await GWTData.fetch("completeness.csv");if(!r.ok)throw new Error(r.status);return [base+".csv",await r.blob()]}
-      if(!ROWS[c]){toast("Nothing to save for this selection.");return null}const [keys,rows]=ROWS[c]();
-      return [base+".csv",toCSV(keys,rows)+"\n\n"+csvCell(caption(c))+"\n"+csvCell("Cite as: "+CITE)]}
+    if(f==="csv"||f==="xlsx"){if(c==="W")return GWTDown.make(await GWTDown.whoSpec(()=>GWTShare.page.link("W")),f);
+      if(!ROWS[c]){toast("Nothing to save for this selection.");return null}
+      return GWTDown.make(dlSpec(c),f)}
     const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg){toast("Nothing to save for this selection.");return null}
     const st=standalone(svg,c==="W"?title:`${title} · ${matShort()}`,caption(c),LEG[c]&&$(LEG[c]),c==="F");
     return f==="svg"?[base+".svg",st]:[base+".png",await svgToPNG(st)]}}
+// ---------- data files (GWTDown, download.js): plain names in Excel, code names in CSV ----------
+// a trends column name in words: resolved_t -> Resolved (tonnes), 2008 -> 2008, share -> Share (%)
+function tcol(k){const U={t:"tonnes",usd:"US$"},m=k.match(/^(.*?)_(t|usd)$/),base=m?m[1]:k,u=m?m[2]:null,fm=u==="usd"?"usd":"t";
+  const W={year:["Year","year"],modelled:["Modelled","text"],reporter_type:["Reporter type","text"],iso3:["ISO3 code","text"],share:["Share (%)","share","share_pct"],change_pct:["Change (%)","pct"],
+    sender:["Exporter","text","exporter"],receiver:["Importer","text","importer"],sender_country:["Exporter","text","exporter"],receiver_country:["Importer","text","importer"],sender_region:["Exporter region","text","exporter_region"],receiver_region:["Importer region","text","importer_region"],sender_income_group:["Exporter income group","text","exporter_income_group"],receiver_income_group:["Importer income group","text","importer_income_group"]};
+  if(W[k])return [k,W[k][0],W[k][1],W[k][2]||k];
+  if(k==="t"||k==="usd")return [k,k==="t"?"Net weight (tonnes)":"Value (US$)",k==="t"?"t":"usd",k==="t"?"net_weight_t":"value_usd"];
+  if(/^\d{4}$/.test(k))return [k,k,unit()==="usd"?"usd":"t","y"+k];
+  const L={exporters_reports:"Exporters' reports",importers_reports:"Importers' reports",resolved:"Resolved",imputed_in_exporters_reports:"Imputed, in exporters' reports",imputed_in_importers_reports:"Imputed, in importers' reports",
+    to_middle_and_low_income:"To middle- and low-income countries",all_high_income_exports:"All exports from high-income countries",change:"Change",
+    ewaste_as_used_goods_low:"E-waste shipped as used goods, low estimate",ewaste_as_used_goods_central:"E-waste shipped as used goods, central estimate",ewaste_as_used_goods_high:"E-waste shipped as used goods, high estimate"};
+  if(u&&(L[base]||/^\d{4}$/.test(base)))return [k,`${L[base]||base} (${U[u]})`,fm,/^\d/.test(k)?"y"+k:k];
+  const w=k.replace(/^(recipient|receiver)'s /i,"Importer ").replace(/^sender's /i,"Exporter ");
+  return [k,w.charAt(0).toUpperCase()+w.slice(1),"text",GWTDown.part(w).replace(/-/g,"_")]}
+const EACH={A:"One year",B:"One year and group",C:"One year",E:"One country, with one column per year",F:"One country, with one column per year",G:"One country or group"};
+const trFilters=()=>{const p=[];
+  if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", "));if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", "));
+  if(S.ts)p.push(`Top ${TOPS[S.ts]} exporters`);if(S.tr)p.push(`Top ${TOPS[S.tr]} importers`);
+  if(S.incf==="hl")p.push("Only trade from high-income to middle- and low-income countries");if(S.incf==="oe")p.push("Only trade from OECD to non-OECD countries (membership by year)");
+  if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]})`);if(S.lo.includes("i"))p.push("Trade within an income group excluded");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year)");
+  p.push(S.hk==="cn"?"Hong Kong trade counted with mainland China":"Hong Kong shown separately");p.push(S.imp==="1"?"Gaps imputed":"As reported, no gaps imputed");return p.join("; ")};
+const trYears=()=>{const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);return `${Y[0]} to ${LAST}`+(md.length?`; ${md.join(", ")} modelled from monthly returns, provisional`:"")};
+function dlSpec(c){const [keys,rows]=ROWS[c](),title=c==="G"?`${TITLE[c]()}: ${matShort()}`:`${TITLE[c]()}: ${matShort()}, ${Y[0]} to ${LAST}`;
+  const all=c==="A";
+  return {name:[matShort(),"trends "+(c==="G"?"compare years":TITLE[c]()),"world",c==="G"?`${S.ya} and ${S.yb}`:`${Y[0]}-${LAST}`,all?"all reporter types":GWTDown.VIEW[S.v]],
+    title,eachRow:EACH[c]||"One row of the chart",materials:matDesc()+".",
+    reporter:all?`Exporters' reports, importers' reports and resolved (${RMETH[S.res]}) side by side: never add them together`:GWTDown.reporter(S.v,RMETH[S.res]),
+    filters:trFilters(),years:trYears(),source:"UN Comtrade. Importers' values converted from CIF to free on board.",link:()=>GWTShare.page.link(c),cols:keys.map(tcol),rows}}
 GWTShare.page={title:c=>c==="W"?TITLE[c]():`${TITLE[c]()} · ${matShort()}`,plain:c=>c!=="W"&&(S.mats.join(",")!=="plastic"||S.count!=="whole"),link:c=>{const u=new URL(location.href);u.searchParams.set("hk",S.hk);u.hash="c"+c;return u.toString()},file:async(c,f)=>{const r=await makeFile(c,f);if(!r)throw new Error("nothing");return r}};
 
 // ---------- filter controls ----------

@@ -90,7 +90,7 @@ function stack(el,parts,total){
     <div class="legend">${parts.map(d=>`<span><b style="background:${d.color}"></b>${esc(d.name)} ${pct(d.count/t)}</span>`).join("")}</div>`}
 
 // ---------- names and groups ----------
-const PAGE_NAMES={"/":"Home","/plastics":"Plastics","/tyres":"Tyres","/ewaste":"E-waste","/textiles":"Textiles","/explorer":"Explorer","/trends":"Trends","/validation":"Validation","/about":"About","/terms":"Terms and privacy"};
+const PAGE_NAMES={"/":"Home","/plastics":"Plastics","/tyres":"Tyres","/ewaste":"E-waste","/textiles":"Textiles","/explorer":"Explorer","/trends":"Trends","/validation":"Validation","/about":"About","/terms":"Terms and privacy","/overview":"Overview"};
 const pageName=p=>{const k=p.replace(/\.html$/,"").replace(/\/index$/,"/")||"/";return PAGE_NAMES[k]||k};
 const KINDS=[
   ["Search engines",/google|bing|duckduckgo|ecosia|yahoo|yandex|baidu|brave|qwant|startpage|kagi|naver|seznam/],

@@ -1,9 +1,11 @@
 # Render Blueprint: a free static site served from ./site
+# The build writes the public data API (site/api/v1/, pipeline/build_api.py) from site/data;
+# if it fails, the site still deploys without it.
 services:
   - type: web
     name: globalwastetrade
     runtime: static
-    buildCommand: echo "No build step; site/ is served as is"
+    buildCommand: python3 pipeline/build_api.py || echo "Data API files not built"
     staticPublishPath: ./site
     headers:
       - path: /*
@@ -30,6 +32,15 @@ services:
       - path: /admin/*
         name: Content-Security-Policy
         value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.goatcounter.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      - path: /api/*
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /api/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /llms.txt
+        name: Access-Control-Allow-Origin
+        value: "*"
       - path: /vendor/*
         name: Cache-Control
         value: public, max-age=31536000, immutable

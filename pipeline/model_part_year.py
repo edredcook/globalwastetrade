@@ -38,6 +38,10 @@ SOURCE_NAMES = {"comext": "Eurostat Comext", "hmrc": "UK HMRC", "census": "US Ce
                 "tuik": "TurkStat"}
 
 
+# National offices code Taiwan as TWN; UN Comtrade records it as "Other Asia, nes" (S19).
+ISO_ALIAS = {"TWN": "S19"}
+
+
 def load(p):
     with open(p, encoding="utf-8") as f:
         return json.load(f)
@@ -151,11 +155,11 @@ def load_national(year, codes, iso, folder=None):
     for p in sorted((folder or NAT).glob(f"*_{year}[01][0-9].json")):
         for r in load(p):
             code = next((c for c in codes if str(r.get("cmd", "")).startswith(c)), None)
-            rep, par = iso.get(r.get("reporterISO")), iso.get(r.get("partnerISO"))
+            rep, par = (iso.get(ISO_ALIAS.get(r.get(k), r.get(k))) for k in ("reporterISO", "partnerISO"))
             if code is None or rep is None or par is None or rep[0] == par[0]:
                 continue
             k = (r["source"], rep[0], r["flow"], par[0], code, str(r["period"]))
-            a = acc.setdefault(k, [0.0, 0.0, r["currency"], r["partnerISO"]])
+            a = acc.setdefault(k, [0.0, 0.0, r["currency"], ISO_ALIAS.get(r["partnerISO"], r["partnerISO"])])
             a[0] += r.get("kg") or 0
             a[1] += r.get("value") or 0
     return acc

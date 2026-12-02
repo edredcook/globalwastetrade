@@ -1,7 +1,7 @@
 // Home, Plastics, Tyres, E-waste and Textiles pages: text, sources and charts. Data: data/stories_<page>.json (pipeline/build_stories.py).
 // ---------------- page footer: last updated, cite this page, credits ----------------
 function renderFoot(DATA_BUILT){
-  const PAGES={home:{name:null,url:"https://globalwastetrade.org/",refs:"h-refs"},plastics:{name:"Plastics",url:"https://globalwastetrade.org/plastics.html",refs:"p-refs"},tyres:{name:"Used tyres and rubber",url:"https://globalwastetrade.org/tyres.html",refs:"t-refs"},ewaste:{name:"E-waste trade",url:"https://globalwastetrade.org/ewaste.html",refs:"e-refs"},textiles:{name:"Textiles trade",url:"https://globalwastetrade.org/textiles.html",refs:"x-refs"}};
+  const PAGES={home:{name:"Overview",url:"https://globalwastetrade.org/overview.html",refs:"h-refs"},plastics:{name:"Plastics",url:"https://globalwastetrade.org/plastics.html",refs:"p-refs"},tyres:{name:"Used tyres and rubber",url:"https://globalwastetrade.org/tyres.html",refs:"t-refs"},ewaste:{name:"E-waste trade",url:"https://globalwastetrade.org/ewaste.html",refs:"e-refs"},textiles:{name:"Textiles trade",url:"https://globalwastetrade.org/textiles.html",refs:"x-refs"}};
   const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const fmt=d=>`${d.getUTCDate()} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   const now=new Date();
@@ -10,8 +10,8 @@ function renderFoot(DATA_BUILT){
     const upd=new Date([f.dataset.updated,DATA_BUILT].sort().pop()+"T00:00:00Z");
     const yr=upd.getUTCFullYear();
     const html=P.name
-      ?`Cook, E. (${yr}) '${P.name}', <i>Global Waste Trade Data Hub</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`
-      :`Cook, E. (${yr}) <i>Global Waste Trade Data Hub</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`;
+      ?`Cook, E. (${yr}) '${P.name}', <i>Global Waste Trade Data Observatory</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`
+      :`Cook, E. (${yr}) <i>Global Waste Trade Data Observatory</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`;
     f.innerHTML=`<div><h2>Last updated</h2><p class="upd"><time datetime="${upd.toISOString().slice(0,10)}">${fmt(upd)}</time></p>
       <h2>Cite this page</h2><div class="cite">${html}</div><button type="button" class="copy">Copy citation</button></div>
       <div><h2>Credits</h2><dl>
@@ -221,7 +221,7 @@ function hbars(sel,rows,keys,o={}){
 const DKEYS=[["China","China","--d1"],["Hong Kong","Hong Kong","--d2"],["SEA","Malaysia, Vietnam, Indonesia and Thailand","--d3"],["Turkey","Turkey","--d4"],["India","India","--d5"],["Pakistan","Pakistan","--d7"],["OtherM","Other middle- and low-income","--d8"],["EU","EU-27","--d9"],["OtherH","Other high-income","--d10"]];
 // A key colour is a CSS variable name or a colour
 const kcol=c=>c.startsWith("--")?css(c):c;
-const MKEYS=[["Plastic scrap","Plastic scrap",matCol("Plastic scrap","dark")],["Textiles","Textiles (plastic fraction)",matCol("Textiles","dark")],["Rubber and tyres","Rubber & tyres",matCol("Rubber and tyres","dark")],["Refuse-derived fuel","Refuse-derived fuel (plastic fraction)",matCol("Refuse-derived fuel","dark")],["Paper and card","Paper & card (plastic contamination)",matCol("Paper and card","dark")],["E-waste","E-waste (plastic fraction)",matCol("E-waste","dark")]];
+const MKEYS=[["Plastic scrap","Plastic scrap",matCol("Plastic scrap","dark")],["Textiles","Textiles (plastic fraction)",matCol("Textiles","dark")],["Rubber and tyres","Rubber and tyres",matCol("Rubber and tyres","dark")],["Refuse-derived fuel","Refuse-derived fuel (plastic fraction)",matCol("Refuse-derived fuel","dark")],["Paper and card","Paper and card (plastic contamination)",matCol("Paper and card","dark")],["E-waste","E-waste (plastic fraction)",matCol("E-waste","dark")]];
 const legend=(sel,keys)=>d3.selectAll(sel).html(keys.map(k=>{const m=k[1].match(/^(.*?) (\(.*\))$/);return `<li><i style="background:${k[2].startsWith("--")?`var(${k[2]})`:k[2]}"></i><span>${m?`${m[1]}<small>${m[2]}</small>`:k[1]}</span></li>`}).join(""));
 const EVENTS=[[2018,"China's import ban"],[2021,"Basel plastic rules"],[2026,"EU ban on exports to non-OECD"]];
 
@@ -621,15 +621,15 @@ function setRaceYear(y,dt){
   const g=f.g.select(".bars").selectAll("g.r").data(top,r=>r.c).join(en=>{const g=en.append("g").attr("class","r");
     MKEYS.forEach(()=>g.append("rect"));g.append("text").attr("class","rc-n").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end");g.append("text").attr("class","rc-v").attr("y",rh/2+4);return g});
   g.attr("transform",r=>`translate(0,${r.py})`).style("opacity",r=>Math.max(0,Math.min(1,1-(r.py-(N-1)*rh)/rh))*(dimRow(r)?DIM.row:1));
-  g.each(function(r){const e=d3.select(this);let x0=0;e.selectAll("rect").each(function(_,j){const v=r.vals[j];d3.select(this).attr("x",x(x0)).attr("y",3).attr("height",rh-6).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(MKEYS[j][2])).style("opacity",mf>=0&&j!==mf?DIM.seg:1);x0+=v});
-    e.select(".rc-n").text(r.label);e.select(".rc-v").attr("x",x(x0)+6).text(fmtMt(x0))});
+  g.each(function(r){const e=d3.select(this);let x0=0;e.selectAll("rect:not(.lbg)").each(function(_,j){const v=r.vals[j];d3.select(this).attr("x",x(x0)).attr("y",3).attr("height",rh-6).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(MKEYS[j][2])).style("opacity",mf>=0&&j!==mf?DIM.seg:1);x0+=v});
+    e.select(".rc-n").text(r.label);GWTShare.labelBg(e.select(".rc-v").attr("x",x(x0)+6).text(fmtMt(x0)))});
   // everyone else, pinned below the race
   const O=f.g.select(".other"), oy=N*rh+10;
   O.selectAll("line").data([0]).join("line").attr("x1",-f.m.l+8).attr("x2",f.iw).attr("y1",oy-4).attr("y2",oy-4).attr("stroke",css("--border")).attr("stroke-dasharray","3 3");
-  O.selectAll("rect").data([0]).join("rect").attr("x",0).attr("y",oy+3).attr("height",rh-6).attr("width",x(oth)).attr("fill",css("--d8")).style("opacity",focus||mf>=0?DIM.row:1);
+  O.selectAll("rect:not(.lbg)").data([0]).join("rect").attr("x",0).attr("y",oy+3).attr("height",rh-6).attr("width",x(oth)).attr("fill",css("--d8")).style("opacity",focus||mf>=0?DIM.row:1);
   O.selectAll("text.rc-n").data([0]).join("text").attr("class","rc-n").attr("x",-8).attr("y",oy+rh/2+(narrow?4:-3)).attr("text-anchor","end")
     .selectAll("tspan").data(narrow?["All others"]:["All other middle-","and low-income"]).join("tspan").attr("x",-8).attr("dy",(d,j)=>j?"1.1em":null).text(d=>d);
-  O.selectAll("text.rc-v").data([0]).join("text").attr("class","rc-v").attr("x",x(oth)+6).attr("y",oy+rh/2+4).text(fmtMt(oth));
+  GWTShare.labelBg(O.selectAll("text.rc-v").data([0]).join("text").attr("class","rc-v").attr("x",x(oth)+6).attr("y",oy+rh/2+4).text(fmtMt(oth)));
   f.g.select(".rc-yr").text(Math.floor(y+1e-6)>=2026?"2026 (modelled)":Math.floor(y+1e-6));
   // caption and pointer
   const box=document.getElementById("rc-cap");
@@ -1003,33 +1003,58 @@ Object.assign(ROWS,{
     return [["year","role","country","used clothing, tonnes"],rows]}
 });
 
-const CITE="Cook, E. (2026) Global Waste Trade Data Hub. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
+const CITE="Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
 const HSP="Plastic scrap: HS 3915.",HSE="Embedded plastic at estimated plastic shares of used clothing (HS 6309), rags, twine and rope (6310), synthetic fibre (5505.10), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707); used tyres and rubber (4012.20, 4004, 4017) counted whole.";
 const HST="Used tyres and rubber: HS 4012.20, 4004 and 4017.",HSPA="Paper and card for recycling: HS 4707.",HSFE="Iron and steel scrap: HS 7204.";
 const HKN="Hong Kong trade counted with mainland China.",INCN="Income groups: World Bank historical classification of each country in that year.";
 const cap1=t=>t[0].toUpperCase()+t.slice(1)+".";
-function chartNote(k){const pl=all=>all?HSP+" "+HSE:HSP,p=[];
-  if(k==="h-pl")p.push(pl(S.hpk==="all"),cap1(VIEW[S.hv]));
-  else if(k==="p-mat")p.push(pl(true),cap1(VIEW[S.pv]),S.pt==="hm"?INCN+" "+HKN:"");
-  else if(k==="p-recv"||k==="p-cards")p.push(pl(true),cap1(VIEW[S.pv]));
-  else if(k==="h-mb")p.push(cap1(VIEW[S.hv]),S.ht==="hm"?INCN+" "+HKN:"","Each stream counted once, as whole shipments.");
-  else if(k==="h-steel")p.push(HSFE,"Importers' reports.");
-  else if(k==="p-dest")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]));
-  else if(k==="p-hic")p.push(pl(S.pk==="all"),cap1(VIEW[S.pv]),HKN);
-  else if(k==="h-paper")p.push(HSPA,"Importers' reports.");
-  else if(/^t-|^ty-/.test(k))p.push(HST,cap1(VIEW[S.pv]));
-  else if(k==="e-all"||k==="e-from")p.push(ECODES,cap1(VIEW[S.pv])+" for customs records.",EGREY);
-  else if(k==="e-inc")p.push(ECODES,cap1(VIEW[S.pv]),"Income groups: World Bank, by year.");
-  else if(k==="e-ginc")p.push(EGREY,"Receiving countries outside the OECD and the Gulf only. Income groups: World Bank, by year.");
-  else if(k==="e-bat")p.push(EBAT,cap1(VIEW[S.pv]));
-  else if(k==="x-all")p.push(XCODES,cap1(VIEW[S.pv]),HKN);
-  else if(k==="x-price")p.push("Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",cap1(VIEW[S.pv]),HKN);
-  else if(k==="x-reg"||k==="x-from")p.push("Used clothing: HS 6309.",cap1(VIEW[S.pv]),"Regions: current World Bank regions.",HKN);
-  else if(k==="x-est")p.push("Sources: Wang and Wang (2026), SMEP and UNCTAD; Ricketts and Skinner (2022), The Or Foundation; Engelhardt et al. (2024), GIZ; Skinner (2019), University of Cincinnati. Skinner's range is his 95% confidence interval; Engelhardt et al.'s high value adds the authors' safety factor of two. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
-  if(k==="x-est")return p.join(" ");
-  if(k!=="t-from"&&k!=="h-mb"&&k!=="e-from"&&k!=="x-from")p.push("2026 is modelled.");
-  p.push("Source: UN Comtrade. Global Waste Trade Data Hub, globalwastetrade.org, CC BY 4.0.");
-  return p.filter(Boolean).join(" ")}
+// What each chart counts, as parts: materials (HS codes), reporter type, other notes; joined into the caption under
+// pictures and spread over the notes block of data files.
+function chartParts(k){const pl=all=>all?HSP+" "+HSE:HSP,V=cap1(VIEW[S.pv]).slice(0,-1),o={mat:"",rep:V,oth:[],mod:true};
+  if(k==="h-pl"){o.mat=pl(S.hpk==="all");o.rep=cap1(VIEW[S.hv]).slice(0,-1)}
+  else if(k==="p-mat")Object.assign(o,{mat:pl(true),oth:S.pt==="hm"?[INCN,HKN]:[]});
+  else if(k==="p-recv"||k==="p-cards")o.mat=pl(true);
+  else if(k==="h-mb")Object.assign(o,{mat:"Each stream counted once, as whole shipments.",rep:cap1(VIEW[S.hv]).slice(0,-1),oth:S.ht==="hm"?[INCN,HKN]:[],mod:false});
+  else if(k==="h-steel")Object.assign(o,{mat:HSFE,rep:"Importers' reports."});
+  else if(k==="p-dest")o.mat=pl(S.pk==="all");
+  else if(k==="p-hic")Object.assign(o,{mat:pl(S.pk==="all"),oth:[HKN]});
+  else if(k==="h-paper")Object.assign(o,{mat:HSPA,rep:"Importers' reports."});
+  else if(/^t-|^ty-/.test(k))Object.assign(o,{mat:HST,mod:k!=="t-from"});
+  else if(k==="e-all"||k==="e-from")Object.assign(o,{mat:ECODES,rep:V+" for customs records; exporters' reports for shipments as used goods.",oth:[EGREY],mod:k!=="e-from"});
+  else if(k==="e-inc")Object.assign(o,{mat:ECODES,oth:["Income groups: World Bank, by year."]});
+  else if(k==="e-ginc")Object.assign(o,{mat:EGREY,rep:"Exporters' reports.",oth:["Receiving countries outside the OECD and the Gulf only. Income groups: World Bank, by year."]});
+  else if(k==="e-bat")o.mat=EBAT;
+  else if(k==="x-all")Object.assign(o,{mat:XCODES,oth:[HKN]});
+  else if(k==="x-price")Object.assign(o,{mat:XCODES,oth:["Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",HKN]});
+  else if(k==="x-reg"||k==="x-from")Object.assign(o,{mat:"Used clothing: HS 6309.",oth:["Regions: current World Bank regions.",HKN],mod:k!=="x-from"});
+  else if(k==="x-est")Object.assign(o,{mat:"Unsold or unusable share of used clothing, as estimated by each study.",rep:"Published estimates.",mod:false,
+    src:"Wang and Wang (2026), SMEP and UNCTAD; Ricketts and Skinner (2022), The Or Foundation; Engelhardt et al. (2024), GIZ; Skinner (2019), University of Cincinnati. Skinner's range is his 95% confidence interval; Engelhardt et al.'s high value adds the authors' safety factor of two."});
+  if(!o.rep.endsWith("."))o.rep+=".";
+  return o}
+function chartNote(k){const o=chartParts(k);
+  if(k==="x-est")return "Sources: "+o.src+" Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.";
+  return [o.mat,o.rep,...o.oth,o.mod?"2026 is modelled.":"","Source: UN Comtrade. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0."].filter(Boolean).join(" ")}
+// A story chart's rows as a data file: plain names in Excel, code names in CSV (GWTDown, download.js).
+function scol(k){const t=String(k),R={year:["Year","year"],country:["Country","text"],supplier:["Exporter","text"],exporter:["Exporter","text"],importer:["Importer","text"],
+    "income group":["Income group","text"],"recipient's income group":["Importer income group","text"],material:["Material","text"],role:["Role","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],
+    share:["Share (%)","share","share_pct"],"India's share":["India's share (%)","share","india_share_pct"],study:["Study","text"],"place and year":["Place and year","text"],basis:["Basis","text"],type:["Type","text"]};
+  if(R[t])return [k,...R[t]];
+  let m=t.match(/^(.*), (tonnes|US\$ a tonne|US\$|%)( \(central estimate\))?$/);
+  if(m){const u={"tonnes":"tonnes","US$ a tonne":"US$ per tonne","US$":"US$","%":"%"}[m[2]],f={"tonnes":"t","US$ a tonne":"usd","US$":"usd","%":"pct"}[m[2]];
+    const base=(m[1].charAt(0).toUpperCase()+m[1].slice(1)).replace(/ \(([^)]+)\)/g,", $1")+(m[3]?", central estimate":"");return [k,`${base} (${u})`,f]}
+  return [k,t.charAt(0).toUpperCase()+t.slice(1),"text"]}
+function storySpec(k){const t0=chartTitle(k),[keys,rows]=ROWS[k](),o=chartParts(k),ys=[...new Set(rows.map(r=>r.year).filter(y=>y!=null))].sort();
+  const yrs=ys.length?(ys.length>1?`${ys[0]} to ${ys[ys.length-1]}`:String(ys[0])):"";
+  // the map and the high-income chart show one year on screen, but their files hold every year
+  const t=(k==="ty-box"||k==="p-hic")&&ys.length>1?t0.replace(/, \d{4}( \(modelled\))?$/,"")+", "+yrs:t0;
+  const v=/^Importers'/.test(o.rep)?1:/^Exporters'/.test(o.rep)?0:+S[k.startsWith("h-")?"hv":"pv"];
+  const EACH={"h-mb":"One material","p-hic":"One year, exporter, material and the importer's income group","p-recv":"One year and receiving country","p-cards":"One receiving country and year",
+    "ty-box":"One year and exporting country","t-from":"One exporting country","e-from":"One country and its role (sender or receiver)","x-from":"One country and its role (sender or receiver)","x-est":"One published estimate"};
+  return {name:[PG==="home"?"overview":PG==="ewaste"?"e-waste":PG,t.replace(/,? (resolved|importers'|exporters') reports?$/i,"").replace(/,? (\d{4} to \d{4}|\d{4})( \(modelled\))?$/,""),ys.length>1?`${ys[0]}-${ys[ys.length-1]}`:yrs,k==="x-est"?"":GWTDown.VIEW[v]],
+    title:t,eachRow:EACH[k]||(keys[0]==="year"?"One year":"One row of the chart"),
+    materials:o.mat,reporter:k==="x-est"?"Published estimates":o.rep.replace(/\.$/,"")+(o.rep==="Resolved reports."?": one value per route from the exporter's and importer's reports (reliability-weighted mean); where only one side reports, that report":""),
+    filters:o.oth.join(" ").replace(/\.$/,"")||"None",years:yrs+(o.mod&&ys.includes(2026)?"; 2026 modelled from monthly returns, provisional":""),
+    source:k==="x-est"?o.src:"UN Comtrade",link:()=>viewURL(k),cols:keys.map(scol),rows}}
 const cardOf=k=>k==="p-cards"?document.getElementById("p-cards"):(document.getElementById(k)||document.body).closest(".card,.ty-card");
 function chartTitle(k){if(k==="p-cards")return "Largest middle- and low-income receivers: plastic received by material";
   const c=cardOf(k),h=c&&c.querySelector("h2,h3");if(!h)return document.title;
@@ -1039,14 +1064,14 @@ GWTShare.page={
   title:chartTitle,
   link:k=>viewURL(k),
   async file(k,f){const t=chartTitle(k),base="gwt-"+GWTShare.slug(t);
-    if(f==="csv"){if(!ROWS[k])throw new Error("no rows");const [keys,rows]=ROWS[k]();return [base+".csv",GWTShare.csv(keys,rows,[t,chartNote(k),"Cite as: "+CITE])]}
+    if(f==="csv"||f==="xlsx"){if(!ROWS[k])throw new Error("no rows");return GWTDown.make(storySpec(k),f)}
     const el=cardOf(k),ty=el.classList.contains("ty-card");
     const svg=GWTShare.domSVG(el,{note:chartNote(k),title:k==="p-cards"?t:null,skip:"button,input,select,.gwt-bar,.ctls,.sk-bar",collapse:".ctls,.sk-bar,.gwt-bar",mutedVar:ty?"--hero-muted":"--muted",bg:getComputedStyle(document.body).backgroundColor});
     return f==="svg"?[base+".svg",svg]:[base+".png",await GWTShare.svgToPNG(svg)]}};
 function shareInit(){
   document.querySelectorAll("main.page .card,main.page .ty-card").forEach(c=>{if(c.querySelector(".gwt-bar"))return;
     const s=c.querySelector("svg.chart[id]"),k=s?s.id:c.querySelector("#ty-box")?"ty-box":c.querySelector("#h-mb")?"h-mb":null;if(!k)return;
-    c.appendChild(GWTShare.bar(k,{formats:ROWS[k]?["png","svg","csv"]:["png","svg"]}))});
+    c.appendChild(GWTShare.bar(k,{formats:ROWS[k]?["png","svg","csv","xlsx"]:["png","svg"]}))});
   const pc=document.getElementById("p-cards");if(pc&&!pc.nextElementSibling?.classList.contains("gwt-bar"))pc.after(GWTShare.bar("p-cards",{label:"Save charts"}));
   document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.addEventListener("click",()=>history.replaceState(null,"",viewURL())));
   GWTShare.arrive()}

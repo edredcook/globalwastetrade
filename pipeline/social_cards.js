@@ -82,10 +82,10 @@ function cardPage({card,title,desc,target,hash}){
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · Global Waste Trade Data Hub</title>
+<title>${esc(title)} · Global Waste Trade Data Observatory</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="noindex,follow">
-<meta property="og:site_name" content="Global Waste Trade Data Hub">
+<meta property="og:site_name" content="Global Waste Trade Data Observatory">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
