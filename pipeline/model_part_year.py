@@ -35,7 +35,8 @@ RAW = Path(__file__).resolve().parent / "raw"
 NAT = RAW / "national"
 SOURCE_NAMES = {"comext": "Eurostat Comext", "hmrc": "UK HMRC", "census": "US Census Bureau",
                 "estat": "Japan Customs (e-Stat)", "kcs": "Korea Customs Service",
-                "tuik": "TurkStat"}
+                "hkcsd": "Hong Kong Census and Statistics Department",
+                "moc": "Thailand Ministry of Commerce", "tuik": "TurkStat"}
 
 
 # National offices code Taiwan as TWN; UN Comtrade records it as "Other Asia, nes" (S19).
