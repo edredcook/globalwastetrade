@@ -7,13 +7,14 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-stage svg{position:absolute;inset:0;width:100%;height:100%}
 .ld-land{fill:#22343f;stroke:#13212a;stroke-width:.6}
 .ld-arc{fill:none;stroke-linecap:round}
+.ld-glow{will-change:opacity}
 .ld-glow path{fill:none;stroke-linecap:round;opacity:.35}
 .ld-flow{stroke-dasharray:5 11;animation:ld-run 1.6s linear infinite}
 @keyframes ld-run{to{stroke-dashoffset:-16}}
 /* first view: each route is drawn from its exporter, a bright head leads it in, and the importer pings on arrival */
-.ld-dr{stroke-dasharray:1 1;stroke-dashoffset:1;animation:ld-draw 1.1s cubic-bezier(.45,0,.25,1) both}
-.ld-tip{stroke-dasharray:.035 2;stroke-dashoffset:.035;opacity:0;animation:ld-fly 1.1s cubic-bezier(.45,0,.25,1) both}
-.ld-ping{fill:none;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:ld-ping 1.1s ease-out forwards}
+.ld-dr{stroke-dasharray:1 1;stroke-dashoffset:1;animation:ld-draw 1.5s cubic-bezier(.45,0,.25,1) both}
+.ld-tip{stroke-dasharray:.035 2;stroke-dashoffset:.035;opacity:0;animation:ld-fly 1.5s cubic-bezier(.45,0,.25,1) both}
+.ld-ping{fill:none;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:ld-ping 1.3s ease-out forwards}
 @keyframes ld-draw{to{stroke-dashoffset:0}}
 @keyframes ld-fly{0%{opacity:1;stroke-dashoffset:.035}90%{opacity:1}100%{opacity:0;stroke-dashoffset:-.965}}
 @keyframes ld-in{from{opacity:0}}
