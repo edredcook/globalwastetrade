@@ -7,7 +7,8 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-stage svg{position:absolute;inset:0;width:100%;height:100%}
 .ld-land{fill:#22343f;stroke:#13212a;stroke-width:.6}
 .ld-arc{fill:none;stroke-linecap:round}
-.ld-flow{stroke-dasharray:3 13;animation:ld-run 1.6s linear infinite}
+.ld-glow path{fill:none;stroke-linecap:round;opacity:.35}
+.ld-flow{stroke-dasharray:5 11;animation:ld-run 1.6s linear infinite}
 @keyframes ld-run{to{stroke-dashoffset:-16}}
 .ld-cap{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:16px;max-width:250px;font-size:13px;line-height:1.4;color:var(--mu);text-align:right}
 .ld-cap ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 10px}
@@ -64,6 +65,14 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-foot a{color:#cfdbe0}
 .ld-js .ld-rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .ld-js .ld-rv.shown{opacity:1;transform:none}
+/* charts build as their band scrolls in: bars fill from the left, columns rise, squares and dots pop in */
+.ld-js .ld-rv .lg-bar{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.2,.7,.2,1) .3s}
+.ld-js .ld-rv.shown .lg-bar{clip-path:inset(0 0 0 0)}
+.ld-js .ld-rv .lg-vb b{transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.ld-js .ld-rv .lg-yr i{transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.ld-js .ld-rv .lg-sq i,.ld-js .ld-rv .lg-dots i{transform:scale(0);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.ld-js .ld-rv .lg-chips span{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.ld-js .ld-rv.shown .lg-vb b,.ld-js .ld-rv.shown .lg-yr i,.ld-js .ld-rv.shown .lg-sq i,.ld-js .ld-rv.shown .lg-dots i,.ld-js .ld-rv.shown .lg-chips span{transform:none;opacity:1}
 @media (max-width:820px){.ld-band .wrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:540px){.lg-bar div{font-size:0;padding:0}.lg-sq{font-size:13px}.lg-sq div i{width:13px;height:13px}.ld-cap{display:none}.ld-stage{min-height:600px}}
-@media (prefers-reduced-motion:reduce){.ld-flow{animation:none}.ld-js .ld-rv{opacity:1;transform:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.ld-flow{animation:none}.ld-js .ld-rv,.ld-js .ld-rv *{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}}
