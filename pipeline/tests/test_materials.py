@@ -58,8 +58,8 @@ class Materials(unittest.TestCase):
                 if "core:true" not in (m.group(3) or ""):
                     self.assertRegex(m.group(3) or "", r"src:\"(Source|Assumption)", (mat, m.group(1)))
 
-    def test_explorer_and_trends_share_the_material_controls(self):
-        for page in ("explorer.html", "trends.html"):
+    def test_explorer_has_the_material_controls(self):
+        for page in ("explorer.html",):
             html = (ROOT / "site" / page).read_text(encoding="utf-8")
             self.assertIn('src="controls.js', html, page)
             self.assertIn('href="controls.css', html, page)
@@ -70,6 +70,25 @@ class Materials(unittest.TestCase):
             # shares are fixed for readers (Ed, 30 Nov 2026): no share editing or loading
             for gone in ('id="hpreset"', 'id="hpsave"', 'id="hpload"', 'data-kf=', 'data-kb='):
                 self.assertNotIn(gone, html, (page, gone))
+
+    def test_explorer_tabs_and_time_series(self):
+        # Map | Single year | Time series | Get the data under one control bar (Ed, 2 Dec 2026); Trends is the Time series tab.
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        for tab in ('data-tab="map"', 'data-tab="single"', 'data-tab="time"', 'data-tab="data"'):
+            self.assertIn(tab, html)
+        for sub in ("totals", "years", "glance", "compare", "coverage"):
+            self.assertIn(f'data-tab="{sub}"', html)
+            self.assertIn(f'id="p-{sub}"', html)
+        self.assertIn('src="timeseries.js', html)
+        self.assertIn('id="morebtn"', html)
+        self.assertIn('Reporting coverage', html)
+        self.assertNotIn("Who reported", html)
+        ts = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
+        # the events Ed asked for, each one switchable
+        for ev in ("China import ban", "Basel plastic amendments", "Basel e-waste amendments", "EU waste shipment rules"):
+            self.assertIn(ev, ts)
+        self.assertIn('hrows:30', ts)
+        self.assertIn('cn:20', ts)
         js = (ROOT / "site" / "controls.js").read_text(encoding="utf-8")
         self.assertNotIn('type="range"', js)
 

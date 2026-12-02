@@ -9,8 +9,8 @@
       "unit": " years",
       "title": "Nearly 20 years of waste traded between countries, {first} to {last}",
       "chart": "years",
-      "link_text": "Trends",
-      "link": "trends.html"
+      "link_text": "Time series",
+      "link": "explorer.html#time-series"
     },
     {
       "number": "{records}",
@@ -57,8 +57,8 @@
       "unit": " months",
       "title": "of {last} filed so far, scaled to a full year and labelled modelled",
       "chart": "months",
-      "link_text": "Trends",
-      "link": "trends.html"
+      "link_text": "Time series",
+      "link": "explorer.html#time-series"
     },
     {
       "number": "{imputed}",
@@ -97,8 +97,8 @@
       "unit": " updates a year",
       "title": "New UN Comtrade returns and national statistics added on the 1st of every month. Last updated {updated}",
       "chart": "monthly",
-      "link_text": "Trends",
-      "link": "trends.html"
+      "link_text": "Time series",
+      "link": "explorer.html#time-series"
     }
   ]
 }

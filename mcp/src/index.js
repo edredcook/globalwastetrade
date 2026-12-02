@@ -187,7 +187,7 @@ const TOOLS = {
         group: a.group, group_name: g.name,
         stream: a.stream ? `${a.stream}: ${ix.streams[a.stream].name} (${ix.streams[a.stream].hs})` : "all streams in the group (whole shipments)",
         years: rows,
-        explore: `${SITE}/trends.html`,
+        explore: `${SITE}/explorer.html#time-series`,
         ...footer(ix),
       };
     },
@@ -219,7 +219,7 @@ const TOOLS = {
         economy: countryInfo(ix, iso), group: a.group, group_name: g.name,
         years: rows,
         reading_note: "own_reports: as this economy reported; partners_reports: as its trading partners reported. Separate readings: never add them.",
-        explore: `${SITE}/trends.html`,
+        explore: `${SITE}/explorer.html#time-series`,
         ...footer(ix, rows.length ? [] : ["No trade reported for this economy and group in these years."]),
       };
     },
