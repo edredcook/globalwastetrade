@@ -705,9 +705,15 @@ def stage12(store):
         txt = json.dumps(json.load(open(f)).get('meta', {}))
         srcs |= {k for k in NATIONAL if k in txt}
     out['national'] = {'sources': sorted(srcs), 'countries': sum(NATIONAL[k] for k in srcs)}
-    # Economies with missing plastic scrap reports filled in (Imputed) in the default year
-    imp = json.load(open(D + f'imputed_{y}.json')).get('plastic', [])
-    out['imputed'] = len({r[1] if r[0] == 0 else r[2] for r in imp})
+    # Missing reports filled in (Imputed) in the default year, every group, each stream once (in its home group)
+    import sitefiles
+    imp = {}
+    for f in glob.glob(D + f'imputed_{y}.json') + glob.glob(D + f'imputed_*_{y}.json'):
+        g = 'plastic' if os.path.basename(f) == f'imputed_{y}.json' else os.path.basename(f)[8:].rsplit('_', 1)[0]
+        for k, rows in json.load(open(f)).items():
+            if not sitefiles.is_claim(g, k) and not (g == 'paper' and k == 'paper'):
+                imp[g] = imp.get(g, 0) + len(rows)
+    out['imputed'] = sum(imp.values())
     out['scored'] = len(_REL['scores'].get(str(y), {}))
     out['resolve_methods'] = 7
     # Published values matched to within 10% by either report (validation.json)
@@ -739,7 +745,6 @@ def stage12(store):
         return [bsd.MAP_ID.get(c, e[3]), e[4:6] if len(e) > 5 else None, e[1]]
     # Reports cleaned and consolidated: one per reporter, flow, partner, stream and year, as each
     # group file keeps them (before imputation; the paper total that repeats its four grades is left out)
-    import sitefiles
     rec = {}
     for f in glob.glob(D + '*_[12][0-9][0-9][0-9].json'):
         g = sitefiles.group_of(f)
@@ -754,6 +759,7 @@ def stage12(store):
     out['records_by'] = {names[g]: c for g, c in sorted(rec.items(), key=lambda kv: -kv[1])}
     # Charts beside the numbers: streams per group, tonnes by material, plastic by stream, coverage
     out['streams_by'] = {names[g]: len(v) for g, v in streams.items()}
+    out['imputed_by'] = {names[g]: c for g, c in sorted(imp.items(), key=lambda kv: -kv[1])}
     out['mat'] = {g: hm['2'][g]['t'][i] for g in sorted(hm['2'], key=lambda g: -hm['2'][g]['t'][i])}
     out['plastic_by'] = {g: st['2'][g][i] for g in st['2']}
     comp = json.load(open(D + 'completeness.json'))

@@ -63,7 +63,7 @@
     {
       "number": "{imputed}",
       "unit": "",
-      "title": "economies with missing plastic scrap reports for {year} filled in from partner reports, straight lines or trends, each labelled Imputed",
+      "title": "missing trade reports for {year} filled in across all {groups} material groups, from partner reports, straight lines or trends, each labelled Imputed",
       "chart": "imputed",
       "link_text": "Data gaps in the Explorer",
       "link": "explorer.html"

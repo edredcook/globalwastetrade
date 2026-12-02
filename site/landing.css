@@ -23,6 +23,7 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-band{border-bottom:1px solid var(--ln);padding-block:clamp(44px,7vw,100px)}
 .ld-band .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(28px,5vw,80px);align-items:center}
 .ld-band .disp.n{font-size:clamp(72px,12vw,184px);color:var(--c,var(--or));line-height:.95}
+.ld-band .disp.n.wide{font-size:clamp(60px,9vw,140px)}
 .ld-band .disp.n small{font-size:.34em;margin-left:.06em;white-space:nowrap}
 .ld-band .disp.n small.sp{margin-left:.3em}
 .ld-band .disp.n small.long{display:block;margin:.2em 0 0;white-space:normal;line-height:1.05}
