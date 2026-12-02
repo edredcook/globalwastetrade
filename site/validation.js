@@ -81,13 +81,13 @@ GWTData.fetch("validation.json").then(function(r){return r.json()}).then(functio
   drawWorld(v);
   // Save and share, as on every chart
   if(window.GWTShare){
-    var wt="World trade in plastic waste (HS 3915)",wn="Plastic scrap: HS 3915. This site's exporters' and importers' reports, against published studies. Source: UN Comtrade. Global Waste Trade Observatory, globalwastetrade.org, CC BY 4.0.";
+    var wt="World trade in plastic waste (HS 3915)",wn="Plastic scrap: HS 3915. This site's exporters' and importers' reports, against published studies. Source: UN Comtrade. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.";
     document.getElementById("world").appendChild(GWTShare.bar("world"));
     GWTShare.page={title:function(){return wt},link:function(){var u=new URL(location.href);u.hash="world";return u.toString()},
       file:function(k,f){
         if(f==="csv"){var rows=[];v.world.years.forEach(function(y,i){rows.push({year:y,series:"This site, exporters' reports",tonnes:Math.round(v.world.x[i])});rows.push({year:y,series:"This site, importers' reports",tonnes:Math.round(v.world.m[i])})});
           v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"}).forEach(function(c){rows.push({year:c.year,series:S[c.source]?S[c.source].short:c.source,tonnes:c.published})});
-          return Promise.resolve(["gwt-world-trade-hs3915.csv",GWTShare.csv(["year","series","tonnes"],rows,[wt,wn,"Cite as: Cook, E. (2026) Global Waste Trade Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0"])])}
+          return Promise.resolve(["gwt-world-trade-hs3915.csv",GWTShare.csv(["year","series","tonnes"],rows,[wt,wn,"Cite as: Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0"])])}
         var svg=GWTShare.domSVG(document.getElementById("world"),{note:wn,collapse:".gwt-bar"});
         return f==="svg"?Promise.resolve(["gwt-world-trade-hs3915.svg",svg]):GWTShare.svgToPNG(svg).then(function(b){return ["gwt-world-trade-hs3915.png",b]})}};
     GWTShare.arrive()}
