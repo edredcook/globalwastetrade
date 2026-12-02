@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -117,6 +118,16 @@ class PartYear(unittest.TestCase):
         self.assertEqual(used["comext"]["reporter_flows"], 2)
         rows, filed = mp.model(rows, [], None)
         self.assertEqual(filed, {"276X": ["01", "02"], "251X": ["01"]})
+
+    def test_taiwan_matched_to_comtrade_other_asia(self):
+        iso = {"KOR": (410, "Rep. of Korea"), "S19": (490, "Other Asia, nes")}
+        nat = [{"source": "kcs", "reporterISO": "KOR", "partnerISO": "TWN", "partnerName": "TW", "flow": "X",
+                "cmd": "470710", "period": "202609", "kg": 7572820, "value": 917000, "currency": "USD"}]
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "kcs_202609.json").write_text(json.dumps(nat))
+            loaded = mp.load_national(2026, ["4707"], iso, Path(d))
+        self.assertEqual(list(loaded), [("kcs", 410, "X", 490, "4707", "202609")])
+        self.assertEqual(list(loaded.values())[0][3], "S19")
 
     def test_several_codes_modelled_apart(self):
         cur = [dict(mrow(1, "X", 2, 1000, 5, "202601"), cmdCode="4707"),

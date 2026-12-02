@@ -70,6 +70,20 @@
       "anchor": ""
     },
     {
+      "reference": "Japan Customs (2026) *Trade Statistics of Japan: commodity by country*, via e-Stat. Tokyo: Ministry of Finance.",
+      "link": "https://www.e-stat.go.jp/en/stat-search/files?toukei=00350300",
+      "accessed": "2 December 2026",
+      "used_for": "monthly Japanese trade not yet in UN Comtrade, for the modelled years (provisional).",
+      "anchor": ""
+    },
+    {
+      "reference": "Korea Customs Service (2026) *Trade statistics: import and export results by country and item*. Daejeon: Korea Customs Service.",
+      "link": "https://tradedata.go.kr",
+      "accessed": "2 December 2026",
+      "used_for": "monthly Korean trade not yet in UN Comtrade, for the modelled years (provisional).",
+      "anchor": ""
+    },
+    {
       "reference": "Natural Earth (no date) *1:110m Cultural Vectors: Admin 0 – Countries*.",
       "link": "https://www.naturalearthdata.com",
       "accessed": "25 November 2026",
@@ -95,6 +109,20 @@
       "link": "",
       "accessed": "",
       "used_for": "the synthetic share of fibre, applied to worn clothing and rags.",
+      "anchor": ""
+    },
+    {
+      "reference": "Turkish Statistical Institute (2026) *Foreign trade statistics*. Ankara: TurkStat.",
+      "link": "https://biruni.tuik.gov.tr/disticaretapp/",
+      "accessed": "2 December 2026",
+      "used_for": "monthly Turkish trade not yet in UN Comtrade, for the modelled years (provisional).",
+      "anchor": ""
+    },
+    {
+      "reference": "U.S. Census Bureau (2026) *International Trade API: exports and imports by Harmonized System code*. Washington, DC: U.S. Census Bureau.",
+      "link": "https://www.census.gov/data/developers/data-sets/international-trade.html",
+      "accessed": "2 December 2026",
+      "used_for": "monthly United States trade not yet in UN Comtrade, for the modelled years (provisional).",
       "anchor": ""
     },
     {

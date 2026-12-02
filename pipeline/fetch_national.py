@@ -387,11 +387,17 @@ def kcs(month):
     items = res.get("items") or []
     if len(items) < int(res.get("count") or 0):
         raise RuntimeError(f"Korea Customs gave {len(items)} of {res.get('count')} rows")
+    return kcs_rows(items, period)
+
+
+def kcs_rows(items, period):
+    """Rows from Korea Customs' answer: weights are kg and values thousand US$, both as text
+    with thousands separators; the first item is the grand total and has no HS code."""
     acc = {}
     for it in items:
         hs, par = str(it.get("hsSgn") or ""), str(it.get("cntyCd") or "")
         if len(hs) != 6 or not par or str(it.get("priodTitle", "")).replace(".", "") != period:
-            continue  # the grand total row
+            continue
         for flow, kg, usd in (("X", it.get("expTtwg"), it.get("expUsdAmt")), ("M", it.get("impTtwg"), it.get("impUsdAmt"))):
             kg, usd = _num(kg), _num(usd) * 1000
             if kg or usd:
