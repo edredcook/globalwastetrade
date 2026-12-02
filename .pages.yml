@@ -26,7 +26,7 @@ content:
     label: Heading above the page buttons
     type: string
   - name: tiles
-    label: Tiles
+    label: Big numbers
     type: object
     description: 'Filled from the data: {first} {last} {nyears} {year} {streams} {groups} {codes} {total} {usd} {scored} {national} {national_sources} {months} {imputed} {plastic} {scrap} {valid} {checks} {routes} {updated} {records}. Numbers follow the Resolved view.'
     list:
@@ -43,6 +43,11 @@ content:
     - name: title
       label: Text
       type: string
+    - name: chart
+      label: Chart beside it
+      type: select
+      options:
+        values: [years, records, streams, materials, views, national, months, imputed, settings, plastic, validation, monthly, none]
     - name: link_text
       label: Link text
       type: string

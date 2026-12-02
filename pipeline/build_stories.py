@@ -739,15 +739,25 @@ def stage12(store):
     # Reports cleaned and consolidated: one per reporter, flow, partner, stream and year, as each
     # group file keeps them (before imputation; the paper total that repeats its four grades is left out)
     import sitefiles
-    rec = 0
+    rec = {}
     for f in glob.glob(D + '*_[12][0-9][0-9][0-9].json'):
         g = sitefiles.group_of(f)
         if g not in streams:
             continue
         d = sitefiles.read(f)
-        rec += len(d.get('routes', [])) + sum(len(r) for k, r in (d.get('hidden') or {}).items()
-                                               if not sitefiles.is_claim(g, k) and not (g == 'paper' and k == 'paper'))
-    out['records'] = rec
+        rec[g] = rec.get(g, 0) + len(d.get('routes', [])) + sum(
+            len(r) for k, r in (d.get('hidden') or {}).items()
+            if not sitefiles.is_claim(g, k) and not (g == 'paper' and k == 'paper'))
+    out['records'] = sum(rec.values())
+    names = {g: m['name'] for g, m in bsd.MATERIALS.items()}; names['plastic'] = 'Plastics'
+    out['records_by'] = {names[g]: c for g, c in sorted(rec.items(), key=lambda kv: -kv[1])}
+    # Charts beside the numbers: streams per group, tonnes by material, plastic by stream, coverage
+    out['streams_by'] = {names[g]: len(v) for g, v in streams.items()}
+    out['mat'] = {g: hm['2'][g]['t'][i] for g in sorted(hm['2'], key=lambda g: -hm['2'][g]['t'][i])}
+    out['plastic_by'] = {g: st['2'][g][i] for g in st['2']}
+    comp = json.load(open(D + 'completeness.json'))
+    out['universe'] = comp['universe'][comp['years'].index(y)]
+    out['national']['by'] = {k: NATIONAL[k] for k in sorted(srcs)}
     out['routes'] = [loc(a) + loc(b) + [round(sum(g.values())), max(g, key=g.get)] for (a, b), g in top]
     store['landing'] = out
 

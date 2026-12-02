@@ -4,7 +4,7 @@
   "use strict";
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  // tile number colours, from the site's material colours (matcol.js)
+  // big number colours, from the site's material colours (matcol.js)
   const TINT=["Plastic scrap","Metals","Paper and card","Ships for breaking","E-waste","Refuse-derived fuel","Glass","Textiles","Hazardous","Plastic scrap","Animal and organic","Rubber and tyres"];
   const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const num=(v,dp)=>Number(v).toLocaleString("en-GB",{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -19,11 +19,48 @@
   }
   const fill=(s,T)=>String(s==null?"":s).replace(/\{(\w+)\}/g,(m,k)=>k in T?T[k]:m);
 
-  function tiles(C,T){
-    $("#ld-tiles").innerHTML=(C.tiles||[]).map((t,i)=>{
+  // Small charts beside the big numbers. Each reads the same data file; "chart" in content/landing.json picks one.
+  const SETTINGS=["Material","Count","Year","Reporter type","Resolve by","Measure","Leave out trade","Select a country","+ Group","Data gaps","Hong Kong trade","Map shows","Region type","Region","Trade","Highlight","Shade countries by size","Non-reporters","Group partners","Map area","Decimals","Chart type","Levels","Group by","Split by partner","Bar length","Number of countries","Filters","Colour flows by","Values on labels","From","To","Year range","Top routes","Columns","Format"];
+  const METHODS=["Reliability-weighted mean","Mean of export and import reports","Most reliable reporter used","Exporter report preferred","Importer report preferred","High case","Larger report (ceiling)"];
+  const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
+  const col=k=>matCol(k,"dark");
+  const key=items=>`<ul class="lg-key">${items.map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join("")}</ul>`;
+  const hatch=c=>`repeating-linear-gradient(135deg,${c} 0 2px,transparent 2px 5px)`;
+  function bar(obj,unit,dp,label){
+    const tot=Object.values(obj).reduce((a,b)=>a+b,0),E=Object.entries(obj).filter(e=>e[1]>0);
+    return `<div class="lg-bar">${E.map(([k,v])=>`<div style="flex:${v};background:${col(k)}" title="${esc(k)}: ${num(v/unit,dp)}">${v/tot>.1?esc(k):""}</div>`).join("")}</div>`+
+      key(E.map(([k,v])=>[col(k),`${k} ${num(v/unit,v/unit<.1&&dp?2:dp)}`]).concat([["transparent",label]]));
+  }
+  const CH={
+    years:L=>{const ys=[];for(let y=L.first;y<=L.last;y++)ys.push(y);
+      return `<div class="lg-yr" style="--n:${ys.length}">${ys.map(y=>`<i class="${L.modelled.includes(y)?"mod":L.part.includes(y)?"part":""}" title="${y}"></i>`).join("")}</div>`+
+        `<div class="lg-ax"><span>${L.first}</span><span>${L.last}</span></div>`+key([["var(--or)","Reported"],[hatch("var(--or)"),"Modelled"]])},
+    records:L=>bar(L.records_by,1e3,0,"Thousand reports, all years"),
+    streams:L=>`<div class="lg-sq">${Object.entries(L.streams_by).map(([g,n])=>`<span>${esc(g)}</span><div>${`<i style="background:${col(g)}"></i>`.repeat(n)}</div>`).join("")}</div>`,
+    materials:L=>bar(L.mat,1e6,1,`Million tonnes, ${L.year}, resolved`),
+    views:L=>{const R=[["Exporters' reports",L.total["0"][0],"#ff9a52"],["Importers' reports",L.total["1"][0],"#3fc1b5"],["Resolved",L.total["2"][0],"#a98bf0"]],mx=Math.max(...R.map(r=>r[1]));
+      return `<div class="lg-vb">${R.map(([k,v,c])=>`<span>${esc(k)}</span><b style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></b><em>${num(v/1e6,0)} Mt</em>`).join("")}</div>`+
+        `<div class="lg-chips">${METHODS.map((m,i)=>`<span class="${i?"":"on"}">${esc(m)}</span>`).join("")}</div>`},
+    national:L=>{const S=Object.entries(L.national.by||{}),C=["#6fa8e6","#ff7a3d","#3fc1b5","#e08ab0","#f0b955","#8fc25c"];
+      return `<div class="lg-dots" style="--d:22px">${S.map(([k,n],j)=>`<i style="background:${C[j%C.length]}"></i>`.repeat(n)).join("")}</div>`+key(S.map(([k,n],j)=>[C[j%C.length],`${k} (${n})`]))},
+    months:L=>`<div class="lg-yr" style="--n:12;--c:#5cc3c6">${MON.map((m,j)=>`<i class="${j<L.months?"":"mod"}"></i>`).join("")}</div>`+
+      `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`+
+      key([["#5cc3c6",`Filed, ${L.last}`],[hatch("#5cc3c6"),"Modelled"]]),
+    imputed:L=>`<div class="lg-dots" style="--d:14px;--c:#e08ab0">${Array.from({length:L.universe},(x,j)=>`<i class="${j<L.imputed?"":"off"}"></i>`).join("")}</div>`+
+      key([["#e08ab0",`Reports filled in (${L.imputed})`],["#4a5d69",`All economies (${L.universe})`]]),
+    settings:()=>`<div class="lg-chips">${SETTINGS.map((x,i)=>`<span class="${[0,3,4,6,8,21].includes(i)?"on":""}">${esc(x)}</span>`).join("")}</div>`,
+    plastic:L=>bar(L.plastic_by,1e6,1,`Million tonnes of plastic, ${L.year}, resolved`),
+    validation:L=>`<div class="lg-dots" style="--c:#8fc25c">${Array.from({length:L.validation[1]},(x,j)=>`<i class="${j<L.validation[0]?"":"off"}"></i>`).join("")}</div>`+
+      key([["#8fc25c",`Within 10% (${L.validation[0]})`],["#4a5d69",`Further apart (${L.validation[1]-L.validation[0]})`]]),
+    monthly:L=>`<div class="lg-yr" style="--n:12;--c:#c9d3d8">${MON.map(()=>"<i></i>").join("")}</div>`+
+      `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`
+  };
+  function bands(C,T,L){
+    $("#ld-bands").innerHTML=(C.tiles||[]).map((t,i)=>{
       const n=fill(t.number,T),u=fill(t.unit,T),title=window.GWTDef?GWTDef.wrap(esc(fill(t.title,T))):esc(fill(t.title,T));
-      return `<div class="ld-tile ld-rv" style="--c:${matCol(TINT[i%TINT.length],"dark")}"><div class="disp" data-n="${esc(n)}">${esc(n)}<small>${esc(u)}</small></div>`+
-        `<p>${title}</p>${t.link?`<a href="${esc(t.link)}">${esc(t.link_text||t.link)}</a>`:""}</div>`;
+      let ch="";try{ch=CH[t.chart]?CH[t.chart](L):""}catch(e){console.error(e)}
+      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n ld-rv" data-n="${esc(n)}">${esc(n)}<small>${esc(u)}</small></div>`+
+        `<div class="ld-rv"><h2>${title}</h2>${ch}${t.link?`<a class="more" href="${esc(t.link)}">${esc(t.link_text||t.link)}</a>`:""}</div></div></section>`;
     }).join("");
   }
 
@@ -38,7 +75,7 @@
     if(!("IntersectionObserver" in window))return;
     document.documentElement.classList.add("ld-js");
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("shown");
-      e.target.querySelectorAll("[data-n]").forEach(count);io.unobserve(e.target)}),{threshold:.2});
+      if(e.target.dataset.n)count(e.target);io.unobserve(e.target)}),{threshold:.2});
     document.querySelectorAll(".ld-rv").forEach(e=>io.observe(e));
   }
 
@@ -64,7 +101,7 @@
         `<path class="ld-arc ld-flow" d="${p}" stroke="${c}" stroke-width="${Math.max(1.2,sw*.55).toFixed(1)}" style="animation-duration:${(1.2+d/W*3).toFixed(2)}s" pointer-events="none"/>`}).join("");
     svg.innerHTML=`<g>${feats.map(f=>`<path class="ld-land" d="${path(f)||""}"/>`).join("")}</g><g>${arcs}</g>`;
   }
-  function key(){
+  function mapKey(){
     const tot={};routes.forEach(r=>tot[r[7]]=(tot[r[7]]||0)+r[6]);
     $("#ld-key").innerHTML=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).map(g=>`<li><i style="background:${matCol(g,"dark")}"></i>${esc(g)}</li>`).join("");
   }
@@ -75,7 +112,7 @@
     $("#ld-lede").textContent=fill(C.lede,T);
     $("#ld-capt").textContent=fill(C.map_caption,T);
     svg.setAttribute("aria-label",fill(C.map_caption,T));
-    tiles(C,T);key();reveal();draw();
+    bands(C,T,L);mapKey();reveal();draw();
   }).catch(e=>console.error(e));
   GWTData.fetch("world-110m.json").then(r=>r.json()).then(t=>{world=t;draw()}).catch(e=>console.error(e));
   new ResizeObserver(()=>draw()).observe(stage);
