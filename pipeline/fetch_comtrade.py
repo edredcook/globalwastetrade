@@ -10,6 +10,7 @@ or --key-from-proxy where a network proxy adds the Ocp-Apim-Subscription-Key hea
 """
 import argparse
 import datetime as dt
+import http.client
 import json
 import os
 import sys
@@ -48,7 +49,8 @@ def get_json(url, key=None, tries=5):
                 continue
             body = e.read()[:300].decode("utf-8", "replace")
             raise SystemExit(f"Comtrade returned HTTP {e.code}: {body}")
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
+            # A read timeout on a large call is not wrapped in URLError, so it is caught here too.
             if i < tries - 1:
                 time.sleep(10 * (i + 1))
                 continue
