@@ -19,7 +19,7 @@ Cite as: Cook, E. (2026) Global Waste Trade Data Observatory. Available at: http
 ## Data files (CSV, UTF-8, one header row)
 
 - [Catalogue](https://globalwastetrade.org/api/v1/index.json): groups, streams, years, year status, file addresses, columns and file sizes
-- [Data dictionary](https://globalwastetrade.org/api/v1/dictionary.csv): every column, its meaning and unit
+- [Data dictionary](https://globalwastetrade.org/api/v1/dictionary.csv): every column, its plain label (as in the Excel downloads), meaning and unit
 - [World totals](https://globalwastetrade.org/api/v1/totals.csv): one row per group, stream and year, with the resolved reading and both sides' reports
 - [Country totals](https://globalwastetrade.org/api/v1/country-totals/plastic.csv): each economy's exports and imports by year, one file per group: /api/v1/country-totals/{group}.csv
 - [Routes](https://globalwastetrade.org/api/v1/routes/plastic/2023.csv): every exporter-importer route, stream by stream, with the resolved reading and both reports, one file per group and year: /api/v1/routes/{group}/{year}.csv
