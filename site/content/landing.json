@@ -1,0 +1,104 @@
+{
+  "title": "Global Waste Trade Observatory",
+  "lede": "Open global waste trade data, free under CC BY 4.0",
+  "map_caption": "{routes} largest routes, all wastes, {year}, resolved",
+  "pages_title": "Start with a page",
+  "tiles": [
+    {
+      "number": "{nyears}",
+      "unit": " years",
+      "title": "Nearly 20 years of waste traded between countries, {first} to {last}",
+      "chart": "years",
+      "link_text": "Trends",
+      "link": "trends.html"
+    },
+    {
+      "number": "{records}",
+      "unit": " million",
+      "title": "trade reports cleaned, checked and consolidated into a consistent dataset",
+      "chart": "records",
+      "link_text": "Validation",
+      "link": "validation.html"
+    },
+    {
+      "number": "{streams}",
+      "unit": "",
+      "title": "waste streams in {groups} material groups, cleaned and harmonised from {codes} customs codes",
+      "chart": "streams",
+      "link_text": "Explorer",
+      "link": "explorer.html"
+    },
+    {
+      "number": "{total}",
+      "unit": " Mt",
+      "title": "of waste traded in {year}, worth about US${usd} billion",
+      "chart": "materials",
+      "link_text": "Overview",
+      "link": "overview.html"
+    },
+    {
+      "number": "{methods}",
+      "unit": " calculation methods",
+      "title": "and 3 views of every trade route: exporters' reports, importers' reports and resolved, building on published methods",
+      "chart": "views",
+      "link_text": "How reports are resolved",
+      "link": "about.html#resolved"
+    },
+    {
+      "number": "{national}",
+      "unit": "",
+      "title": "countries with their latest months added before they reach UN Comtrade, from {national_sources}",
+      "chart": "national",
+      "link_text": "Data sources",
+      "link": "about.html"
+    },
+    {
+      "number": "{months}",
+      "unit": " months",
+      "title": "of {last} filed so far, scaled to a full year and labelled modelled",
+      "chart": "months",
+      "link_text": "Trends",
+      "link": "trends.html"
+    },
+    {
+      "number": "{imputed}",
+      "unit": "",
+      "title": "missing trade reports for {year} filled in across all {groups} material groups, from partner reports, straight lines or trends, each labelled Imputed",
+      "chart": "imputed",
+      "link_text": "Data gaps in the Explorer",
+      "link": "explorer.html"
+    },
+    {
+      "number": "40",
+      "unit": "+",
+      "title": "settings to shape your own analysis, from routes and income groups to your own country groups",
+      "chart": "settings",
+      "link_text": "Explorer",
+      "link": "explorer.html"
+    },
+    {
+      "number": "{plastic}",
+      "unit": " Mt",
+      "title": "of plastic traded in {year}, including hidden or embedded plastic",
+      "chart": "plastic",
+      "link_text": "Plastics",
+      "link": "plastics.html"
+    },
+    {
+      "number": "{valid}",
+      "unit": " of {checks}",
+      "title": "published values matched to within 10%",
+      "chart": "validation",
+      "link_text": "Validation",
+      "link": "validation.html"
+    },
+    {
+      "number": "12",
+      "unit": " updates a year",
+      "title": "New UN Comtrade returns and national statistics added on the 1st of every month. Last updated {updated}",
+      "chart": "monthly",
+      "link_text": "Trends",
+      "link": "trends.html"
+    }
+  ]
+}

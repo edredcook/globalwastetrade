@@ -25,65 +25,34 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="stories.css?v=4">
 <link rel="stylesheet" href="share.css?v=4">
-<script>(function(){var h=location.hash.slice(1);var q=location.search.slice(1).split("&").filter(function(x){return x&&!/^(hv|ht|hpk|hps)=/.test(x)});if(q.length||/^(explore|build|rankings|getdata|credits)$/.test(h))location.replace("explorer.html"+location.search+location.hash)})()</script>
+<link rel="stylesheet" href="landing.css?v=13">
+<script>(function(){var h=location.hash.slice(1),q=location.search.slice(1).split("&").filter(Boolean);var own=function(x){return /^(hv|ht|hpk|hps)=/.test(x)};if(q.some(function(x){return !own(x)})||/^(explore|build|rankings|getdata|credits)$/.test(h))location.replace("explorer.html"+location.search+location.hash);else if(q.length||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overview.html"+location.search+location.hash)})()</script>
 <script src="swipe.js?v=1"></script>
 </head>
-<body data-page="home">
+<body data-page="landing" class="ld-page">
 
 <header class="mast"><div class="wrap">
   <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Observatory</a>
   <span class="betab">Beta</span>
-  <nav class="top" aria-label="Pages"><a href="./" aria-current="page">Home</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="ewaste.html">E-waste</a><a href="explorer.html">Explorer</a><a href="trends.html">Trends</a><a href="validation.html">Validation</a><a href="about.html">About</a></nav>
+  <nav class="top" aria-label="Pages"><a href="./" aria-current="page">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="ewaste.html">E-waste</a><a href="explorer.html">Explorer</a><a href="trends.html">Trends</a><a href="validation.html">Validation</a><a href="about.html">About</a></nav>
 </div></header>
 
-<main class="page dk" id="p-home">
-  <section class="wrap c-hero">
-    <div class="c-kicker" data-t="kicker">Waste traded between countries, 2023</div>
-    <div class="c-big" id="h-big"></div>
-    <div class="c-lede" data-text="lede"></div>
+<main class="ld" id="p-landing">
+  <section class="ld-stage" id="ld-stage">
+    <svg id="ld-map" role="img" aria-label="Largest waste trade routes"></svg>
+    <div class="ld-head"><div class="wrap">
+      <h1 class="disp" data-t="title">Global Waste Trade Observatory</h1>
+      <p class="ld-lede" id="ld-lede"></p>
+    </div></div>
   </section>
-  <section class="wrap" style="padding-block:18px 34px">
-    <div class="card">
-      <header><h2 id="h-mat-title">Waste traded between countries, by material, 2023</h2>
-        <div class="ctls">
-          <div class="ctl"><span>Trade</span><div class="seg" data-k="ht"><button aria-pressed="true" data-v="all">All countries</button><button aria-pressed="false" data-v="hm" title="Exports from high-income countries to middle- and low-income countries, by the World Bank's income group of each country in that year">High-income to middle- and low-income</button></div></div>
-          <div class="ctl"><span>Reporter type</span><div class="seg" data-k="hv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" data-def="res">Resolved</button></div></div>
-        </div></header>
-      <div class="mb" id="h-mb"></div>
-      <ul class="legend below" id="h-mb-leg"></ul>
-    </div>
+  <div class="ld-bands" id="ld-bands" aria-label="The data in numbers"></div>
+  <section class="wrap ld-go">
+    <h2 class="disp" data-t="pages_title">Start with a page</h2>
+    <div class="ld-btns"><a class="ld-b" href="overview.html">Overview</a><a class="ld-b p" href="explorer.html">Explorer</a><a class="ld-b" href="trends.html">Trends</a><a class="ld-b" href="plastics.html">Plastics</a><a class="ld-b" href="tyres.html">Tyres</a><a class="ld-b" href="ewaste.html">E-waste</a><a class="ld-b" href="validation.html">Validation</a><a class="ld-b" href="about.html">About</a></div>
   </section>
-  <section class="wrap">
-    <div class="full">
-      <div class="top"><h2 data-t="why.title">Why waste is traded</h2><div class="prose" data-text="why.text"></div></div>
-      <div class="p-grid2">
-        <div class="card"><h3>China's and India's imports of paper and card for recycling, importers' reports</h3><svg class="chart" id="h-paper" role="img" aria-label="China's and India's imports of recovered paper, 2008 to 2026"></svg></div>
-        <div class="card"><h3>Turkey's and India's imports of iron and steel scrap, importers' reports</h3><svg class="chart" id="h-steel" role="img" aria-label="Turkey's and India's imports of iron and steel scrap, 2008 to 2026"></svg></div>
-      </div>
-    </div>
-    <div class="essay"><h2 data-t="risks.title">The risks</h2><div class="prose" data-text="risks.text"></div></div>
-    <div class="essay"><h2 data-t="rules.title">Rules and rerouting</h2><div class="prose" data-text="rules.text"></div></div>
-    <div class="full">
-      <div class="top"><h2 data-t="plastics.title">Plastics</h2><div><div class="prose" data-text="plastics.text"></div><p style="margin:14px 0 0"><a class="more" href="plastics.html">Plastics</a></p></div></div>
-      <div class="card">
-        <header><h2 id="h-pl-title">Plastic traded, by destination</h2>
-          <div class="ctls">
-            <div class="ctl"><span>Plastic</span><div class="seg" data-k="hpk"><button aria-pressed="false" data-v="scrap">Plastic scrap</button><button aria-pressed="true" data-v="all">Including embedded</button></div></div>
-            <div class="ctl"><span>Split by</span><div class="seg" data-k="hps"><button aria-pressed="true" data-v="dest">Destination</button><button aria-pressed="false" data-v="mat">Material</button></div></div>
-            <div class="ctl"><span>Reporter type</span><div class="seg" data-k="hv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" data-def="res">Resolved</button></div></div>
-          </div></header>
-        <svg class="chart" id="h-pl" role="img" aria-label="Plastic traded each year, 2008 to 2026"></svg>
-        <ul class="legend below" id="h-pl-leg"></ul>
-      </div>
-    </div>
-    <div class="essay"><h2 data-t="hidden.title">Trade that official records miss</h2><div class="prose" data-text="hidden.text"></div></div>
-    <div class="essay"><h2 data-t="about.title">About the observatory</h2><div class="prose" data-text="about.text"></div></div>
-    <details class="refs" id="h-refs"><summary><h2>Sources</h2></summary><ol></ol></details>
-    <footer class="pfoot" data-page="home" data-updated="2026-11-27"></footer>
-  </section>
+  <footer class="wrap ld-foot">CC BY 4.0 &middot; Cook, E. (2026) <i>Global Waste Trade Observatory</i> &middot; <a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a> &middot; Built with Claude, by Anthropic</footer>
 </main>
 
-<div id="pop" hidden role="dialog" aria-label="Source"></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
@@ -91,6 +60,6 @@
 <script src="glossary.js?v=1"></script>
 <script src="matcol.js?v=1"></script>
 <script src="text.js?v=2"></script>
-<script src="stories.js?v=18"></script>
+<script src="landing.js?v=13"></script>
 </body>
 </html>
