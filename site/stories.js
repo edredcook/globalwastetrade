@@ -621,15 +621,15 @@ function setRaceYear(y,dt){
   const g=f.g.select(".bars").selectAll("g.r").data(top,r=>r.c).join(en=>{const g=en.append("g").attr("class","r");
     MKEYS.forEach(()=>g.append("rect"));g.append("text").attr("class","rc-n").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end");g.append("text").attr("class","rc-v").attr("y",rh/2+4);return g});
   g.attr("transform",r=>`translate(0,${r.py})`).style("opacity",r=>Math.max(0,Math.min(1,1-(r.py-(N-1)*rh)/rh))*(dimRow(r)?DIM.row:1));
-  g.each(function(r){const e=d3.select(this);let x0=0;e.selectAll("rect").each(function(_,j){const v=r.vals[j];d3.select(this).attr("x",x(x0)).attr("y",3).attr("height",rh-6).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(MKEYS[j][2])).style("opacity",mf>=0&&j!==mf?DIM.seg:1);x0+=v});
-    e.select(".rc-n").text(r.label);e.select(".rc-v").attr("x",x(x0)+6).text(fmtMt(x0))});
+  g.each(function(r){const e=d3.select(this);let x0=0;e.selectAll("rect:not(.lbg)").each(function(_,j){const v=r.vals[j];d3.select(this).attr("x",x(x0)).attr("y",3).attr("height",rh-6).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(MKEYS[j][2])).style("opacity",mf>=0&&j!==mf?DIM.seg:1);x0+=v});
+    e.select(".rc-n").text(r.label);GWTShare.labelBg(e.select(".rc-v").attr("x",x(x0)+6).text(fmtMt(x0)))});
   // everyone else, pinned below the race
   const O=f.g.select(".other"), oy=N*rh+10;
   O.selectAll("line").data([0]).join("line").attr("x1",-f.m.l+8).attr("x2",f.iw).attr("y1",oy-4).attr("y2",oy-4).attr("stroke",css("--border")).attr("stroke-dasharray","3 3");
-  O.selectAll("rect").data([0]).join("rect").attr("x",0).attr("y",oy+3).attr("height",rh-6).attr("width",x(oth)).attr("fill",css("--d8")).style("opacity",focus||mf>=0?DIM.row:1);
+  O.selectAll("rect:not(.lbg)").data([0]).join("rect").attr("x",0).attr("y",oy+3).attr("height",rh-6).attr("width",x(oth)).attr("fill",css("--d8")).style("opacity",focus||mf>=0?DIM.row:1);
   O.selectAll("text.rc-n").data([0]).join("text").attr("class","rc-n").attr("x",-8).attr("y",oy+rh/2+(narrow?4:-3)).attr("text-anchor","end")
     .selectAll("tspan").data(narrow?["All others"]:["All other middle-","and low-income"]).join("tspan").attr("x",-8).attr("dy",(d,j)=>j?"1.1em":null).text(d=>d);
-  O.selectAll("text.rc-v").data([0]).join("text").attr("class","rc-v").attr("x",x(oth)+6).attr("y",oy+rh/2+4).text(fmtMt(oth));
+  GWTShare.labelBg(O.selectAll("text.rc-v").data([0]).join("text").attr("class","rc-v").attr("x",x(oth)+6).attr("y",oy+rh/2+4).text(fmtMt(oth)));
   f.g.select(".rc-yr").text(Math.floor(y+1e-6)>=2026?"2026 (modelled)":Math.floor(y+1e-6));
   // caption and pointer
   const box=document.getElementById("rc-cap");

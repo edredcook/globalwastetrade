@@ -207,7 +207,21 @@ window.GWTShare=(function(){
   // a shared link with #id scrolls to that chart's card once the page has drawn
   function arrive(){const h=location.hash.slice(1);if(!h)return;const t=document.getElementById(h);if(!t)return;const c=t.closest(".card,.ty-card,section,.p-sec")||t;requestAnimationFrame(()=>c.scrollIntoView({block:"start"}))}
 
+  // A box in the chart's background colour behind a value label, so gridlines and lines don't run through it.
+  // Call again after a label changes: the box is reused. fill defaults to the card colour (--panel).
+  function labelBg(sel,fill,px=3,py=1){
+    sel.each(function(){
+      let r=this.previousSibling;const has=r&&r.classList&&r.classList.contains("lbg");
+      if(!this.textContent){if(has)r.remove();return}
+      let b;try{b=this.getBBox()}catch(e){b=null}
+      if(!b||!b.width){// not laid out (hidden): estimate from the font size, exact for the monospaced labels
+        const cs=getComputedStyle(this),fs=parseFloat(cs.fontSize)||12,w=this.textContent.length*fs*.6,a=this.getAttribute("text-anchor")||cs.textAnchor;
+        const x=+this.getAttribute("x")||0,y=(+this.getAttribute("y")||0)+(/0\.35em/.test(this.getAttribute("dy")||"")?.35*fs:0);
+        b={x:a==="middle"?x-w/2:a==="end"?x-w:x,y:y-fs*.8,width:w,height:fs}}
+      if(!has){r=document.createElementNS("http://www.w3.org/2000/svg","rect");r.setAttribute("class","lbg");r.setAttribute("pointer-events","none");r.setAttribute("rx",2);this.parentNode.insertBefore(r,this)}
+      r.setAttribute("x",b.x-px);r.setAttribute("y",b.y-py);r.setAttribute("width",b.width+2*px);r.setAttribute("height",b.height+2*py);r.style.fill=fill||"var(--panel)"});
+    return sel}
   const ready=()=>{upgrade();pageBand()};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
-  return Object.assign(api,{download,svgToPNG,domSVG,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
+  return Object.assign(api,{labelBg,download,svgToPNG,domSVG,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
 })();

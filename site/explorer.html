@@ -659,7 +659,7 @@ footer b{color:var(--ink);font-weight:600}
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
-<script src="share.js?v=4"></script>
+<script src="share.js?v=5"></script>
 <script src="glossary.js?v=1"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
@@ -1604,7 +1604,7 @@ function barChart(m,who,scope){
   const maxc=Math.floor((lw-12)/(FS()*.58));
   row.append("text").attr("x",lw-8).attr("y",rowH/2-2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label);
   row.append("rect").attr("x",lw).attr("y",3).attr("height",Math.max(4,rowH-9)).attr("rx",2).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>d.col);
-  if(D.vals)row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").attr("stroke","var(--panel)").attr("stroke-width",5).attr("stroke-linejoin","round").attr("paint-order","stroke").text(d=>fmt(d.v,m));
+  if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
   chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=50?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"senders":"receivers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
@@ -1667,7 +1667,7 @@ function stacked(m,who,scope){
   row.each(function(d){let acc=0;const g=d3.select(this);for(const [c,v] of d.parts){if(!(v>0))continue;const a=pct?acc/d.v:acc,b=pct?(acc+v)/d.v:acc+v;acc+=v;
     g.append("rect").attr("x",x(a)).attr("y",3).attr("height",Math.max(4,rowH-9)).attr("width",Math.max(.5,x(b)-x(a)-.5)).attr("fill",kcolor(c)).style("cursor","default")
       .on("mousemove",e=>showTip(e,`<b>${esc(d.label)} ${sd==="ex"?"→":"←"} ${esc(klabel(c))}</b><br>${fmt(v,m)} · ${d3.format(".0%")(v/d.v)} of ${esc(d.label)}'s ${sd==="ex"?"exports":"imports"}`)).on("mouseleave",hideTip)}});
-  if(D.vals&&!pct)row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").attr("stroke","var(--panel)").attr("stroke-width",5).attr("stroke-linejoin","round").attr("paint-order","stroke").text(d=>fmt(d.v,m));
+  if(D.vals&&!pct)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
   chartRows=items.map(d=>Object.assign({name:d.label,[`total_${m==="t"?"tonnes":"usd"}`]:Math.round(d.v)},...d.parts.map(([c,v])=>({[klabel(c)]:Math.round(v)}))));chartCols=["name",`total_${m==="t"?"tonnes":"usd"}`,...cats.map(klabel)];
   const what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"senders":"receivers");
   $("#ctitle").textContent=`Top ${B.top} ${what} of ${PW()}, ${sd==="ex"?"by where it goes":"by where it comes from"} (partner ${B.split==="g"?"income group":"region"}), ${pct?"share of ":""}${mlabel(m)}, ${YL}${scope}`;

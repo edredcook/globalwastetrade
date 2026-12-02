@@ -1,0 +1,13 @@
+group,group_name,stream,stream_name_in_group,share_pct,source
+plastic,Plastics,fibre,Synthetic fibres,100,Assumption: synthetic fibre is plastic.
+plastic,Plastics,clothing,Used clothing (plastic fraction),65,"Source: Textile Exchange, Materials Market Report 2023, p10 (synthetic share of global fibre production, 2022)."
+plastic,Plastics,rags,"Rags, twine and rope (plastic fraction)",65,"Assumption, using Textile Exchange, Materials Market Report 2023, p10 (synthetic share of global fibre production, 2022)."
+plastic,Plastics,weee,Electronic waste (plastic fraction),24.7,"Source: OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."
+plastic,Plastics,weeeo,Electrical waste (plastic fraction),24.7,"Assumption, using OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."
+plastic,Plastics,rdf,Refuse-derived fuel (plastic fraction),33.25,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (30% plastic, 5% textiles × 65% synthetic)."
+plastic,Plastics,paper,Paper and card (plastic contamination),2,"Assumption, for illustration."
+paper,Paper and card,rdf,Refuse-derived fuel (paper fraction),50,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (50% paper and card)."
+metals,Metals,weee,Electronic assemblies and boards (metal fraction),50,"Source: Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals."
+metals,Metals,weeeo,Other electrical scrap (metal fraction),50,"Assumption, using Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals."
+textiles,Textiles,rdf,Refuse-derived fuel (textile fraction),5,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (5% textiles)."
+wood,Wood,rdf,Refuse-derived fuel (wood fraction),5,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (5% wood)."
