@@ -25,7 +25,7 @@
       "unit": "",
       "title": "waste streams in {groups} material groups, cleaned and harmonised from {codes} customs codes",
       "chart": "streams",
-      "link_text": "Explorer",
+      "link_text": "Data Explorer",
       "link": "explorer.html"
     },
     {
@@ -65,7 +65,7 @@
       "unit": "",
       "title": "missing trade reports for {year} filled in across all {groups} material groups, from partner reports, straight lines or trends, each labelled Imputed",
       "chart": "imputed",
-      "link_text": "Data gaps in the Explorer",
+      "link_text": "Data gaps in the Data Explorer",
       "link": "explorer.html"
     },
     {
@@ -73,7 +73,7 @@
       "unit": "+",
       "title": "settings to shape your own analysis, from routes and income groups to your own country groups",
       "chart": "settings",
-      "link_text": "Explorer",
+      "link_text": "Data Explorer",
       "link": "explorer.html"
     },
     {
