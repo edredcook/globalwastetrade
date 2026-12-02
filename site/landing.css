@@ -52,6 +52,7 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .lg-vb em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mu)}
 .lg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .lg-chips span{font-size:14px;padding:6px 11px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);white-space:nowrap}
+.lg-chips.lg-first{margin:0 0 18px}
 .lg-chips span.on{border-color:var(--or);color:var(--or)}
 .lg-dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--d,18px),1fr));gap:5px;max-width:520px}
 .lg-dots i{aspect-ratio:1;border-radius:50%;background:var(--c,#3fc1b5)}

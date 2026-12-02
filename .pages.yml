@@ -28,7 +28,7 @@ content:
   - name: tiles
     label: Big numbers
     type: object
-    description: 'Filled from the data: {first} {last} {nyears} {year} {streams} {groups} {codes} {total} {usd} {scored} {national} {national_sources} {months} {imputed} {plastic} {scrap} {valid} {checks} {routes} {updated} {records}. Numbers follow the Resolved view.'
+    description: 'Filled from the data: {first} {last} {nyears} {year} {streams} {groups} {codes} {total} {usd} {scored} {methods} {national} {national_sources} {months} {imputed} {plastic} {scrap} {valid} {checks} {routes} {updated} {records}. Numbers follow the Resolved view.'
     list:
       collapsible:
         collapsed: true

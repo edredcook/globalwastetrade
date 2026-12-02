@@ -37,9 +37,9 @@
       "link": "overview.html"
     },
     {
-      "number": "3",
-      "unit": "",
-      "title": "views of every route: exporters' reports, importers' reports and resolved, weighted by how closely each of {scored} countries' reports agree with their partners'",
+      "number": "{methods}",
+      "unit": " calculation methods",
+      "title": "and 3 views of every trade route: exporters' reports, importers' reports and resolved, building on published methods",
       "chart": "views",
       "link_text": "How reports are resolved",
       "link": "about.html#resolved"
