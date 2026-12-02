@@ -121,6 +121,26 @@ class ThaiCommerce(unittest.TestCase):
         self.assertEqual(acc, {})
 
 
+class PhilippineStatistics(unittest.TestCase):
+    COUNTRY = {"892": "Vietnam", "856": "Uk Of Great Britain And N. Ireland"}
+    HS6 = {"1435": "391590"}
+
+    def test_value_and_weight_tables_join(self):
+        acc = {}
+        n.psa_rows(acc, [{"key": ["1435", "892", "0", "6"], "values": ["2435"]},
+                         {"key": ["1435", "856", "0", "6"], "values": [".."]}], "X", "value", self.HS6, self.COUNTRY, "202507")
+        n.psa_rows(acc, [{"key": ["1435", "892", "0", "6"], "values": ["3103.5"]}], "X", "kg", self.HS6, self.COUNTRY, "202507")
+        rows = n.rows_from(acc)
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["reporterISO"], r["partnerISO"], r["cmd"], r["source"]), ("PHL", "VNM", "391590", "psa"))
+        self.assertEqual((r["kg"], r["value"], r["currency"]), (3103.5, 2435, "USD"))
+
+    def test_psa_names(self):
+        self.assertEqual(n.PSA_ISO["Uk Of Great Britain And N. Ireland"], "GBR")
+        self.assertEqual(n.PSA_ISO["Korea, Republic Of"], "KOR")
+
+
 class TurkStat(unittest.TestCase):
     def test_partner_names_map_to_iso3(self):
         for name, iso in (("Almanya", "DEU"), ("Birleşik Krallık", "GBR"), ("ABD", "USA"),

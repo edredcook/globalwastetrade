@@ -21,6 +21,7 @@ Sources and what they need:
             the same query the public 'import and export results' page sends.
     hkcsd   Hong Kong Census and Statistics Department trade data API, HS6 by country. No key.
     moc     Thailand Ministry of Commerce trade report open data API, HS6 by country. No key.
+    psa     Philippine Statistics Authority OpenSTAT (PXWeb), tariff line by country. No key.
     tuik    Türkiye (TurkStat), special trade system, by HS 12-digit and country. No key:
             read from the public Qlik Sense app behind TurkStat's foreign trade query pages.
 """
@@ -507,6 +508,83 @@ def moc_rows(acc, items, flow, hs, period, in_kg):
                 kg if in_kg else 0, usd, "USD")
 
 
+# ---------- Philippines, Philippine Statistics Authority (OpenSTAT PXWeb API) ----------
+PSA = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2L/IMT/"
+# One table a year for each measure. Values are US$ (FOB for exports, CIF for imports);
+# gross kilograms are the weights the Philippines reports to UN Comtrade as net weight.
+PSA_TABLES = (("X", "FOB", "value"), ("X", "GKE", "kg"), ("M", "CIF", "value"), ("M", "GKI", "kg"))
+PSA_ISO = CODES.get("psa_iso", {})
+_PSA = {}
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+               "October", "November", "December"]
+
+
+def psa_post(table, body):
+    req = urllib.request.Request(PSA + table, data=json.dumps(body).encode(),
+                                 headers={"User-Agent": "globalwastetrade-pipeline", "Content-Type": "application/json"})
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read())
+        except (urllib.error.URLError, json.JSONDecodeError):
+            if i == 3:
+                raise
+            time.sleep(15 * (i + 1))
+
+
+def psa_table(folder, year):
+    """(table path, {country code: name}, {period code: month name}, {commodity code: AHTN code}) or None."""
+    key = (folder, year)
+    if key not in _PSA:
+        found = [t["id"] for t in get(PSA + folder) if t.get("type") == "t" and str(t.get("text", "")).rstrip().endswith(year)]
+        if not found:
+            _PSA[key] = None
+            return None
+        path = f"{folder}/{found[0]}"
+        meta = {v["code"]: dict(zip(v.get("values", []), v.get("valueTexts", []))) for v in get(PSA + path)["variables"]}
+        country, periods = meta["Country"], meta["Period"]
+        one = psa_post(path, {"query": [{"code": "Country", "selection": {"filter": "item", "values": [next(iter(country))]}},
+                                        {"code": "Period", "selection": {"filter": "item", "values": [next(iter(periods))]}}],
+                              "response": {"format": "json-stat2"}})
+        _PSA[key] = (path, country, periods, one["dimension"]["Commodity Code"]["category"]["label"])
+    return _PSA[key]
+
+
+def psa(month):
+    y, m = month.split("-")
+    want = tuple(product_codes_hs6())
+    acc = {}
+    for flow, folder, measure in PSA_TABLES:
+        t = psa_table(folder, y)
+        if not t:
+            return []
+        path, country, periods, commodity = t
+        per = [k for k, v in periods.items() if v.rstrip("P").strip() == MONTH_NAMES[int(m) - 1]]
+        if not per:
+            return []    # month not published yet
+        sel = {k: v[:6] for k, v in commodity.items() if v.startswith(want)}
+        if not sel:
+            continue
+        res = psa_post(path, {"query": [{"code": "Commodity Code", "selection": {"filter": "item", "values": list(sel)}},
+                                        {"code": "Period", "selection": {"filter": "item", "values": per}}],
+                              "response": {"format": "json"}})
+        psa_rows(acc, res.get("data") or [], flow, measure, sel, country, f"{y}{m}")
+        time.sleep(0.5)
+    return rows_from(acc)
+
+
+def psa_rows(acc, data, flow, measure, hs6_of, country, period):
+    """data rows are {"key": [commodity, country, year, period], "values": ["123"]}; ".." means none."""
+    for r in data:
+        x = _num(r["values"][0]) if r["values"][0] not in ("..", "-", "") else 0
+        if not x:
+            continue
+        name = country.get(r["key"][1], r["key"][1])
+        iso = PSA_ISO.get(name) or iso3_from_name(name)
+        add(acc, "psa", "PHL", iso, name, flow, hs6_of[r["key"][0]], period,
+            x if measure == "kg" else 0, x if measure == "value" else 0, "USD")
+
+
 # ---------- Türkiye, TurkStat (anonymous Qlik Sense engine) ----------
 # TurkStat's foreign trade query pages (biruni.tuik.gov.tr/disticaretapp) are a front end
 # for a public Qlik Sense app. Its engine speaks JSON-RPC over a websocket, so the query
@@ -716,6 +794,7 @@ SOURCES = {
     "kcs": kcs,
     "hkcsd": hkcsd,
     "moc": moc,
+    "psa": psa,
     "tuik": tuik,
 }
 

@@ -669,7 +669,7 @@ def stage11(store):
 # Countries each national source reports for, by the source names model_part_year.py writes in the data notes
 NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan Customs (e-Stat)": 1,
             "Korea Customs Service": 1, "Hong Kong Census and Statistics Department": 1,
-            "Thailand Ministry of Commerce": 1, "TurkStat": 1}
+            "Thailand Ministry of Commerce": 1, "Philippine Statistics Authority": 1, "TurkStat": 1}
 MAP_ROUTES = 70
 
 
