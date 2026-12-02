@@ -20,8 +20,7 @@
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#13212a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=1">
 <style>
 [hidden]{display:none!important}
 body{margin:0}
@@ -211,7 +210,7 @@ main .mats{margin:0 0 8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 </style>
-<link rel="stylesheet" href="share.css?v=4">
+<link rel="stylesheet" href="share.css?v=5">
 <link rel="stylesheet" href="controls.css?v=1">
 <script src="swipe.js?v=1"></script>
 <script src="usage.js?v=2" defer></script>
@@ -314,6 +313,10 @@ main .mats{margin:0 0 8px}
       <div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-save="G" data-fmt="xlsx">Excel</button><button type="button" data-share="G">Share</button></span></div></section>
   </div>
 </main>
+<footer class="sitefoot"><div class="wrap">
+  <span>Global Waste Trade Observatory · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
+  <nav aria-label="Site"><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a><a href="mailto:ed@globalwastetrade.org">Contact</a></nav>
+</div></footer>
 
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>

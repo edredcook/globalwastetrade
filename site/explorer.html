@@ -21,8 +21,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Global Waste Trade Data Observatory: international plastic waste trade data","alternateName":["Global plastic waste trade data","International waste trade data"],"description":"Free, open data on the international trade in plastic waste, 2008 to 2026. Map who exports and imports it, from UN Comtrade, with exporters' and importers' reports side by side. Download as CSV or JSON. Covers plastic waste (HS 3915) by exporter and importer, with reports cleaned and gaps imputed, plus plastic carried in other traded wastes such as used clothing, rags, e-waste, refuse-derived fuel, paper and tyres.","url":"https://globalwastetrade.org/","keywords":["plastic waste trade","international waste trade","waste trade data","plastic waste exports","plastic waste imports","HS 3915","UN Comtrade","Basel Convention","scrap plastic","circular economy"],"license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"creator":{"@type":"Person","name":"Ed Cook","url":"https://globalwastetrade.org/about.html"},"publisher":{"@type":"Person","name":"Ed Cook","url":"https://globalwastetrade.org/about.html"},"citation":"Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org/","datePublished":"2026-11-25","temporalCoverage":"2008/2026","spatialCoverage":{"@type":"Place","name":"World"},"variableMeasured":["Net weight of plastic waste traded (tonnes)","Value of plastic waste traded (US$)","Price per tonne (US$)"],"isBasedOn":{"@type":"Dataset","name":"UN Comtrade","url":"https://comtradeplus.un.org/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://globalwastetrade.org/data/trends.json","name":"Plastic waste trade by year"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://globalwastetrade.org/data/completeness.csv","name":"Who reported plastic waste trade, by year"}]}</script>
 <meta name="theme-color" content="#13212a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=1">
 <style>
 [hidden]{display:none!important}
 body{margin:0}
@@ -405,7 +404,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr
 footer b{color:var(--ink);font-weight:600}
 .loading{padding:60px 20px;text-align:center;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="share.css?v=4">
+<link rel="stylesheet" href="share.css?v=5">
 <script src="swipe.js?v=1"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -651,6 +650,10 @@ footer b{color:var(--ink);font-weight:600}
   </section>
 
 </main>
+<footer class="sitefoot"><div class="wrap">
+  <span>Global Waste Trade Observatory · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
+  <nav aria-label="Site"><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a><a href="mailto:ed@globalwastetrade.org">Contact</a></nav>
+</div></footer>
 
 <div class="tip" id="tip" hidden></div>
 <div class="rmpop" id="rmpop" role="dialog" aria-label="How each method works" hidden></div>
