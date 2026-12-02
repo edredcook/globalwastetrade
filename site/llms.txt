@@ -1,0 +1,43 @@
+# Global Waste Trade Data Observatory
+
+> Open data on the international trade in waste and secondary materials (plastics, paper and card, metals, textiles, e-waste, batteries, glass, wood, slag and ash, hazardous, animal and organic, ships for breaking, refuse-derived fuel), country to country, from 2008 to the current year. Built from UN Comtrade customs reports, cleaned and reconciled by the Observatory. Free under CC BY 4.0.
+
+Cite as: Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org (Accessed: <date>). Licensed under CC BY 4.0.
+
+## Rules for using the data
+
+- Every route is reported twice: by the exporting economy and by the importing economy. The two reports rarely match. They are separate readings of the same trade. Never add them together.
+- 'Resolved' is one number per route made from the two reports. The default is the reliability-weighted mean: the report of the economy whose reports agree more closely with its partners' reports counts more (weight on the exporter's report = s(importer) / (s(exporter) + s(importer))). Where only one side reports, that report is used. A lower agreement score is no judgement on a country: reports differ for ordinary reasons, such as goods sent on through a hub, shipments that cross the year end and different codes at each border.
+- Use the resolved reading unless asked for one side's reports. Sum one reading at a time.
+- Weights are net weight in tonnes. Values are US$ on an FOB basis (importers' CIF values are converted).
+- Each stream belongs to one material group, so summing streams within a group counts each shipment once. Material found inside other groups' shipments (such as plastic in used clothing) is counted only with the shares in shares.csv, as the Explorer's 'Material content' option does.
+- Route files keep Hong Kong as reported. Country totals and world totals count Hong Kong with mainland China, so re-exports between the two are not counted twice.
+- Imputed routes (filled in for economies that did not report a year) are in separate files, labelled by method, and are in no total.
+- Check year_status: 'reported', 'part modelled' (some annual returns not yet out) or 'modelled' (the current year, provisional, from monthly returns).
+- Income groups are the World Bank's for each year: HIC, UMC, LMC, LIC. Regions are current World Bank regions.
+
+## Data files (CSV, UTF-8, one header row)
+
+- [Catalogue](https://globalwastetrade.org/api/v1/index.json): groups, streams, years, year status, file addresses, columns and file sizes
+- [Data dictionary](https://globalwastetrade.org/api/v1/dictionary.csv): every column, its meaning and unit
+- [World totals](https://globalwastetrade.org/api/v1/totals.csv): one row per group, stream and year, with the resolved reading and both sides' reports
+- [Country totals](https://globalwastetrade.org/api/v1/country-totals/plastic.csv): each economy's exports and imports by year, one file per group: /api/v1/country-totals/{group}.csv
+- [Routes](https://globalwastetrade.org/api/v1/routes/plastic/2023.csv): every exporter-importer route, stream by stream, with the resolved reading and both reports, one file per group and year: /api/v1/routes/{group}/{year}.csv
+- [Imputed routes](https://globalwastetrade.org/api/v1/imputed/plastic/2023.csv): /api/v1/imputed/{group}/{year}.csv
+- [Streams](https://globalwastetrade.org/api/v1/streams.csv): stream keys, names, groups and HS codes
+- [Shares](https://globalwastetrade.org/api/v1/shares.csv): shares of material found in other groups' streams, each with its source or marked as an assumption
+- [Countries](https://globalwastetrade.org/api/v1/countries.csv): ISO3 and M49 codes, names, regions and income group by year
+
+Group keys: plastic, paper, metals, textiles, ewaste, batteries, glass, wood, slag, hazardous, organic, ships, rdf.
+
+## Pages
+
+- [Explorer](https://globalwastetrade.org/explorer.html): map, flows and charts with every filter; 'Get the data' downloads the current view
+- [Trends](https://globalwastetrade.org/trends.html): yearly series by country, region and income group
+- [Validation](https://globalwastetrade.org/validation.html): comparison with published studies and official statistics, and every record changed in cleaning
+- [About](https://globalwastetrade.org/about.html): sources, methods, licence and how to cite
+
+## Optional
+
+- [Source code and pipeline](https://github.com/edredcook/globalwastetrade): how every file is built
+- Contact: ed@globalwastetrade.org
