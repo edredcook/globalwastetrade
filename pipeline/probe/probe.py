@@ -60,13 +60,14 @@ if "korea2" in what:
     i = mj.find("retrieveMenuList")
     print(mj[max(0, i - 1500):i + 1500])
     for meth in ("POST", "GET"):
-        t = fetch(base + "/cts/hmpg/retrieveMenuList.do", data=b"" if meth == "POST" else None,
+        t = fetch(base + "/cts/hmpg/retrieveMenuList.do", data=b"" if meth == "POST" else None, show=False,
                   headers={"X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/javascript, */*",
                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, n=1500)
-        for m in re.finditer(r'\{[^{}]*?(?:MENU|menu)[^{}]*?\}', t):
-            x = m.group(0)
-            if any(k in x for k in ("품목", "국가")):
-                print("MENU", x[:400])
+        try:
+            for it in json.loads(t)["menuListResult"]:
+                print("MENU", it["menuLvlVal"], it["menuId"], it["menuNm"], it["menuUrl"])
+        except Exception as e:
+            print("menu parse", e)
         if t:
             break
 
