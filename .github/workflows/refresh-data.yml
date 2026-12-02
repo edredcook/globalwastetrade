@@ -39,6 +39,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Monthly downloads from the last run: the year before last is reused rather than downloaded again
+      - uses: actions/cache/restore@v4
+        with:
+          path: pipeline/raw/comtrade_*_monthly.json
+          key: comtrade-monthly-${{ github.run_id }}
+          restore-keys: comtrade-monthly-
       - name: Download from UN Comtrade and build each year
         env:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
@@ -98,21 +104,39 @@ jobs:
           if [ "$ANNUAL_ONLY" != "true" ]; then
             # Last year and the current year: annual returns where filed, the rest modelled
             # from the months published so far (each needs the year before's months too).
-            for y in $((Y-2)) $((Y-1)) $Y; do
-              python pipeline/fetch_comtrade.py --year "$y" --monthly || echo "$y: no monthly download" >> failed.txt
-              python pipeline/fetch_comtrade.py --year "$y" --monthly --name mixed --cmd "$MIXED" \
-                || echo "$y: no monthly download of the mixed streams" >> failed.txt
+            # Each Comtrade call takes about half a minute however it is asked, so the three years
+            # download side by side. The year before last changes little: its months are reused
+            # from the last run's cache when they were downloaded after mid-way through the next year.
+            monthly() {
+              local y=$1
+              settled() { python -c "import json,sys; m=json.load(open(sys.argv[1]))['meta']; sys.exit(0 if m.get('downloaded','') >= '$((y+1))-07-01' else 1)" "$1" 2>/dev/null; }
+              get() {  # name, then fetch_comtrade arguments
+                local f="pipeline/raw/comtrade_$1_${y}_monthly.json"; shift
+                if [ "$y" -lt "$((Y-1))" ] && [ -f "$f" ] && settled "$f"; then echo "$f: kept from the last run"; return 0; fi
+                python pipeline/fetch_comtrade.py --year "$y" --monthly "$@"
+              }
+              get hs3915 || echo "$y: no monthly download" >> failed.txt
+              get mixed --name mixed --cmd "$MIXED" || echo "$y: no monthly download of the mixed streams" >> failed.txt
               for r in $RAWS; do
-                python pipeline/fetch_comtrade.py --year "$y" --monthly --name "$r" --cmd "$(codes $r)" \
-                  || echo "$y: no monthly download of $r" >> failed.txt
+                get "$r" --name "$r" --cmd "$(codes $r)" || echo "$y: no monthly download of $r" >> failed.txt
               done
+              if [ "$y" -ge "$((Y-1))" ]; then
+                get poly --name poly --cmd "$POLY" || echo "$y: no monthly download of HS 3915 by polymer" >> failed.txt
+              fi
+            }
+            PIDS=""
+            for y in $((Y-2)) $((Y-1)) $Y; do
+              monthly "$y" > "monthly_$y.log" 2>&1 &
+              PIDS="$PIDS $!"
             done
+            for p in $PIDS; do wait "$p" || true; done
+            for y in $((Y-2)) $((Y-1)) $Y; do echo "::group::Comtrade months $y"; cat "monthly_$y.log"; echo "::endgroup::"; done
             # National downloads (started at the top, in the background) must be in before modelling
             wait "$NATIONAL_PID" || echo "national data: some months not fetched" >> failed.txt
             cat national.log
             for y in $((Y-1)) $Y; do
               # Polymer shares for reporters with no annual return yet, from their months so far
-              if python pipeline/fetch_comtrade.py --year "$y" --monthly --name poly --cmd "$POLY"; then
+              if [ -f "pipeline/raw/comtrade_poly_${y}_monthly.json" ]; then
                 [ -f "pipeline/raw/comtrade_poly_${y}.json" ] || python pipeline/fetch_comtrade.py --year "$y" --name poly --cmd "$POLY" || true
                 python pipeline/build_site_data.py --year "$y" --polymers || echo "$y polymers (months): build stopped" >> failed.txt
               else
@@ -145,6 +169,11 @@ jobs:
           python pipeline/build_validation.py
           python pipeline/build_stories.py
           python pipeline/build_versions.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: pipeline/raw/comtrade_*_monthly.json
+          key: comtrade-monthly-${{ github.run_id }}
       - name: Keep the check report even if the build stopped
         if: always()
         uses: actions/upload-artifact@v4
