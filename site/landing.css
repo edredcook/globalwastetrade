@@ -41,6 +41,29 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-band .more{display:inline-block;margin-top:22px;font-weight:600;color:var(--or);text-decoration:none;font-size:17px}
 .ld-band .more::after{content:" \2192"}
 .ld-band .more:hover{text-decoration:underline}
+/* Live Monte Carlo: reels for what each run drew, then each run's total as a dot */
+.mc-reels{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:8px;align-items:end;margin-bottom:16px}
+.mc-reel span,.mc-res span{display:block;font-size:13px;color:var(--mu);line-height:1.25;margin-bottom:6px;min-height:2.5em}
+.mc-win{height:46px;border:1.5px solid var(--ln);border-radius:8px;background:linear-gradient(#0e1a21,var(--pn) 30%,var(--pn) 70%,#0e1a21);overflow:hidden;position:relative}
+.mc-win::after{content:"";position:absolute;inset:0;box-shadow:inset 0 9px 9px -6px #0e1a21,inset 0 -9px 9px -6px #0e1a21;pointer-events:none}
+.mc-strip{position:absolute;left:0;right:0;top:0}
+.mc-strip div{height:46px;display:flex;align-items:center;justify-content:center;font:800 18px/1 var(--display);white-space:nowrap;padding:0 4px;font-variant-numeric:tabular-nums}
+.mc-reel:first-child .mc-strip div{font-size:15px}
+.mc-res{text-align:center}
+.mc-res b{display:flex;align-items:center;justify-content:center;height:46px;border-radius:8px;background:var(--or);color:#1a0d05;font:850 20px/1 var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mc-ct{font-size:15px;font-weight:600;margin:0 0 4px;color:var(--ink)}
+.mc-fig{position:relative;height:230px}
+.mc-k-ptr{width:0!important;height:0!important;border-radius:0!important;border:6px solid transparent;border-top:0;border-bottom:10px solid #ffd1b5}
+.mc-k-med{height:0!important;border-top:2px dashed #eef3f5}
+.mc-fig canvas,.mc-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.mc-fig text{font-size:14px;fill:var(--mu)}
+.mc-fig .mc-lab{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:#13212a;stroke-width:4px}
+.mc-in{animation:ld-in .8s ease both}
+.mc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
+.mc-ctr{font-size:14px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}
+.mc-again{font:600 15px/1 var(--body,inherit);color:var(--ink);background:var(--pn);border:1.5px solid var(--ln);border-radius:8px;padding:0 16px;min-height:40px;cursor:pointer}
+.mc-again:hover{border-color:var(--mu)}
+@media (max-width:640px){.mc-reels{grid-template-columns:repeat(2,minmax(0,1fr))}.mc-res{grid-column:1/-1}}
 /* charts beside the numbers */
 .lg-yr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
 .lg-yr i{height:52px;background:var(--c,var(--or));border-radius:2px}
