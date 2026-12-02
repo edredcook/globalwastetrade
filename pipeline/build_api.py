@@ -10,7 +10,7 @@ site/controls.js and need Node:
     python pipeline/build_api.py --meta    # after changing streams or shares in site/controls.js
 
 The rest needs only Python and site/data. Nothing here changes a number on the site: the routes, the
-three ways of reading them and the default choices are the Explorer's.
+three ways of reading them and the default choices are the Data Explorer's.
 
 - Exporters' reports and importers' reports stay in separate columns and are never added.
   The resolved column is the site default, the reliability-weighted mean
@@ -282,7 +282,7 @@ DICTIONARY = [
     ("exports_resolved_t, exports_exporter_reports_t, exports_importer_reports_t", "Exports, resolved (tonnes) / Exports, own reports (tonnes) / Exports, partners' reports (tonnes)", "country-totals", "The economy's exports, whole shipments, all streams of the group: resolved; as the economy itself reported; as its partners reported receiving.", "tonnes"),
     ("imports_resolved_t, imports_exporter_reports_t, imports_importer_reports_t", "Imports, resolved (tonnes) / Imports, partners' reports (tonnes) / Imports, own reports (tonnes)", "country-totals", "The economy's imports: resolved; as its partners reported sending; as the economy itself reported.", "tonnes"),
     ("routes", "Routes", "totals", "Number of exporter-importer routes with any report.", "count"),
-    ("share_pct", "Share (%)", "shares", "Share of a stream's weight counted as this group's material when the site counts material content (Explorer: Count, Material content). Fixed by the site, with its source.", "per cent"),
+    ("share_pct", "Share (%)", "shares", "Share of a stream's weight counted as this group's material when the site counts material content (Data Explorer: Count, Material content). Fixed by the site, with its source.", "per cent"),
 ]
 
 
@@ -435,7 +435,7 @@ def main(out=None, groups=None, years=None):
             "resolved_t is the site default (reliability-weighted mean). Sum one reading at a time.",
             "Route files keep Hong Kong separate, as reported. Country totals and world totals count Hong Kong with mainland China (site default), so trade between them drops out.",
             "Imputed routes are in their own files and are not in any total.",
-            "Streams belong to one group each, so summing streams within a group never double counts. Shares in shares.csv are only for counting material content, as the Explorer's 'Material content' option does.",
+            "Streams belong to one group each, so summing streams within a group never double counts. Shares in shares.csv are only for counting material content, as the Data Explorer's 'Material content' option does.",
             "Weights are tonnes (net weight); values are US$ on an FOB basis.",
         ],
         "groups": [{"group": g, "name": glab.get(g, g), "years": group_years(man, g),
