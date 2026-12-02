@@ -1,0 +1,66 @@
+stream,stream_name,group,group_name,hs_codes
+scrap,Plastic scrap,plastic,Plastics,HS 3915
+tyres,Used tyres,plastic,Plastics,HS 4012.20
+rubber,Rubber waste and scrap,plastic,Plastics,HS 4004
+hardrubber,Hard rubber,plastic,Plastics,HS 4017
+pkraft,Kraft and corrugated,paper,Paper and card,HS 4707.10
+pbleach,Bleached paper and board,paper,Paper and card,HS 4707.20
+pmech,Newspapers and magazines,paper,Paper and card,HS 4707.30
+pmixed,Mixed and unsorted,paper,Paper and card,HS 4707.90
+fe,Iron and steel,metals,Metals,HS 7204 (not 7204.21)
+ss,Stainless steel,metals,Metals,HS 7204.21
+al,Aluminium,metals,Metals,HS 7602
+cu,Copper,metals,Metals,HS 7404
+pb,Lead,metals,Metals,HS 7802
+zn,Zinc,metals,Metals,HS 7902
+ni,Nickel,metals,Metals,HS 7503
+sn,Tin,metals,Metals,HS 8002
+pm,Precious metals,metals,Metals,"HS 7112.91, 7112.92; HS 7112.99 outside US$1 to 15 per kg"
+om,Other metals,metals,Metals,HS 81 waste and scrap
+omix,Minor metals with unwrought metal and articles,metals,Metals,"HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113 (codes include products)"
+clothing,Used clothing,textiles,Textiles,HS 6309
+rags,"Rags, twine and rope",textiles,Textiles,HS 6310
+fibre,Synthetic fibres,textiles,Textiles,HS 5505.10
+tartif,Artificial fibres,textiles,Textiles,HS 5505.20
+tcotton,Cotton,textiles,Textiles,HS 5202
+twool,Wool and animal hair,textiles,Textiles,"HS 5103, 5104"
+tsilk,Silk and flax,textiles,Textiles,"HS 5003, 5301.30"
+tplant,"Hemp, jute, coir and other plant fibres",textiles,Textiles,"HS 5302.90, 5303.90, 5305 (codes include processed fibre)"
+eprec,Scrap for precious-metal recovery,ewaste,E-waste,"HS 8549.21, 8549.29"
+epcb,Circuit-board scrap,ewaste,E-waste,HS 7112.99 at US$1 to 15 per kg
+weee,Electronic assemblies and boards,ewaste,E-waste,"HS 8549.31, 8549.39"
+weeeo,Other electrical and electronic scrap,ewaste,E-waste,"HS 8549.91, 8549.99"
+bpba,Lead-acid batteries,batteries,Batteries,HS 8549.11
+bpbo,"Other batteries with lead, cadmium or mercury",batteries,Batteries,HS 8549.12
+bsort,"Sorted by type, no lead, cadmium or mercury",batteries,Batteries,HS 8549.13
+bunsort,"Unsorted, no lead, cadmium or mercury",batteries,Batteries,HS 8549.14
+both,Other battery waste,batteries,Batteries,HS 8549.19
+ball,All waste batteries (to 2021),batteries,Batteries,HS 8548.10
+gcullet,Cullet and glass scrap,glass,Glass,HS 7001
+wsaw,Sawdust and wood scrap,wood,Wood,"HS 4401.41, 4401.49 (4401.40 in HS 2017; 4401.30 before 2012)"
+wpellet,Wood pellets,wood,Wood,HS 4401.31
+wagglo,"Briquettes, logs and other agglomerated wood",wood,Wood,"HS 4401.32, 4401.39 (4401.39 also loose sawdust and scrap in HS 2012)"
+wcork,Cork,wood,Wood,HS 4501.90
+sgran,Granulated slag,slag,Slag and ash,HS 2618
+sslag,"Slag, dross and scale from iron and steel",slag,Slag and ash,HS 2619
+sash,Metal-bearing ash and residues,slag,Slag and ash,"HS 2620, 7112.30"
+sinc,Ash from municipal waste incineration,slag,Slag and ash,HS 2621.10
+sother,Other slag and ash,slag,Slag and ash,HS 2621.90
+smac,Slag macadam,slag,Slag and ash,HS 2517.20
+smica,Mica,slag,Slag and ash,HS 2525.30
+zoil,Waste oils,hazardous,Hazardous,"HS 2710.91, 2710.99"
+zsludge,Sewage sludge,hazardous,Hazardous,HS 3825.20
+zclin,Clinical waste,hazardous,Hazardous,HS 3825.30
+zsolv,Solvents,hazardous,Hazardous,"HS 3825.41, 3825.49"
+zfluid,"Pickling liquors, hydraulic, brake and anti-freeze fluids",hazardous,Hazardous,HS 3825.50
+zchem,Chemical industry wastes,hazardous,Hazardous,"HS 3825.61, 3825.69"
+zpharm,Pharmaceuticals,hazardous,Hazardous,HS 3006.92
+zrad,Radioactive,hazardous,Hazardous,"HS 2844.44 (from 2022), 2844.50"
+ohair,Human hair,organic,Animal and organic,"HS 0501, 80% counted (assumption)"
+ofeath,Feathers and down,organic,Animal and organic,"HS 0505.90, 80% counted (assumption)"
+obone,Bones and horn,organic,Animal and organic,"HS 0506.90, 80% counted (assumption)"
+oanim,Other animal products,organic,Animal and organic,"HS 0511.99, 80% counted (assumption)"
+odegras,Degras and fat residues,organic,Animal and organic,HS 1522
+oleather,Leather,organic,Animal and organic,HS 4115.20
+vship,Vessels for breaking up,ships,Ships for breaking,HS 8908
+rdf,Refuse-derived fuel,rdf,Refuse-derived fuel,HS 3825.10

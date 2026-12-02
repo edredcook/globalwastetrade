@@ -18,8 +18,9 @@ OUT = D + "stories_{}.json"
 
 # Each page downloads only the series it draws (site/stories.js). A key not listed here goes to
 # every page; an empty tuple means no page draws it (computed for the record, not published).
-PAGES = ("home", "plastics", "tyres", "ewaste", "textiles")
+PAGES = ("home", "plastics", "tyres", "ewaste", "textiles", "landing")
 ONLY = {
+    "landing": ("landing",),
     "homeMat": ("home",), "paper": ("home",), "steel": ("home",),
     "dest": ("home", "plastics"), "destAll": ("home", "plastics"), "streams": ("home", "plastics"),
     "countries": ("plastics", "tyres"),
@@ -664,9 +665,113 @@ def stage11(store):
     store['textiles'] = tx
 
 
+# Stage 12: the landing Home page: the counts in its statements and the routes on its map
+# Countries each national source reports for, by the source names model_part_year.py writes in the data notes
+NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan Customs (e-Stat)": 1,
+            "Korea Customs Service": 1, "TurkStat": 1}
+MAP_ROUTES = 70
+
+
+def stage12(store):
+    import build_site_data as bsd
+    man = json.load(open(D + 'manifest.json'))
+    ys = store['years']; n = len(ys); y = man['default']; i = ys.index(y); last = ys[-1]
+    out = {'year': y, 'first': ys[0], 'last': last, 'nyears': n,
+           'modelled': man.get('modelled', []), 'part': man.get('part_modelled', [])}
+    # Streams, groups and HS codes as the pipeline selects them (Plastics counts its polymers, tyres and rubber)
+    from polymers import KEYS
+    streams = {'plastic': list(KEYS) + ['tyres', 'rubber', 'hardrubber']}
+    for g, m in bsd.MATERIALS.items():
+        streams[g] = list(m['streams'])
+    for k, g in (('clothing', 'textiles'), ('rags', 'textiles'), ('fibre', 'textiles'), ('weee', 'ewaste'),
+                 ('weeeo', 'ewaste'), ('rdf', 'rdf'), ('paper', 'paper')):
+        streams[g].append(k)
+    codes = {c.split('@')[0] for v in bsd.STREAMS.values() for c in v} | {'391510', '391520', '391530', '391590'}
+    for m in bsd.MATERIALS.values():
+        for v in m['streams'].values():
+            codes |= {c.split('@')[0] for c in v}
+    out['streams'] = sum(len(v) for v in streams.values()); out['groups'] = len(streams)
+    out['codes'] = len(codes)
+    # Totals in the default year, each view
+    hm = store['homeMat']
+    out['total'] = {v: [sum(g['t'][i] for g in hm[v].values()), sum(g['usd'][i] for g in hm[v].values())] for v in hm}
+    st = store['streams']
+    out['plastic'] = {v: [st[v]['Plastic scrap'][i], sum(x[i] for x in st[v].values())] for v in st}
+    # Months filed for the latest year, and the national sources that filled months not yet in UN Comtrade
+    meta = json.load(open(D + f'plastic_{last}.json'))['meta']
+    out['months'] = len(json.loads(meta.get('months', '[]')) if isinstance(meta.get('months'), str) else meta.get('months') or [])
+    srcs = set()
+    for f in glob.glob(D + f'*_{last}.json') + glob.glob(D + f'*_{last - 1}.json'):
+        txt = json.dumps(json.load(open(f)).get('meta', {}))
+        srcs |= {k for k in NATIONAL if k in txt}
+    out['national'] = {'sources': sorted(srcs), 'countries': sum(NATIONAL[k] for k in srcs)}
+    # Missing reports filled in (Imputed) in the default year, every group, each stream once (in its home group)
+    import sitefiles
+    imp = {}
+    for f in glob.glob(D + f'imputed_{y}.json') + glob.glob(D + f'imputed_*_{y}.json'):
+        g = 'plastic' if os.path.basename(f) == f'imputed_{y}.json' else os.path.basename(f)[8:].rsplit('_', 1)[0]
+        for k, rows in json.load(open(f)).items():
+            if not sitefiles.is_claim(g, k) and not (g == 'paper' and k == 'paper'):
+                imp[g] = imp.get(g, 0) + len(rows)
+    out['imputed'] = sum(imp.values())
+    out['scored'] = len(_REL['scores'].get(str(y), {}))
+    out['resolve_methods'] = 7
+    # Published values matched to within 10% by either report (validation.json)
+    chk = json.load(open(D + 'validation.json'))['checks']
+    near = [c for c in chk if any(c.get(k) is not None and abs(c[k]) <= 0.1 for k in ('dx', 'dm'))]
+    out['validation'] = [len(near), len(chk)]
+    # The largest routes in the default year, all wastes, resolved
+    acc = {}
+    for g, ss in HOME_GROUPS:
+        for s in ss:
+            if not os.path.exists(D + ('flows.json' if s == 'flows' else f'flows_{s}.json')):
+                continue
+            d = L(s)
+            def view(v):
+                r = {}
+                for part in ('flows', 'imputed'):
+                    A = d.get(part, {}).get(v, [[]] * n)[i]
+                    for k in range(0, len(A), 4):
+                        key = (d['codes'][A[k]], d['codes'][A[k + 1]]); r[key] = r.get(key, 0) + A[k + 2]
+                return r
+            x, m = view('0'), view('1')
+            for k in set(x) | set(m):
+                t = wmean(x.get(k, 0), m.get(k, 0), k[0], k[1], i)
+                a = acc.setdefault(k, {}); a[g] = a.get(g, 0) + t
+    top = sorted(acc.items(), key=lambda kv: -sum(kv[1].values()))[:MAP_ROUTES]
+    C = json.load(open(D + f'plastic_{y}.json'))['countries']
+    def loc(c):
+        e = C.get(c) or [None, c, None, None]
+        return [bsd.MAP_ID.get(c, e[3]), e[4:6] if len(e) > 5 else None, e[1]]
+    # Reports cleaned and consolidated: one per reporter, flow, partner, stream and year, as each
+    # group file keeps them (before imputation; the paper total that repeats its four grades is left out)
+    rec = {}
+    for f in glob.glob(D + '*_[12][0-9][0-9][0-9].json'):
+        g = sitefiles.group_of(f)
+        if g not in streams:
+            continue
+        d = sitefiles.read(f)
+        rec[g] = rec.get(g, 0) + len(d.get('routes', [])) + sum(
+            len(r) for k, r in (d.get('hidden') or {}).items()
+            if not sitefiles.is_claim(g, k) and not (g == 'paper' and k == 'paper'))
+    out['records'] = sum(rec.values())
+    names = {g: m['name'] for g, m in bsd.MATERIALS.items()}; names['plastic'] = 'Plastics'
+    out['records_by'] = {names[g]: c for g, c in sorted(rec.items(), key=lambda kv: -kv[1])}
+    # Charts beside the numbers: streams per group, tonnes by material, plastic by stream, coverage
+    out['streams_by'] = {names[g]: len(v) for g, v in streams.items()}
+    out['imputed_by'] = {names[g]: c for g, c in sorted(imp.items(), key=lambda kv: -kv[1])}
+    out['mat'] = {g: hm['2'][g]['t'][i] for g in sorted(hm['2'], key=lambda g: -hm['2'][g]['t'][i])}
+    out['plastic_by'] = {g: st['2'][g][i] for g in st['2']}
+    comp = json.load(open(D + 'completeness.json'))
+    out['universe'] = comp['universe'][comp['years'].index(y)]
+    out['national']['by'] = {k: NATIONAL[k] for k in sorted(srcs)}
+    out['routes'] = [loc(a) + loc(b) + [round(sum(g.values())), max(g, key=g.get)] for (a, b), g in top]
+    store['landing'] = out
+
+
 def build():
     store = {}
-    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11):
+    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12):
         stage(store)
     store["built"] = datetime.date.today().isoformat()
     return store

@@ -1,10 +1,11 @@
 // Save and share, the same on every page.
 // A page sets GWTShare.page = {title(k), link(k), file(k, fmt)} where file resolves to [filename, data].
 // Buttons: [data-share="k"] opens the share menu; [data-gsave="k"][data-fmt] saves through page.file.
-// GWTShare.bar(k) builds the standard bar (Save chart PNG SVG CSV, Share) for pages without their own.
+// GWTShare.bar(k) builds the standard bar (Save chart PNG SVG CSV Excel, Share) for pages without their own.
+// Data files (CSV, Excel, JSON) are built by GWTDown (download.js).
 window.GWTShare=(function(){
   "use strict";
-  const SITE="Global Waste Trade Observatory";
+  const SITE="Global Waste Trade Data Observatory";
   const enc=encodeURIComponent;
   const NETS=[
     ["LinkedIn",(u)=>`https://www.linkedin.com/sharing/share-offsite/?url=${enc(u)}`],
@@ -42,7 +43,7 @@ window.GWTShare=(function(){
   // Social sites read a link's preview from the page's tags and never run its scripts, so each chart has a small page
   // under /s/ with its own title and picture (pipeline/social_cards.js writes both) that forwards people to the chart.
   const CARDS={
-    "index.html":{"h-mb":"waste-traded-by-material","h-paper":"paper-imports-china-india","h-steel":"steel-scrap-imports-turkey-india","h-pl":"home-plastic-by-destination"},
+    "overview.html":{"h-mb":"waste-traded-by-material","h-paper":"paper-imports-china-india","h-steel":"steel-scrap-imports-turkey-india","h-pl":"home-plastic-by-destination"},
     "plastics.html":{"p-mat":"plastic-traded-by-material","p-dest":"plastic-traded-by-destination","p-hic":"high-income-plastic-exports","p-recv":"largest-plastic-receivers","p-cards":"largest-plastic-receivers-by-material"},
     "tyres.html":{"ty-box":"tyres-shipped-to-india-map","t-share":"india-share-of-tyre-trade","t-from":"india-tyre-suppliers"},
     "trends.html":{"A":"trends-total","B":"trends-where-it-goes","C":"trends-high-to-middle-low-income","E":"trends-receivers","W":"trends-who-reported","F":"trends-senders","G":"trends-compare-years"},
@@ -55,7 +56,7 @@ window.GWTShare=(function(){
   api.cards=CARDS;
 
   // ---------- files ----------
-  const TYPES={json:"application/json",csv:"text/csv",svg:"image/svg+xml",png:"image/png"};
+  const TYPES={json:"application/json",csv:"text/csv",svg:"image/svg+xml",png:"image/png",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"};
   function download(name,data){
     const ext=name.split(".").pop(),blob=data instanceof Blob?data:new Blob([data],{type:(TYPES[ext]||"application/octet-stream")+";charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -115,8 +116,8 @@ window.GWTShare=(function(){
   const ICON='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/><path d="M5.8 7l4.4-2.5M5.8 9l4.4 2.5"/></svg>';
   function shareButton(k){return `<button type="button" class="gwt-sharebtn" data-share="${esc(k)}" aria-haspopup="dialog">${ICON}<span>Share</span></button>`}
   function bar(k,o={}){const d=document.createElement("div");d.className="gwt-bar";
-    const f=o.formats||["png","svg","csv"];
-    d.innerHTML=`<span class="save"><span class="lab">${esc(o.label||"Save chart")}</span>${f.map(x=>`<button type="button" data-gsave="${esc(k)}" data-fmt="${x}">${x.toUpperCase()}</button>`).join("")}</span>${shareButton(k)}`;
+    const f=o.formats||["png","svg","csv","xlsx"];
+    d.innerHTML=`<span class="save"><span class="lab">${esc(o.label||"Save chart")}</span>${f.map(x=>`<button type="button" data-gsave="${esc(k)}" data-fmt="${x}">${x==="xlsx"?"Excel":x.toUpperCase()}</button>`).join("")}</span>${shareButton(k)}`;
     return d}
   // existing save bars on the Explorer and Trends get the Share button next to them
   function upgrade(root=document){root.querySelectorAll("[data-share]:not(.gwt-sharebtn):not(.gps-net):not(.gps-more)").forEach(b=>{b.classList.add("gwt-sharebtn");b.setAttribute("aria-haspopup","dialog");if(!b.querySelector("svg"))b.innerHTML=ICON+`<span>${esc(b.textContent.trim()||"Share")}</span>`})}
@@ -207,7 +208,21 @@ window.GWTShare=(function(){
   // a shared link with #id scrolls to that chart's card once the page has drawn
   function arrive(){const h=location.hash.slice(1);if(!h)return;const t=document.getElementById(h);if(!t)return;const c=t.closest(".card,.ty-card,section,.p-sec")||t;requestAnimationFrame(()=>c.scrollIntoView({block:"start"}))}
 
+  // A box in the chart's background colour behind a value label, so gridlines and lines don't run through it.
+  // Call again after a label changes: the box is reused. fill defaults to the card colour (--panel).
+  function labelBg(sel,fill,px=3,py=1){
+    sel.each(function(){
+      let r=this.previousSibling;const has=r&&r.classList&&r.classList.contains("lbg");
+      if(!this.textContent){if(has)r.remove();return}
+      let b;try{b=this.getBBox()}catch(e){b=null}
+      if(!b||!b.width){// not laid out (hidden): estimate from the font size, exact for the monospaced labels
+        const cs=getComputedStyle(this),fs=parseFloat(cs.fontSize)||12,w=this.textContent.length*fs*.6,a=this.getAttribute("text-anchor")||cs.textAnchor;
+        const x=+this.getAttribute("x")||0,y=(+this.getAttribute("y")||0)+(/0\.35em/.test(this.getAttribute("dy")||"")?.35*fs:0);
+        b={x:a==="middle"?x-w/2:a==="end"?x-w:x,y:y-fs*.8,width:w,height:fs}}
+      if(!has){r=document.createElementNS("http://www.w3.org/2000/svg","rect");r.setAttribute("class","lbg");r.setAttribute("pointer-events","none");r.setAttribute("rx",2);this.parentNode.insertBefore(r,this)}
+      r.setAttribute("x",b.x-px);r.setAttribute("y",b.y-py);r.setAttribute("width",b.width+2*px);r.setAttribute("height",b.height+2*py);r.style.fill=fill||"var(--panel)"});
+    return sel}
   const ready=()=>{upgrade();pageBand()};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
-  return Object.assign(api,{download,svgToPNG,domSVG,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
+  return Object.assign(api,{labelBg,download,svgToPNG,domSVG,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
 })();

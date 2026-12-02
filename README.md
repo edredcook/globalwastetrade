@@ -1,4 +1,4 @@
-# Global Waste Trade Observatory
+# Global Waste Trade Data Observatory
 
 Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for the international trade in plastic waste, built on UN Comtrade data.
 
@@ -18,6 +18,8 @@ Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for
 | `pipeline/check_hs_editions.py` | Checks every HS code the site uses against Comtrade's code list for each HS edition (HS 1992 to HS 2022) and writes `pipeline/reports/hs_editions.md`: codes in no edition, streams with no code in an edition reporters still use, and codes that overlap within one edition. The refresh workflow runs it first. |
 | `pipeline/income_history.py` | Turns the World Bank's historical income classification (OGHIST.xlsx) into `pipeline/reference/income_history.json`. |
 | `pipeline/reference/` | Country names, income groups (the World Bank group for each year), region schemes, and BACI 2023 figures kept only to check the Comtrade figures for plastic traded amongst other materials. |
+| `pipeline/build_api.py` | Writes the public data API in `site/api/v1/` (routes, country totals and world totals as CSV, with a catalogue and data dictionary) from `site/data`. Render runs it on every deploy; `--meta` rewrites `streams.csv` and `shares.csv` from `site/controls.js`. `site/llms.txt` points AI tools to it. |
+| `mcp/` | The AI connector: an MCP server on Cloudflare Workers (free plan) that answers questions from AI apps using the files in `api/v1/compact/`. Live at https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp. Deployed by `.github/workflows/mcp.yml` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are set. Tests: `cd mcp && node --test`. |
 | `render.yaml` | Render Blueprint for hosting. |
 
 ## Data rules

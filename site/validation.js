@@ -67,27 +67,36 @@ GWTData.fetch("validation.json").then(function(r){return r.json()}).then(functio
       '</a>.<span class="use">'+esc(s.kind)+". "+esc(s.data)+".</span></li>";
   }).join("");
 
-  // CSV
-  document.getElementById("dl").addEventListener("click",function(){
-    var q=function(x){x=x==null?"":String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
-    var rows=[["group","measure","year","unit","published","source","exporters_reports","importers_reports","larger_report","diff_exporters","diff_importers","diff_larger","finding"]];
-    v.checks.forEach(function(c){rows.push([c.group,c.label,c.year,c.unit==="%"?"%":"tonnes",c.published,S[c.source]?S[c.source].short:c.source,c.x,c.m,c.larger,c.dx,c.dm,c.dl,c.why])});
-    v.streams.rows.forEach(function(s){rows.push(["Against BACI",s.label,v.streams.year,"tonnes",s.baci,S[v.streams.source].short,s.x,s.m,"",s.dx,s.dm,"",s.why])});
-    var blob=new Blob([rows.map(function(r){return r.map(q).join(",")}).join("\n")],{type:"text/csv"});
-    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="globalwastetrade-validation.csv";
-    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
-  });
+  // Comparisons as a data file (GWTDown, download.js): plain names in Excel, code names in CSV
+  function compSpec(){
+    var rows=v.checks.map(function(c){return {group:c.group,measure:c.label,year:c.year,unit:c.unit==="%"?"per cent":"tonnes",published:c.published,source:S[c.source]?S[c.source].short:c.source,x:c.x,m:c.m,larger:c.larger,dx:c.dx,dm:c.dm,dl:c.dl,why:c.why}});
+    v.streams.rows.forEach(function(s){rows.push({group:"Against BACI",measure:s.label,year:v.streams.year,unit:"tonnes",published:s.baci,source:S[v.streams.source].short,x:s.x,m:s.m,larger:"",dx:s.dx,dm:s.dm,dl:"",why:s.why})});
+    var ys=[].concat.apply([],rows.map(function(r){return String(r.year).match(/\d{4}/g)||[]})).map(Number).sort();
+    return {name:["plastic scrap","validation against published studies","world",ys[0]+"-"+ys[ys.length-1]],title:"This site's reports compared with published studies",
+      eachRow:"One published value, beside this site's exporters' and importers' reports for the same thing",materials:"Plastic scrap (HS 3915), and other streams where named in the Measure column.",
+      reporter:"Exporters' reports and importers' reports side by side, and the larger of the two per route: never add them together",filters:"None",years:ys[0]+" to "+ys[ys.length-1],
+      source:"UN Comtrade, and the published studies named in the Source column (see Sources on the Validation page)",link:location.href.split("#")[0],
+      units:"Tonnes or per cent, as given in the Unit column; differences in per cent",
+      cols:[["group","Group","text"],["measure","Measure","text"],["year","Year","year"],["unit","Unit","text"],["published","Published value","n","published","The value in the published study, in the unit given."],["source","Source","text","source","The published study (see Sources on the Validation page)."],
+        ["x","Exporters' reports","n","exporters_reports","This site's value for the same measure from exporters' reports."],["m","Importers' reports","n","importers_reports","This site's value for the same measure from importers' reports."],["larger","Larger report","n","larger_report","This site's value taking the larger of the two reports on each route."],
+        ["dx","Difference, exporters' reports (%)","share","diff_exporters_pct","This site's exporters' reports minus the published value, as a per cent of the published value."],["dm","Difference, importers' reports (%)","share","diff_importers_pct","This site's importers' reports minus the published value, as a per cent of the published value."],["dl","Difference, larger report (%)","share","diff_larger_pct","The larger report minus the published value, as a per cent of the published value."],["why","Finding","text","finding","What the comparison shows."]],rows:rows}}
+  document.querySelectorAll("[data-vdl]").forEach(function(b){b.addEventListener("click",function(){
+    GWTDown.make(compSpec(),b.dataset.vdl).then(function(r){GWTShare.download(r[0],r[1])})})});
 
   drawWorld(v);
   // Save and share, as on every chart
   if(window.GWTShare){
-    var wt="World trade in plastic waste (HS 3915)",wn="Plastic scrap: HS 3915. This site's exporters' and importers' reports, against published studies. Source: UN Comtrade. Global Waste Trade Observatory, globalwastetrade.org, CC BY 4.0.";
+    var wt="World trade in plastic waste (HS 3915)",wn="Plastic scrap: HS 3915. This site's exporters' and importers' reports, against published studies. Source: UN Comtrade. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.";
     document.getElementById("world").appendChild(GWTShare.bar("world"));
     GWTShare.page={title:function(){return wt},link:function(){var u=new URL(location.href);u.hash="world";return u.toString()},
       file:function(k,f){
-        if(f==="csv"){var rows=[];v.world.years.forEach(function(y,i){rows.push({year:y,series:"This site, exporters' reports",tonnes:Math.round(v.world.x[i])});rows.push({year:y,series:"This site, importers' reports",tonnes:Math.round(v.world.m[i])})});
-          v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"}).forEach(function(c){rows.push({year:c.year,series:S[c.source]?S[c.source].short:c.source,tonnes:c.published})});
-          return Promise.resolve(["gwt-world-trade-hs3915.csv",GWTShare.csv(["year","series","tonnes"],rows,[wt,wn,"Cite as: Cook, E. (2026) Global Waste Trade Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0"])])}
+        if(f==="csv"||f==="xlsx"){var rows=[];v.world.years.forEach(function(y,i){rows.push({year:y,series:"This site, exporters' reports",t:v.world.x[i]});rows.push({year:y,series:"This site, importers' reports",t:v.world.m[i]})});
+          v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"}).forEach(function(c){rows.push({year:c.year,series:S[c.source]?S[c.source].short:c.source,t:c.published})});
+          var ys=v.world.years;
+          return GWTDown.make({name:["plastic scrap","world trade compared with published studies","world",ys[0]+"-"+ys[ys.length-1]],title:wt,eachRow:"One year and series: this site's exporters' or importers' reports, or a published value",
+            materials:"Plastic scrap (HS 3915).",reporter:"Exporters' reports and importers' reports as separate series, beside published studies: never add them together",filters:"None",
+            years:ys[0]+" to "+ys[ys.length-1],source:"UN Comtrade, and the published studies named in the Series column",link:location.href.split("#")[0]+"#world",
+            cols:[["year","Year","year"],["series","Series","text"],["t","Net weight (tonnes)","t","net_weight_t"]],rows:rows},f)}
         var svg=GWTShare.domSVG(document.getElementById("world"),{note:wn,collapse:".gwt-bar"});
         return f==="svg"?Promise.resolve(["gwt-world-trade-hs3915.svg",svg]):GWTShare.svgToPNG(svg).then(function(b){return ["gwt-world-trade-hs3915.png",b]})}};
     GWTShare.arrive()}

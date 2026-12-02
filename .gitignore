@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+# The data API is built on deploy (pipeline/build_api.py); only its stream and share lists are kept.
+site/api/v1/*
+!site/api/v1/streams.csv
+!site/api/v1/shares.csv

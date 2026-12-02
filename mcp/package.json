@@ -1,0 +1,9 @@
+{
+  "name": "globalwastetrade-mcp",
+  "private": true,
+  "type": "module",
+  "description": "AI connector (MCP server) for globalwastetrade.org, run as a Cloudflare Worker",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

@@ -17,7 +17,8 @@ Sources and what they need:
     hmrc    UK HMRC overseas trade statistics, CN8. No key.
     census  US Census international trade API, HS6. Needs CENSUS_API_KEY (free).
     estat   Japan Customs via e-Stat. Needs ESTAT_APP_ID (free registration).
-    kcs     Korea Customs Service via data.go.kr. Needs KCS_SERVICE_KEY (free).
+    kcs     Korea Customs Service trade statistics (tradedata.go.kr), HS6 by country. No key:
+            the same query the public 'import and export results' page sends.
     tuik    Türkiye (TurkStat), special trade system, by HS 12-digit and country. No key:
             read from the public Qlik Sense app behind TurkStat's foreign trade query pages.
 """
@@ -341,6 +342,69 @@ def estat(month):
     return rows_from(acc)
 
 
+# ---------- Korea, Korea Customs Service (tradedata.go.kr) ----------
+# The public trade statistics site answers its query pages from one JSON endpoint. 'Country and
+# item' results (tradeKind ETS_MNK_1020000E) by HS6, one month, every partner, customs
+# clearance date basis (the basis of Korea's official statistics), weight in kg and value in
+# thousand US$. Partners are ISO 3166 alpha-2 codes.
+KCS = "https://tradedata.go.kr/cts"
+
+
+def _num(x):
+    try:
+        return float(str(x).replace(",", "").strip() or 0)
+    except ValueError:
+        return 0.0
+
+
+def kcs(month):
+    period = month.replace("-", "")
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    ua = {"User-Agent": "Mozilla/5.0 (globalwastetrade-pipeline)"}
+    opener.open(urllib.request.Request(KCS + "/hmpg/openETS0100019Q.do", data=b"menuId=ETS_MNK_10200000",
+                                       headers={**ua, "Content-Type": "application/x-www-form-urlencoded"}),
+                timeout=120).read()
+    params = {"tradeKind": "ETS_MNK_1020000E", "priodKind": "MON", "priodFr": period, "priodTo": period,
+              "statsBase": "acptDd", "ttwgTpcd": "1", "selectPaging": "1", "showPagingLine": "20000",
+              "sortColumn": "", "sortOrder": "", "cntyNm": "", "hsSgnGrpCol": "HS6_SGN",
+              "hsSgnWhrCol": "HS6_SGN", "hsSgn": ",".join(product_codes_hs6()), "subHsSgn": ""}
+    hdr = {**ua, "X-Requested-With": "XMLHttpRequest", "Accept": "application/json",
+           "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+           "Referer": KCS + "/hmpg/openETS0100019Q.do"}
+    for i in range(4):
+        try:
+            with opener.open(urllib.request.Request(KCS + "/hmpg/retrieveTrade.do", headers=hdr,
+                                                    data=urllib.parse.urlencode(params).encode()), timeout=300) as r:
+                res = json.loads(r.read())
+            break
+        except (urllib.error.URLError, json.JSONDecodeError):
+            if i == 3:
+                raise
+            time.sleep(20 * (i + 1))
+    if res.get("searchresult") != "OK":
+        raise RuntimeError(f"Korea Customs answered {res.get('searchresult')!r}")
+    items = res.get("items") or []
+    if len(items) < int(res.get("count") or 0):
+        raise RuntimeError(f"Korea Customs gave {len(items)} of {res.get('count')} rows")
+    return kcs_rows(items, period)
+
+
+def kcs_rows(items, period):
+    """Rows from Korea Customs' answer: weights are kg and values thousand US$, both as text
+    with thousands separators; the first item is the grand total and has no HS code."""
+    acc = {}
+    for it in items:
+        hs, par = str(it.get("hsSgn") or ""), str(it.get("cntyCd") or "")
+        if len(hs) != 6 or not par or str(it.get("priodTitle", "")).replace(".", "") != period:
+            continue
+        for flow, kg, usd in (("X", it.get("expTtwg"), it.get("expUsdAmt")), ("M", it.get("impTtwg"), it.get("impUsdAmt"))):
+            kg, usd = _num(kg), _num(usd) * 1000
+            if kg or usd:
+                add(acc, "kcs", "KOR", iso3_from_iso2(par), par, flow, hs, period, kg, usd, "USD")
+    return rows_from(acc)
+
+
 # ---------- Türkiye, TurkStat (anonymous Qlik Sense engine) ----------
 # TurkStat's foreign trade query pages (biruni.tuik.gov.tr/disticaretapp) are a front end
 # for a public Qlik Sense app. Its engine speaks JSON-RPC over a websocket, so the query
@@ -542,20 +606,12 @@ def tuik(month):
     return rows_from(acc)
 
 
-def needs_key(var, what):
-    def run(month):
-        if not os.environ.get(var):
-            raise RuntimeError(f"{what} needs {var}; register for a free key and add it as a repo secret.")
-        raise RuntimeError(f"{what} fetcher not written yet; it is built once {var} exists to test with.")
-    return run
-
-
 SOURCES = {
     "comext": comext,
     "hmrc": hmrc,
     "census": census,
     "estat": estat,
-    "kcs": needs_key("KCS_SERVICE_KEY", "Korea Customs Service"),
+    "kcs": kcs,
     "tuik": tuik,
 }
 
@@ -577,6 +633,7 @@ def main():
     ap.add_argument("--source", default="all", help="comext, hmrc, census, estat, kcs, tuik or all")
     ap.add_argument("--month", action="append", help="YYYY-MM; repeat for several")
     ap.add_argument("--latest", type=int, default=0, help="also try the last N complete months")
+    ap.add_argument("--parallel", action="store_true", help="download the sources side by side")
     ap.add_argument("--tuik-countries", action="store_true", help="list TurkStat partner names and stop")
     args = ap.parse_args()
     if args.tuik_countries:
@@ -587,17 +644,19 @@ def main():
         ap.error("give --month or --latest")
     names = list(SOURCES) if args.source == "all" else args.source.split(",")
     RAW.mkdir(parents=True, exist_ok=True)
-    summary, failed = [], False
-    for s in names:
+
+    def run(s):
+        """Every month of one source: (summary lines, failed)."""
+        out, bad = [], False
         for month in months:
             try:
                 rows = SOURCES[s](month)
-            except Exception as e:  # report and carry on with the other sources
-                summary.append(f"| {s} | {month} | not fetched: {str(e)[:160]} |")
-                failed = failed or s in ("comext", "hmrc")
+            except Exception as e:  # report and carry on with the other months and sources
+                out.append(f"| {s} | {month} | not fetched: {str(e)[:160]} |")
+                bad = bad or s in ("comext", "hmrc")
                 continue
             if not rows:
-                summary.append(f"| {s} | {month} | no rows yet |")
+                out.append(f"| {s} | {month} | no rows yet |")
                 continue
             (RAW / f"{s}_{month.replace('-', '')}.json").write_text(json.dumps(rows), encoding="utf-8")
             kt = {f: sum(r["kg"] for r in rows if r["flow"] == f) / 1e6 for f in "XM"}
@@ -605,7 +664,18 @@ def main():
             note = f"{len(rows)} rows, exports {kt['X']:.1f} kt, imports {kt['M']:.1f} kt"
             if unmatched:
                 note += "; partners with no ISO code: " + ", ".join(unmatched[:12])
-            summary.append(f"| {s} | {month} | {note} |")
+            out.append(f"| {s} | {month} | {note} |")
+        return out, bad
+
+    # Each source is a different host, so with --parallel they download side by side.
+    if args.parallel:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=len(names)) as pool:
+            results = list(pool.map(run, names))
+    else:
+        results = [run(s) for s in names]
+    summary = [line for out, _ in results for line in out]
+    failed = any(bad for _, bad in results)
     report = "| Source | Month | Result |\n| --- | --- | --- |\n" + "\n".join(summary)
     print(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
