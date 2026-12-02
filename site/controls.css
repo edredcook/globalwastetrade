@@ -90,6 +90,14 @@
 .hpop .usrc{font:inherit;font-weight:400;font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink)}
 .hpop .usrc.need{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
 .hpop .relnk{font:inherit;font-style:normal;font-weight:600;background:none;border:0;padding:0;color:var(--res);text-decoration:underline;cursor:pointer}
+.hpop .nptab{width:100%;min-width:0;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.hpop .nptab th,.hpop .nptab td{text-align:right;padding:3px 4px;border-bottom:1px solid var(--border)}
+.hpop .nptab th:first-child,.hpop .nptab td:first-child{text-align:left}
+.hpop .nptab th{font-weight:600;color:var(--muted);font-size:11.5px}
+.hpop .npref{margin:0;padding-left:18px;font-size:12px;color:var(--muted)}
+.msub .gear{border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px;vertical-align:middle;margin-left:2px;line-height:0}
+.msub .gear:hover,.msub .gear[aria-expanded="true"]{color:var(--ink);background:var(--raise);border-color:var(--border)}
+.msub .gear svg{width:13px;height:13px}
 .hpop .add{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--border);padding-top:9px;font-size:13px}
 .hpop .add b{font-size:18px;color:var(--res);font-variant-numeric:tabular-nums}
 .hpop .incl{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}

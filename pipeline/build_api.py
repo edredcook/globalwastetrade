@@ -71,12 +71,31 @@ def controls():
     API and the pages can never disagree."""
     js = ("global.window={};global.document={addEventListener(){},querySelector(){return null},"
           "querySelectorAll(){return []}};require(process.argv[1]);const G=window.GWTC;"
-          "process.stdout.write(JSON.stringify({MCFG:G.MCFG,HOME:G.HOME,GLAB:G.GLAB,GORD:G.GORD}))")
+          "process.stdout.write(JSON.stringify({MCFG:G.MCFG,HOME:G.HOME,GLAB:G.GLAB,GORD:G.GORD,NP:G.NP,NPSRC:G.NPWHY,POLY:G.POLY}))")
     out = subprocess.run(["node", "-e", js, str(ROOT / "site" / "controls.js")],
                          check=True, capture_output=True, text=True).stdout
     c = json.loads(out)
     c["GLAB"] = {k: v.replace("&amp;", "and") for k, v in c["GLAB"].items()}
     return c
+
+
+def scrap_shares(C):
+    """Plastic scrap's parts by polymer code and period (site/controls.js NP): plastic, paper and metal, each counted
+    by its own group when the site counts material content. Other non-plastic is the rest and sits in no group."""
+    out, part = [], {"plastic": None, "paper": 1, "metals": 2}
+    names = {"plastic": "Plastic in plastic scrap", "paper": "Paper and labels in plastic scrap", "metals": "Metal in plastic scrap"}
+    for p, periods in C["NP"].items():
+        start = None
+        for last, paper, metal, other in periods:
+            when = ("to %d" % last if start is None else "from %d" % start) if len(periods) > 1 else "all years"
+            num = lambda x: int(x) if float(x).is_integer() else x
+            vals = {"plastic": num(round(100 - paper - metal - other, 2)), "paper": num(paper), "metals": num(metal)}
+            for g in ("plastic", "paper", "metals"):
+                out.append({"group": g, "group_name": C["GLAB"][g], "stream": "scrap",
+                            "stream_name_in_group": "%s: %s (%s), %s" % (names[g], C["POLY"][p]["s"], C["POLY"][p]["codes"], when),
+                            "share_pct": vals[g], "source": C["NPSRC"][p]})
+            start = last + 1
+    return out
 
 
 def stream_table(C):
@@ -89,9 +108,12 @@ def stream_table(C):
             if h.get("core"):
                 streams.setdefault(k, {"stream": k, "stream_name": h["n"], "group": g,
                                        "group_name": C["GLAB"][g], "hs_codes": h["codes"]})
+    shares.extend(scrap_shares(C))
     for g in C["GORD"]:
         cfg = C["MCFG"][g]
         for k, h in cfg["hs"].items():
+            if h.get("np"):
+                continue
             if not h.get("core"):
                 shares.append({"group": g, "group_name": C["GLAB"][g], "stream": k,
                                "stream_name_in_group": h["n"], "share_pct": h["f"],

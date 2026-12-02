@@ -846,6 +846,9 @@ $("#mgroups").innerHTML=GWTC.groupButtons(GROUPS);
 // Count (Ed, 28 Nov 2026): whole shipments, each product code at its full weight in its own group (the default), or
 // material content, where every stream is split into parts and each part sits in exactly one material's total.
 const CONTENT=QS.get("count")==="content";
+// Counting material content with Paper and card or Metals but not Plastics, the plastic scrap routes are still needed
+// for the paper and metal inside them.
+const SCRN=CONTENT&&!GROUPS.includes("plastic")&&GROUPS.some(g=>g==="paper"||g==="metals");
 const COMBO=true;
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 // Each stream's home group is the group whose shipments it is.
@@ -861,22 +864,29 @@ const claimKey=GWTC.claimKey;
 const HS={},HSCOL={},HON={};
 for(const g of GROUPS)for(const k in MCFG[g].hs){const h=MCFG[g].hs[k],vk=h.core?k:k+"-"+g;
   if(h.core)HS[vk]={n:h.n,codes:h.codes,f:100,core:true,src:h.src||"",own:g,sk:k};
-  else if(CONTENT)HS[vk]={n:h.n,codes:h.codes,f:h.f,core:false,src:h.src,own:g,sk:k,claim:true};
+  else if(CONTENT)HS[vk]={n:h.n,codes:h.codes,f:h.f,core:false,src:h.src,own:g,sk:k,claim:true,np:h.np};
   else continue;
   HSCOL[vk]=MCFG[g].col[k]||"#9aa7ad"}
 HSCOL.scrap=MCFG.plastic.col.scrap;
 const gsh=(g,k,i)=>{if(k==="scrap")return g==="plastic"?1:0;const kk=g==="plastic"&&HOME[k]==="paper"?"paper":k,h=MCFG[g].hs[kk];if(!h)return 0;if(h.core)return 1;const s=HON[kk+"-"+g]||GSH[g][kk];return (s.byInc&&i&&s.inc[i]!=null?s.inc[i]:s.f)/100};
 const atoms=(k,i)=>GWTC.atoms(k,(g,kk)=>gsh(g,kk,i));
-// Contents of a group's own shipments that the reader has unticked ("group|part").
-const INOFF=new Set();
+// Contents of a group's own shipments that the reader has unticked ("group|part"). Counting material content, the
+// non-plastic in plastic scrap starts out of Plastics (Ed, 2 Dec 2026): paper and metal go to Paper and card and Metals
+// when those are selected, and other non-plastic is in no group. Each can be ticked back in.
+const INOFF0=CONTENT&&GROUPS.includes("plastic")?["plastic|paper","plastic|metal","plastic|other"]:[],INOFF=new Set(INOFF0);
 // Which selected group's total a part of stream k sits in, or null when it is not counted. A part moves to the group
 // of its material when that group is selected and its claim is ticked; otherwise it stays with the stream's home group.
 function ownerOf(k,a){const h=HOME[k]||null;
   if(!CONTENT)return h&&GROUPS.includes(h)?h:null;
   for(const c of a.g){if(c===h||!GROUPS.includes(c))continue;const o=HON[claimKey(k,c)];if(o&&o.on)return c}
   return h&&GROUPS.includes(h)&&!INOFF.has(h+"|"+a.n)?h:null}
-const ATC=new Map(),atomsC=(k,i)=>{const key=k+"|"+(i||"");let a=ATC.get(key);if(!a){a=atoms(k,i);ATC.set(key,a)}return a};
-const cntSh=(vk,i)=>{const s=HS[vk];if(!CONTENT)return HOME[s.sk]===s.own?1:0;return d3.sum(atomsC(s.sk,i),a=>ownerOf(s.sk,a)===s.own?a.f:0)};
+// Plastic scrap's parts (plastic, paper, metal, other non-plastic). Their shares differ by polymer and year
+// (GWTC.npOf), so routes carry the tonnes; these atoms give the names and who counts each part.
+const SATOM=GWTC.scrapAtoms("pother",9999);
+const ATC=new Map(),atomsC=(k,i)=>{if(k==="scrap")return SATOM;const key=k+"|"+(i||"");let a=ATC.get(key);if(!a){a=atoms(k,i);ATC.set(key,a)}return a};
+// Paper and metal found in plastic scrap: their routes already hold just that part, so they count whole or not at all.
+const cntSh=(vk,i)=>{const s=HS[vk];if(s.np){const a=SATOM.find(a=>a.n===s.np);return CONTENT&&a&&ownerOf("scrap",a)===s.own?1:0}
+  if(!CONTENT)return HOME[s.sk]===s.own?1:0;return d3.sum(atomsC(s.sk,i),a=>ownerOf(s.sk,a)===s.own?a.f:0)};
 // Counted share of each stream on the page (per cent), overall and by exporter income group.
 const CNT={};
 function recount(){ATC.clear();for(const vk in HS){const u=i=>Math.round(cntSh(vk,i)*1e6)/1e4;CNT[vk]={f:u(null),inc:Object.fromEntries(INCS.map(i=>[i,u(i)]))}}}
@@ -913,11 +923,15 @@ let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v7")||"nul
 let GREY=null;GWTData.fetch("grey_ewaste.json").then(r=>r.ok?r.json():null).then(d=>{GREY=d}).catch(()=>{});
 let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),TRWAIT=null;
 const yearsOf=gs=>{let y=null;for(const g of gs){const a=g==="plastic"?MAN.years:(MAN.materials||{})[g]||[];y=y?y.filter(x=>a.includes(x)):a.slice()}return y||[]};
-// Trend series of several streams added together (same years in every file).
+// Year by year, the share of polymer p's scrap that the plastic total counts, and the share of part n (paper or metal)
+// that group g counts: for the trend line, which runs over every year.
+const scrapW=p=>y=>d3.sum(GWTC.scrapAtoms(p,y),a=>ownerOf("scrap",a)==="plastic"?a.f:0);
+const partW=(p,n,g)=>y=>{const a=SATOM.find(a=>a.n===n);return a&&ownerOf("scrap",a)===g?GWTC.npOf(p,y)[n]:0};
+// Trend series of several streams added together (same years in every file). A weight may be a function of the year.
 function mergeTR(list,wt){if(!list.length)return null;const n=list[0].years.length,z=()=>new Array(n).fill(0),o={years:list[0].years,world:{},countries:{}};
-  list.forEach((T,j)=>{const m=wt?wt[j]:1;if(T.hkcn)for(const v in T.hkcn){const w=(o.hkcn||(o.hkcn={}))[v]||(o.hkcn[v]={t:z(),usd:z()});T.hkcn[v].t.forEach((x,i)=>w.t[i]+=x*m);T.hkcn[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
-    for(const v in T.world){const w=o.world[v]||(o.world[v]={t:z(),usd:z()});T.world[v].t.forEach((x,i)=>w.t[i]+=x*m);T.world[v].usd.forEach((x,i)=>w.usd[i]+=x*m)}
-    for(const c in T.countries)for(const v in T.countries[c]){const dst=(o.countries[c]||(o.countries[c]={}))[v]||(o.countries[c][v]={});for(const k in T.countries[c][v]){const a=dst[k]||(dst[k]=z());T.countries[c][v][k].forEach((x,i)=>a[i]+=x*m)}}});
+  list.forEach((T,j)=>{const w0=wt?wt[j]:1,M=typeof w0==="function"?T.years.map(w0):T.years.map(()=>w0);if(T.hkcn)for(const v in T.hkcn){const w=(o.hkcn||(o.hkcn={}))[v]||(o.hkcn[v]={t:z(),usd:z()});T.hkcn[v].t.forEach((x,i)=>w.t[i]+=x*M[i]);T.hkcn[v].usd.forEach((x,i)=>w.usd[i]+=x*M[i])}
+    for(const v in T.world){const w=o.world[v]||(o.world[v]={t:z(),usd:z()});T.world[v].t.forEach((x,i)=>w.t[i]+=x*M[i]);T.world[v].usd.forEach((x,i)=>w.usd[i]+=x*M[i])}
+    for(const c in T.countries)for(const v in T.countries[c]){const dst=(o.countries[c]||(o.countries[c]={}))[v]||(o.countries[c][v]={});for(const k in T.countries[c][v]){const a=dst[k]||(dst[k]=z());T.countries[c][v][k].forEach((x,i)=>a[i]+=x*M[i])}}});
   return o}
 // Trend series with Hong Kong counted as part of China: trade between the two comes out of the world
 // totals and of China's sent and received, and Hong Kong's other trade joins China's.
@@ -936,17 +950,19 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTDat
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
   getOE=GWTData.fetch("oecd.json").then(ok).then(d=>d.members||{}).catch(()=>({}));
-  getPD=GROUPS.includes("plastic")?GWTData.fetch(`polymers_${yr}.json`).then(ok).catch(()=>null):Promise.resolve(null);
-  const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?[["",1]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).map(k=>[HS[k].sk,CNT[k].f/100])).filter(x=>x[1]>0).map(([k,w])=>GWTData.fetch(k?`trends_${k}.json`:"trends.json").then(ok).then(T=>[T,w,k]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?GWTData.fetch("trends.json").then(ok):Promise.all(cores.map(k=>GWTData.fetch(`trends_${k}.json`).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
-  if(COMBO){const get=f=>GWTData.fetch(f).then(ok),[ds,ims]=await Promise.all([Promise.all(GROUPS.map(g=>get(g==="plastic"?`plastic_${yr}.json`:`${g}_${yr}.json`))),
-      Promise.all(GROUPS.map(g=>get(g==="plastic"?`imputed_${yr}.json`:`imputed_${g}_${yr}.json`).catch(()=>null)))]);
+  getPD=GROUPS.includes("plastic")||SCRN?GWTData.fetch(`polymers_${yr}.json`).then(ok).catch(()=>null):Promise.resolve(null);
+  const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?CONTENT?PKEYS.map(p=>[p,scrapW(p),""]):[["",1,""]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).flatMap(k=>HS[k].np?PKEYS.map(p=>[p,partW(p,HS[k].np,HS[k].own),k]):[[HS[k].sk,CNT[k].f/100,k]])).filter(x=>typeof x[1]==="function"||x[1]>0).map(([k,w,c])=>GWTData.fetch(k?`trends_${k}.json`:"trends.json").then(ok).then(T=>[T,w,c]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?GWTData.fetch("trends.json").then(ok):Promise.all(cores.map(k=>GWTData.fetch(`trends_${k}.json`).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
+  if(COMBO){const get=f=>GWTData.fetch(f).then(ok),[ds,ims,scr]=await Promise.all([Promise.all(GROUPS.map(g=>get(g==="plastic"?`plastic_${yr}.json`:`${g}_${yr}.json`))),
+      Promise.all(GROUPS.map(g=>get(g==="plastic"?`imputed_${yr}.json`:`imputed_${g}_${yr}.json`).catch(()=>null))),
+      SCRN?Promise.all([get(`plastic_${yr}.json`),get(`imputed_${yr}.json`).catch(()=>null)]):null]);
     // Streams a group file carries for other groups sit in data/claims/ (pipeline/sitefiles.py): fetched when the count uses them.
     {const SKS=new Set(Object.values(HS).map(s=>s.sk)),have=new Set(ds.flatMap(d=>Object.keys(d.hidden||{})));
       await Promise.all(ds.map((d,j)=>(d.claims||[]).some(k=>CONTENT||(SKS.has(k)&&!have.has(k)))?get(`claims/${GROUPS[j]}_${yr}.json`).then(c=>{d.hidden={...d.hidden,...c.hidden}}):null))}
     const pi=GROUPS.indexOf("plastic"),d0=ds[Math.max(0,pi)];
     data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
-      routes:pi>=0?ds[pi].routes:[],hidden:{},countries:Object.assign({},...ds.map(d=>d.countries)),aliases:Object.assign({},...ds.map(d=>d.aliases||{})),schemes:{}};
-    for(const d of ds)for(const sc in d.schemes)Object.assign(data.schemes[sc]||(data.schemes[sc]={}),d.schemes[sc]);
+      routes:pi>=0?ds[pi].routes:[],hidden:{},countries:Object.assign({},scr?scr[0].countries:{},...ds.map(d=>d.countries)),aliases:Object.assign({},...ds.map(d=>d.aliases||{})),schemes:{}};
+    if(scr){data.scrap=scr[0].routes;data.scrapImp=scr[1]&&scr[1].plastic||[]}
+    for(const d of scr?[scr[0]].concat(ds):ds)for(const sc in d.schemes)Object.assign(data.schemes[sc]||(data.schemes[sc]={}),d.schemes[sc]);
     ds.forEach((d,j)=>{for(const k in d.hidden)if(!(k in data.hidden)||HOME[k]===GROUPS[j])data.hidden[k]=d.hidden[k]});
     IMP={};ims.forEach((m,j)=>{if(m)for(const k in m)if(!(k in IMP)||HOME[k]===GROUPS[j])IMP[k]=m[k]});
     world=await getW;TRWAIT=getTR().catch(()=>null)}
@@ -959,7 +975,7 @@ if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;
     for(const r of rows){const ex=String(r[1])===H?CN:r[1],rc=String(r[2])===H?CN:r[2];if(String(ex)===String(rc))continue;
       const k=r[0]+"|"+ex+"|"+rc,o=m.get(k);if(!o){const c=r.slice();c[1]=ex;c[2]=rc;m.set(k,c)}else for(let j=3;j<r.length;j++)o[j]=j<n?o[j]+r[j]:Math.max(o[j],r[j])}
     return [...m.values()]};
-  data.routes=mg(data.routes,5);for(const k in data.hidden)data.hidden[k]=mg(data.hidden[k],5);if(IMP)for(const k in IMP)IMP[k]=mg(IMP[k],5);if(PD&&PD.routes)PD.routes=mg(PD.routes,11);
+  data.routes=mg(data.routes,5);if(data.scrap)data.scrap=mg(data.scrap,5);if(data.scrapImp)data.scrapImp=mg(data.scrapImp,5);for(const k in data.hidden)data.hidden[k]=mg(data.hidden[k],5);if(IMP)for(const k in IMP)IMP[k]=mg(IMP[k],5);if(PD&&PD.routes)PD.routes=mg(PD.routes,11);
   data.countries={...data.countries};delete data.countries[H];if(data.countries[CN]){data.countries[CN]=data.countries[CN].slice();data.countries[CN][1]="China incl. Hong Kong"}for(const sc in data.schemes){data.schemes[sc]={...data.schemes[sc]};delete data.schemes[sc][H]}
   if(data.aliases){data.aliases={...data.aliases};delete data.aliases[H]}
   if(data.reporting){const rp=data.reporting;data.reporting={...rp,X:(rp.X||[]).filter(c=>c!==H),M:(rp.M||[]).filter(c=>c!==H),universe:Object.fromEntries(Object.entries(rp.universe||{}).filter(([c])=>c!==H))}}
@@ -1011,19 +1027,38 @@ function polyShares(rows){const R=new Map(),EX=[new Map(),new Map()],IM=[new Map
   for(const r of rows){const v=r[0],ex=String(r[1]),rc=String(r[2]),a=r.slice(3,11);R.set(v+"|"+ex+"|"+rc,a);add(EX[v],ex,a);add(IM[v],rc,a);for(let i=0;i<8;i++)W[v][i]+=a[i]}
   return (v,ex,rc)=>{const w=1-v;for(const a of [R.get(v+"|"+ex+"|"+rc),R.get(w+"|"+ex+"|"+rc),EX[v].get(ex),EX[w].get(ex),IM[v].get(rc),IM[w].get(rc),W[v],W[w]]){
     if(!a)continue;const st=a[0]+a[1]+a[2]+a[3];if(!(st>0))continue;const su=a[4]+a[5]+a[6]+a[7],ft=a.slice(0,4).map(x=>x/st);return [ft,su>0?a.slice(4).map(x=>x/su):ft]}return null}}
-const HASP=GROUPS.includes("plastic")&&!!(PD&&PD.routes&&PD.routes.length);
+const SPD=!!(PD&&PD.routes&&PD.routes.length),HASP=GROUPS.includes("plastic")&&SPD;
 const PON=Object.fromEntries(PKEYS.map(k=>[k,true]));
+// Every plastic scrap route, reported and imputed: the plastic group's own, or (SCRN) only for the paper and metal in it.
+const SROWS=GROUPS.includes("plastic")?BASE.concat(BASEI):(data.scrap||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]}))
+  .concat((data.scrapImp||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:0,imp:r[5],basis:"imputed, "+IMPHOW[r[5]]}))).filter(r=>C[r.ex]&&C[r.rc]);
+for(const r of SROWS){r.t0=r.t;r.u0=r.usd}
 if(HASP){try{const sv=JSON.parse(localStorage.getItem("gwt-poly")||"null");if(sv)for(const k of PKEYS)if(typeof sv[k]==="boolean")PON[k]=sv[k]}catch(e){}
-  const sh=polyShares(PD.routes);for(const r of BASE.concat(BASEI)){const f=sh(r.v,r.ex,r.rc);r.t0=r.t;r.u0=r.usd;r.pt=f?f[0].map(x=>x*r.t):null;r.pu=f?f[1].map(x=>x*r.usd):null}
   for(const k of PKEYS)HSCOL[k]=POLY[k].col}
+if(SPD){const sh=polyShares(PD.routes);for(const r of SROWS){const f=sh(r.v,r.ex,r.rc);r.pt=f?f[0].map(x=>x*r.t):null;r.pu=f?f[1].map(x=>x*r.usd):null}}
+// Non-plastic shares of each polymer's scrap this year. A route without polymer data is taken as other plastics.
+const NPY=Object.fromEntries(PKEYS.map(p=>[p,GWTC.npOf(p,YEAR)])),SATY=PKEYS.map(p=>GWTC.scrapAtoms(p,YEAR));
+// Paper and metal found in plastic scrap: the part's tonnes on every scrap route, from that route's polymers.
+for(const vk in HS){const n=HS[vk].np;if(!n)continue;
+  const part=r=>{if(!r.pt){const f=NPY.pother[n];return [r.t0*f,r.u0*f]}let t=0,u=0;PKEYS.forEach((p,j)=>{t+=r.pt[j]*NPY[p][n];u+=r.pu[j]*NPY[p][n]});return [t,u]};
+  const rows=imp=>SROWS.filter(r=>!r.imp===!imp).map(r=>{const [t,u]=part(r);return {...r,t,usd:u,pt:null,pu:null}}).filter(r=>r.t>0);
+  HROWS[vk]=rows(false);HIMP[vk]=rows(true)}
 const polyOn=()=>PKEYS.filter(k=>PON[k]),polyAll=()=>!HASP||PKEYS.every(k=>PON[k]);
-function applyPoly(){if(!HASP)return;const all=polyAll(),ix=PKEYS.map(k=>PON[k]);
-  for(const r of BASE.concat(BASEI)){if(all||!r.pt){r.t=all?r.t0:0;r.usd=all?r.u0:0;continue}let t=0,u=0;for(let j=0;j<4;j++)if(ix[j]){t+=r.pt[j];u+=r.pu[j]}r.t=t;r.usd=u}}
+// Share of each polymer's scrap that the plastic total counts: all of it for whole shipments; for material content,
+// the plastic and any non-plastic part ticked back in.
+let CF=[1,1,1,1];
+function applyPoly(){CF=CONTENT?SATY.map(A=>d3.sum(A,a=>ownerOf("scrap",a)==="plastic"?a.f:0)):[1,1,1,1];
+  if(!GROUPS.includes("plastic"))return;const all=polyAll()&&!CONTENT,ix=PKEYS.map(k=>PON[k]),cf0=CF[3];
+  for(const r of BASE.concat(BASEI)){if(all){r.t=r.t0;r.usd=r.u0;continue}
+    if(!r.pt){const on=polyAll();r.t=on?r.t0*cf0:0;r.usd=on?r.u0*cf0:0;continue}
+    let t=0,u=0;for(let j=0;j<4;j++)if(ix[j]){t+=r.pt[j]*CF[j];u+=r.pu[j]*CF[j]}r.t=t;r.usd=u}}
 if(HASP&&!polyOn().length)S.scrap=false;
 // The plastic scrap in a row, by ticked polymer: [[key, tonnes, US$], ...] (one "scrap" part without polymer data).
 function scrapParts(r){const sc=r.t-(r.hid||0),su=r.usd-(r.hu||0);if(!(sc>1e-6))return [];if(!HASP||!r.pt)return [["scrap",sc,su]];
-  const on=PKEYS.map((k,j)=>[k,j]).filter(([k])=>PON[k]),st=d3.sum(on,([,j])=>r.pt[j]),sv=d3.sum(on,([,j])=>r.pu[j]);
-  return on.map(([k,j])=>[k,st>0?sc*r.pt[j]/st:0,sv>0?su*r.pu[j]/sv:0]).filter(x=>x[1]>1e-6)}
+  const on=PKEYS.map((k,j)=>[k,j]).filter(([k])=>PON[k]),st=d3.sum(on,([,j])=>r.pt[j]*CF[j]),sv=d3.sum(on,([,j])=>r.pu[j]*CF[j]);
+  return on.map(([k,j])=>[k,st>0?sc*r.pt[j]*CF[j]/st:0,sv>0?su*r.pu[j]*CF[j]/sv:0]).filter(x=>x[1]>1e-6)}
+// Non-plastic in a row's plastic scrap, ticked polymers only, whoever counts it: {paper, metal, other} in tonnes.
+function scrapNP(r){const o={paper:0,metal:0,other:0};if(!r.pt)return null;PKEYS.forEach((p,j)=>{if(PON[p])for(const n in o)o[n]+=r.pt[j]*NPY[p][n]});return o}
 const listAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const polyTag=()=>polyAll()?"":` (${listAnd(polyOn().map(k=>POLY[k].s))})`;
 const polyCode=()=>polyAll()?CODE:"HS "+polyOn().map(k=>POLY[k].codes.slice(3)).join(" + ");
@@ -1061,7 +1096,7 @@ function pairUp(RAW,fk=HFR){
   }
   return out;
 }
-const hViews=k=>{if(VIEWK[k])return VIEWK[k].flatMap(hViews);const rs=HROWS[k];return rs.concat(S.imp?HIMP[k]:[],pairUp(rs,HFH[HS[k].sk]))};
+const hViews=k=>{if(VIEWK[k])return VIEWK[k].flatMap(hViews);const rs=HROWS[k];return rs.concat(S.imp?HIMP[k]:[],pairUp(rs,HS[k].np?HFR:HFH[HS[k].sk]))};
 const hTot=(k,v)=>d3.sum(hViews(k),r=>r.v===v?r.t:0);
 function resolve(){
   const nz=a=>polyAll()?a:a.filter(r=>r.t>0||r.usd>0);
@@ -1079,13 +1114,14 @@ function resolve(){
 }
 const PW=()=>(GROUPS.length>3?GROUPS.length+" materials":CONTENT?andList(GROUPS.map(g=>MCFG[g].noun)):andList(GROUPS.map(g=>MCFG[g].word+(g==="plastic"?polyTag():""))))+(CONTENT?" (material content)":" (whole shipments)");
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
-const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
+const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
 // What is counted, for captions and downloads: the count, the groups, anything unticked and every share used.
-function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length&&!HON[k].on).map(k=>HS[k].n),cl=embOn(),io=[...INOFF].filter(x=>GROUPS.includes(x.split("|")[0])).map(x=>{const [g,n]=x.split("|");return MCFG[g].n+": "+n});
+function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length&&!HON[k].on).map(k=>HS[k].n),cl=embOn(),io=[...INOFF].filter(x=>{const [g,n]=x.split("|"),a=g==="plastic"&&SATOM.find(a=>a.n===n),o=a&&ownerOf("scrap",a);return GROUPS.includes(g)&&!(o&&o!==g)}).map(x=>{const [g,n]=x.split("|");return MCFG[g].n+": "+(g==="plastic"&&n==="other"?"other non-plastic":n)});
   const a=[`Count: ${CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
   if(GROUPS.includes("plastic")&&!S.scrap)off.unshift("Plastic scrap");
-  if(off.length)a.push("Excluded: "+off.join(", "));if(io.length)a.push("Contents excluded: "+io.join(", "));if(cl.length)a.push("Found in other shipments: "+cl.map(hDesc).join(", "));
+  if(off.length)a.push("Excluded: "+off.join(", "));if(io.length)a.push("Contents excluded: "+io.join(", "));
+  if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Found in other shipments: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
   return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+` Source: ${VERSION}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
@@ -1898,14 +1934,14 @@ function rank(){
 }
 
 // ---------- DATA BUILDER ----------
-const DLCOLS=[["year","Year",1,"year"],["view","Reporter type",1,"reporter_type"],["basis","Resolved basis",0,"resolved_basis"],["exporter_iso","Exporter ISO3 code",1,"exporter_iso3"],["exporter","Exporter",1,"exporter"],["exporter_income","Exporter income group",0,"exporter_income_group"],["exporter_region","Exporter region",0,"exporter_region"],["recipient_iso","Importer ISO3 code",1,"importer_iso3"],["recipient","Importer",1,"importer"],["recipient_income","Importer income group",0,"importer_income_group"],["recipient_region","Importer region",0,"importer_region"],["net_weight_t","Net weight (tonnes)",1,"net_weight_t"],["value_usd","Value (US$)",1,"value_usd"],["usd_per_tonne","Price (US$ per tonne)",0,"usd_per_t"],["weight_estimated","Weight estimated",0,"weight_estimated"],["imputed","Imputed",1,"imputed"],["plastic_scrap_t",MC.core+" (tonnes)",0,"plastic_scrap_t"],["hidden_plastic_t",(MC.emb||"Other")+" (tonnes)",0,"hidden_plastic_t"],["hidden_detail",PLAS?"Plastic in other materials, by stream (tonnes)":"By stream (tonnes)",0,"hidden_detail"],["plastic_scrap_by_polymer","Plastic scrap, by polymer (tonnes)",0,"plastic_scrap_by_polymer"],["code","Commodity codes",0,"hs_codes"],["source","Source and version",0,"source"]];
-const DLGRP=[["Record",["year","view","basis","code","source"]],["Exporter",["exporter","exporter_iso","exporter_income","exporter_region"]],["Importer",["recipient","recipient_iso","recipient_income","recipient_region"]],["Amounts",["net_weight_t","value_usd","usd_per_tonne","weight_estimated","imputed"]],[MC.n,(PLAS||EMB?["plastic_scrap_t","hidden_plastic_t","hidden_detail"]:["hidden_detail"]).concat(HASP?["plastic_scrap_by_polymer"]:[])]];
+const DLCOLS=[["year","Year",1,"year"],["view","Reporter type",1,"reporter_type"],["basis","Resolved basis",0,"resolved_basis"],["exporter_iso","Exporter ISO3 code",1,"exporter_iso3"],["exporter","Exporter",1,"exporter"],["exporter_income","Exporter income group",0,"exporter_income_group"],["exporter_region","Exporter region",0,"exporter_region"],["recipient_iso","Importer ISO3 code",1,"importer_iso3"],["recipient","Importer",1,"importer"],["recipient_income","Importer income group",0,"importer_income_group"],["recipient_region","Importer region",0,"importer_region"],["net_weight_t","Net weight (tonnes)",1,"net_weight_t"],["value_usd","Value (US$)",1,"value_usd"],["usd_per_tonne","Price (US$ per tonne)",0,"usd_per_t"],["weight_estimated","Weight estimated",0,"weight_estimated"],["imputed","Imputed",1,"imputed"],["plastic_scrap_t",MC.core+" (tonnes)",0,"plastic_scrap_t"],["hidden_plastic_t",(MC.emb||"Other")+" (tonnes)",0,"hidden_plastic_t"],["hidden_detail",PLAS?"Plastic in other materials, by stream (tonnes)":"By stream (tonnes)",0,"hidden_detail"],["plastic_scrap_by_polymer","Plastic scrap, by polymer (tonnes)",0,"plastic_scrap_by_polymer"],["plastic_scrap_non_plastic","Non-plastic in plastic scrap: paper, metal and other non-plastic (tonnes)",0,"plastic_scrap_non_plastic"],["code","Commodity codes",0,"hs_codes"],["source","Source and version",0,"source"]];
+const DLGRP=[["Record",["year","view","basis","code","source"]],["Exporter",["exporter","exporter_iso","exporter_income","exporter_region"]],["Importer",["recipient","recipient_iso","recipient_income","recipient_region"]],["Amounts",["net_weight_t","value_usd","usd_per_tonne","weight_estimated","imputed"]],[MC.n,(PLAS||EMB?["plastic_scrap_t","hidden_plastic_t","hidden_detail"]:["hidden_detail"]).concat(HASP?["plastic_scrap_by_polymer"]:[],CONTENT&&HASP?["plastic_scrap_non_plastic"]:[])]];
 {const L=Object.fromEntries(DLCOLS.map(c=>[c[0],c])),short=(g,l)=>g==="Exporter"||g==="Importer"?(l.replace(g,"").trim()||"Name").replace(/^./,c=>c.toUpperCase()):l;
 $("#dlcols").innerHTML=DLGRP.map(([g,ks])=>`<fieldset><legend>${g}</legend>${ks.map(k=>{const [,l,on]=L[k];return `<label><input type="checkbox" id="col-${k}" ${on?"checked":""}> ${short(g,l)}</label>`}).join("")}</fieldset>`).join("")}
 function dlRows(){
   const views=[[0,"#dlx"],[1,"#dlm"],[2,"#dlr"]].filter(([v,id])=>$(id).checked).map(d=>d[0]),mode=document.querySelector("input[name=dlc]:checked").value;
   return R.filter(r=>views.includes(r.v)&&(mode==="all"||(mode==="map"&&pass(r))||(mode==="sel"&&DLC&&(r.ex===DLC||r.rc===DLC))))
-   .sort((a,b)=>b.t-a.t).map(r=>({year:YEAR,view:GWTDown.RT[r.v],basis:r.v===2?r.basis+(r.basis==="both reported"?` (${RMETH[S.resolve]})`:""):r.basis,exporter_iso:iso(r.ex),exporter:name(r.ex),exporter_income:inc(r.ex),exporter_region:regOf(r.ex)||"",recipient_iso:iso(r.rc),recipient:name(r.rc),recipient_income:inc(r.rc),recipient_region:regOf(r.rc)||"",net_weight_t:+r.t.toFixed(2),value_usd:Math.round(r.usd),usd_per_tonne:r.t>0?Math.round(r.usd/r.t):"",weight_estimated:r.est===2?"cleaning":r.est?"reporter":"",imputed:r.imp?IMPHOW[r.imp]:MODY.has(YEAR)?"modelled year":"",plastic_scrap_t:+(r.t-((PLAS?r.hid:r.emb)||0)).toFixed(2),hidden_plastic_t:+((PLAS?r.hid:r.emb)||0).toFixed(2),hidden_detail:r.hs?Object.entries(r.hs).map(([k,v])=>k+":"+v.toFixed(1)).join(";"):"",plastic_scrap_by_polymer:HASP?scrapParts(r).filter(x=>x[0]!=="scrap").map(([k,t])=>POLY[k].codes.slice(3)+":"+t.toFixed(1)).join(";"):"",code:(S.scrap?(PLAS?polyCode():CODE):"")+(r.hs?(S.scrap?" + ":"")+Object.keys(r.hs).map(k=>HS[k].codes).join(" + "):""),source:VERSION+" · regions: "+SCHEMES[S.scheme]+hpNote()}));
+   .sort((a,b)=>b.t-a.t).map(r=>({year:YEAR,view:GWTDown.RT[r.v],basis:r.v===2?r.basis+(r.basis==="both reported"?` (${RMETH[S.resolve]})`:""):r.basis,exporter_iso:iso(r.ex),exporter:name(r.ex),exporter_income:inc(r.ex),exporter_region:regOf(r.ex)||"",recipient_iso:iso(r.rc),recipient:name(r.rc),recipient_income:inc(r.rc),recipient_region:regOf(r.rc)||"",net_weight_t:+r.t.toFixed(2),value_usd:Math.round(r.usd),usd_per_tonne:r.t>0?Math.round(r.usd/r.t):"",weight_estimated:r.est===2?"cleaning":r.est?"reporter":"",imputed:r.imp?IMPHOW[r.imp]:MODY.has(YEAR)?"modelled year":"",plastic_scrap_t:+(r.t-((PLAS?r.hid:r.emb)||0)).toFixed(2),hidden_plastic_t:+((PLAS?r.hid:r.emb)||0).toFixed(2),hidden_detail:r.hs?Object.entries(r.hs).map(([k,v])=>k+":"+v.toFixed(1)).join(";"):"",plastic_scrap_non_plastic:CONTENT&&HASP&&S.scrap?(o=>o?Object.entries(o).map(([k,t])=>k+":"+t.toFixed(1)).join(";"):"")(scrapNP(r)):"",plastic_scrap_by_polymer:HASP?scrapParts(r).filter(x=>x[0]!=="scrap").map(([k,t])=>POLY[k].codes.slice(3)+":"+t.toFixed(1)).join(";"):"",code:(S.scrap?(PLAS?polyCode():CODE):"")+(r.hs?(S.scrap?" + ":"")+Object.keys(r.hs).map(k=>HS[k].codes).join(" + "):""),source:VERSION+" · regions: "+SCHEMES[S.scheme]+hpNote()}));
 }
 // ---------- DOWNLOADS: one notes block, file name and column guide for every file (GWTDown, download.js) ----------
 const MATN=()=>GROUPS.map(g=>MCFG[g].n).join(" and ")+(CONTENT?" material content":"");
@@ -1946,7 +1982,7 @@ function buildDL(){
   pressed("#dlimp","i",S.imp?"1":"0");
   $("#dlmapdesc").textContent=mapDesc();
   const on=hidOn();
-  $("#dlmat").innerHTML=`<span>${CONTENT?"Material content":"Whole shipments"} <i>count</i></span>`+(S.scrap?HASP&&!polyAll()?polyOn().map(k=>`<span>${esc(POLY[k].n)} <i>${POLY[k].codes}</i></span>`).join(""):`<span>Plastic scrap <i>HS 3915</i></span>`:"")+on.map(k=>{const h=HON[k];return `<span>${esc(HS[k].n)} <i>${HS[k].core?esc(HS[k].codes):h.byInc?"by income":h.f+"%"}</i></span>`}).join("")||`<span>Nothing ticked</span>`;
+  $("#dlmat").innerHTML=`<span>${CONTENT?"Material content":"Whole shipments"} <i>count</i></span>`+(S.scrap?HASP&&!polyAll()?polyOn().map(k=>`<span>${esc(POLY[k].n)} <i>${POLY[k].codes}</i></span>`).join(""):`<span>Plastic scrap <i>HS 3915</i></span>`:"")+on.map(k=>{const h=HON[k];return `<span>${esc(HS[k].n)} <i>${HS[k].core?esc(HS[k].codes):HS[k].np?"by polymer":h.byInc?"by income":h.f+"%"}</i></span>`}).join("")||`<span>Nothing ticked</span>`;
   const rows=dlRows(),keys=dlKeys(),views=[[0,"#dlx"],[1,"#dlm"],[2,"#dlr"]].filter(([v,id])=>$(id).checked).map(d=>d[0]),mode=document.querySelector("input[name=dlc]:checked").value;
   $("#dlcount").textContent=`${d3.format(",")(rows.length)} rows`;
   const per=views.map(v=>{const rs=rows.filter(r=>r.view===GWTDown.RT[v]);return `<div><dt${v===2?' data-def="res"':""}>${["Exporters' reports","Importers' reports","Resolved"][v]}</dt><dd>${fT(d3.sum(rs,r=>r.net_weight_t))}<small>${fU(d3.sum(rs,r=>r.value_usd))} · ${d3.format(",")(rs.length)} rows${v===2?" · "+RMETH[S.resolve]:""}</small></dd></div>`}).join("");
@@ -2089,7 +2125,8 @@ $("#mgplas").onclick=()=>{const o=$("#mgplas").getAttribute("aria-expanded")==="
 const addOf=k=>{let s=0;for(const h of hViews(k))if(h.v===S.view)s+=h.t*shareOf(k,h.ex);return s};
 const nm2=n=>{const m=n.match(/^(.*?) (\(.*\))$/);return m?`${esc(m[1])}<small>${esc(m[2])}</small>`:esc(n)};
 // Plastic scrap tonnes by polymer for reporter view v, whatever is ticked.
-function polyTot(v){const o=[0,0,0,0];for(const r of v===2?pairUp(BASE.map(r=>({...r,t:r.t0,usd:r.u0}))):S.imp?BASE.concat(BASEI):BASE)if(r.v===v&&r.pt)for(let j=0;j<4;j++)o[j]+=r.pt[j];return o}
+// Counted (with material content, the part Plastics counts), or the whole shipments when raw.
+function polyTot(v,raw){const o=[0,0,0,0];for(const r of v===2?pairUp(BASE.map(r=>({...r,t:r.t0,usd:r.u0}))):S.imp?BASE.concat(BASEI):BASE)if(r.v===v&&r.pt)for(let j=0;j<4;j++)o[j]+=r.pt[j];return raw?o:o.map((x,j)=>x*CF[j])}
 const pchip=k=>`<span class="mc ${PON[k]?"on":""}" data-k="poly-${k}"><label title="${esc(POLY[k].codes)}"><input type="checkbox" data-poly="${k}" ${PON[k]?"checked":""}><span class="nm">${nm2(POLY[k].n)}</span><span class="q" id="hq-poly-${k}"></span></label></span>`;
 function chip(k){
   if(k==="scrap"&&HASP)return `<span class="msubh">Plastic scrap</span>`+PKEYS.map(pchip).join("");
@@ -2099,14 +2136,14 @@ function chip(k){
 // A group's own shipments, its claims on other shipments, and the materials inside its own shipments.
 const homesOf=g=>Object.keys(HS).filter(k=>HS[k].core&&HS[k].own===g&&HROWS[k].length);
 const claimsOf=g=>Object.keys(HS).filter(k=>HS[k].claim&&HS[k].own===g&&HROWS[k].length);
-const kindsOf=g=>{const w=new Map();for(const k of homesOf(g))for(const a of atomsC(k,null))w.set(a.n,(w.get(a.n)||0)+a.f);return [...w].sort((a,b)=>b[1]-a[1]).map(d=>d[0])};
-const ALAB=(n,g)=>n==="other"?(g==="ewaste"?"Other materials":"Other"):cap1(n);
+const kindsOf=g=>{const w=new Map();for(const k of homesOf(g).concat(g==="plastic"&&BASE.length?["scrap"]:[]))for(const a of atomsC(k,null))w.set(a.n,(w.get(a.n)||0)+a.f);return [...w].sort((a,b)=>b[1]-a[1]).map(d=>d[0])};
+const ALAB=(n,g)=>n==="other"?(g==="ewaste"?"Other materials":g==="plastic"?"Other non-plastic":"Other"):cap1(n);
 function hpUI(){
   const box=g=>{const hs=homesOf(g),cl=CONTENT?claimsOf(g):[],kinds=CONTENT?kindsOf(g):[];
     const ship=(g==="plastic"&&BASE.length?[chip("scrap")]:[]).concat(hs.map(chip)).join("");
     return `<div class="mbox mgbox" data-g="${g}" style="--gc:${GWTC.gcol(g)}"><div class="mgh"><b>${esc(MCFG[g].n)}</b><span id="hg-${g}"></span></div>`
       +(ship?`<span class="msub">Shipments</span>${ship}`:"")
-      +(kinds.length>1?`<span class="msub">Inside these shipments</span>${kinds.map(n=>`<span class="mc" data-in="${g}|${esc(n)}"><label><input type="checkbox" data-in="${g}|${esc(n)}" ${INOFF.has(g+"|"+n)?"":"checked"}><span class="nm">${esc(ALAB(n,g))}<small></small></span><span class="q"></span></label></span>`).join("")}`:"")
+      +(kinds.length>1?`<span class="msub">Inside these shipments${g==="plastic"&&BASE.length?`<button type="button" class="gear" data-pop="np" aria-expanded="false" aria-haspopup="dialog" aria-label="Non-plastic in plastic scrap: shares and sources" title="Shares and sources">${GEAR}</button>`:""}</span>${kinds.map(n=>`<span class="mc" data-in="${g}|${esc(n)}"><label><input type="checkbox" data-in="${g}|${esc(n)}" ${INOFF.has(g+"|"+n)?"":"checked"}><span class="nm">${esc(ALAB(n,g))}<small></small></span><span class="q"></span></label></span>`).join("")}`:"")
       +(cl.length?`<span class="msub"><span class="hint" tabindex="0" data-tip="${esc(cap1(MCFG[g].noun))} inside other traded wastes, counted here and not with those wastes. Shares are estimated.">Found in other shipments</span></span>${cl.map(chip).join("")}`:"")+`</div>`};
   $("#hpgrid").innerHTML=`<div class="mboxes">${GROUPS.map(box).join("")}</div>`;
   $(".macts").hidden=!HAS_HID;
@@ -2114,14 +2151,18 @@ function hpUI(){
   if(POP)popUI(POP);
   hpRefresh();
 }
-function popUI(k){const h=HS[k];hpop.dataset.k=k;hpop.setAttribute("aria-label","Share for "+h.n);hpop.innerHTML=GWTC.sharePop(k,h,MCFG[h.own].noun,HON[k].on);popRefresh()}
-function popRefresh(){const k=POP;if(!k)return;$("#hpt").textContent=`${fT(hTot(k,S.view))} traded in ${YL}, ${VIEWS[S.view]}`;$("#hpal").textContent=(HON[k].on?"Adds to ":"Would add to ")+MCFG[HS[k].own].n.toLowerCase();$("#hpa").textContent=fT(addOf(k))}
+function popUI(k){if(k==="np"){hpop.dataset.k=k;hpop.setAttribute("aria-label","Non-plastic in plastic scrap");hpop.innerHTML=GWTC.npPop(YEAR);return}const h=HS[k];hpop.dataset.k=k;hpop.setAttribute("aria-label","Share for "+h.n);hpop.innerHTML=GWTC.sharePop(k,h,MCFG[h.own].noun,HON[k].on);popRefresh()}
+function popRefresh(){const k=POP;if(!k||k==="np")return;$("#hpt").textContent=`${fT(hTot(k,S.view))} traded in ${YL}, ${VIEWS[S.view]}`;$("#hpal").textContent=(HON[k].on?"Adds to ":"Would add to ")+MCFG[HS[k].own].n.toLowerCase();$("#hpa").textContent=fT(addOf(k))}
 function placePop(btn){if(matchMedia("(max-width:640px)").matches)return;const r=btn.getBoundingClientRect(),w=hpop.offsetWidth;
   hpop.style.left=Math.max(8,Math.min(r.right-w,document.documentElement.clientWidth-w-8)+scrollX)+"px";hpop.style.top=(r.bottom+scrollY+6)+"px"}
 function openPop(k,btn){if(POP===k){closePop();return}closePop();POP=k;popUI(k);hpop.hidden=false;placePop(btn);btn.setAttribute("aria-expanded","true");const f=hpop.querySelector("input[type=range],input[type=number]");if(f)f.focus({preventScroll:true})}
 function closePop(focus){if(!POP)return;const b=$(`.gear[data-pop="${POP}"]`);POP=null;hpop.hidden=true;if(b){b.setAttribute("aria-expanded","false");if(focus)b.focus()}}
 // Tonnes of each material inside group g's own shipments, and which total each sits in.
 function insideOf(g){const T={},O={};let tot=0;
+  if(g==="plastic"&&S.scrap&&BASE.length){for(const a of SATOM)(O[a.n]||(O[a.n]=new Set())).add(ownerOf("scrap",a));
+    const pt=HASP?polyTot(S.view,true):null;
+    if(pt)PKEYS.forEach((p,j)=>{if(!PON[p])return;tot+=pt[j];for(const a of SATY[j])T[a.n]=(T[a.n]||0)+pt[j]*a.f});
+    else{const w=d3.sum(S.view===2?pairUp(BASE.map(r=>({...r,t:r.t0,usd:r.u0}))):S.imp?BASE.concat(BASEI):BASE,r=>r.v===S.view?r.t0??r.t:0);tot+=w;for(const a of SATY[3])T[a.n]=(T[a.n]||0)+w*a.f}}
   for(const k of homesOf(g)){if(!HON[k].on)continue;for(const a of atomsC(k,null))(O[a.n]||(O[a.n]=new Set())).add(ownerOf(k,a));
     for(const h of hViews(k))if(h.v===S.view){const i=C[h.ex]?C[h.ex][2]:null;tot+=h.t;for(const a of atomsC(k,INCS.includes(i)?i:null))T[a.n]=(T[a.n]||0)+h.t*a.f}}
   return {T,O,tot}}
@@ -2144,16 +2185,16 @@ function hpRefresh(){
 // After a polymer tick: rescale the HS 3915 routes, and the trend line to the ticked polymers.
 const TRP={};let TR0;
 async function polyTR(){if(!HASP||TRWAIT)return;if(TR0===undefined)TR0=TR;let T=TR0;
-  if(!polyAll()&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=GWTData.fetch(`trends_${k}.json`).then(r=>r.ok?r.json():null).catch(()=>null))));
-    if(fs.every(Boolean)){const P=hkTR(mergeTR(fs));T=TRCORE?mergeTR([P,TRCORE]):P}}
+  if((CONTENT||!polyAll())&&polyOn().length){const fs=await Promise.all(polyOn().map(k=>TRP[k]||(TRP[k]=GWTData.fetch(`trends_${k}.json`).then(r=>r.ok?r.json():null).catch(()=>null))));
+    if(fs.every(Boolean)){const P=hkTR(mergeTR(fs,CONTENT?polyOn().map(scrapW):null));T=TRCORE?mergeTR([P,TRCORE]):P}}
   else if(!polyOn().length)T=TRCORE;
   if(T&&T!==TR){TR=T;drawTrend()}}
 function setPoly(){S.scrap=polyOn().length>0;applyPoly();hpApply();polyTR()}
-let hpT=0;const hpApply=()=>{cancelAnimationFrame(hpT);hpT=requestAnimationFrame(()=>{recount();resolve();render();hpRefresh()})};
+let hpT=0;const hpApply=()=>{cancelAnimationFrame(hpT);hpT=requestAnimationFrame(()=>{recount();applyPoly();resolve();render();hpRefresh()})};
 const onChange=e=>{const t=e.target;
   if(t.id==="hp-scrap"){S.scrap=t.checked;hpApply()}
   else if(t.dataset.poly){PON[t.dataset.poly]=t.checked;setPoly()}
-  else if(t.dataset.in){const x=t.dataset.in;if(t.checked)INOFF.delete(x);else INOFF.add(x);hpApply()}
+  else if(t.dataset.in){const x=t.dataset.in;if(t.checked)INOFF.delete(x);else INOFF.add(x);hpApply();if(CONTENT&&x.startsWith("plastic|"))polyTR()}
   else if(t.dataset.k){HON[t.dataset.k].on=t.checked;document.querySelectorAll(`input[data-k="${t.dataset.k}"]`).forEach(c=>c.checked=t.checked);hpApply()}
 };
 for(const el of [$("#hpgrid"),hpop])el.addEventListener("change",onChange);
@@ -2162,7 +2203,7 @@ hpop.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closePop(t
 document.addEventListener("pointerdown",e=>{if(POP&&!hpop.contains(e.target)&&!e.target.closest("[data-pop]"))closePop()});
 addEventListener("resize",()=>{if(POP){const b=$(`.gear[data-pop="${POP}"]`);if(b)placePop(b)}});
 const polyAllOn=o=>{for(const k of PKEYS)PON[k]=o;applyPoly();polyTR()};
-$("#hpshape").onclick=()=>{for(const k in HS)HON[k].on=HROWS[k].length>0;INOFF.clear();S.scrap=GROUPS.includes("plastic");if(S.scrap)polyAllOn(true);hpUI();hpApply()};
+$("#hpshape").onclick=()=>{for(const k in HS)HON[k].on=HROWS[k].length>0;INOFF.clear();INOFF0.forEach(x=>INOFF.add(x));S.scrap=GROUPS.includes("plastic");if(S.scrap)polyAllOn(true);hpUI();hpApply()};
 $("#hpclear").onclick=()=>{for(const k in HS)HON[k].on=false;S.scrap=false;if(HASP)polyAllOn(false);hpUI();hpApply()};
 // Own shipments only is a toggle: on turns off every share found in other shipments, off puts back the ticks it replaced.
 let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=()=>{const ks=claimKs();return ks.length>0&&ks.every(k=>!HON[k].on)};
