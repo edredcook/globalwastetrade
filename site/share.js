@@ -1,7 +1,8 @@
 // Save and share, the same on every page.
 // A page sets GWTShare.page = {title(k), link(k), file(k, fmt)} where file resolves to [filename, data].
 // Buttons: [data-share="k"] opens the share menu; [data-gsave="k"][data-fmt] saves through page.file.
-// GWTShare.bar(k) builds the standard bar (Save chart PNG SVG CSV, Share) for pages without their own.
+// GWTShare.bar(k) builds the standard bar (Save chart PNG SVG CSV Excel, Share) for pages without their own.
+// Data files (CSV, Excel, JSON) are built by GWTDown (download.js).
 window.GWTShare=(function(){
   "use strict";
   const SITE="Global Waste Trade Data Observatory";
@@ -55,7 +56,7 @@ window.GWTShare=(function(){
   api.cards=CARDS;
 
   // ---------- files ----------
-  const TYPES={json:"application/json",csv:"text/csv",svg:"image/svg+xml",png:"image/png"};
+  const TYPES={json:"application/json",csv:"text/csv",svg:"image/svg+xml",png:"image/png",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"};
   function download(name,data){
     const ext=name.split(".").pop(),blob=data instanceof Blob?data:new Blob([data],{type:(TYPES[ext]||"application/octet-stream")+";charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -115,8 +116,8 @@ window.GWTShare=(function(){
   const ICON='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/><path d="M5.8 7l4.4-2.5M5.8 9l4.4 2.5"/></svg>';
   function shareButton(k){return `<button type="button" class="gwt-sharebtn" data-share="${esc(k)}" aria-haspopup="dialog">${ICON}<span>Share</span></button>`}
   function bar(k,o={}){const d=document.createElement("div");d.className="gwt-bar";
-    const f=o.formats||["png","svg","csv"];
-    d.innerHTML=`<span class="save"><span class="lab">${esc(o.label||"Save chart")}</span>${f.map(x=>`<button type="button" data-gsave="${esc(k)}" data-fmt="${x}">${x.toUpperCase()}</button>`).join("")}</span>${shareButton(k)}`;
+    const f=o.formats||["png","svg","csv","xlsx"];
+    d.innerHTML=`<span class="save"><span class="lab">${esc(o.label||"Save chart")}</span>${f.map(x=>`<button type="button" data-gsave="${esc(k)}" data-fmt="${x}">${x==="xlsx"?"Excel":x.toUpperCase()}</button>`).join("")}</span>${shareButton(k)}`;
     return d}
   // existing save bars on the Explorer and Trends get the Share button next to them
   function upgrade(root=document){root.querySelectorAll("[data-share]:not(.gwt-sharebtn):not(.gps-net):not(.gps-more)").forEach(b=>{b.classList.add("gwt-sharebtn");b.setAttribute("aria-haspopup","dialog");if(!b.querySelector("svg"))b.innerHTML=ICON+`<span>${esc(b.textContent.trim()||"Share")}</span>`})}
