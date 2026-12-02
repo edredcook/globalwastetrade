@@ -79,7 +79,7 @@
     {
       "number": "{plastic}",
       "unit": " Mt",
-      "title": "of plastic traded in {year}, counting hidden or embedded plastic, against {scrap} Mt of plastic scrap alone",
+      "title": "of plastic traded in {year}, including hidden or embedded plastic",
       "chart": "plastic",
       "link_text": "Plastics",
       "link": "plastics.html"
