@@ -1,0 +1,8 @@
+# Cloudflare Worker for the AI connector. Deployed by .github/workflows/mcp.yml.
+name = "globalwastetrade-mcp"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+DATA_ORIGIN = "https://globalwastetrade.org/api/v1/compact/"
