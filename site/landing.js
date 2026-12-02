@@ -84,11 +84,12 @@
   }
 
   // the map: the largest routes in the default year, coloured by the material with most tonnes on each
-  let world=null,routes=[];
+  let world=null,routes=[],played=false,size="";
   const stage=$("#ld-stage"),svg=$("#ld-map");
   function draw(){
     if(!world||!routes.length||!stage.clientWidth)return;
     const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700;
+    if(W+"x"+H===size)return;size=W+"x"+H;
     const feats=topojson.feature(world,world.objects.countries).features.filter(f=>+f.id!==10);
     const pr=d3.geoNaturalEarth1().fitExtent([[-W*.04,H*.04],[W*1.04,H*1.02]],{type:"Sphere"});
     if(narrow)pr.scale(pr.scale()*1.7).center([30,30]).translate([W/2,H*.3]);
@@ -98,15 +99,20 @@
       C[+f.id]=pr(d3.geoCentroid(big))});
     const at=(id,ll)=>(id!=null&&C[+id])||(ll?pr(ll):null);
     const w=d3.scaleSqrt().domain([0,d3.max(routes,r=>r[6])]).range([0,narrow?5:8]);
-    const arcs=routes.map(r=>{const a=at(r[0],r[1]),b=at(r[3],r[4]);if(!a||!b)return"";
+    // First view: routes take off one by one, smallest first, each drawn from the exporter to the importer
+    const intro=!reduce&&!played;played=true;
+    const N=routes.length,DUR=1100,glow=[],arcs=[];
+    routes.slice().reverse().forEach((r,j)=>{const a=at(r[0],r[1]),b=at(r[3],r[4]);if(!a||!b)return;
       const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),cx=(a[0]+b[0])/2-dy*.28,cy=(a[1]+b[1])/2+dx*.28-d*.08;
       const p=`M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`,c=matCol(r[7],"dark"),sw=w(r[6]);
-      return `<path class="ld-arc" d="${p}" stroke="${c}" stroke-opacity=".5" stroke-width="${sw.toFixed(1)}"><title>${esc(r[2])} to ${esc(r[5])}: ${num(r[6]/1e6,1)} Mt, mostly ${esc(r[7].toLowerCase())}</title></path>`+
-        `<path class="ld-arc ld-flow" d="${p}" stroke="${d3.color(c).brighter(.8)}" stroke-width="${Math.max(1.6,sw*.6).toFixed(1)}" style="animation-duration:${(1.2+d/W*3).toFixed(2)}s" pointer-events="none"/>`}).join("");
-    const glow=routes.map(r=>{const a=at(r[0],r[1]),b=at(r[3],r[4]);if(!a||!b)return"";
-      const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),cx=(a[0]+b[0])/2-dy*.28,cy=(a[1]+b[1])/2+dx*.28-d*.08;
-      return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" stroke="${matCol(r[7],"dark")}" stroke-width="${(w(r[6])*2+3).toFixed(1)}"/>`}).join("");
-    svg.innerHTML=`<defs><filter id="ld-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${narrow?3:5}"/></filter></defs><g>${feats.map(f=>`<path class="ld-land" d="${path(f)||""}"/>`).join("")}</g><g class="ld-glow" filter="url(#ld-glow)">${glow}</g><g>${arcs}</g>`;
+      const dl=Math.round(5200*j/N),run=`ld-run ${(1.2+d/W*3).toFixed(2)}s linear infinite`;
+      const dr=intro?` pathLength="1" class="ld-dr" style="animation-delay:${dl}ms"`:"";
+      glow.push(`<path d="${p}" stroke="${c}" stroke-width="${(sw*2+3).toFixed(1)}"${dr}/>`);
+      arcs.push(`<path class="ld-arc${intro?" ld-dr":""}"${intro?` pathLength="1" style="animation-delay:${dl}ms"`:""} d="${p}" stroke="${c}" stroke-opacity=".5" stroke-width="${sw.toFixed(1)}"><title>${esc(r[2])} to ${esc(r[5])}: ${num(r[6]/1e6,1)} Mt, mostly ${esc(r[7].toLowerCase())}</title></path>`+
+        `<path class="ld-arc ld-flow" d="${p}" stroke="${d3.color(c).brighter(.8)}" stroke-width="${Math.max(1.6,sw*.6).toFixed(1)}" style="animation:${run}${intro?`,ld-in .6s ease ${dl+DUR}ms both`:""}" pointer-events="none"/>`+
+        (intro?`<path class="ld-arc ld-tip" pathLength="1" d="${p}" stroke="${d3.color(c).brighter(1.6)}" stroke-width="${(sw+2.5).toFixed(1)}" style="animation-delay:${dl}ms" pointer-events="none"/>`+
+          `<circle class="ld-ping" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${(sw+5).toFixed(1)}" stroke="${d3.color(c).brighter(1)}" style="animation-delay:${dl+DUR-80}ms"/>`:""))});
+    svg.innerHTML=`<defs><filter id="ld-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${narrow?3:5}"/></filter></defs><g>${feats.map(f=>`<path class="ld-land" d="${path(f)||""}"/>`).join("")}</g><g class="ld-glow" filter="url(#ld-glow)">${glow.join("")}</g><g>${arcs.join("")}</g>`;
   }
 
   Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
