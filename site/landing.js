@@ -22,6 +22,10 @@
   // Small charts beside the big numbers. Each reads the same data file; "chart" in content/landing.json picks one.
   const SETTINGS=["Material","Count","Year","Reporter type","Resolve by","Measure","Leave out trade","Select a country","+ Group","Data gaps","Hong Kong trade","Map shows","Region type","Region","Trade","Highlight","Shade countries by size","Non-reporters","Group partners","Map area","Decimals","Chart type","Levels","Group by","Split by partner","Bar length","Number of countries","Filters","Colour flows by","Values on labels","From","To","Year range","Top routes","Columns","Format"];
   const METHODS=["Reliability-weighted mean","Mean of export and import reports","Most reliable reporter used","Exporter report preferred","Importer report preferred","High case","Larger report (ceiling)"];
+  // Live Monte Carlo band: the reels show what each run drew (montecarlo.js)
+  const MCN=10000,MSHORT={rel:"Reliability-weighted",mean:"Mean of reports",exp:"Exporter preferred",imp:"Importer preferred"};
+  const pc=v=>(v<1?num(v,2):v<10?num(v,1):num(v,0))+"%";
+  const MCREELS=[["Resolve by",r=>MSHORT[r.m]],["Non-plastic in plastic scrap",r=>pc(r.d.np)],["Footwear in used clothing",r=>pc(r.d.foot)],["Plastic in paper and card",r=>pc(r.d.paper)]];
   const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
   const col=k=>matCol(k,"dark");
   const key=items=>`<ul class="lg-key">${items.map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join("")}</ul>`;
@@ -51,6 +55,11 @@
     plastic:L=>bar(L.plastic_by,1e6,1,`Million tonnes of plastic, ${L.year}, resolved`),
     validation:L=>`<div class="lg-dots" style="--c:#8fc25c">${Array.from({length:L.validation[1]},(x,j)=>`<i class="${j<L.validation[0]?"":"off"}"></i>`).join("")}</div>`+
       key([["#8fc25c",`Within 10% (${L.validation[0]})`],["#4a5d69",`Further apart (${L.validation[1]-L.validation[0]})`]]),
+    montecarlo:L=>`<div class="mc" data-year="${L.year}"><div class="mc-reels">${MCREELS.map(([t],j)=>`<div class="mc-reel"><span>${esc(t)}</span><div class="mc-win"><div class="mc-strip"></div></div></div>`).join("")}`+
+      `<div class="mc-res"><span>Plastic traded, ${L.year}</span><b>&nbsp;</b></div></div>`+
+      `<p class="mc-ct">Live Monte Carlo: plastic traded in ${L.year}, material content, million tonnes</p><div class="mc-fig"><canvas></canvas><svg aria-hidden="true"></svg></div>`+
+      key([["#ff7a3d","One run"],["transparent","95% of runs"]]).replace('<i style="background:transparent">','<i style="border:2px solid #a98bf0;background:none">')+
+      `<div class="mc-foot"><span class="mc-ctr">0 runs (iterations)</span><button type="button" class="mc-again">Run again</button></div></div>`,
     monthly:L=>`<div class="lg-yr" style="--n:12;--c:#c9d3d8">${MON.map(()=>"<i></i>").join("")}</div>`+
       `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`
   };
@@ -81,6 +90,51 @@
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("shown");
       if(e.target.dataset.n)count(e.target);io.unobserve(e.target)}),{threshold:.15});
     document.querySelectorAll(".ld-rv").forEach(e=>io.observe(e));
+  }
+
+  function monteCarlo(L){
+    const box=document.querySelector(".mc");if(!box||!L.mc||!window.GWTMC||!window.GWTC)return;
+    let R=null,T=[],raf=0;
+    const fig=box.querySelector(".mc-fig"),cv=fig.querySelector("canvas"),sv=fig.querySelector("svg"),strips=[...box.querySelectorAll(".mc-strip")],
+      res=box.querySelector(".mc-res b"),ctr=box.querySelector(".mc-ctr"),iy=L.year-L.first,FACE=46;
+    const count=n=>ctr.textContent=num(n,0)+" runs (iterations)";
+    function play(){
+      if(!R)R=GWTMC.simulate(L.mc,GWTC,L.first,MCN);
+      T.forEach(clearTimeout);T=[];cancelAnimationFrame(raf);
+      const v=R.runs.map(r=>r.v[iy]),[p2,p50,p97]=R.q[iy],srt=v.slice().sort((a,b)=>a-b);
+      const W=fig.clientWidth,H=fig.clientHeight,dpr=window.devicePixelRatio||1,m={l:8,r:8,t:8,b:26};
+      cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+      const lo=Math.floor(srt[Math.floor(.001*MCN)]*2)/2,hi=Math.ceil(srt[Math.floor(.999*MCN)]*2)/2,X=x=>m.l+(W-m.l-m.r)*(x-lo)/(hi-lo);
+      const step=(hi-lo)>6?2:(hi-lo)>2.5?1:.5,ts=[];for(let t=Math.ceil(lo/step)*step;t<=hi;t+=step)ts.push(t);
+      const axis=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="#4a5d69"/>`+ts.map(t=>`<text x="${X(t).toFixed(1)}" y="${H-7}" text-anchor="middle">${num(t,step<1?1:0)}</text>`).join("");
+      sv.innerHTML=axis;g.clearRect(0,0,W,H);
+      const yj=i=>m.t+4+(H-m.t-m.b-10)*((i*.6180339887)%1);
+      const dot=(i,a,r)=>{g.globalAlpha=a;g.fillStyle=i<6?"#ffd1b5":"#ff7a3d";g.beginPath();g.arc(X(v[i]),yj(i),r,0,7);g.fill()};
+      const done=()=>{count(MCN);res.textContent=num(v[MCN-1],1)+" Mt";show(R.runs[MCN-1]);
+        sv.innerHTML=axis+`<g class="mc-in"><rect x="${X(p2).toFixed(1)}" y="${m.t}" width="${(X(p97)-X(p2)).toFixed(1)}" height="${H-m.t-m.b}" rx="4" fill="none" stroke="#a98bf0" stroke-width="2.5"/>`+
+          `<text class="mc-lab" x="${((X(p2)+X(p97))/2).toFixed(1)}" y="${m.t+18}" text-anchor="middle">95% of runs: ${num(p2,1)} to ${num(p97,1)} Mt, median ${num(p50,1)}</text></g>`};
+      const face=(j,r)=>esc(MCREELS[j][1](r));
+      const spin=(r,ms)=>strips.forEach((s,j)=>{const f=[];for(let x=0;x<14;x++)f.push(face(j,R.runs[(x*997+j*31+Math.floor(performance.now()))%MCN]));f.push(face(j,r));
+        s.style.transition="none";s.style.transform="translateY(0)";s.innerHTML=f.map(x=>`<div>${x}</div>`).join("");void s.offsetHeight;
+        s.style.transition=`transform ${Math.round(ms*(1+j*.25))}ms cubic-bezier(.15,.6,.2,1)`;s.style.transform=`translateY(-${(f.length-1)*FACE}px)`});
+      const show=r=>strips.forEach((s,j)=>{s.style.transition="none";s.style.transform="translateY(0)";s.innerHTML=`<div>${face(j,r)}</div>`});
+      if(reduce){for(let i=0;i<MCN;i++)dot(i,.1,2);show(R.runs[0]);done();return}
+      // the first six spins slow enough to read, then thousands
+      let t=0;res.innerHTML="&nbsp;";count(0);
+      [1300,1300,700,700,380,380].forEach((ms,i)=>{T.push(setTimeout(()=>{spin(R.runs[i],ms);res.innerHTML="&nbsp;";
+        T.push(setTimeout(()=>{res.textContent=num(v[i],1)+" Mt";dot(i,1,4.5);count(i+1)},ms*1.75))},t));t+=ms*1.75+(i<2?700:250)});
+      T.push(setTimeout(()=>{let i=6;const t0=performance.now();
+        const f=now=>{const k=Math.min(1,(now-t0)/3500),want=Math.round(6+(MCN-6)*k*k);
+          for(;i<want;i++)dot(i,.12,2);
+          if(i%5===0||k>=1){show(R.runs[i-1]);res.textContent=num(v[i-1],1)+" Mt"}
+          count(i);if(k<1)raf=requestAnimationFrame(f);else done()};
+        raf=requestAnimationFrame(f)},t));
+    }
+    box.querySelector(".mc-again").addEventListener("click",play);
+    let w=fig.clientWidth,rs=0;
+    new ResizeObserver(()=>{if(!R||fig.clientWidth===w)return;w=fig.clientWidth;clearTimeout(rs);rs=setTimeout(play,300)}).observe(fig);
+    if(!("IntersectionObserver" in window)){play();return}
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(play,400)}},{threshold:.4});io.observe(fig);
   }
 
   // the map: the largest routes in the default year, coloured by the material with most tonnes on each
@@ -119,7 +173,7 @@
     document.querySelectorAll("[data-t]").forEach(el=>{const v=C[el.dataset.t];if(v!=null)el.textContent=fill(v,T)});
     $("#ld-lede").textContent=fill(C.lede,T);
     svg.setAttribute("aria-label",fill(C.map_caption,T));
-    bands(C,T,L);reveal();draw();
+    bands(C,T,L);reveal();draw();monteCarlo(L);
   }).catch(e=>console.error(e));
   GWTData.fetch("world-110m.json").then(r=>r.json()).then(t=>{world=t;draw()}).catch(e=>console.error(e));
   new ResizeObserver(()=>draw()).observe(stage);
