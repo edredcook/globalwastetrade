@@ -32,7 +32,7 @@ Group keys: plastic, paper, metals, textiles, ewaste, batteries, glass, wood, sl
 
 ## AI connector
 
-- AI apps that support MCP connectors (such as Claude and ChatGPT) can add the Observatory's connector and query the data directly; its address is on the About page.
+- [MCP connector](https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp): AI apps that support MCP connectors (such as Claude and ChatGPT) can add this address as a custom connector and query the data directly. No sign-in, read only.
 
 ## Pages
 
