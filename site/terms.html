@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Terms of use and privacy · Global Waste Trade Data Hub</title>
-<meta name="description" content="Terms of use, disclaimer and privacy notice for Global Waste Trade Data Hub, a free, voluntary and self-funded open data site on the international waste trade.">
+<title>Terms of use and privacy · Global Waste Trade Observatory</title>
+<meta name="description" content="Terms of use, disclaimer and privacy notice for the Global Waste Trade Observatory, a free, voluntary and self-funded open data site on the international waste trade.">
 <link rel="canonical" href="https://globalwastetrade.org/terms.html">
-<meta property="og:site_name" content="Global Waste Trade Data Hub">
-<meta property="og:title" content="Terms of use and privacy · Global Waste Trade Data Hub">
-<meta property="og:description" content="Terms of use, disclaimer and privacy notice for Global Waste Trade Data Hub, a free, voluntary and self-funded open data site on the international waste trade.">
+<meta property="og:site_name" content="Global Waste Trade Observatory">
+<meta property="og:title" content="Terms of use and privacy · Global Waste Trade Observatory">
+<meta property="og:description" content="Terms of use, disclaimer and privacy notice for the Global Waste Trade Observatory, a free, voluntary and self-funded open data site on the international waste trade.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/terms.html">
 <meta property="og:image" content="https://globalwastetrade.org/img/social-card.jpg">
@@ -75,7 +75,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .sec h2{margin:0 0 10px;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:22px}
 .sec h3{margin:20px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .method h3{margin:24px 0 4px;font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700;font-family:var(--display);font-stretch:90%}
-.method h2+h3{margin-top:8px}
+.method h2+h3,.method h2+.md>h3:first-child{margin-top:8px}
 .rules{margin:8px 0;display:flex;flex-direction:column;gap:8px;max-width:75ch}
 .rules>div{display:grid;grid-template-columns:62px 1fr;gap:12px}
 .rules dt{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);padding-top:2px}
@@ -96,34 +96,51 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .refs{list-style:none;padding:0!important;margin:0}
 .refs li{overflow-wrap:anywhere;margin:0 0 14px;padding-left:24px;text-indent:-24px}
 .refs .use{display:block;text-indent:0;color:var(--muted);font-size:14px;margin-top:2px}
-#embedded-plastic{scroll-margin-top:80px}
+#embedded-plastic,#resolved{scroll-margin-top:80px}
 .refs li{scroll-margin-top:80px;border-radius:6px;transition:background .3s}
 .refs li:target{background:color-mix(in srgb,var(--out) 12%,transparent)}
-.shares{border-collapse:collapse;font-size:14px;margin:6px 0 4px;width:100%;max-width:760px}
-.shares th,.shares td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
-.shares th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.shares td:nth-child(2){font-family:var(--mono);white-space:nowrap}
+.shares{border-collapse:collapse;font-size:14px;margin:6px 0 4px;width:100%;max-width:860px}
+.shares th,.shares td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.shares th:last-child,.shares td:last-child{padding-right:0;width:44%}
+.shares th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap;overflow-wrap:normal}
+.shares td:nth-last-child(2){font-family:var(--mono);white-space:nowrap;width:1%;overflow-wrap:normal}
+.shares td:first-child:nth-last-child(4){width:16%}
+@media (max-width:600px){
+  .shares thead{display:none}
+  .shares tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .shares td{display:block;padding:0;border:0;width:auto!important}
+  .shares td:last-child{grid-column:1/-1;color:var(--muted)}
+  .shares td:first-child:nth-last-child(4){grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+}
 .tw{overflow-x:auto}
+.why{display:grid;grid-template-columns:160px 1fr;gap:12px 28px;padding:24px;align-items:start;max-width:960px}
+.why h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px;line-height:1.1}
+.why p{margin:10px 0 0;font-size:15px;line-height:1.6;max-width:68ch}
+.why p:first-child{margin-top:0}
+@media (max-width:640px){.why{grid-template-columns:1fr}}
+.bio h2 .post{margin-left:6px;font-family:var(--body);font-stretch:100%;font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--muted)}
+.why+.bio{margin-top:20px}
 
 .upd{color:var(--muted);margin:-8px 0 0;font-size:14px}
 </style>
-<link rel="stylesheet" href="share.css?v=3">
+<link rel="stylesheet" href="share.css?v=5">
+<script src="swipe.js?v=1"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap">
-  <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Hub</a>
+  <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Observatory</a>
   <span class="betab">Beta</span>
   <nav class="top" aria-label="Pages">
-    <a href="./">Home</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="explorer.html">Explorer</a><a href="trends.html">Trends</a><a href="validation.html">Validation</a><a href="about.html">About</a>
+    <a href="./">Home</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="ewaste.html">E-waste</a><a href="explorer.html">Explorer</a><a href="trends.html">Trends</a><a href="validation.html">Validation</a><a href="about.html">About</a>
   </nav>
 </div></header>
 <main class="wrap">
   <h1>Terms of use</h1>
-  <p class="upd">Last updated <time datetime="2026-11-30">30 November 2026</time></p>
+  <p class="upd">Last updated <time datetime="2026-12-02">2 December 2026</time></p>
 
   <section class="card sec" id="who">
     <h2>Who runs this site</h2>
-    <p>Global Waste Trade Data Hub is a voluntary, self-funded project run by Ed Cook, an independent researcher based in the United Kingdom. It has no funder, sponsor or advertising. Using the site means you accept these terms.</p>
+    <p>The Global Waste Trade Observatory is a voluntary, self-funded project run by Ed Cook, an independent researcher based in the United Kingdom. It has no funder, sponsor or advertising. Using the site means you accept these terms.</p>
     <p>Contact: <a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p>
   </section>
 
@@ -178,7 +195,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   </section>
 </main>
 <footer class="sitefoot"><div class="wrap">
-  <span>Global Waste Trade Data Hub · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
+  <span>Global Waste Trade Observatory · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
   <nav aria-label="Site"><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a><a href="mailto:ed@globalwastetrade.org">Contact</a></nav>
 </div></footer>
 </body>

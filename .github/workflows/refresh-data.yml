@@ -30,6 +30,8 @@ jobs:
       YEARS: ${{ github.event.inputs.years }}
       SCHEDULE: ${{ github.event.schedule }}
       ANNUAL_ONLY: ${{ github.event.inputs.annual_only }}
+      # Same output for the same data (Python's set order), so unchanged files keep their hash and stay cached.
+      PYTHONHASHSEED: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,7 +44,7 @@ jobs:
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
           KCS_SERVICE_KEY: ${{ secrets.KCS_SERVICE_KEY }}
           MIXED: 550510,6309,6310,854931,854939,854991,854999,382510,4707,401220,4004,401700
-          MATERIALS: paper metals textiles ewaste glass wood slag hazardous organic ships rdf
+          MATERIALS: paper metals textiles ewaste batteries glass wood slag hazardous organic ships rdf
           POLY: 391510,391520,391530,391590
         run: |
           # Codes of each other material group, from build_site_data.MATERIALS
@@ -121,12 +123,20 @@ jobs:
               done
             done
           fi
+          # Electrical and electronic goods shipped as used goods: the year before the
+          # refreshed years seeds the carry-forward for senders not yet reported.
+          for y in $(( $(echo $YEARS | tr ' ' '\n' | sort -n | head -1) - 1 )) $YEARS $Y; do
+            [ -f "pipeline/raw/comtrade_usedeee_${y}.json" ] || python pipeline/fetch_used_eee.py --year "$y" \
+              || echo "$y: no download of used electrical goods" >> failed.txt
+          done
+          python pipeline/build_grey_ewaste.py || echo "used electrical goods: not built" >> failed.txt
           python pipeline/build_trends.py
           python pipeline/build_reliability.py
           python pipeline/build_high_case.py
           python pipeline/build_flags.py
           python pipeline/build_validation.py
           python pipeline/build_stories.py
+          python pipeline/build_versions.py
       - name: Keep the check report even if the build stopped
         if: always()
         uses: actions/upload-artifact@v4
@@ -138,6 +148,17 @@ jobs:
           retention-days: 30
       - name: Tests
         run: python -m unittest discover -s pipeline/tests -v
+      # Link previews: each shared chart's picture and card page, redrawn from the new data.
+      # A failure here leaves the old pictures in place and does not hold back the data.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Redraw the link preview pictures
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0 \
+            && npx playwright install --with-deps chromium \
+            && node pipeline/social_cards.js \
+            || echo "::warning::Link preview pictures not redrawn; the old ones stay."
       - name: Open a pull request with the new data
         env:
           GH_TOKEN: ${{ github.token }}
@@ -152,7 +173,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          git add site/data pipeline/reports
+          git add site/data pipeline/reports site/img/share site/s
           git commit -m "Refresh waste trade data from UN Comtrade (${YEARS})"
           git push -u origin "$BR"
           gh pr create --draft --base main --head "$BR" \

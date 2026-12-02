@@ -20,6 +20,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sitefiles  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "pipeline" / "reference"
 RAW = ROOT / "pipeline" / "raw"
@@ -157,6 +160,12 @@ def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None, 
                 new, how = v["usd"] / m, "weight estimated from value"
             changes.append({"rule": "A", "key": (rep, flow, par), "old_t": v["t"], "new_t": new, "usd": v["usd"]})
             v.update(t=new, est=2, cleaned=how)
+            continue
+        if v["t"] > 0 and v["usd"] > 0 and in_range(v, flow) and decisions.get((rep, flow, par)) == "weight_from_value":
+            # A reviewed mistake can sit inside the usual range (within `factor` of the median).
+            new = v["usd"] / m
+            changes.append({"rule": "F", "key": (rep, flow, par), "old_t": v["t"], "new_t": new, "usd": v["usd"]})
+            v.update(t=new, est=2, cleaned="weight estimated from value (reviewed)")
             continue
         if v["t"] <= 0 or v["usd"] <= 0 or in_range(v, flow):
             continue
@@ -352,7 +361,8 @@ MATERIALS = {
             "ss": ["720421"], "al": ["7602"], "cu": ["7404"], "pb": ["7802"], "zn": ["7902"],
             "ni": ["7503"], "sn": ["8002"],
             # 7112.10, .20, .90: HS 1996 and earlier (split into 7112.30 and 7112.91-.99 in HS 2002)
-            "pm": ["711291", "711292", "711299", "711210", "711220", "711290"],
+            # 7112.99 at US$1-15 per kg is circuit-board scrap, counted in E-waste
+            "pm": ["711291", "711292", "711299@!1-15", "711210", "711220", "711290"],
             "om": ["810197", "810297", "810330", "810420", "810530", "810730", "810830", "810930",
                    "810931", "810939", "811020", "811213", "811222", "811252", "811261"],
             # Codes that hold the metal and its articles as well as its waste and scrap
@@ -373,11 +383,19 @@ MATERIALS = {
         "borrow": ["clothing", "rags", "fibre", "rdf"],
     },
     "ewaste": {
-        "name": "E-waste", "code": "HS 8549 (HS 8548.10 before 2022)",
-        "desc": "Electrical and electronic waste and scrap, including batteries",
-        "streams": {"ebatt": ["854810", "854911", "854912", "854913", "854914", "854919"],
-                    "eprec": ["854921", "854929"]},
+        "name": "E-waste", "code": "HS 8549.21 to 8549.99; HS 7112.99 at US$1 to 15 per kg",
+        "desc": "Electrical and electronic waste and scrap, and circuit-board scrap",
+        "streams": {"eprec": ["854921", "854929"], "epcb": ["711299@1-15"]},
         "borrow": ["weee", "weeeo"],
+    },
+    # Batteries are not electrical and electronic equipment (Baldé et al. 2024, p. 20), so
+    # they are a group of their own. HS 8548.10 held every type until HS 2017.
+    "batteries": {
+        "name": "Batteries", "code": "HS 8549.11 to 8549.19 (HS 8548.10 before 2022)",
+        "desc": "Waste and scrap of batteries and accumulators",
+        "streams": {"bpba": ["854911"], "bpbo": ["854912"], "bsort": ["854913"], "bunsort": ["854914"],
+                    "both": ["854919"], "ball": ["854810"]},
+        "borrow": [],
     },
     "glass": {
         "raw": "others", "name": "Glass", "code": "HS 7001",
@@ -440,6 +458,27 @@ MATERIALS = {
         "borrow": ["rdf"],
     },
 }
+
+# A stream code can carry a price window in US$ per kg, applied to each cleaned record:
+# "711299@1-15" keeps records priced from 1 to 15 US$/kg, "711299@!1-15" the rest.
+# Circuit-board scrap is picked out of precious-metal scrap this way (Baldé et al. 2022,
+# p. 22: "Prices between $1 to $15 USD/kg are typical for printed circuit board waste").
+# Records with no weight stay on the "!" side.
+def code_window(spec):
+    """'711299@1-15' -> ('711299', (1.0, 15.0, True)); a plain code -> (code, None)."""
+    if "@" not in spec:
+        return spec, None
+    code, w = spec.split("@", 1)
+    inside = not w.startswith("!")
+    lo, hi = (float(x) for x in w.lstrip("!").split("-"))
+    return code, (lo, hi, inside)
+
+
+def in_window(v, win):
+    lo, hi, inside = win
+    kg = v["t"] * 1000
+    ok = kg > 0 and lo <= v["usd"] / kg <= hi
+    return ok if inside else not ok
 
 
 def build_polymers(year, factor=10.0):
@@ -512,7 +551,14 @@ def build_polymers(year, factor=10.0):
 
 
 def material_codes(mat):
-    return [c for cs in MATERIALS[mat]["streams"].values() for c in cs]
+    """The HS codes to download for a group, each once (price windows stripped)."""
+    out = []
+    for cs in MATERIALS[mat]["streams"].values():
+        for spec in cs:
+            c = code_window(spec)[0]
+            if c not in out:
+                out.append(c)
+    return out
 
 
 def apply_shares(streams, shares):
@@ -532,7 +578,7 @@ def raw_codes(name):
     return [c for m, cfg in MATERIALS.items() if cfg.get("raw", m) == name for c in material_codes(m)]
 
 
-def mixed_streams(rows, factor=10.0, streams=None, prices=None):
+def mixed_streams(rows, factor=10.0, streams=None, prices=None, year=None):
     """Comtrade routes for each mixed stream, in the site's route format.
 
     prices: {code: US$ per tonne} to fall back on for SCRAP_CODES when this year's records
@@ -548,7 +594,8 @@ def mixed_streams(rows, factor=10.0, streams=None, prices=None):
     for k, codes in (streams or STREAMS).items():
         merged = {}
         rules[k] = {"A": 0, "B": 0, "C": 0, "D": 0, "E": 0, "fob": {"own": 0, "ratio": 0, "fob": 0, "cif": 0}}
-        for code in codes:
+        for spec in codes:
+            code, win = code_window(spec)
             sel = select(by_code.get(code, []))
             price = None
             if code in SCRAP_CODES:
@@ -557,9 +604,14 @@ def mixed_streams(rows, factor=10.0, streams=None, prices=None):
                     price, basis = prices[code], "carried"
                 if price:
                     rules[k]["price"] = [code, round(price, 1), basis]
-            changes, _ = clean(sel, factor, None if code in NO_RULE_D else 100.0, price=price)
+            changes, _ = clean(sel, factor, None if code in NO_RULE_D else 100.0, price=price,
+                               decisions=record_decisions(year, code) if year else None)
+            if win:
+                keep = {key for key, v in sel.items() if in_window(v, win)}
+                changes = [c for c in changes if c["key"] in keep]
+                sel = {key: v for key, v in sel.items() if key in keep}
             for c in changes:
-                rules[k][c["rule"]] += 1
+                rules[k][c["rule"]] = rules[k].get(c["rule"], 0) + 1
             ratio, _ = fob_ratio(sel)
             if ratio is None:
                 if pooled is None:   # every code of the file together, when one code has too few
@@ -810,14 +862,16 @@ def estimated_weights(year):
     return out
 
 
-def record_decisions(year):
-    """(reporter, flow, partner) -> action for this year's listed records in
-    pipeline/reference/record_decisions.json."""
+def record_decisions(year, cmd="3915"):
+    """(reporter, flow, partner) -> action for this year's listed records of one HS code
+    in pipeline/reference/record_decisions.json. A group without "cmd" is HS 3915."""
     path = REF / "record_decisions.json"
     if not path.exists():
         return {}
     out = {}
     for g in load(path)["groups"]:
+        if cmd not in g.get("cmd", ["3915"]):
+            continue
         for y, rep, flow, par in g.get("records", []):
             if y == year:
                 out[(rep, flow, par)] = g["action"]
@@ -854,10 +908,10 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     ref = load(REF / "countries.json")
     world = load(SITE_DATA / "world-110m.json")
     map_ids = {g.get("id") for g in world["objects"]["countries"]["geometries"]}
-    own, rules = mixed_streams(rows, factor, cfg["streams"], scrap_prices(mat, year))
+    own, rules = mixed_streams(rows, factor, cfg["streams"], scrap_prices(mat, year), year=year)
     apply_shares(own, cfg.get("shares", {}))
     ppath = SITE_DATA / f"plastic_{year}.json"
-    plastic = load(ppath) if ppath.exists() else {"hidden": {}, "countries": {}, "meta": {}}
+    plastic = sitefiles.read(ppath) if ppath.exists() else {"hidden": {}, "countries": {}, "meta": {}}
     borrowed = {k: plastic["hidden"].get(k, []) for k in cfg["borrow"]}
     hidden = {k: v for k, v in {**own, **borrowed}.items() if v}
     all_routes = [r for rs in hidden.values() for r in rs]
@@ -870,7 +924,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     own_t = {v: sum(r[3] for k in cfg["streams"] for r in own.get(k, []) if r[0] == v) for v in (0, 1)}
     prev = None
     if out_path.exists():
-        old = load(out_path)
+        old = sitefiles.read(out_path)
         prev = {v: sum(r[3] for k in cfg["streams"] for r in old["hidden"].get(k, []) if r[0] == v) for v in (0, 1)}
         for v in (0, 1):
             if prev[v] and own_t[v] < min_ratio * prev[v]:
@@ -939,8 +993,7 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
     if warn:
         print("\n".join(warn), file=sys.stderr)
         raise SystemExit(f"Checks failed for {mat} {year}; the site data was not changed. See the report.")
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     print(f"Wrote {out_path}: {sum(len(v) for v in hidden.values()):,} routes in {len(hidden)} streams, {len(new)} new countries.")
 
 
@@ -955,7 +1008,7 @@ def build_borrowed(year, mat):
     ppath = SITE_DATA / f"plastic_{year}.json"
     if not ppath.exists():
         raise SystemExit(f"No plastic_{year}.json: build the plastic file for {year} first.")
-    plastic = load(ppath)
+    plastic = sitefiles.read(ppath)
     hidden = {k: plastic["hidden"][k] for k in cfg["borrow"] if plastic["hidden"].get(k)}
     if not hidden:
         raise SystemExit(f"Checks failed for {mat} {year}: no routes in plastic_{year}.json.")
@@ -975,8 +1028,7 @@ def build_borrowed(year, mat):
             "aliases": plastic.get("aliases") or load(REF / "aliases.json"), "hidden": hidden,
             "reporting": reporting(rows, load(REF / "countries.json"), load(REF / "income_history.json"), year)}
     out_path = SITE_DATA / f"{mat}_{year}.json"
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     print(f"Wrote {out_path}: {sum(len(v) for v in hidden.values()):,} routes from plastic_{year}.json.")
 
 
@@ -989,13 +1041,13 @@ def add_streams(year, mat, name, factor=10.0):
     """
     cfg = MATERIALS[mat]
     out_path = SITE_DATA / f"{mat}_{year}.json"
-    data = load(out_path)
+    data = sitefiles.read(out_path)
     rows = load(RAW / f"comtrade_{name}_{year}.json")["data"]
     got = {s(r.get("cmdCode")) for r in rows}
-    keys = {k: cs for k, cs in cfg["streams"].items() if got & set(cs)}
+    keys = {k: cs for k, cs in cfg["streams"].items() if got & {code_window(c)[0] for c in cs}}
     if not keys:
         raise SystemExit(f"No {mat} codes in comtrade_{name}_{year}.json.")
-    own, rules = mixed_streams(rows, factor, keys)
+    own, rules = mixed_streams(rows, factor, keys, year=year)
     apply_shares(own, {k: f for k, f in cfg.get("shares", {}).items() if k in keys})
     data["hidden"].update({k: v for k, v in own.items() if v})
     world = load(SITE_DATA / "world-110m.json")
@@ -1003,8 +1055,7 @@ def add_streams(year, mat, name, factor=10.0):
     countries, new = countries_for([r for rs in own.values() for r in rs], rows, data["countries"], map_ids)
     apply_income(countries, load(REF / "income_history.json"), year)
     data["countries"] = countries
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     rep = REPORTS / f"{mat}_{year}.md"
     if rep.exists():
         with open(rep, "a", encoding="utf-8") as f:
@@ -1119,8 +1170,7 @@ def main():
         print("\n".join(warn), file=sys.stderr)
         raise SystemExit("Checks failed; the site data was not changed. See the report.")
 
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    sitefiles.write(out_path, data)
     years = sorted(int(p.stem.split("_")[1]) for p in SITE_DATA.glob("plastic_*.json"))
     with open(SITE_DATA / "manifest.json", "w", encoding="utf-8") as f:
         json.dump({"latest": max(years), "years": years}, f)

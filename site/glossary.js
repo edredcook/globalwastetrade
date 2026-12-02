@@ -1,0 +1,75 @@
+// What 'resolved' means, the same on every page. Any element with data-def="res" gets a pop-out:
+// on hover or keyboard focus with a mouse, on tap with a touch screen. It links to the fuller account on
+// the About page (about.html#resolved). GWTDef.wrap(html) marks each 'resolved' in page text, so text
+// edited at /admin needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
+window.GWTDef=(function(){
+  const LINK="about.html#resolved";
+  const NAME={rel:"Reliability-weighted mean",mean:"Mean of export and import reports",imp:"Importer report preferred",exp:"Exporter report preferred",high:"High case: mean plus persistent one-way gaps",max:"Larger report (ceiling)"};
+  const HOW={rel:"a weighted mean that gives more weight to the report of the country whose reports agree more closely with its partners' reports",
+    mean:"the mean of the two reports",imp:"the importer's report wherever the importer reports",exp:"the exporter's report wherever the exporter reports",
+    high:"the mean of the two reports, plus any gap that points the same way on that route year after year",max:"the larger of the two reports, which gives a ceiling"};
+  const api={method:()=>"rel",wrap,html};
+  function html(){
+    let m="rel";try{m=api.method()||"rel"}catch(e){}
+    if(!HOW[m])m="rel";
+    const how=m==="rel"?`, by default ${HOW.rel}.`:`. With '${NAME[m]}' chosen under Resolve by, that is ${HOW[m]}.`;
+    return `<b>Resolved</b><p>The exporting and the importing country each report the same trade, and their reports often differ. Resolved combines the two reports into one estimate for each route${how} Where only one side reports, that report is used.</p><a href="${LINK}">How reports are resolved</a>`;
+  }
+  // 'resolved' as a word in HTML text (not in tags or link text) becomes a term with the pop-out
+  function wrap(s){
+    let inA=false;
+    return String(s==null?"":s).replace(/(<\/?a\b[^>]*>)|(<[^>]*>)|\b(resolved)\b/gi,(m,a,tag,w)=>{
+      if(a){inA=a[1]!=="/";return a}
+      if(tag||inA)return m;
+      return `<span class="gdef" data-def="res" tabindex="0">${w}</span>`;
+    });
+  }
+  const css=`[data-def]{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}
+.gdef{text-decoration-color:currentColor}
+button[data-def],label[data-def],th[data-def]{cursor:pointer}
+#gdef{position:fixed;z-index:1000;width:max-content;max-width:min(320px,calc(100vw - 24px));background:var(--panel,#fff);color:var(--ink,#1a1a1a);border:1px solid var(--border,var(--line,#ccc));border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;font:400 14px/1.45 var(--body,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-align:left;white-space:normal}
+#gdef[hidden]{display:none}
+#gdef b{display:block;font-weight:600;margin-bottom:4px}
+#gdef p{margin:0 0 8px}
+#gdef a{font-weight:600;color:var(--res,#6b4fb3)}`;
+  {const st=document.createElement("style");st.textContent=css;document.head.appendChild(st)}
+  let pop=null,on=null,timer=null,touch=false;
+  function el(){
+    if(pop)return pop;
+    pop=document.createElement("div");pop.id="gdef";pop.setAttribute("role","tooltip");pop.hidden=true;document.body.appendChild(pop);
+    pop.addEventListener("pointerenter",()=>clearTimeout(timer));
+    pop.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")later()});
+    pop.addEventListener("focusout",e=>{if(!pop.contains(e.relatedTarget)&&e.relatedTarget!==on)hide()});
+    return pop;
+  }
+  function show(t){
+    const p=el();clearTimeout(timer);
+    if(on&&on!==t)on.removeAttribute("aria-describedby");
+    on=t;p.innerHTML=html();p.hidden=false;t.setAttribute("aria-describedby","gdef");
+    const r=t.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=document.documentElement.clientWidth;
+    p.style.left=Math.max(12,Math.min(r.left,vw-w-12))+"px";
+    p.style.top=(r.bottom+8+h>innerHeight-8&&r.top-8-h>8?r.top-8-h:r.bottom+8)+"px";
+  }
+  function hide(){clearTimeout(timer);if(pop)pop.hidden=true;if(on)on.removeAttribute("aria-describedby");on=null}
+  function later(){clearTimeout(timer);timer=setTimeout(hide,250)}
+  const def=t=>t&&t.closest?t.closest("[data-def]"):null;
+  document.addEventListener("pointerdown",e=>{touch=e.pointerType!=="mouse"},true);
+  document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=def(e.target);if(t){if(t!==on||pop.hidden)show(t);else clearTimeout(timer)}});
+  document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse"||!on)return;const t=def(e.target);if(t&&!t.contains(e.relatedTarget)&&!(pop&&pop.contains(e.relatedTarget)))later()});
+  document.addEventListener("focusin",e=>{if(touch)return;const t=def(e.target);if(t&&e.target===t)show(t)});
+  document.addEventListener("focusout",e=>{if(on&&e.target===on&&!(pop&&pop.contains(e.relatedTarget)))later()});
+  document.addEventListener("click",e=>{
+    const t=def(e.target);
+    if(t&&touch){if(t===on&&!pop.hidden&&!t.matches("button,label,input,select"))hide();else show(t);return}
+    if(t&&t.classList.contains("gdef")){show(t);return}
+    if(on&&!(pop&&pop.contains(e.target)))hide();
+  });
+  document.addEventListener("keydown",e=>{
+    touch=false;
+    if(e.key==="Escape"&&on&&!pop.hidden){const t=on;hide();if(document.activeElement!==t&&t.focus)t.focus({preventScroll:true})}
+    else if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("gdef")){e.preventDefault();show(e.target)}
+  });
+  addEventListener("scroll",()=>{if(on&&!(pop&&pop.contains(document.activeElement)))hide()},true);
+  addEventListener("resize",hide);
+  return api;
+})();

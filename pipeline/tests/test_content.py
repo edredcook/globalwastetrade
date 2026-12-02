@@ -1,0 +1,160 @@
+"""Page text lives in site/content/*.json, edited through the admin editor (.pages.yml, Pages CMS).
+Every slot a page fills must exist in its content file, every citation must name a story source,
+and the editor's fields must match the files."""
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "site"
+CONTENT = SITE / "content"
+PAGES = {"index.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
+         "textiles.html": "textiles", "about.html": "about"}
+
+
+def load(name):
+    return json.loads((CONTENT / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def pick(obj, key):
+    for part in key.split("."):
+        obj = obj.get(part) if isinstance(obj, dict) else None
+    return obj
+
+
+def strings(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from strings(v)
+
+
+class Content(unittest.TestCase):
+    def test_every_slot_on_each_page_has_text(self):
+        for page, name in PAGES.items():
+            html = (SITE / page).read_text(encoding="utf-8")
+            C = load(name)
+            slots = re.findall(r'data-(?:t|text|md)="([^"]+)"', html)
+            self.assertTrue(slots, page)
+            for key in slots:
+                with self.subTest(page=page, key=key):
+                    v = pick(C, key)
+                    self.assertIsInstance(v, str)
+                    self.assertTrue(v.strip())
+            pos = html.find('src="text.js')
+            self.assertGreater(pos, 0, page)
+            self.assertLess(pos, html.find('src="stories.js' if name != "about" else 'src="about.js'), page)
+
+    def test_citations_name_a_story_source(self):
+        S = load("sources")["sources"]
+        keys = [s["key"] for s in S]
+        self.assertEqual(len(keys), len(set(keys)), "duplicate source codes")
+        for s in S:
+            self.assertRegex(s["key"], r"^\w+$")
+            self.assertTrue(s["reference"].strip(), s["key"])
+        used = set()
+        for name in ("home", "plastics", "tyres", "ewaste", "textiles"):
+            for txt in strings(load(name)):
+                used |= set(re.findall(r"\[\[(\w+)", txt))
+        # commentary written in stories.js, such as [[china2017]]
+        used |= set(re.findall(r"\[\[([A-Za-z]\w*)\]\]", (SITE / "stories.js").read_text(encoding="utf-8")))
+        self.assertEqual(used - set(keys), set())
+
+    def harvard(self, texts):
+        """Run site/text.js's harvard() over texts with node, as the pages do."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        js = ("global.window={};require(process.argv[1]);const fs=require('fs');"
+              "const I=JSON.parse(fs.readFileSync(0,'utf8'));const H=window.GWTText.harvard(I.sources);"
+              "process.stdout.write(JSON.stringify({out:I.texts.map(t=>H(t)),cite:H.sources.map(e=>[e.key,e.cite])}))")
+        inp = json.dumps({"sources": load("sources")["sources"], "texts": texts})
+        r = subprocess.run([node, "-e", js, str(SITE / "text.js")], input=inp, capture_output=True,
+                           text=True, encoding="utf-8", check=True)
+        return json.loads(r.stdout)
+
+    def test_author_year_citations(self):
+        cases = {
+            "recycled (Baldé et al., 2022).": "recycled[[balde2022]].",
+            "recycled (Balde et al. 2022, p. 12; UNEP, 1989).": "recycled[[balde2022|p. 12]][[basel]].",
+            "Brooks et al. (2018) found": "Brooks et al.[[brooks]] found",
+            "as Velis and Cook (2021: p. 3) showed": "as Velis and Cook[[velis2021|p. 3]] showed",
+            "(Bishop, Styles and Lens, 2020)": "[[bishop]]",
+            "(Cook et al., 2026)": "[[waw3]]",
+            "(TurkStat, 2026)": "[[turkstat]]",
+            "(Secretariat of the Basel Convention, 2019)": "[[baselP]]",
+            # left as typed: two sources share the author and year, no such source, or not a citation
+            "(Cook, 2026)": "(Cook, 2026)",
+            "(Smith, 2019)": "(Smith, 2019)",
+            "The Basel Convention (1989) sought": "The Basel Convention (1989) sought",
+            "(HS 4707 in 2019)": "(HS 4707 in 2019)",
+            "a [[gem|p. 10.]] b": "a [[gem|p. 10.]] b",
+        }
+        got = self.harvard(list(cases))["out"]
+        self.assertEqual(dict(zip(cases, got)), cases)
+
+    def test_author_year_citations_in_page_text_match_a_source(self):
+        texts = [t for name in ("home", "plastics", "tyres", "ewaste", "textiles") for t in strings(load(name))]
+        res = self.harvard(texts)
+        # anything still shaped like "(Name, 2022)" after matching names no source, or more than one
+        left = [m for t in res["out"] for m in re.findall(r"\((?:[^()]*;\s*)?[A-Z][^()\d;]*,\s*(?:19|20)\d\d\b[^()]*\)", t)]
+        hint = "; ".join(f"({c}) = {k}" for k, c in res["cite"])
+        self.assertEqual(left, [], f"No single source matches these. Cite as: {hint}")
+
+    def test_about_sources_and_anchors(self):
+        A = load("about")
+        for s in A["sources"]:
+            self.assertTrue(s["reference"].strip())
+        anchors = {s["anchor"] for s in A["sources"] if s.get("anchor")}
+        anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"]))
+        # anchors other pages link to
+        for a in ("src-comtrade", "src-wb-income", "embedded-plastic", "resolved"):
+            self.assertIn(a, anchors)
+
+    def test_resolved_has_its_pop_out(self):
+        # every page that marks 'resolved' (data-def) or shows story text loads glossary.js, which explains
+        # the term and links to about.html#resolved; no Resolved control keeps an old title tooltip
+        for page in [p.name for p in SITE.glob("*.html")]:
+            html = (SITE / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertNotRegex(html, r'title="Resolved:')
+                if "data-def=" in html or 'src="stories.js' in html:
+                    self.assertIn('src="glossary.js', html)
+        self.assertIn("about.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
+
+    def test_editor_fields_match_the_files(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML not installed")
+        cfg = yaml.safe_load((ROOT / ".pages.yml").read_text(encoding="utf-8"))
+        names = set()
+        for entry in cfg["content"]:
+            self.assertEqual(entry["type"], "file")
+            path = ROOT / entry["path"]
+            self.assertTrue(path.exists(), entry["path"])
+            names.add(path.name)
+            data = json.loads(path.read_text(encoding="utf-8"))
+
+            def check(fields, obj, where):
+                self.assertEqual({f["name"] for f in fields}, set(obj), where)
+                for f in fields:
+                    v = obj[f["name"]]
+                    if f["type"] == "object":
+                        for i, item in enumerate(v if f.get("list") else [v]):
+                            check(f["fields"], item, f"{where}.{f['name']}[{i}]")
+                    else:
+                        self.assertIsInstance(v, str, f"{where}.{f['name']}")
+            check(entry["fields"], data, entry["path"])
+        self.assertEqual(names, {p.name for p in CONTENT.glob("*.json")})
+
+
+if __name__ == "__main__":
+    unittest.main()
