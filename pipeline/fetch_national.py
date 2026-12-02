@@ -253,6 +253,7 @@ def census(month):
 
 
 ESTAT = "https://api.e-stat.go.jp/rest/3.0/app/json"
+DETAIL_CODES = ("7404",)
 
 
 ESTAT_TABLES = {"X": "Commodity by Country Export", "M": "Commodity by Country Import"}
@@ -283,6 +284,7 @@ def estat(month):
     period = month.replace("-", "")
     mon = MONTHS[int(month[5:7]) - 1]
     acc, seen_units = {}, set()
+    detail = defaultdict(float)  # (flow, Japan 9-digit code) -> kg, for DETAIL_CODES
     for flow, table in estat_table_ids(app, month).items():
         meta = get(ESTAT + "/getMetaInfo?" + urllib.parse.urlencode(
             {"appId": app, "statsDataId": table, "lang": "E"}))
@@ -341,9 +343,20 @@ def estat(month):
             if not kg and not val:
                 continue
             name = areas.get(area, area)
+            if str(good).startswith(DETAIL_CODES):
+                detail[(flow, str(good))] += kg
             # Values are published in thousands of yen.
             add(acc, "estat", "JPN", iso3_from_name(name), name, flow, good, period, kg, val * 1000, "JPY")
     print(f"e-Stat {month}: quantity units seen {sorted(seen_units)}")
+    # Japan's own 9-digit lines are summed to HS6 in the rows. Copper scrap has a separate
+    # line for insulated wire (7404.00-920), which shows how much of 7404 is cable, so the
+    # world totals by line are written to the log as notes on the workflow run.
+    for flow in ("X", "M"):
+        lines = sorted((g, kg) for (f, g), kg in detail.items() if f == flow)
+        if lines:
+            total = sum(kg for _, kg in lines)
+            text = "; ".join(f"{g} {kg / 1000:.0f} t" for g, kg in lines)
+            print(f"::notice title=Japan e-Stat {month} {flow} 7404 by line::total {total / 1000:.0f} t; {text}")
     return rows_from(acc)
 
 
