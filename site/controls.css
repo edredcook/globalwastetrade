@@ -1,14 +1,18 @@
 /* Shared by the Explorer and Trends pages: the Material card (Count, Material, the detail panel and its share pop-out),
- the Leave out trade menu and the Resolve by pop-out. Each page sets the base .ctl, .seg, .hint and .linkbtn styles. */
+ the Leave out trade menu and the Resolve by pop-out. Each page sets the base .ctl, .seg, .hint, .ctlbtn and .infolink styles. */
 .dd.on summary{border-color:var(--out)}
-.dd.lnk summary{border:0;background:none;padding:0 14px 0 0;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;max-width:none}
-.dd.lnk summary::after{right:1px;width:5px;height:5px;border-width:1.5px}
-.dd.lnk.on summary{color:var(--out);font-weight:600}
+/* Leave out trade: a small pill with a down arrow, like the other controls (.ctlbtn). */
+.dd.lnk summary{border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--ink);padding:2px 22px 2px 9px;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none;max-width:none}
+.dd.lnk summary:hover{border-color:var(--ink);background:var(--raise)}
+.dd.lnk summary::after{right:10px;width:5px;height:5px;border-width:1.5px;border-color:var(--ink)}
+.dd.lnk[open] summary::after{transform:translateY(-20%) rotate(-135deg)}
+.dd.lnk.on summary{border-color:var(--out);color:var(--out);background:color-mix(in srgb,var(--out) 9%,var(--panel))}
+.dd.lnk.on summary::after{border-color:var(--out)}
 .dd.lnk .ddm.flip{left:auto;right:0}
 .rmpop{position:fixed;z-index:60;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #0003}
 .rmpop dl{margin:0}.rmpop dt{font-weight:600;margin-top:10px}.rmpop dt.on::before{content:"\25B8 ";color:var(--res)}.rmpop dd{margin:2px 0 0}
 .rmpop .ex{color:var(--muted);margin:0}.rmpop .src{display:block;color:var(--muted);font-size:12px;margin-top:2px}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
-.rmpop .x{float:right;margin-left:8px;font-size:12px}
+.rmpop .x{float:right;margin:-6px -10px 0 8px}
 .mats{margin:12px 0 0}
 .mats .mtabs .seg button{padding:4px 11px;font-size:13px}
 .mtabs{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
@@ -44,11 +48,9 @@
 .msub{display:block;font-size:11.5px;color:var(--muted);margin:8px 0 1px 6px}
 .mc.moved{opacity:.75}
 .mc.moved input{opacity:.5}
-.macts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px}
-.macts .linkbtn{color:var(--muted)}
-#hpoff{display:inline-flex;align-items:center;gap:5px}
+.macts{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.macts{gap:6px}
 #hpoff::before{content:"";flex:none;width:11px;height:11px;border:1.5px solid currentColor;border-radius:3px;font-size:9px;line-height:10px;text-align:center;box-sizing:border-box}
-#hpoff[aria-pressed="true"]{color:var(--ink)}
 #hpoff[aria-pressed="true"]::before{content:"✓"}
 .mcomp{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
 .mcomp .lab{display:block;margin-bottom:6px}
