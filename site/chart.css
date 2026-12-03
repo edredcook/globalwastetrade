@@ -1,0 +1,10 @@
+/* One chart style for every page (drawn by chart.js). A chart card can set --ch-ink (lines and gridlines) and
+   --ch-text (tick labels) when its background differs from the page's; both default to the page's ink and muted ink. */
+.gc-grid line,line.gc-gridline{stroke:var(--ch-ink,var(--ink));stroke-opacity:.13;stroke-width:1;shape-rendering:crispEdges;fill:none}
+.gc-axis .domain,.gc-axis .tick line,.gc-axis .gc-minor line,line.gc-axisline{stroke:var(--ch-ink,var(--ink));stroke-opacity:.62;stroke-width:1;shape-rendering:crispEdges;fill:none}
+.gc-axis .gc-minor line{stroke-opacity:.38}
+.gc-axis .tick text{fill:var(--ch-text,var(--muted));font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.gc-dots circle{stroke:var(--ch-surface,var(--panel));stroke-width:1.5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.gc-grid line,line.gc-gridline){stroke-opacity:.16}}
+:root[data-theme="dark"] :is(.gc-grid line,line.gc-gridline){stroke-opacity:.16}
+.page.dk :is(.gc-grid line,line.gc-gridline),.ty-card :is(.gc-grid line,line.gc-gridline){stroke-opacity:.18}

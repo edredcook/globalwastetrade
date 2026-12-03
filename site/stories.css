@@ -66,9 +66,6 @@ h1,h2,h3{font-family:var(--display);font-stretch:85%;font-weight:800;line-height
 .legend li span{line-height:1.25}
 .legend li small{display:block;font-size:14.5px}
 svg text{font-family:var(--body);fill:var(--muted)}
-svg .ax line,svg .ax path,svg line.axl{stroke:var(--axis,#8a9aa2);shape-rendering:crispEdges}
-svg .ax path.domain,svg line.axl{stroke-width:1.25px}
-svg .ay .tick line,svg .ag .tick line{stroke:var(--grid,#dbe3e7)}
 svg .ax text{font-size:15px;font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 .chart{width:100%;display:block}
@@ -189,10 +186,10 @@ svg text.ytitle{font-size:14.5px;font-weight:600;letter-spacing:.04em}
   --risk0:#8a7440; --risk1:#ff5a6e; --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8;
   --d1:#2a9aa0; --d2:#5cc3c6; --d3:#a3dcdd; --d4:#ff7a3d; --d5:#e08ab0; --d6:#62747f; --d7:#f0b955; --d8:#7d8b93; --d9:#6f95d4; --d10:#5a7db0;
   --m1:#7f98a4; --m2:#6fa8e6; --m3:#a796b3; --m4:#ff7a3d; --m5:#c9d3d8; --m6:#7fbca7; --m7:#c9be62;
-  --panel:#1c2a33; --raise:#26363f; --axis:#9fb1ba; --grid:#3a4d58; background:var(--panel); color:var(--ink); border-color:transparent}
+  --panel:#1c2a33; --raise:#26363f; background:var(--panel); color:var(--ink); border-color:transparent}
 .page.dk .p-tiles{background:#3a4c57}
 .page.dk .card,.page.dk .p-card{--seg-off:#b4c3ca; --line2:#4a5f6b}
-.ty-card{--hero:#1c2a33; --hero-land:#30434e; --hero-line:#4a5f6b; --hero-ink:#f6f8f9; --hero-muted:#d0dbe0}
+.ty-card{--hero:#1c2a33; --hero-land:#30434e; --hero-line:#4a5f6b; --hero-ink:#f6f8f9; --hero-muted:#d0dbe0; --ch-ink:var(--hero-ink); --ch-text:var(--hero-muted); --ch-surface:var(--hero)}
 .page.dk svg .ax text,.page.dk svg .tick text,.ty-card svg .tick text{fill:#eef3f5!important}
 .ty-sum b small{font:600 16px/1 var(--body);color:var(--hero-muted);margin-left:8px;white-space:nowrap}
 @media (max-width:600px){.ty-sum b small{font-size:13px;margin-left:6px}}
