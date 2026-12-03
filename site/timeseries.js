@@ -406,7 +406,7 @@ const oneSide=()=>WV()?"exporter_only":"importer_only";
 function chartW(){const el=$("#cW"),g=wGroup();wPick();
   if(WRS[g])WR=WRS[g];if(!WR||WR!==WRS[g]){loadWR().then(()=>VISIBLE&&S.tab==="coverage"&&chartW()).catch(()=>empty(el));return}
   $("#hW").textContent=TITLE.W();
-  const W0=WR,yrs=W0.years.filter((y,i)=>W0.universe[i]!=null),ix=y=>W0.years.indexOf(y);
+  const W0=WR,yrs=W0.years.filter((y,i)=>W0.universe[i]!=null&&inYrs(y)),ix=y=>W0.years.indexOf(y);
   if(!yrs.length)return empty(el,$("#lW"));
   if(!yrs.includes(WY))WY=yrs.at(-1);
   const v=String(WV()),o=WV()?"0":"1",share=y=>{const i=ix(y),t=W0.total_t[o][i];return t?W0.partner_only_t[v][i]/t:0};
@@ -450,8 +450,10 @@ const srcName=k=>{const s=REC&&(REC.j.sources||[]).find(o=>o.key===k);return s?s
 function wPick(){const el=$("#wgrp");if(!el)return;const gs=S.groups.filter(g=>MCFG[g]);el.hidden=gs.length<2;
   el.innerHTML=gs.length<2?"":gs.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===wGroup()}">${esc(MCFG[g].n)}</button>`).join("");
   el.onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;WG=b.dataset.g;chartW()}}
+// Reporting coverage follows the years chosen in the Explorer's bar.
+const inYrs=y=>!N||y>=Y[0]&&y<=LAST;
 function vRows(){const W0=WR,v=String(WV()),B=W0.built_t[v];
-  return W0.years.map((y,i)=>{const o={year:y,i,src:(W0.sources||[])[i]||{}};BK.forEach(k=>o[k]=B[k][i]||0);o.imp=o.partner+o.line+o.trend;o.tot=o.annual+o.monthly+o.imp;return o}).filter(o=>o.tot>0)}
+  return W0.years.map((y,i)=>{const o={year:y,i,src:(W0.sources||[])[i]||{}};BK.forEach(k=>o[k]=B[k][i]||0);o.imp=o.partner+o.line+o.trend;o.tot=o.annual+o.monthly+o.imp;return o}).filter(o=>o.tot>0&&inYrs(o.year))}
 const vTitle=()=>`Reported, modelled and imputed ${wNoun(wGroup())} trade, ${VN[WV()]}`;
 function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   if(!WR||!WR.built_t){card.hidden=true;return}card.hidden=false;
@@ -803,7 +805,7 @@ function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,
 
 const run=fns=>{hideTip();for(const f of fns){try{f()}catch(e){console.error(e)}}};
 function drawTab(){if(!READY||!VISIBLE)return;({totals:()=>run([chartT]),years:()=>run([chartE]),glance:()=>run([chartF]),compare:()=>run([chartG]),coverage:()=>run([chartW])})[S.tab]()}
-function update(){if(!READY)return;setRange();yearsUI();cmpYears();compute();chips();syncUI();DIRTY=false;drawTab();syncURL()}
+function update(){if(!READY)return;setRange();yearsUI();cmpYears();compute();chips();syncUI();DIRTY=false;drawTab();syncURL();if(GWTTS.onfilter)GWTTS.onfilter()}
 
 // Data files the tab needs: every counted stream, and plastic scrap or its ticked polymers. Loads them, then redraws.
 let LOADN=0;
@@ -852,8 +854,17 @@ window.GWTTS={
     buildHS();await setMats()},
   set(x){if(!take(x)&&READY)return;DIRTY=true;if(!STARTED||!VISIBLE)return;cancelAnimationFrame(SETT);SETT=requestAnimationFrame(()=>setMats())},
   // the tab (and sub-tab) is showing, or not
-  show(sub){if(sub&&SUBHASH[sub])S.tab=sub;VISIBLE=true;syncUI();if(READY){if(DIRTY)setMats();else{drawTab();syncURL()}}},
+  show(sub){if(sub&&SUBHASH[sub])S.tab=sub;VISIBLE=true;syncUI();if(GWTTS.onfilter)GWTTS.onfilter();if(READY){if(DIRTY)setMats();else{drawTab();syncURL()}}},
   hide(){VISIBLE=false;hideTip()},
   sub:()=>S.tab,
+  // The Explorer's Routes choice as it applies here: the From / To filters can already give the same routes.
+  route(incf){const f=S.from,t=S.to,same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+    if(!f.length&&!t.length)return incf;
+    if(incf!=="oe"&&same(f,["g:H"])&&same(t,["g:U","g:M","g:L"]))return "hl";
+    return incf==="all"?"":incf},
+  // Routes chosen in the Explorer's bar replace the From / To filters, so the choice always changes the chart.
+  clearRoute(){S.from=[];S.to=[];if(READY)update()},
+  // Income groups the From / To filters keep (null: any).
+  incomeSets(){const g=a=>a.length&&a.every(x=>x[0]==="g")?a.map(x=>x.slice(2)):null;return {F:g(S.from),T:g(S.to)}},
   keys:KEYSUB,hash:SUBHASH,page};
 })();

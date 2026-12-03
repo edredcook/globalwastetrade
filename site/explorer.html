@@ -126,6 +126,7 @@ header.mast .wrap{max-width:1934px}
 .dd .ddm{position:absolute;left:0;top:calc(100% + 4px);z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 0;min-width:min(330px,calc(100vw - 32px))}
 .dd .ddm label{display:flex;gap:9px;align-items:center;padding:6px 14px;font-size:14px;cursor:pointer}
 .dd .ddm label:hover{background:var(--raise)}
+.dd .ddm label.idle,.chk label.idle{opacity:.45;cursor:default}
 .dd .ddm input{accent-color:var(--out);margin:0}
 button:focus-visible,select:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--out);outline-offset:2px}
 select,input[type=search],input[type=number]{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
@@ -892,7 +893,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=2"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=3"></script>
+<script src="timeseries.js?v=4"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -1785,7 +1786,7 @@ function setType(t){B.type=t;document.querySelectorAll("#btype button").forEach(
   document.querySelectorAll(".bopts [data-for]").forEach(d=>d.hidden=!d.dataset.for.split(" ").includes(t));
   document.querySelectorAll(".bopts [data-only]").forEach(b=>{const ok=b.dataset.only===t;b.disabled=!ok;if(!ok&&b.getAttribute("aria-pressed")==="true"){b.parentNode.querySelector("button").click()}});
   if(t==="bars"&&S.measure==="ppt"){B.measure="ppt";pressed("#bmeasure","v","ppt")}
-  drawChart()}
+  idleUI();drawChart()}
 let LKN=0;// a small sample route for the map legend: a dotted line from colour a to colour b, with an arrowhead
 function lk(a,b,l1,l2){const id="lkg"+(++LKN);
   return `<span class="lk">${l1?`<b>${esc(l1)}</b>`:""}<svg width="58" height="10" viewBox="0 0 58 10" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="3" y1="5" x2="48" y2="5"><stop offset=".15" style="stop-color:var(${a})"/><stop offset=".85" style="stop-color:var(${b})"/></linearGradient></defs><line x1="3" y1="5" x2="48" y2="5" ${a===b?`style="stroke:var(${a})"`:`stroke="url(#${id})"`} stroke-width="3.2" stroke-linecap="round" class="${D.anim?"mv":""}"/><path d="M48 1.2L55.5 5L48 8.8z" style="fill:var(${b})"/></svg>${l2?`<b>${esc(l2)}</b>`:""}</span>`}
@@ -2182,15 +2183,34 @@ $("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
 $("#resmethod").onchange=async e=>{S.resolve=e.target.value;if(S.resolve==="high")await loadHigh();resolve();render();hpRefresh()};
 segment("#measure","m",v=>{S.measure=v;B.measure=v==="ppt"&&B.type!=="bars"?"t":v;pressed("#bmeasure","v",B.measure);render()});
-segment("#incf","f",v=>{S.incf=v;render()});
+segment("#incf","f",v=>{S.incf=v;if(TAB==="time")GWTTS.clearRoute();render()});
+// Routes as they apply to the tab showing: on Time series the From / To filters can already give the same routes.
+// Bar choices that cannot change what is showing are greyed: US$ per tonne draws only the map and the ranked bars,
+// the data download carries every measure, Exporter and importer reports compared uses both reports, and Reporting
+// coverage counts who reported, whatever the count, measure, method or routes.
+function covShowing(){return TAB==="time"&&!!window.GWTTS&&GWTTS.sub()==="coverage"}
+function idleUI(){const data=TAB==="data",cov=covShowing(),sc=TAB==="single"&&B.type==="scatter",T="Not used in this chart";
+  const set=(b,off,t)=>{b.disabled=off;b.title=off?t:""};
+  document.querySelectorAll("#measure button").forEach(b=>set(b,data||cov||b.dataset.m==="ppt"&&TAB==="single"&&B.type!=="bars",data?"The download has a column for each measure":b.dataset.m==="ppt"&&TAB==="single"?"Shown only in Ranked bars":T));
+  document.querySelectorAll("#mcount button").forEach(b=>set(b,cov,T));
+  document.querySelectorAll("#view button").forEach(b=>set(b,sc,T));
+  document.querySelectorAll("#incf button").forEach(b=>set(b,cov,T));
+  set($("#resmethod"),cov||sc,T)}
+function routeUI(){pressed("#incf","f",TAB==="time"&&window.GWTTS?GWTTS.route(S.incf):S.incf)}
 const LOS={r:"Within a region",i:"Within an income group",m:"Among middle- and low-income countries",e:"Among OECD countries"};
 const loBoxes=(sel="#lout input, #blout input")=>[...document.querySelectorAll(sel)];
-function loUI(){loBoxes().forEach(i=>i.checked=S.lo.includes(i.value));$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length)}
+// A Leave out choice that cannot change anything on the routes chosen is greyed out.
+function loIdle(){const LW=x=>"UML".includes(x);let F=null,T=null;if(S.incf==="hl"){F=["H"];T=["U","M","L"]}
+  if(TAB==="time"&&window.GWTTS){const s=GWTTS.incomeSets();if(s.F)F=F?F.filter(x=>s.F.includes(x)):s.F;if(s.T)T=T?T.filter(x=>s.T.includes(x)):s.T}
+  if(covShowing())return {r:true,i:true,m:true,e:true};
+  return {r:false,i:!!(F&&T&&!F.some(x=>T.includes(x))),m:!!(F&&!F.some(LW)||T&&!T.some(LW)),e:S.incf==="oe"}}
+function loUI(){const idle=loIdle();loBoxes().forEach(i=>{i.checked=S.lo.includes(i.value);i.disabled=idle[i.value];const l=i.closest("label");l.classList.toggle("idle",idle[i.value]);l.title=idle[i.value]?(covShowing()?"Not used in this chart":"No trade of this kind on the routes chosen"):""});$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length)}
 const loChange=box=>{S.lo=["r","i","m","e"].filter(k=>loBoxes(box+" input").some(i=>i.checked&&i.value===k));loUI();const u=new URL(location.href);if(S.lo.length)u.searchParams.set("lo",S.lo.join(","));else u.searchParams.delete("lo");history.replaceState(null,"",u);render();hpRefresh()};
 $("#lout").addEventListener("change",()=>loChange("#lout"));$("#blout").addEventListener("change",()=>loChange("#blout"));
 document.addEventListener("click",e=>{const d=$("#lout");if(d.open&&!d.contains(e.target))d.open=false});
 $("#lout").addEventListener("toggle",()=>{const d=$("#lout"),m=d.querySelector(".ddm");if(!d.open)return;m.classList.remove("flip");const r=m.getBoundingClientRect();if(r.right>innerWidth-8)m.classList.add("flip")});
 loUI();
+if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();loUI();idleUI()};
 segment("#mapmode","v",v=>{S.mapMode=v;S.sel=null;partnerVals=new Map();$("#hlbox").hidden=v==="regions";$("#rcolbox").hidden=v!=="regions";render()});
 segment("#hl","v",v=>{S.hl=v;render()});
 segment("#nrep","v",v=>{S.hatch=v==="on";render()});
@@ -2417,7 +2437,7 @@ $("#find").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCa
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
-function render(){hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();if(TAB==="time")GWTTS.set(tsState())}
+function render(){hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
@@ -2442,6 +2462,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   const ppt=$('#measure [data-m="ppt"]');ppt.hidden=time;if(time&&S.measure==="ppt")$('#measure [data-m="t"]').click();
   hideTip();
   if(time){GWTTS.start(tsState());GWTTS.show(sub||GWTTS.sub())}else if(window.GWTTS)GWTTS.hide();
+  routeUI();loUI();idleUI();
   if(t==="map")requestAnimationFrame(()=>{fitMap();if(was!=="map")drawMap()});
   if(t==="single")drawChart();
   if(t==="data")buildDL();
@@ -2461,7 +2482,7 @@ moreSet(moreN()>0);
 const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["inc","#incf","f"],["hl","#hl","v"],["fd","#fdir","v"],["fg","#fgrp","v"],["nr","#nrep","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
   ["bt","#btype","t"],["bs","#bside","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
-const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}
+const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;
   for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.lv=B.lv.join(".");return o};
 const VDEF=viewState();
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
