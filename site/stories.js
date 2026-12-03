@@ -1,4 +1,4 @@
-// Home, Plastics, Tyres, E-waste and Textiles pages: text, sources and charts. Data: data/stories_<page>.json (pipeline/build_stories.py).
+// Home, Plastics, Tyres, E-waste, Textiles and Slag and ash pages: text, sources and charts. Data: data/stories_<page>.json (pipeline/build_stories.py).
 
 // ---------------- sources: content/sources.json, edited at /admin ----------------
 const REFS={};
@@ -8,7 +8,7 @@ const ref=k=>REFS[k]||{t:`Missing source "${k}": add it under Sources at /admin.
 // ---------------- text: content/<page>.json, edited at /admin ([[source|note]] or "(Author, year)" marks a citation) ----------------
 
 // citation rendering: numbers in order of first use on each page
-const CITES={home:[],plastics:[],tyres:[],ewaste:[],textiles:[]};
+const CITES={home:[],plastics:[],tyres:[],ewaste:[],textiles:[],slag:[]};
 let HARVARD=null; // "(Baldé et al., 2022)" to [[balde2022]], set up once the sources have loaded
 const wrapDef=s=>window.GWTDef?GWTDef.wrap(s):s; // each 'resolved' gets its pop-out (glossary.js)
 function cited(page,txt){
@@ -66,7 +66,7 @@ const css=n=>getComputedStyle(cssEl()).getPropertyValue(n).trim();
 const fmtMt=t=>(t/1e6).toFixed(t>=1e8?0:1);
 const fmtBn=u=>(u/1e9).toFixed(u>=1e10?0:1);
 const VIEW={"0":"exporters' reports","1":"importers' reports","2":"resolved reports"};
-const S={hv:"2",ht:"all",hpk:"all",hps:"dest",pv:"2",pt:"all",pk:"all",pm:"t",ry:2023,ey:"2023",xy:"2023"};
+const S={hv:"2",ht:"all",hpk:"all",hps:"dest",pv:"2",pt:"all",pk:"all",pm:"t",ry:2023,ey:"2023",xy:"2023",sy:"2023"};
 let D,W,G=null,drawn={};
 const ROWS={}; // CSV rows for each chart, by its svg id
 let cur=document.body.dataset.page;
@@ -74,7 +74,7 @@ function show(){
   const p=cur;
   document.querySelectorAll("main.page").forEach(m=>m.classList.toggle("dk",plDark));
   pop.hidden=true;
-  if(D){ p==="home"?drawHome():p==="tyres"?drawTyres():p==="ewaste"?drawEwaste():p==="textiles"?drawTextiles():drawPlastics(); }
+  if(D){ p==="home"?drawHome():p==="tyres"?drawTyres():p==="ewaste"?drawEwaste():p==="textiles"?drawTextiles():p==="slag"?drawSlag():drawPlastics(); }
   if(p!=="plastics") stopPlay();
 }
 document.querySelectorAll(".seg[data-k]").forEach(seg=>seg.addEventListener("click",e=>{
@@ -92,15 +92,25 @@ function frame(sel,h,m){
   svg.attr("viewBox",`0 0 ${w} ${h}`).attr("height",h).selectAll("*").remove();
   return {svg,w,h,m,iw:w-m.l-m.r,ih:h-m.t-m.b,g:svg.append("g").attr("transform",`translate(${m.l},${m.t})`)};
 }
-function xAxis(f,x,every){
-  const yrs=D.years.filter(y=>((y-2008)%every===0&&y<=2026-every)||y===2026);
-  const ax=f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`)
-    .call(d3.axisBottom(x).tickValues(yrs).tickFormat(y=>y).tickSizeOuter(0).tickPadding(7));
-  ax.selectAll(".tick").filter(d=>d===2026).select("text").append("tspan").attr("x",0).attr("dy","1.25em").attr("font-size",13.5).text("(modelled)");
+// Axes: a solid axis line on the left and along the bottom, light grid lines across the plot, tick marks under each year
+function xAxis(f,x,every,Y){
+  Y=Y||D.years; const end=Y[Y.length-1];
+  const yrs=Y.filter(y=>((y-2008)%every===0&&y<=end-every)||y===end);
+  const ax=f.g.append("g").attr("class","ax ax-x").attr("transform",`translate(0,${f.ih})`)
+    .call(d3.axisBottom(x).tickValues(yrs).tickFormat(y=>y).tickSize(6).tickSizeOuter(0).tickPadding(6));
+  ax.selectAll(".tick").filter(d=>d===end&&end>=2025).select("text").append("tspan").attr("x",0).attr("dy","1.25em").attr("font-size",13.5).text(end===2026?"(modelled)":"(partly modelled)");
 }
 function yAxis(f,y,n,fmt,title){
-  f.g.append("g").attr("class","ax").call(d3.axisLeft(y).ticks(n).tickFormat(fmt).tickSize(-f.iw).tickPadding(9)).call(g=>g.select(".domain").remove()).selectAll("line").attr("opacity",.45);
+  f.g.insert("g",":first-child").attr("class","ax ay").call(d3.axisLeft(y).ticks(n).tickFormat(fmt).tickSize(-f.iw).tickPadding(9)).call(g=>g.select(".domain").remove());
+  axLine(f,0,0,0,f.ih);
   if(title) f.g.append("text").attr("class","ytitle").attr("transform",`translate(${-f.m.l+13},${f.ih/2}) rotate(-90)`).attr("text-anchor","middle").text(title);
+}
+// an axis line drawn above the marks, so bars and areas never cover it
+function axLine(f,x1,y1,x2,y2){f.g.append("line").attr("class","axl").attr("x1",x1).attr("y1",y1).attr("x2",x2).attr("y2",y2)}
+// value axis under horizontal bars: grid lines up through the bars, and a solid baseline at zero
+function xGrid(f,x,h,n,fmt){
+  f.g.insert("g",":first-child").attr("class","ax ag").attr("transform",`translate(0,${h})`).call(d3.axisBottom(x).ticks(n).tickFormat(fmt).tickSize(-h).tickSizeOuter(0).tickPadding(7)).call(g=>g.select(".domain").remove());
+  return ()=>{axLine(f,0,0,0,h);axLine(f,0,h,f.iw,h)}
 }
 function hatch(f,id){f.svg.append("defs").html(`<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${css('--panel')}" stroke-width="2" opacity=".55"/></pattern>`);
   return id}
@@ -111,7 +121,8 @@ function stackChart(sel,keys,get,o={}){
   const ev=o.events||[];
   const fs=wide?15:13, lh=Math.round(fs*1.25), mr=wide?40:30, ml=62;
   const iw0=(d3.select(sel).node().getBoundingClientRect().width||600)-ml-mr;
-  const x0s=d3.scaleLinear().domain([2008,2026]).range([0,iw0]);
+  const Y=o.years||D.years, Y1=Y[Y.length-1];
+  const x0s=d3.scaleLinear().domain([2008,Y1]).range([0,iw0]);
   const EL=ev.map(([yr,t])=>({yr,t,xx:x0s(yr)}));
   EL.forEach(e=>e.right=e.xx<iw0-60);
   EL.forEach((e,i)=>{const pv=EL[i-1],nx=EL[i+1];
@@ -125,15 +136,16 @@ function stackChart(sel,keys,get,o={}){
   const nl=compact?0:(d3.max(EL,e=>e.lines.length)||0);
   const f=frame(sel,(o.h||(wide?400:300))+(compact?EL.length*lh+8:0),{t:!ev.length?14:compact?26:10+(nl+1)*lh+4,r:mr,b:44+(compact?EL.length*lh+8:0),l:ml});
   const hid=hatch(f,sel.slice(1)+"h");
-  const rows=D.years.map((y,i)=>Object.fromEntries([["y",y],...keys.map(k=>[k[0],get(k[0],i)])]));
+  const rows=Y.map((y,i)=>Object.fromEntries([["y",y],...keys.map(k=>[k[0],get(k[0],i)])]));
   const st=d3.stack().keys(keys.map(k=>k[0]))(rows);
-  ROWS[sel.slice(1)]=()=>{const c=keys.map(k=>k[1]+", tonnes");return [["year",...c],D.years.map((y,i)=>Object.assign({year:y},...keys.map((k,j)=>({[c[j]]:Math.round(get(k[0],i)||0)}))))]};
-  const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
+  ROWS[sel.slice(1)]=()=>{const c=keys.map(k=>k[1]+", tonnes");return [["year",...c],Y.map((y,i)=>Object.assign({year:y},...keys.map((k,j)=>({[c[j]]:Math.round(get(k[0],i)||0)}))))]};
+  const x=d3.scaleLinear().domain([2008,Y1]).range([0,f.iw]);
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
   yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Share of exported tonnes":"Million tonnes");
-  f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>kcol(keys[i][2]));
-  f.g.append("rect").attr("x",x(2025)).attr("y",0).attr("width",x(2026)-x(2025)).attr("height",f.ih).attr("fill",`url(#${hid})`);
+  f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>kcol(keys[i][2]))
+    .attr("stroke",css("--panel")).attr("stroke-width",.8).attr("stroke-linejoin","round");
+  f.g.append("rect").attr("x",x(Y1-1)).attr("y",0).attr("width",x(Y1)-x(Y1-1)).attr("height",f.ih).attr("fill",`url(#${hid})`);
   // event labels sit in a band above the plot: year on one line, the event below, each kept clear of the others
   if(compact) EL.forEach((e,k)=>{
     const xx=x(e.yr);
@@ -154,9 +166,9 @@ function stackChart(sel,keys,get,o={}){
     tx.append("tspan").attr("x",ax).attr("font-weight",700).text(e.yr===2026?"2026":e.yr);
     e.lines.forEach(l=>tx.append("tspan").attr("x",ax).attr("dy",lh).attr("font-weight",500).text(l));
   });
-  if(wide&&o.labels) o.labels.forEach(([key,yr,txt,light])=>{const i=D.years.indexOf(yr),ki=keys.findIndex(k=>k[0]===key),s=st[ki]&&st[ki][i];if(!s||y(s[0])-y(s[1])<18)return;
+  if(wide&&o.labels) o.labels.forEach(([key,yr,txt,light])=>{const i=Y.indexOf(yr),ki=keys.findIndex(k=>k[0]===key),s=st[ki]&&st[ki][i];if(!s||y(s[0])-y(s[1])<18)return;
     f.g.append("text").attr("x",x(yr)).attr("y",(y(s[0])+y(s[1]))/2+5).attr("text-anchor","middle").attr("font-size",15.5).attr("font-weight",700).style("fill",light?"#fff":css("--ink")).text(txt)});
-  xAxis(f,x,wide?2:6);
+  xAxis(f,x,wide?2:6,Y); axLine(f,0,0,0,f.ih);
   return {f,x,y,st};
 }
 function lines(sel,series,o={}){
@@ -171,20 +183,21 @@ function lines(sel,series,o={}){
     f.g.append("path").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(d3.curveMonotoneX)(pts.slice(0,-1))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.2);
     f.g.append("path").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(d3.curveMonotoneX)(pts.slice(-2))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.2).attr("stroke-dasharray","3 3");
   });
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(o.ticks||[2008,2013,2018,2023]).tickFormat(d3.format("d")).tickSizeOuter(0));
+  f.g.append("g").attr("class","ax ax-x").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(o.ticks||[2008,2013,2018,2023]).tickFormat(d3.format("d")).tickSize(6).tickSizeOuter(0));
 }
 function hbars(sel,rows,keys,o={}){
   // rows:[{label, vals:{key:v}}]
   const rh=26, f=frame(sel,rows.length*rh+30,{t:4,r:54,b:24,l:o.l||150});
   const max=d3.max(rows,r=>d3.sum(keys,k=>r.vals[k[0]]||0));
   const x=d3.scaleLinear().domain([0,max]).nice(4).range([0,f.iw]);
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${rows.length*rh})`).call(d3.axisBottom(x).ticks(4).tickFormat(v=>v?mt(v)+" Mt":"0").tickSizeOuter(0));
+  const base=xGrid(f,x,rows.length*rh,4,v=>v?mt(v)+" Mt":"0");
   rows.forEach((r,i)=>{
     let x0=0; const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`);
     g.append("text").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end").attr("font-size",15.5).style("fill",css("--ink")).text(r.label);
     keys.forEach(k=>{const v=r.vals[k[0]]||0; if(!v)return; g.append("rect").attr("x",x(x0)).attr("y",4).attr("height",rh-8).attr("width",Math.max(0,x(x0+v)-x(x0))).attr("fill",kcol(k[2])); x0+=v;});
     g.append("text").attr("x",x(x0)+6).attr("y",rh/2+4).attr("font-size",14.5).text(fmtMt(x0));
   });
+  base();
 }
 
 // ---------------- keys ----------------
@@ -226,7 +239,7 @@ function twoLines(sel,series,o={}){
     f.g.append("circle").attr("cx",x(2025)).attr("cy",y(e.v)).attr("r",4).attr("fill",e.s.c);
     const t=f.g.append("text").attr("x",f.iw+8).attr("y",Math.min(e.yy+5,f.ih-2)).attr("font-size",15).style("fill",e.s.c);
     t.append("tspan").attr("font-weight",700).text(e.s.n+" ");t.append("tspan").text(fmtMt(e.v));});
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(wide?[2008,2012,2016,2020,2025]:[2008,2016,2025]).tickFormat(d3.format("d")).tickSizeOuter(0).tickPadding(7));
+  f.g.append("g").attr("class","ax ax-x").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(wide?[2008,2012,2016,2020,2025]:[2008,2016,2025]).tickFormat(d3.format("d")).tickSize(6).tickSizeOuter(0).tickPadding(6));
 }
 function paperChart(){
   const P=D.paper["1"];
@@ -820,7 +833,7 @@ function ebars(sel,rows,keys,lab){
   const max=d3.max(rows,r=>r.c+r.ghi)||1;
   const x=d3.scaleLinear().domain([0,max]).nice(4).range([0,f.iw]);
   const kt=t=>t>=1e6?fmtMt(t)+" Mt":Math.round(t/1e3)+" kt";
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${rows.length*rh})`).call(d3.axisBottom(x).ticks(4).tickFormat(v=>v?kt(v):"0").tickSizeOuter(0));
+  const base=xGrid(f,x,rows.length*rh,4,v=>v?kt(v):"0");
   rows.forEach((r,i)=>{
     const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`);
     g.append("text").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end").attr("font-size",14).style("fill",css("--ink")).text(r.label);
@@ -833,6 +846,7 @@ function ebars(sel,rows,keys,lab){
     g.append("text").attr("x",x(r.c+Math.max(r.g,r.ghi))+6).attr("y",rh/2+4).attr("font-size",13).style("fill",css("--ink")).text(kt(r.c+r.g));
     g.append("title").text(`${r.label}\n${lab||"In customs records"}: ${kt(r.c)}`+(r.g?`\nShipped as used goods (estimate): ${kt(r.glo)} to ${kt(r.ghi)}, central ${kt(r.g)}`:""));
   });
+  base();
 }
 
 // ================= TEXTILES =================
@@ -902,7 +916,8 @@ function estChart(sel){
   const wide=innerWidth>760, rh=wide?66:92;
   const f=frame(sel,E.length*rh+60,{t:8,r:wide?96:14,b:56,l:wide?400:12});
   const x=d3.scaleLinear().domain([0,Math.max(50,d3.max(E,e=>e.high))]).nice(5).range([0,f.iw]);
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${E.length*rh})`).call(d3.axisBottom(x).ticks(5).tickFormat(v=>v+"%").tickSize(-E.length*rh).tickSizeOuter(0).tickPadding(8)).call(g=>g.selectAll("line").attr("opacity",.35));
+  f.g.append("g").attr("class","ax ag").attr("transform",`translate(0,${E.length*rh})`).call(d3.axisBottom(x).ticks(5).tickFormat(v=>v+"%").tickSize(-E.length*rh).tickSizeOuter(0).tickPadding(8)).call(g=>g.select(".domain").remove());
+  axLine(f,0,E.length*rh,f.iw,E.length*rh);
   f.g.append("text").attr("class","ytitle").attr("x",f.iw/2).attr("y",E.length*rh+40).attr("text-anchor","middle").text("Share of imported used clothing (%)");
   const col=k=>kcol((XEST.find(z=>z[0]===k)||XEST[1])[1]);
   E.forEach((e,i)=>{
@@ -921,6 +936,102 @@ function estChart(sel){
   });
   legend(sel+"-leg",XEST.map(([k,c])=>[k,k,c]));
   ROWS[sel.slice(1)]=()=>[["study","place and year","basis","central, %","low, %","high, %","type"],E.map(e=>({study:e.study,"place and year":e.place,basis:e.basis,"central, %":e.mid,"low, %":e.low,"high, %":e.high,type:e.kind}))];
+}
+
+// ================= SLAG AND ASH =================
+// Streams as named in the Data Explorer; the page draws 2008 to 2025, since 2026 is not yet modelled for this group.
+const SKEYS=[["sgran","Granulated slag (HS 2618)","--d7"],["sslag","Slag, dross and scale from iron and steel (HS 2619)","--m1"],["sash","Metal-bearing ash and residues (HS 2620, 7112.30)","--d4"],
+  ["sother","Other slag and ash, including coal fly ash (HS 2621.90)","--d2"],["sinc","Ash from municipal waste incineration (HS 2621.10)","--d5"],["smac","Slag macadam (HS 2517.20)","--d8"],["smica","Mica (HS 2525.30)","--m3"]];
+const SCODES="Slag and ash: granulated slag (HS 2618); slag, dross and scale from iron and steel (2619); metal-bearing ash and residues (2620, 7112.30); ash from municipal waste incineration (2621.10); other slag and ash (2621.90); slag macadam (2517.20); mica (2525.30).";
+const SUSE={cement:"Granulated slag (HS 2618) and other slag and ash, including coal fly ash (HS 2621.90).",metal:"Metal-bearing ash and residues (HS 2620, 7112.30)."};
+const SYRS=()=>D.years.filter(y=>y<=2025);
+const ssum=(v,i)=>SKEYS.reduce((t,k)=>t+(D.slag.streams[v][k[0]][i]||0),0);
+const susd=(v,i)=>SKEYS.reduce((t,k)=>t+(D.slag.usd[v][k[0]][i]||0),0);
+const kt2=t=>t>=1e6?fmtMt(t)+" Mt":Math.round(t/1e3)+" kt";
+function drawSlag(){
+  if(drawn.slag) return; drawn.slag=true;
+  const v=S.pv, L=D.slag, i23=D.years.indexOf(2023), Y=SYRS(), nm=c=>L.names[c]||c;
+  const tot=ssum(v,i23), usd=susd(v,i23)*1000;
+  document.getElementById("s-tiles").innerHTML=
+    `<div class="all"><b class="num">${fmtMt(tot)}<small>Mt</small></b><span>Slag and ash traded</span></div>`+
+    `<div><b class="num">${Math.round(tot/L.allT[v][i23]*100)}%</b><span>Of all waste traded, by weight</span></div>`+
+    `<div><b class="num"><small style="margin:0 2px 0 0">US$</small>${fmtBn(usd)}<small>bn</small></b><span>Value of slag and ash traded</span></div>`+
+    `<div><b class="num">${Math.round(L.usd[v].sash[i23]*1000/usd*100)}%</b><span>Of that value, metal-bearing ash and residues</span></div>`;
+  // 1. every stream
+  legend("#s-all-leg",SKEYS);
+  stackChart("#s-all",SKEYS,(k,i)=>L.streams[v][k][i],{years:Y});
+  // 2. weight and value
+  const yr=+S.sy, iy=D.years.indexOf(yr);
+  document.getElementById("s-val-title").textContent=`Share of the weight and of the value of slag and ash traded, by type, ${yr}`;
+  valBars("#s-val",v,iy);
+  // 3, 4. routes for each use
+  document.getElementById("s-crt-title").textContent=`Largest routes for granulated slag and other slag and ash, ${yr}`;
+  document.getElementById("s-mrt-title").textContent=`Largest routes for metal-bearing ash and residues, ${yr}`;
+  const RK=u=>[["r",u==="cement"?"Granulated slag and other slag and ash (HS 2618, 2621.90)":"Metal-bearing ash and residues (HS 2620, 7112.30)",u==="cement"?"--d7":"--d4"]];
+  [["cement","#s-crt"],["metal","#s-mrt"]].forEach(([u,sel])=>{legend(sel+"-leg",RK(u));
+    sbars(sel,(L.use[v][u].routes[iy]||[]).map(([a,b,t])=>({label:`${nm(a)} → ${nm(b)}`,t})),css(RK(u)[0][2]),{l:innerWidth>760?300:190});});
+  // 5. by receiving income group
+  legend("#s-inc-leg",IKEYS);
+  stackChart("#s-inc",IKEYS,(k,i)=>L.toInc[v][k][i],{years:Y});
+  // 6. senders and receivers
+  document.getElementById("s-top-title").textContent=`Largest senders and receivers of slag and ash, ${yr}`;
+  legend("#s-from-leg",[["t","Slag and ash, all types",matCol("Slag and ash","dark")]]);
+  [["from","#s-from"],["to","#s-to"]].forEach(([side,sel])=>sbars(sel,(L[side][v][iy]||[]).slice(0,12).map(([c,t])=>({label:nm(c),t})),matCol("Slag and ash","dark"),{l:innerWidth>760?170:120}));
+  ROWS["s-from"]=()=>[["year","role","country","tonnes"],["from","to"].flatMap(side=>(L[side][v][iy]||[]).map(([c,t])=>({year:yr,role:side==="from"?"sender":"receiver",country:nm(c),tonnes:Math.round(t)})))];
+  if(!CITES.slag.includes("comtrade")) CITES.slag.push("comtrade");
+  refList("slag","#s-refs");
+}
+// Ranked horizontal bars, one colour, value at the end of each bar
+function sbars(sel,rows,col,o={}){
+  const nar=(d3.select(sel).node().getBoundingClientRect().width||600)<520, rh=nar?42:28;
+  const f=frame(sel,rows.length*rh+34,{t:4,r:nar?58:64,b:28,l:nar?10:(o.l||150)});
+  const x=d3.scaleLinear().domain([0,d3.max(rows,r=>r.t)||1]).nice(4).range([0,f.iw]);
+  const base=xGrid(f,x,rows.length*rh,Math.max(2,Math.min(6,Math.floor(f.iw/80))),v=>v?kt2(v):"0");
+  const lw=nar?f.iw:f.m.l-12, cx=document.createElement("canvas").getContext("2d"); cx.font=`14.5px "IBM Plex Sans",sans-serif`;
+  const fit=t=>{if(cx.measureText(t).width<=lw)return t;while(t.length>3&&cx.measureText(t+"…").width>lw)t=t.slice(0,-1);return t+"…"};
+  rows.forEach((r,i)=>{const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), by=nar?20:5, bh=nar?16:rh-10;
+    g.append("text").attr("x",nar?4:-10).attr("y",nar?15:rh/2+5).attr("text-anchor",nar?"start":"end").attr("font-size",14.5).style("fill",css("--ink")).text(fit(r.label));
+    g.append("rect").attr("x",0).attr("y",by).attr("height",bh).attr("width",Math.max(1,x(r.t))).attr("rx",1.5).attr("fill",col);
+    g.append("text").attr("x",x(r.t)+6).attr("y",by+bh/2+5).attr("font-size",13.5).attr("font-weight",600).style("fill",css("--ink")).text(kt2(r.t));
+    g.append("title").text(`${r.label}: ${kt2(r.t)}`)});
+  base();
+  ROWS[sel.slice(1)]=()=>[["year","route or country","tonnes"],rows.map(r=>({year:+S.sy,"route or country":r.label,tonnes:Math.round(r.t)}))];
+}
+const pct=v=>v>0&&v<.005?"<1%":d3.format(".0%")(v);
+// Each type's share of the weight (pale bar) and of the value (solid bar), with its average price a tonne
+function valBars(sel,v,iy){
+  const L=D.slag, T=ssum(v,iy)||1, U=susd(v,iy)||1, wide=innerWidth>760;
+  const R=SKEYS.map(k=>({k,t:L.streams[v][k[0]][iy]||0,u:L.usd[v][k[0]][iy]||0})).map(r=>({...r,wt:r.t/T,vu:r.u/U,p:r.t?r.u*1000/r.t:0}));
+  const nar=(d3.select(sel).node().getBoundingClientRect().width||600)<560;
+  const rh=nar?72:50, f=frame(sel,R.length*rh+40,{t:4,r:nar?40:wide?150:96,b:30,l:nar?10:wide?330:150});
+  const x=d3.scaleLinear().domain([0,Math.max(.7,d3.max(R,r=>Math.max(r.wt,r.vu)))]).nice(5).range([0,f.iw]);
+  const base=xGrid(f,x,R.length*rh,nar?4:5,d3.format(".0%"));
+  if(nar){R.forEach((r,i)=>{const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), c=kcol(r.k[2]), nmS=r.k[1].replace(/ \(.*$/,"");
+      const t=g.append("text").attr("x",4).attr("y",17).attr("font-size",14).style("fill",css("--ink"));
+      t.append("tspan").attr("font-weight",600).text(nmS.length>34?nmS.slice(0,33)+"…":nmS);
+      g.append("text").attr("x",f.iw+f.m.r-4).attr("y",17).attr("text-anchor","end").attr("font-size",13.5).attr("font-weight",700).style("fill",c).text(r.p?"US$"+d3.format(",")(Math.round(r.p)):"–");
+      g.append("rect").attr("x",0).attr("y",26).attr("height",12).attr("width",Math.max(1,x(r.wt))).attr("fill",c).attr("opacity",.38);
+      g.append("rect").attr("x",0).attr("y",42).attr("height",12).attr("width",Math.max(1,x(r.vu))).attr("fill",c);
+      g.append("text").attr("x",x(r.wt)+6).attr("y",36).attr("font-size",12.5).style("fill",css("--muted")).text(pct(r.wt));
+      g.append("text").attr("x",x(r.vu)+6).attr("y",52).attr("font-size",12.5).attr("font-weight",600).style("fill",css("--ink")).text(pct(r.vu));});
+    f.g.append("text").attr("x",f.iw+f.m.r-4).attr("y",-2).attr("text-anchor","end").attr("font-size",12).attr("font-weight",600).style("fill",css("--muted")).text("US$ a tonne");}
+  else{
+  const lw=f.m.l-12, cx=document.createElement("canvas").getContext("2d"); cx.font=`14.5px "IBM Plex Sans",sans-serif`;
+  R.forEach((r,i)=>{const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), c=kcol(r.k[2]), nmS=r.k[1].replace(/ \(.*$/,"");
+    let lab=nmS; if(cx.measureText(lab).width>lw){const w=lab.split(" ");lab=w[0];while(w.length>1&&cx.measureText(lab+" "+w[1]+"…").width<=lw){lab+=" "+w.splice(1,1)[0]}if(w.length>1)lab+="…"}
+    g.append("text").attr("x",-10).attr("y",rh/2-2).attr("text-anchor","end").attr("font-size",14.5).attr("font-weight",600).style("fill",css("--ink")).text(lab);
+    g.append("text").attr("x",-10).attr("y",rh/2+15).attr("text-anchor","end").attr("font-size",13).style("fill",css("--muted")).text(r.k[1].match(/\((.*)\)/)[1]);
+    g.append("rect").attr("x",0).attr("y",rh/2-15).attr("height",12).attr("width",Math.max(1,x(r.wt))).attr("fill",c).attr("opacity",.38);
+    g.append("rect").attr("x",0).attr("y",rh/2+1).attr("height",12).attr("width",Math.max(1,x(r.vu))).attr("fill",c);
+    g.append("text").attr("x",x(r.wt)+6).attr("y",rh/2-5).attr("font-size",12.5).style("fill",css("--muted")).text(pct(r.wt));
+    g.append("text").attr("x",x(r.vu)+6).attr("y",rh/2+11).attr("font-size",12.5).attr("font-weight",600).style("fill",css("--ink")).text(pct(r.vu));
+    g.append("text").attr("x",f.iw+(wide?140:88)).attr("y",rh/2+5).attr("text-anchor","end").attr("font-size",wide?15:13.5).attr("font-weight",700).style("fill",c).text(r.p?"US$"+d3.format(",")(Math.round(r.p)):"–");
+    g.append("title").text(`${nmS}\nShare of weight: ${d3.format(".1%")(r.wt)} (${kt2(r.t)})\nShare of value: ${d3.format(".1%")(r.vu)} (US$${fmtBn(r.u*1000)} bn)\nAverage price: US$${d3.format(",")(Math.round(r.p))} a tonne`)});
+  f.g.append("text").attr("x",f.iw+(wide?140:88)).attr("y",-2).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600).style("fill",css("--muted")).text("US$ a tonne");}
+  f.g.attr("transform",`translate(${f.m.l},${f.m.t+14})`); f.svg.attr("height",f.h+14).attr("viewBox",`0 0 ${f.w} ${f.h+14}`);
+  base();
+  d3.select(sel+"-leg").html(`<li><i style="background:var(--ink);opacity:.38"></i><span>Share of the weight</span></li><li><i style="background:var(--ink)"></i><span>Share of the value</span></li>`);
+  ROWS[sel.slice(1)]=()=>[["year","type","tonnes","share of weight, %","value, US$","share of value, %","average price, US$ a tonne"],R.map(r=>({year:+S.sy,type:r.k[1],tonnes:Math.round(r.t),"share of weight, %":+(r.wt*100).toFixed(1),"value, US$":Math.round(r.u*1000),"share of value, %":+(r.vu*100).toFixed(1),"average price, US$ a tonne":Math.round(r.p)}))];
 }
 
 // ---------------- save and share ----------------
@@ -997,13 +1108,16 @@ function chartParts(k){const pl=all=>all?HSP+" "+HSE:HSP,V=cap1(VIEW[S.pv]).slic
   else if(k==="x-all")Object.assign(o,{mat:XCODES,oth:[HKN]});
   else if(k==="x-price")Object.assign(o,{mat:XCODES,oth:["Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",HKN]});
   else if(k==="x-reg"||k==="x-from")Object.assign(o,{mat:"Used clothing: HS 6309.",oth:["Regions: current World Bank regions.",HKN],mod:k!=="x-from"});
+  else if(k==="s-all"||k==="s-inc"||k==="s-val")Object.assign(o,{mat:SCODES,oth:k==="s-inc"?[INCN,HKN]:k==="s-val"?["Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",HKN]:[HKN],mod:false});
+  else if(k==="s-crt"||k==="s-mrt")Object.assign(o,{mat:SUSE[k==="s-crt"?"cement":"metal"],oth:[HKN],mod:false});
+  else if(k==="s-from")Object.assign(o,{mat:SCODES,oth:[HKN],mod:false});
   else if(k==="x-est")Object.assign(o,{mat:"Unsold or unusable share of used clothing, as estimated by each study.",rep:"Published estimates.",mod:false,
     src:"Wang and Wang (2026), SMEP and UNCTAD; Ricketts and Skinner (2022), The Or Foundation; Engelhardt et al. (2024), GIZ; Skinner (2019), University of Cincinnati. Skinner's range is his 95% confidence interval; Engelhardt et al.'s high value adds the authors' safety factor of two."});
   if(!o.rep.endsWith("."))o.rep+=".";
   return o}
 function chartNote(k){const o=chartParts(k);
   if(k==="x-est")return "Sources: "+o.src+" Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.";
-  return [o.mat,o.rep,...o.oth,o.mod?"2026 is modelled.":"","Source: UN Comtrade. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0."].filter(Boolean).join(" ")}
+  return [o.mat,o.rep,...o.oth,o.mod?"2026 is modelled.":PG==="slag"&&/^s-(all|inc)$/.test(k)?"2025 is partly modelled.":"","Source: UN Comtrade. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0."].filter(Boolean).join(" ")}
 // A story chart's rows as a data file: plain names in Excel, code names in CSV (GWTDown, download.js).
 function scol(k){const t=String(k),R={year:["Year","year"],country:["Country","text"],supplier:["Exporter","text"],exporter:["Exporter","text"],importer:["Importer","text"],
     "income group":["Income group","text"],"recipient's income group":["Importer income group","text"],material:["Material","text"],role:["Role","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],
@@ -1020,7 +1134,7 @@ function storySpec(k){const t0=chartTitle(k),[keys,rows]=ROWS[k](),o=chartParts(
   const v=/^Importers'/.test(o.rep)?1:/^Exporters'/.test(o.rep)?0:+S[k.startsWith("h-")?"hv":"pv"];
   const EACH={"h-mb":"One material","p-hic":"One year, exporter, material and the importer's income group","p-recv":"One year and receiving country","p-cards":"One receiving country and year",
     "ty-box":"One year and exporting country","t-from":"One exporting country","e-from":"One country and its role (sender or receiver)","x-from":"One country and its role (sender or receiver)","x-est":"One published estimate"};
-  return {name:[PG==="home"?"overview":PG==="ewaste"?"e-waste":PG,t.replace(/,? (resolved|importers'|exporters') reports?$/i,"").replace(/,? (\d{4} to \d{4}|\d{4})( \(modelled\))?$/,""),ys.length>1?`${ys[0]}-${ys[ys.length-1]}`:yrs,k==="x-est"?"":GWTDown.VIEW[v]],
+  return {name:[PG==="home"?"overview":PG==="ewaste"?"e-waste":PG==="slag"?"slag-and-ash":PG,t.replace(/,? (resolved|importers'|exporters') reports?$/i,"").replace(/,? (\d{4} to \d{4}|\d{4})( \(modelled\))?$/,""),ys.length>1?`${ys[0]}-${ys[ys.length-1]}`:yrs,k==="x-est"?"":GWTDown.VIEW[v]],
     title:t,eachRow:EACH[k]||(keys[0]==="year"?"One year":"One row of the chart"),
     materials:o.mat,reporter:k==="x-est"?"Published estimates":o.rep.replace(/\.$/,"")+(o.rep==="Resolved reports."?": one value per route from the exporter's and importer's reports (reliability-weighted mean); where only one side reports, that report":""),
     filters:o.oth.join(" ").replace(/\.$/,"")||"None",years:yrs+(o.mod&&ys.includes(2026)?"; 2026 modelled from monthly returns, provisional":""),
