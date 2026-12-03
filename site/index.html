@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="share.css?v=5">
 <link rel="stylesheet" href="landing.css?v=17">
 <script>(function(){var h=location.hash.slice(1),q=location.search.slice(1).split("&").filter(Boolean);var own=function(x){return /^(hv|ht|hpk|hps)=/.test(x)};if(q.some(function(x){return !own(x)})||/^(explore|build|rankings|getdata|credits)$/.test(h))location.replace("explorer.html"+location.search+location.hash);else if(q.length||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overview.html"+location.search+location.hash)})()</script>
-<script src="swipe.js?v=1"></script>
+<script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
 <body data-page="landing" class="ld-page">
@@ -41,7 +41,7 @@
   <section class="ld-stage" id="ld-stage">
     <svg id="ld-land" aria-hidden="true"></svg>
     <img id="ld-glow" class="ld-glow" alt="" aria-hidden="true">
-    <svg id="ld-map" role="img" aria-label="Largest waste trade routes"></svg>
+    <svg id="ld-map" data-swipe role="img" aria-label="Largest waste trade routes"></svg>
     <div class="ld-head"><div class="wrap">
       <h1 class="disp" data-t="title">Global Waste Trade Data Observatory</h1>
       <p class="ld-lede" id="ld-lede"></p>

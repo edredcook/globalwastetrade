@@ -72,7 +72,8 @@
     var blocked=function(el){
       if(el&&el.nodeType!==1)el=el.parentElement;
       if(!el||!el.closest)return true;
-      if(el.closest(SKIP))return true;
+      var hit=el.closest(SKIP);
+      if(hit&&!hit.matches("svg[data-swipe]"))return true;                 // a picture-only svg can opt in
       for(var n=el;n&&n!==document.body&&n!==root;n=n.parentElement){
         var cs=getComputedStyle(n);
         if(cs.position==="fixed")return true;                              // pop-ups, menus, sheets, full-screen map
