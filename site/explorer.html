@@ -624,7 +624,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <option value="high">High case: mean plus persistent one-way gaps</option>
         <option value="max">Larger report (ceiling)</option>
       </select></div>
-    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade sent from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade sent from OECD members to other countries, counting membership from the year a country joined.">Routes</span><details class="dd lnk" id="lout"><summary id="loutsum" title="Exclude these flows from the map, summary, charts, country table and Get the data. Income groups are each country's World Bank group in that year, regions follow the map's region type, and OECD membership counts from the year a country joined.">Leave out trade</summary><div class="ddm">
+    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade exported from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade exported from OECD members to other countries, counting membership from the year a country joined.">Routes</span><details class="dd lnk" id="lout"><summary id="loutsum" title="Exclude these flows from the map, summary, charts, country table and Get the data. Income groups are each country's World Bank group in that year, regions follow the map's region type, and OECD membership counts from the year a country joined.">Leave out trade</summary><div class="ddm">
         <label><input type="checkbox" value="r"><span>Within a region</span></label>
         <label><input type="checkbox" value="i"><span>Within an income group</span></label>
         <label><input type="checkbox" value="m"><span>Among middle- and low-income countries</span></label>
@@ -673,11 +673,11 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="tbox"><div class="ctl"><span>Region type</span><select id="scheme" aria-label="Region type">
         <option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
         <div class="ctl"><span>Region</span><select id="region" aria-label="Focus on a region"><option value="">Whole world</option></select></div></div>
-      <div class="tbox"><div class="ctl" id="rdirbox"><span>Trade</span><div class="seg" id="rdir"><button data-d="both" aria-pressed="true">In and out</button><button data-d="out" aria-pressed="false">Leaving</button><button data-d="in" aria-pressed="false">Arriving</button><button data-d="between" aria-pressed="false" hidden>Between regions</button><button data-d="within" aria-pressed="false">Within</button></div></div></div>
+      <div class="tbox"><div class="ctl" id="rdirbox"><span>Trade</span><div class="seg" id="rdir"><button data-d="both" aria-pressed="true">Exports and imports</button><button data-d="out" aria-pressed="false">Exports</button><button data-d="in" aria-pressed="false">Imports</button><button data-d="between" aria-pressed="false" hidden>Between regions</button><button data-d="within" aria-pressed="false">Within</button></div></div></div>
       <div class="tbox"><div class="ctl" id="hlbox"><span>Highlight</span><div class="seg" id="hl"><button data-v="none" aria-pressed="true">Nothing</button><button data-v="lmic" aria-pressed="false">Low &amp; middle income</button><button data-v="hic" aria-pressed="false">High income</button></div></div>
         <div class="ctl" id="chorobox"><span>Shade countries by size</span><div class="seg" id="choro"><button data-v="on" aria-pressed="false">On</button><button data-v="off" aria-pressed="true">Off</button></div></div></div>
       <div class="tbox"><div class="ctl" id="nrbox"><span>Non-reporters</span><div class="seg" id="nrep"><button data-v="on" aria-pressed="true">Hatched</button><button data-v="off" aria-pressed="false">Off</button></div></div></div>
-      <div class="tbox"><div class="ctl" id="focusbox" hidden><span>Selected country</span><div class="seg" id="fdir"><button data-v="in" aria-pressed="false">Coming in</button><button data-v="out" aria-pressed="false">Going out</button><button data-v="both" aria-pressed="true">Both</button></div></div>
+      <div class="tbox"><div class="ctl" id="focusbox" hidden><span>Selected country</span><div class="seg" id="fdir"><button data-v="out" aria-pressed="false">Exports</button><button data-v="in" aria-pressed="false">Imports</button><button data-v="both" aria-pressed="true">Both</button></div></div>
         <div class="ctl" id="fgrpbox" hidden><span>Group partners</span><div class="seg" id="fgrp"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">By region</button></div></div></div>
       <div class="tbox"><div class="ctl"><span>Map area</span><div class="seg" id="globe"><button data-v="trade" aria-pressed="true">Trading world</button><button data-v="full" aria-pressed="false">Whole globe</button></div></div></div>
     </div>
@@ -717,10 +717,10 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       </div>
       <div class="bopts" id="bopts">
         <div class="mshd"><b>Chart controls</b><button class="ctlbtn" id="breset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" id="bclose" type="button" aria-controls="bopts" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
-        <div class="ctl" data-for="sankey"><span class="hint" tabindex="0" data-tip="Up to five levels, left to right. Each level groups the trade by the sender, the material or the receiver.">Levels</span><div class="lvs" id="blevels"></div><button class="ctlbtn lvadd" id="blvadd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add a level</button></div>
-        <div class="ctl" data-for="bars treemap scatter stack"><span>Show</span><div class="seg" id="bside"><button data-v="ex" aria-pressed="true">Senders</button><button data-v="rc" aria-pressed="false">Receivers</button><button data-v="rt" aria-pressed="false" data-only="bars">Routes</button></div></div>
+        <div class="ctl" data-for="sankey"><span class="hint" tabindex="0" data-tip="Up to five levels, left to right. Each level groups the trade by the exporter, the material or the importer.">Levels</span><div class="lvs" id="blevels"></div><button class="ctlbtn lvadd" id="blvadd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add a level</button></div>
+        <div class="ctl" data-for="bars treemap scatter stack"><span>Show</span><div class="seg" id="bside"><button data-v="ex" aria-pressed="true">Exporters</button><button data-v="rc" aria-pressed="false">Importers</button><button data-v="rt" aria-pressed="false" data-only="bars">Routes</button></div></div>
         <div class="ctl" data-for="bars treemap stack"><span>Group by</span><div class="seg" id="bgroup"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">Regions</button><button data-v="g" aria-pressed="false">Income groups</button></div></div>
-        <div class="ctl" data-for="stack"><span class="hint" tabindex="0" data-tip="Each bar is divided by where its trade goes to (for senders) or comes from (for receivers).">Split by partner</span><div class="seg" id="bsplit"><button data-v="r" aria-pressed="true">Region</button><button data-v="g" aria-pressed="false">Income group</button></div></div>
+        <div class="ctl" data-for="stack"><span class="hint" tabindex="0" data-tip="Each bar is divided by where its trade goes to (for exporters) or comes from (for importers).">Split by partner</span><div class="seg" id="bsplit"><button data-v="r" aria-pressed="true">Region</button><button data-v="g" aria-pressed="false">Income group</button></div></div>
         <div class="ctl" data-for="stack"><span>Bar length</span><div class="seg" id="bnorm"><button data-v="abs" aria-pressed="true">Amount</button><button data-v="pct" aria-pressed="false">Share (100%)</button></div></div>
         <div class="ctl" data-for="treemap"><span>Colours</span><div class="seg" id="btcol"><button data-v="shade" aria-pressed="true">One colour</button><button data-v="reg" aria-pressed="false">By region</button><button data-v="inc" aria-pressed="false">By income group</button><button data-v="mix" aria-pressed="false">Mixed</button></div></div>
         <div class="ctl" data-for="scatter"><label class="lab hint" for="bnlab" tabindex="0" data-tip="Labels the largest countries first. A label that would overlap another label or a dot is skipped and the next country is tried.">Number of labels <output id="o-bnlab"></output></label><input type="range" id="bnlab" min="0" max="80" step="1" value="15" aria-label="Number of labels"></div>
@@ -739,7 +739,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <details class="ctl cdes" id="cdes"><summary>Chart design</summary>
           <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" id="d-font" min="9" max="18" step="1"></label>
           <div class="ctl"><span>Values on labels</span><div class="seg" id="vals"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div></div>
-          <div class="ctl" data-for="sankey"><span>Colour flows by</span><select id="d-lcol" aria-label="Colour flows by"><option value="source">Sender</option><option value="target">Receiver</option><option value="grey">Plain grey</option></select></div>
+          <div class="ctl" data-for="sankey"><span>Colour flows by</span><select id="d-lcol" aria-label="Colour flows by"><option value="source">Exporter</option><option value="target">Importer</option><option value="grey">Plain grey</option></select></div>
           <label class="mini" data-for="sankey"><span>Sankey node width <output id="o-nodew"></output></span><input type="range" id="d-nodew" min="4" max="40" step="1"></label>
           <label class="mini" data-for="sankey"><span>Sankey gap <output id="o-gap"></output></span><input type="range" id="d-gap" min="2" max="40" step="1"></label>
           <label class="mini" data-for="sankey"><span>Flow opacity <output id="o-op"></output></span><input type="range" id="d-op" min="0.1" max="0.9" step="0.05"></label>
@@ -1534,18 +1534,18 @@ function drawMap(){
   const tot=agg(rs);
   const lm=S.hl!=="none"?(()=>{const a=agg(rs.filter(r=>hlOn(r.ex))),b=agg(rs.filter(r=>hlOn(r.rc)));return{a,b}})():null;
   $("#maptitle").textContent=S.sel?(S.fdir==="in"?`Where ${name(S.sel)}'s ${PW()} comes from, ${YL}`:S.fdir==="out"?`Where ${name(S.sel)}'s ${PW()} goes, ${YL}`:`${name(S.sel)}: its ${list.length} largest ${PW()} routes, ${YL}`)
-    :lm?`${S.hl==="lmic"?"Low & middle income":"High income"} countries sent ${fmt(mval(lm.a,w),w)} and received ${fmt(mval(lm.b,w),w)} of ${PW()} in ${YL}`
+    :lm?`${S.hl==="lmic"?"Low & middle income":"High income"} countries exported ${fmt(mval(lm.a,w),w)} and imported ${fmt(mval(lm.b,w),w)} of ${PW()} in ${YL}`
     :m==="ppt"?`${PW()[0].toUpperCase()+PW().slice(1)} sold for ${fP(mval(tot,"ppt"))} on average in ${YL}`
-    :S.region?`${S.region}: ${fmt(mval(tot,m),m)} of ${PW()} ${({both:"traded in and out",out:"leaving",in:"arriving",within:"traded within the region"})[S.rdir]}, ${YL}`
+    :S.region?`${S.region}: ${fmt(mval(tot,m),m)} of ${PW()} ${({both:"exported and imported",out:"exported",in:"imported",within:"traded within the region"})[S.rdir]}, ${YL}`
     :S.incf!=="all"?`${fmt(mval(tot,m),m)} of ${PW()} went from ${S.incf==="oe"?"OECD to non-OECD":"high-income to middle- and low-income"} countries${S.rdir==="within"?` within the same ${SCHEMES[S.scheme].replace(/s$/,"")}`:S.rdir==="between"?` in another ${SCHEMES[S.scheme].replace(/s$/,"")}`:""} in ${YL}`
     :S.rdir==="within"?`${fmt(mval(tot,m),m)} of ${PW()} was traded within ${SCHEMES[S.scheme]} in ${YL}`
     :S.rdir==="between"?`${fmt(mval(tot,m),m)} of ${PW()} was traded between ${SCHEMES[S.scheme]} in ${YL}`
     :S.rdir==="out"?`Where ${fmt(mval(tot,m),m)} of ${PW()} came from in ${YL}`
     :S.rdir==="in"?`Where ${fmt(mval(tot,m),m)} of ${PW()} went in ${YL}`:`${fmt(mval(tot,m),m)} of ${PW()} was traded in ${YL}`;
   if(S.imp&&S.view!==2&&m!=="ppt"){const it=agg(rs.filter(r=>r.imp));if(it.t)$("#maptitle").textContent+=`, ${fmt(mval(it,w),w)} of it imputed`}
-  $("#legend").innerHTML=S.sel?lk("--out","--out",name(S.sel),"partner")+lk("--in","--in","partner",name(S.sel))+(S.fdir==="both"?pk("sent","received"):"")
-    :S.hl!=="none"?(S.hl==="lmic"?["UMC","LMC","LIC"]:["HIC"]).map(g=>`<span><span class="dot" style="background:var(--g-${g.toLowerCase()})"></span>${INC[g]}</span>`).join("")+lk("--out","--out","","leaving them")+lk("--in","--in","","arriving")
-    :D.choro?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span><span>${m==="ppt"?"Export price":"Exports"}, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>${m==="ppt"?"dearer":"more"}</span>`:(GRAD?lk("--out","--in","leaves","arrives"):S.rdir==="in"?lk("--in","--in","","arriving"):lk("--out","--out","","leaving"))+`<span>${VIEWS[S.view]}</span>`+(D.lab!=="none"&&LV()==="both"?pk("exports","imports"):"")+(D.lab!=="none"&&LV()==="net"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span>`:"");
+  $("#legend").innerHTML=S.sel?lk("--out","--out",name(S.sel),"partner")+lk("--in","--in","partner",name(S.sel))+(S.fdir==="both"?pk("exports","imports"):"")
+    :S.hl!=="none"?(S.hl==="lmic"?["UMC","LMC","LIC"]:["HIC"]).map(g=>`<span><span class="dot" style="background:var(--g-${g.toLowerCase()})"></span>${INC[g]}</span>`).join("")+lk("--out","--out","","exports")+lk("--in","--in","","imports")
+    :D.choro?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span><span>${m==="ppt"?"Export price":"Exports"}, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>${m==="ppt"?"dearer":"more"}</span>`:(GRAD?lk("--out","--in","exporter","importer"):S.rdir==="in"?lk("--in","--in","","imports"):lk("--out","--out","","exports"))+`<span>${VIEWS[S.view]}</span>`+(D.lab!=="none"&&LV()==="both"?pk("exports","imports"):"")+(D.lab!=="none"&&LV()==="net"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span>`:"");
   if(RP()&&S.hatch)$("#legend").insertAdjacentHTML("beforeend",`<span><span class="dot hatchdot"></span>${noRepText()}</span>`);
   if(D.linc&&D.lab!=="none")$("#legend").insertAdjacentHTML("beforeend",["HIC","UMC","LMC","LIC"].map(g=>`<span><b style="color:var(--g-${g.toLowerCase()});font-family:var(--mono);font-size:11px;min-width:26px">${g}</b>${INC[g]}</span>`).join(""));
   $("#mapnote").textContent=S.sel?"Line width shows the amount. Labels give each partner's share. Try Group partners: By region.":`Lines show the ${list.length} largest routes by ${w==="t"?"tonnes":"value"}. Change the number in Map design. Click any country to see all of its trade.`;
@@ -1564,7 +1564,7 @@ function drawFocusRegions(rs,w){
   const mx=mxAll,sw=d3.scaleSqrt().domain([0,mx]).range([1*D.line,18*D.line]);
   gA.selectAll("path").data(flows,f=>f.dir+f.reg).join(en=>en.append("path")).attr("class","arc"+(D.anim?" flow":"")).each(f=>f.sw=sw(f[w])).attr("vector-effect","non-scaling-stroke")
     .attr("d",f=>f.dir==="in"?arcD(f,f.a,P):arcD(f,P,f.a)).attr("stroke",f=>rcol(f.reg,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
-    .on("mousemove",(e,f)=>showTip(e,`<b>${f.dir==="in"?esc(f.reg)+" → "+esc(name(c0)):esc(name(c0))+" → "+esc(f.reg)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${f.n} partner countr${f.n>1?"ies":"y"}<br>${d3.format(".1%")(f[w]/tot[f.dir])} of ${f.dir==="in"?"what arrives":"what leaves"}`)).on("mouseleave",hideTip);
+    .on("mousemove",(e,f)=>showTip(e,`<b>${f.dir==="in"?esc(f.reg)+" → "+esc(name(c0)):esc(name(c0))+" → "+esc(f.reg)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${f.n} partner countr${f.n>1?"ies":"y"}<br>${d3.format(".1%")(f[w]/tot[f.dir])} of ${f.dir==="in"?"imports":"exports"}`)).on("mouseleave",hideTip);
   const nd=[...flows.map(f=>({k:f.dir+f.reg,x:f.a[0],y:f.a[1],r:3+Math.sqrt(f[w]/mx)*7,col:rcol(f.reg,sch)})),{k:"sel",x:P[0],y:P[1],r:9,col:css("--ink")}];
   gN.selectAll("circle").data(nd,d=>d.k).join("circle").attr("class","node").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("fill",d=>d.col);
   const both=S.fdir==="both";
@@ -1605,9 +1605,9 @@ function drawRegionMap(){
     :{id:"R"+r,kind:"reg",dyn:true,m,vin:inT.get(r)||0,vout:outT.get(r)||0,x:A[r][0],y:A[r][1],r:4+Math.sqrt(gr(r)/gmx)*10,pri:gr(r),force:S.region===r,l1:r}));
   rescale();
   const total=within?d3.sum(nodes,gr):d3.sum(flows,f=>f[m]),all=d3.sum(rs,r=>r[m]);
-  $("#maptitle").textContent=S.region?`${S.region}: ${fmt(total,m)} of ${PW()} ${({both:"traded with other regions",out:"leaving for other regions",in:"arriving from other regions",within:"traded within the region"})[S.rdir]}, ${YL}`
+  $("#maptitle").textContent=S.region?`${S.region}: ${fmt(total,m)} of ${PW()} ${({both:"traded with other regions",out:"exported to other regions",in:"imported from other regions",within:"traded within the region"})[S.rdir]}, ${YL}`
     :`${fmt(total,m)} of ${PW()} ${within?"was traded within":"was traded between"} ${SCHEMES[sch]}, ${YL} (${d3.format(".0%")(total/all)} of all trade)`;
-  $("#legend").innerHTML=IO?(within?"":lk("--out","--in","leaves","arrives")+pk("exports","imports"))+`<span>${viewHTML(S.view)}</span>`
+  $("#legend").innerHTML=IO?(within?"":lk("--out","--in","exporter","importer")+pk("exports","imports"))+`<span>${viewHTML(S.view)}</span>`
     :nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join("");
   $("#mapnote").textContent=within?"Each circle is trade between countries in the same region. Click a region to focus on it.":"Trade between countries in the same region is excluded. Click a region to focus on it.";
 }
@@ -1643,8 +1643,8 @@ function side(){
     <div class="kpis"><div class="kpi"><span>Weight</span><b>${fT(tot.t)}</b></div><div class="kpi"><span>Value</span><b>${fU(tot.usd)}</b><em>${fP(mval(tot,"ppt"))} average</em></div>${greyKpi()}</div>
     <div class="trend" id="trend"></div>
     <div class="mirror">${ledger()} ${tot.t?d3.format(".0%")(tot.est/tot.t)+" of the tonnage here is an estimated weight.":""}</div>${hidBars(rs)}</div>
-    <div><h4>Biggest senders ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"ex",m,10),css("--out"),m)}</div></div>
-    <div><h4>Biggest receivers ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"rc",m,10),css("--in"),m)}</div></div>`;
+    <div><h4>Biggest exporters ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"ex",m,10),css("--out"),m)}</div></div>
+    <div><h4>Biggest importers ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"rc",m,10),css("--in"),m)}</div></div>`;
   }else{
     const c=S.sel,me=C[c],rs=routes();
     const out=agg(rs.filter(r=>r.ex===c)),inn=agg(rs.filter(r=>r.rc===c));
@@ -1824,7 +1824,7 @@ function sankey(m,who,scope){
   {const kept=new Map();ng.selectAll("text").nodes().map(n=>[n,d3.select(n).datum()]).sort((a,b)=>b[1].value-a[1].value).forEach(([n,d])=>{
     const i=lvl(d.id),y=(d.y0+d.y1)/2,h=n.childNodes.length>1?FS()*2.4:FS()*1.15,arr=kept.get(i)||[];
     if(arr.some(o=>Math.abs(o.y-y)<(o.h+h)/2)){n.remove();return}arr.push({y,h});kept.set(i,arr)})}
-  const LN=i=>({"ex:c":"Sender country","ex:r":"Sender region","ex:g":"Sender income group",s:"Material stream","rc:g":"Receiver income group","rc:r":"Receiver region","rc:c":"Receiver country"})[LV[i]];
+  const LN=i=>({"ex:c":"Exporter country","ex:r":"Exporter region","ex:g":"Exporter income group",s:"Material stream","rc:g":"Importer income group","rc:r":"Importer region","rc:c":"Importer country"})[LV[i]];
   chartRows=g.links.filter(d=>d.value>=0.5).map(d=>({from_level:LN(lvl(d.source.id)),from:klabel(nodeKey(d.source.id)),to_level:LN(lvl(d.target.id)),to:klabel(nodeKey(d.target.id)),[mlabel(m)]:Math.round(d.value)}));chartCols=["from_level","from","to_level","to",mlabel(m)];
   $("#ctitle").textContent=`Where ${PW()} flows, ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`${LV.map(l=>LVNAME[l]).join(" → ")}. Top ${N} in each level; the rest are grouped as "Everyone else". Based on ${who}.${S.lo.length?" "+loNote(B.scheme):""}${hpNote()}`;
@@ -1866,7 +1866,7 @@ function barChart(m,who,scope){
   row.append("rect").attr("x",lw).attr("y",3).attr("height",Math.max(4,rowH-9)).attr("rx",2).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>d.col);
   if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
   chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=50?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
-  const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"senders":"receivers");
+  const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?" Price is value ÷ weight; shown for the largest by weight, minimum 50 t.":""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")$("#cleg").innerHTML=legendFor(B.group);
@@ -1929,7 +1929,7 @@ function stacked(m,who,scope){
       .on("mousemove",e=>showTip(e,`<b>${esc(d.label)} ${sd==="ex"?"→":"←"} ${esc(klabel(c))}</b><br>${fmt(v,m)} · ${d3.format(".0%")(v/d.v)} of ${esc(d.label)}'s ${sd==="ex"?"exports":"imports"}`)).on("mouseleave",hideTip)}});
   if(D.vals&&!pct)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
   chartRows=items.map(d=>Object.assign({name:d.label,[`total_${m==="t"?"tonnes":"usd"}`]:Math.round(d.v)},...d.parts.map(([c,v])=>({[klabel(c)]:Math.round(v)}))));chartCols=["name",`total_${m==="t"?"tonnes":"usd"}`,...cats.map(klabel)];
-  const what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"senders":"receivers");
+  const what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"exporters":"importers");
   $("#ctitle").textContent=`Top ${B.top} ${what} of ${PW()}, ${sd==="ex"?"by where it goes":"by where it comes from"} (partner ${B.split==="g"?"income group":"region"}), ${pct?"share of ":""}${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.`;
   $("#cleg").innerHTML=cats.map(c=>`<span><span class="dot" style="background:${kcolor(c)}"></span>${esc(klabel(c))}</span>`).join("");
@@ -2105,10 +2105,10 @@ async function makeFile(what,f){
     if(what==="map"){
       const title=$("#maptitle").textContent,base="gwt-map-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR;
       if(f==="csv"||f==="json"||f==="xlsx"){const T=["Net weight (tonnes)","t","net_weight_t"],U=["Value (US$)","usd","value_usd"];let o;
-        if(S.sel&&S.fgrp==="r"&&S.mapMode!=="regions")o={what:"trade by partner region",eachRow:"One partner region: what the country sent to it or received from it",
+        if(S.sel&&S.fgrp==="r"&&S.mapMode!=="regions")o={what:"trade by partner region",eachRow:"One partner region: what the country exported to it or imported from it",
           cols:[["country","Country","text"],["direction","Direction","text"],["partner_region","Partner region","text"],["partner_countries","Partner countries","int"],["t",...T],["usd",...U]],
           rows:mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,partner_countries:r.n,t:r.t,usd:r.usd}))};
-        else if(S.mapMode==="regions")o={what:"region to region",place:SCHEMES[S.scheme],eachRow:`One pair of regions (${SCHEMES[S.scheme]}): what one region sent to another`,
+        else if(S.mapMode==="regions")o={what:"region to region",place:SCHEMES[S.scheme],eachRow:`One pair of regions (${SCHEMES[S.scheme]}): what one region exported to another`,
           cols:[["a","Exporter region","text","from_region"],["b","Importer region","text","to_region"],["t",...T],["usd",...U]],rows:mapRows.map(r=>({a:r.a,b:r.b,t:r.t,usd:r.usd}))};
         else o={what:`top ${mapRows.length} routes`,title:`${MC.n} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YL}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
