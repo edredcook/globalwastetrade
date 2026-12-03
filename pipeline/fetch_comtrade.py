@@ -78,7 +78,16 @@ def reporter_codes():
     return sorted({int(r["id"]) for r in rows if not r.get("isGroup") and int(r["id"]) > 0})
 
 
-def fetch(key, year, cmd, api=API):
+def fetch(key, year, cmd, api=API, both=False):
+    """Exports and imports of one period. With both=True, both flows come in one call
+    (half the calls against Comtrade's daily quota) unless that hits the record cap."""
+    if both:
+        rows = call(key, year, cmd, "X,M", api=api)
+        if len(rows) < MAX_RECORDS:
+            for flow in ("X", "M"):
+                print(f"{flow}: {sum(r.get('flowCode') == flow for r in rows):,} records", file=sys.stderr)
+            return [{k: r.get(k) for k in KEEP} for r in rows]
+        print("Exports and imports together hit the record cap, fetching each flow", file=sys.stderr)
     out = []
     for flow in ("X", "M"):
         rows = call(key, year, cmd, flow, api=api)
@@ -111,9 +120,12 @@ def main():
         raise SystemExit("Set COMTRADE_API_KEY first, or pass --key-from-proxy.")
     if a.monthly:
         rows, months = [], []
+        today = dt.date.today()
         for m in range(1, 13):
+            if (a.year, m) >= (today.year, today.month):
+                break   # this month and later cannot be out yet
             print(f"{a.year}-{m:02d}", file=sys.stderr)
-            part = fetch(key, f"{a.year}{m:02d}", a.cmd, API_M)
+            part = fetch(key, f"{a.year}{m:02d}", a.cmd, API_M, both=True)
             if part:
                 months.append(m)
                 rows += part

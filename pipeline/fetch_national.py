@@ -446,11 +446,16 @@ def hkcsd(month):
                     with opener.open(urllib.request.Request(url, headers={"User-Agent": "globalwastetrade-pipeline",
                                                                           "Accept": "application/json"}), timeout=180) as r:
                         res = json.loads(r.read())
-                    break
-                except (urllib.error.URLError, json.JSONDecodeError):
+                except (urllib.error.URLError, json.JSONDecodeError, ConnectionError, socket.timeout):
                     if n == 3:
                         raise
                     time.sleep(15 * (n + 1))
+                    continue
+                status = (res.get("header") or {}).get("status") or {}
+                if n < 3 and "usage limit" in " ".join(status.get("message") or [str(status.get("description", ""))]):
+                    time.sleep(60 * (n + 1))   # C&SD limits calls per period; wait and ask again
+                    continue
+                break
             status = (res.get("header") or {}).get("status") or {}
             if status.get("code") != 0:
                 msg = " ".join(status.get("message") or [status.get("description", "")])
