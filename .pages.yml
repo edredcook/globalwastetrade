@@ -492,3 +492,78 @@ content:
     - name: meaning
       label: Meaning
       type: text
+- name: records
+  label: 'Data Explorer: reporting coverage and sources'
+  type: file
+  path: site/content/records.json
+  format: json
+  fields:
+  - name: terms
+    label: Reporting coverage labels
+    type: object
+    description: 'The key labels of the Reporting coverage chart, with the text of each pop-out. Code = the slot on the chart; do not change it.'
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{name}'
+    fields:
+    - name: key
+      label: Code
+      type: string
+    - name: name
+      label: Label
+      type: string
+    - name: what
+      label: Pop-out text
+      type: text
+  - name: methods_title
+    label: Methods heading
+    type: string
+  - name: methods
+    label: How each year is built
+    type: object
+    description: 'One row per part of the chart of reported, modelled and imputed trade; the text is also its pop-out. Code = the part of the chart; do not change it.'
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{name}'
+    fields:
+    - name: key
+      label: Code
+      type: string
+    - name: name
+      label: Name
+      type: string
+    - name: what
+      label: What it does
+      type: text
+  - name: sources_title
+    label: Sources heading
+    type: string
+  - name: sources
+    label: Sources
+    type: object
+    description: 'One row per source in the table on the Reporting coverage tab. Code = the source as the pipeline names it, which sets the Years column; do not change it.'
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{name}'
+    fields:
+    - name: key
+      label: Code
+      type: string
+    - name: name
+      label: Source
+      type: string
+    - name: link
+      label: Link
+      type: string
+    - name: reporters
+      label: Reports for
+      type: string
+    - name: detail
+      label: Detail
+      type: string
+    - name: use
+      label: How it is used
+      type: text

@@ -153,11 +153,12 @@ window.GWTDown=(function(){
     return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 
   // Reporting coverage of plastic scrap trade, by country and year (data/completeness.csv), for the Explorer
-  async function whoSpec(link){const r=await GWTData.fetch("completeness.csv");if(!r.ok)throw new Error(r.status);
+  // o: {file, noun, materials} for a material group other than plastic scrap
+  async function whoSpec(link,o){o=o||{};const noun=o.noun||"plastic scrap",r=await GWTData.fetch(o.file||"completeness.csv");if(!r.ok)throw new Error(r.status);
   const rows=d3.csvParse(await r.text()),INCW={HIC:"High income",UMC:"Upper-middle income",LMC:"Lower-middle income",LIC:"Low income",NS:"Not classified"};
-  return {name:["plastic scrap","reporting coverage","world",`${rows[0].year}-${rows[rows.length-1].year}`],title:"Reporting coverage of plastic scrap trade, by country and year",
-    eachRow:"One country and year: whether it reported its plastic scrap exports and imports, and how much it and its partners reported",
-    materials:"Plastic scrap (HS 3915).",reporter:"Each country's own reports beside its partners' reports for the same trade",filters:"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
+  return {name:[noun,"reporting coverage","world",`${rows[0].year}-${rows[rows.length-1].year}`],title:`Reporting coverage of ${noun} trade, by country and year`,
+    eachRow:`One country and year: whether it reported its ${noun} exports and imports, and how much it and its partners reported`,
+    materials:o.materials||"Plastic scrap (HS 3915).",reporter:"Each country's own reports beside its partners' reports for the same trade",filters:"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
     source:"UN Comtrade",link,
     cols:[["year","Year","year"],["comtrade_code","UN Comtrade country code","text","comtrade_code"],["iso3","ISO3 code","text","iso3"],["country","Country","text"],["income_group","Income group","text","income_group"],
       ["reported_exports","Reported its exports","text"],["reported_imports","Reported its imports","text"],["own_reported_exports_t","Exports, own report (tonnes)","t","own_reported_exports_t"],["own_reported_imports_t","Imports, own report (tonnes)","t","own_reported_imports_t"],

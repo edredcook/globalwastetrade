@@ -1,0 +1,156 @@
+{
+  "terms": [
+    {
+      "key": "both",
+      "name": "Reported both exports and imports",
+      "what": "The economy sent UN Comtrade a return for its plastic scrap exports and another for its imports that year."
+    },
+    {
+      "key": "one",
+      "name": "Reported exports or imports only",
+      "what": "The economy reported one direction of its plastic scrap trade that year, its exports or its imports, but not the other. For the direction it did not report, its trade is known only from its partners' reports."
+    },
+    {
+      "key": "none",
+      "name": "Reported neither",
+      "what": "The economy filed no plastic scrap return that year. All of its trade is known only from its partners' reports."
+    },
+    {
+      "key": "importer_only",
+      "name": "Trade reported by the importer only",
+      "what": "Tonnes that importers reported receiving from economies that filed no export return that year, as a share of all tonnes importers reported. This is the trade missing from exporters' reports."
+    },
+    {
+      "key": "exporter_only",
+      "name": "Trade reported by the exporter only",
+      "what": "Tonnes that exporters reported sending to economies that filed no import return that year, as a share of all tonnes exporters reported. This is the trade missing from importers' reports."
+    }
+  ],
+  "methods_title": "How each year is built",
+  "methods": [
+    {
+      "key": "annual",
+      "name": "Annual returns",
+      "what": "Each country's yearly return to UN Comtrade, as filed, after cleaning."
+    },
+    {
+      "key": "monthly",
+      "name": "Monthly returns scaled to a full year",
+      "what": "Where a country has not yet filed its annual return, the months it has filed so far are summed and scaled to a full year by its own pattern the year before. Months not yet in UN Comtrade come from the country's national statistics office where one publishes them. Modelled and provisional until the annual return arrives."
+    },
+    {
+      "key": "partner",
+      "name": "Imputed from partner reports",
+      "what": "An economy with no return for that direction gets the trade its partners reported with it, scaled by how its own reports compared with its partners' reports in its nearest reporting years (held between half and double)."
+    },
+    {
+      "key": "line",
+      "name": "Imputed on a straight line",
+      "what": "For a gap of one or two years inside a run of the economy's own returns, routes that no partner reported are filled on a straight line between the years either side."
+    },
+    {
+      "key": "trend",
+      "name": "Imputed from the trend",
+      "what": "Routes still unfilled are carried from the economy's nearest own return, up to three years away, and scaled by how the same trade changed among economies that reported in both years (held between half and double)."
+    }
+  ],
+  "sources_title": "Where the records come from",
+  "sources": [
+    {
+      "key": "comtrade",
+      "name": "UN Comtrade, annual returns",
+      "link": "https://comtradeplus.un.org",
+      "reporters": "Every country that reports to the United Nations",
+      "detail": "HS 6-digit codes, by partner country, net weight and US$, one return a year",
+      "use": "The base for every year. Each country's own report is kept as filed, after cleaning. Exporters' and importers' reports are kept apart."
+    },
+    {
+      "key": "comtrade_monthly",
+      "name": "UN Comtrade, monthly returns",
+      "link": "https://comtradeplus.un.org",
+      "reporters": "Countries that file monthly returns",
+      "detail": "HS 6-digit codes, by partner country, each month",
+      "use": "Years with no annual return yet: the months filed so far, scaled to a full year. Provisional."
+    },
+    {
+      "key": "comext",
+      "name": "Eurostat Comext",
+      "link": "https://ec.europa.eu/eurostat/comext/newxtweb/",
+      "reporters": "The 27 EU member states",
+      "detail": "CN 8-digit codes, by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Values converted to US$ at the rate on routes both sources report. Provisional."
+    },
+    {
+      "key": "hmrc",
+      "name": "UK HMRC overseas trade statistics",
+      "link": "https://www.uktradeinfo.com/",
+      "reporters": "United Kingdom",
+      "detail": "CN 8-digit codes, by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Values converted to US$ at the rate on routes both sources report. Provisional."
+    },
+    {
+      "key": "census",
+      "name": "US Census Bureau international trade",
+      "link": "https://www.census.gov/foreign-trade/data/index.html",
+      "reporters": "United States",
+      "detail": "HS 10-digit codes, by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Provisional."
+    },
+    {
+      "key": "estat",
+      "name": "Japan Customs trade statistics (e-Stat)",
+      "link": "https://www.e-stat.go.jp/en/stat-search?toukei=00350300",
+      "reporters": "Japan",
+      "detail": "HS 9-digit codes, by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Values converted to US$ at the rate on routes both sources report. Provisional."
+    },
+    {
+      "key": "kcs",
+      "name": "Korea Customs Service trade statistics",
+      "link": "https://tradedata.go.kr/",
+      "reporters": "Republic of Korea",
+      "detail": "HS 6-digit codes, by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Provisional."
+    },
+    {
+      "key": "hkcsd",
+      "name": "Hong Kong Census and Statistics Department",
+      "link": "https://tradeidds.censtatd.gov.hk/",
+      "reporters": "Hong Kong",
+      "detail": "HS 6-digit codes, by partner, each month",
+      "use": "Months not yet in UN Comtrade. Values converted to US$ at the rate on routes both sources report. Provisional."
+    },
+    {
+      "key": "moc",
+      "name": "Thailand Ministry of Commerce",
+      "link": "https://tradereport.moc.go.th/",
+      "reporters": "Thailand",
+      "detail": "HS codes by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Provisional."
+    },
+    {
+      "key": "psa",
+      "name": "Philippine Statistics Authority (OpenSTAT)",
+      "link": "https://openstat.psa.gov.ph/",
+      "reporters": "Philippines",
+      "detail": "Tariff lines by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Provisional."
+    },
+    {
+      "key": "tuik",
+      "name": "TurkStat foreign trade statistics",
+      "link": "https://biruni.tuik.gov.tr/disticaretapp/",
+      "reporters": "Türkiye",
+      "detail": "HS 12-digit codes, by partner country, each month",
+      "use": "Months not yet in UN Comtrade. Provisional."
+    },
+    {
+      "key": "wb",
+      "name": "World Bank historical income classifications",
+      "link": "https://ddh-openapi.worldbank.org/resources/DR0095334/download",
+      "reporters": "Every economy",
+      "detail": "Income group of each economy in each year",
+      "use": "The income groups on every chart, by the year of the trade."
+    }
+  ]
+}

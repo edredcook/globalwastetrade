@@ -1151,6 +1151,13 @@ def main():
         data["meta"]["months"] = raw["meta"].get("months")
         data["meta"]["modelled_share"] = raw["meta"].get("modelled_share", 1.0)
         data["meta"]["source"] += "; modelled: " + raw["meta"]["method"]
+        # Which reporter flows were modelled from monthly returns ("392X"), and the national
+        # sources whose months filled in, for the Explorer's Reporting coverage tab.
+        data["meta"]["modelled_flows"] = sorted(raw["meta"].get("filed") or {})
+        nat = raw["meta"].get("national") or {}
+        if nat:
+            data["meta"]["national"] = {k: {"months": v.get("months", []), "reporter_flows": v.get("reporter_flows", 0)}
+                                        for k, v in sorted(nat.items())}
     if mixed_meta:
         data["meta"]["hidden_source"] = (f"UN Comtrade API, downloaded {mixed_meta.get('downloaded')}; "
                                          "same selection and cleaning as HS 3915")
