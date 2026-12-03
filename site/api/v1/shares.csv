@@ -21,8 +21,24 @@ plastic,Plastics,weee,Electronic waste (plastic fraction),24.7,"Source: OECD Glo
 plastic,Plastics,weeeo,Electrical waste (plastic fraction),24.7,"Assumption, using OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."
 plastic,Plastics,rdf,Refuse-derived fuel (plastic fraction),33.25,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (30% plastic, 5% textiles × 65% synthetic)."
 plastic,Plastics,paper,Paper and card (plastic contamination),2,"Assumption, for illustration."
+plastic,Plastics,fe,Iron and steel scrap (plastic fraction),0.2,"Assumption, within 1% non-metal: EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR)."
+plastic,Plastics,al,Aluminium scrap (plastic fraction),1.5,"Source: ISRI Scrap Specifications Circular 2022, p. 12: at most 1% rubber and plastics in shredded grades; coatings added (assumption)."
+plastic,Plastics,cu,Copper scrap (plastic fraction),1.5,"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation (Wędrychowicz et al., 2023)."
+plastic,Plastics,gcullet,Glass cullet (plastic fraction),0.15,"Assumption: caps, closures and labels. ISRI Scrap Specifications Circular 2022, p. 25, caps paper labels at 0.2%."
+plastic,Plastics,wsaw,Sawdust and wood scrap (plastic fraction),0.3,Assumption: no audit of traded loads found.
+plastic,Plastics,bpba,Lead-acid batteries (plastic fraction),7.5,"Source: Vest 2002, GTZ: polypropylene case 5% and separators 2.5% of a lead-acid battery."
+plastic,Plastics,vship,Ships for breaking (plastic fraction),1.2,"Source: Jain et al. 2016, Resources, Conservation and Recycling, Table 5: plastics 1.2% of a bulk carrier's lightweight."
 paper,Paper and card,rdf,Refuse-derived fuel (paper fraction),50,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (50% paper and card)."
+paper,Paper and card,gcullet,Glass cullet (paper labels),0.05,"Assumption, below the 0.2% limit for paper labels in ISRI Scrap Specifications Circular 2022, p. 25."
 metals,Metals,weee,Electronic assemblies and boards (metal fraction),50,"Source: Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals."
 metals,Metals,weeeo,Other electrical scrap (metal fraction),50,"Assumption, using Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals."
+metals,Metals,paper,Paper and card (metal fraction),0.5,"Assumption: staples, foil and wire. EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits are 1 to 2% prohibitive material (ISRI Scrap Specifications Circular 2022, pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions."
+metals,Metals,gcullet,Glass cullet (metal fraction),0.1,"Assumption: caps and rings, which specifications require removed (ISRI Scrap Specifications Circular 2022, p. 25)."
+metals,Metals,wsaw,Sawdust and wood scrap (metal fraction),0.5,Assumption: nails and fixings; no audit of traded loads found.
+metals,Metals,tyres,Used tyres (steel),20,Source: PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight.
+metals,Metals,rubber,Rubber waste and scrap (steel),5,Assumption: steel wire left in rubber waste.
+metals,Metals,bpba,Lead-acid batteries (metal fraction),64,"Source: Vest 2002, GTZ: lead grids, posts and paste are 63.9% of a lead-acid battery's weight."
+metals,Metals,vship,Ships for breaking (metal fraction),90,"Source: Jain et al. 2016, Resources, Conservation and Recycling, Table 5: ferrous metal, non-ferrous metal and machinery are 93% of a bulk carrier's lightweight; 90% for ships in general is an assumption."
 textiles,Textiles,rdf,Refuse-derived fuel (textile fraction),5,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (5% textiles)."
 wood,Wood,rdf,Refuse-derived fuel (wood fraction),5,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (5% wood)."
+wood,Wood,vship,Ships for breaking (wood fraction),1.5,"Source: Jain et al. 2016, Resources, Conservation and Recycling, Table 5: joinery 1.3% of a bulk carrier's lightweight; older cargo ships carry more wood."

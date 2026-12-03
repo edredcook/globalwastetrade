@@ -665,6 +665,48 @@ def stage11(store):
     store['textiles'] = tx
 
 
+# Plastic-bearing streams for the Monte Carlo band on the landing Home: whole-shipment tonnes per year, stream and
+# Resolve by method. The page draws a method and each stream's share of plastic in every run (landing.js).
+MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 'weeeo', 'rdf', 'paper',
+              'tyres', 'rubber', 'hardrubber', 'fe', 'al', 'cu', 'gcullet', 'wsaw', 'bpba', 'vship']
+MC_METHODS = ['rel', 'mean', 'exp', 'imp', 'high', 'max']
+
+
+def monte_carlo_input(ys):
+    n = len(ys)
+    hc = {}
+    for y in ys:
+        f = D + f'highcase_{y}.json'
+        hc[y] = json.load(open(f)) if os.path.exists(f) else {}
+    t = [[[0.0] * len(MC_METHODS) for _ in MC_STREAMS] for _ in ys]
+    for j, s in enumerate(MC_STREAMS):
+        d = L(s)
+        for i, y in enumerate(ys):
+            o = hc[y]
+            hm = (o.get('plastic', {}).get('routes') if s in ('pe', 'ps', 'pvc', 'pother') else
+                  next((g['hidden'][s] for g in o.values() if s in (g.get('hidden') or {})), None)) or {}
+            r = {}
+            for v in '01':
+                for part in ('flows', 'imputed'):
+                    A = d.get(part, {}).get(v, [[]] * n)[i]
+                    for k in range(0, len(A), 4):
+                        key = (d['codes'][A[k]], d['codes'][A[k + 1]])
+                        r.setdefault(key, [0, 0])[int(v)] += A[k + 2]
+            acc = t[i][j]
+            for (ex, rc), (a, b) in r.items():
+                if not (a > 0 and b > 0):
+                    one = max(a, b)
+                    for m in range(len(MC_METHODS)):
+                        acc[m] += one
+                    continue
+                mean = (a + b) / 2; f = hm.get(f'{ex}>{rc}', 0)
+                for m, x in enumerate((wmean(a, b, ex, rc, i), mean, a, b,
+                                       mean + f * (max(a, b) - mean) if f > 0 else mean, max(a, b))):
+                    acc[m] += x
+    return {'methods': MC_METHODS, 'streams': MC_STREAMS,
+            't': [[[round(x / 1e3, 1) for x in m] for m in yr] for yr in t]}   # thousand tonnes
+
+
 # Stage 12: the landing Home page: the counts in its statements and the routes on its map
 # Countries each national source reports for, by the source names model_part_year.py writes in the data notes
 NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan Customs (e-Stat)": 1,
@@ -767,6 +809,7 @@ def stage12(store):
     out['universe'] = comp['universe'][comp['years'].index(y)]
     out['national']['by'] = {k: NATIONAL[k] for k in sorted(srcs)}
     out['routes'] = [loc(a) + loc(b) + [round(sum(g.values())), max(g, key=g.get)] for (a, b), g in top]
+    out['mc'] = monte_carlo_input(ys)
     store['landing'] = out
 
 

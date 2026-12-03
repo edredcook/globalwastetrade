@@ -117,7 +117,7 @@ function buildHS(){HS={};HON={};
     else continue;
     HON[vk]={on:XHON[vk]!==false}}
   ATC.clear()}
-const gsh=(g,k)=>{if(k==="scrap")return g==="plastic"?1:0;const kk=g==="plastic"&&HOME[k]==="paper"?"paper":k,h=MCFG[g].hs[kk];return !h?0:h.core?1:h.f/100};
+const gsh=GWTC.defSh;
 // Plastic scrap's parts (plastic, paper, metal, other non-plastic): their shares differ by polymer and year (GWTC.npOf),
 // so these atoms give only the names and who counts each part.
 const SATOM=GWTC.scrapAtoms("pother",9999);
@@ -126,7 +126,7 @@ const ATC=new Map(),atoms=k=>{if(k==="scrap")return SATOM;let a=ATC.get(k);if(!a
 function ownerOf(k,a){const h=HOME[k]||null;
   if(!S.content)return h&&S.groups.includes(h)?h:null;
   for(const c of a.g){if(c===h||!S.groups.includes(c))continue;const o=HON[claimKey(k,c)];if(o&&o.on)return c}
-  return h&&S.groups.includes(h)&&!INOFF.has(h+"|"+a.n)?h:null}
+  return h&&S.groups.includes(h)&&!INOFF.has(h+"|"+(a.t||a.n))?h:null}
 const cntSh=vk=>{const s=HS[vk];if(s.np){const a=SATOM.find(a=>a.n===s.np);return S.content&&a&&ownerOf("scrap",a)===s.own?1:0}if(!S.content)return HOME[s.sk]===s.own?1:0;return d3.sum(atoms(s.sk),a=>ownerOf(s.sk,a)===s.own?a.f:0)};
 const hasPlastic=()=>S.groups.includes("plastic");
 // Plastic scrap: HS 3915 whole, or the ticked polymers, which split it and are never added to it. Counting material
