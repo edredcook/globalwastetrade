@@ -393,7 +393,7 @@ function nrList(){const W0=WR,el=$("#wlist");if(!W0||!W0.nonrep)return;const v=S
   let body;
   if(NRM==="top"){const rows=NRALL||q?L:L.slice(0,12);
     body=`<table class="nrt"><thead><tr><th>Economy</th><th class="rg">Region</th><th class="n">Recorded by partners</th></tr></thead><tbody>${rows.map(d=>`<tr><td>${dot(d.g)}${esc(d.nm)}</td><td class="rg">${esc(d.rg)}</td><td class="n"><span class="nrbar" style="width:${Math.max(1,d.t/mx*90)}px"></span>${val(d.t)}</td></tr>`).join("")}</tbody></table>`+
-      (!q&&L.length>12?`<button class="nrmore">${NRALL?"Show the largest 12":`Show all ${L.length}`}</button>`:"")}
+      (!q&&L.length>12?`<button type="button" class="ctlbtn nrmore">${NRALL?"Show the largest 12":`Show all ${L.length}`}</button>`:"")}
   else{const g=d3.groups(L,d=>d.rg).sort((a,b)=>d3.sum(b[1],d=>d.t)-d3.sum(a[1],d=>d.t)||a[0].localeCompare(b[0]));
     body=`<div class="nrg">${g.map(([r,ds])=>`<div><h4>${esc(r)} <span>${ds.length}</span></h4><ul>${ds.map(d=>`<li>${dot(d.g)}<span>${esc(d.nm)}</span><em>${d.t?val(d.t):""}</em></li>`).join("")}</ul></div>`).join("")}</div>`}
   el.innerHTML=`<div class="nrhd"><b>No ${WV()?"import":"export"} report, ${WY}</b><span>${all.length} economies · partners recorded ${fTn(tot)} with them</span>

@@ -236,7 +236,7 @@ function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (201
  for(const h of HOW){const o=sel.querySelector(`option[value="${h[0]}"]`);if(o)o.title=h[2]}
  const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
  const open=()=>{const cur=sel.value;
-  pop.innerHTML=`<button type="button" class="linkbtn x" aria-label="Close">Close</button><p class="ex">Example: country A reports 100 t sent to country B, and B reports 60 t received.</p><dl>`+
+  pop.innerHTML=`<button type="button" class="x" aria-label="Close">×</button><p class="ex">Example: country A reports 100 t sent to country B, and B reports 60 t received.</p><dl>`+
    HOW.map(h=>`<dt${h[0]===cur?' class="on"':""}>${esc(h[1])}</dt><dd>${esc(h[2])} Example: <b>${esc(h[3])}</b>.${who("Method used by",h[4])}${who("Idea drawn from",h[5])}${h[4].length||h[5].length?"":`<span class="src">Developed for this site.</span>`}</dd>`).join("")+
    `</dl><ol>${SRCS.map(s=>`<li>${esc(s[0])} <a href="${s[1]}" target="_blank" rel="noopener">Open source</a></li>`).join("")}</ol>`;
   pop.hidden=false;btn.setAttribute("aria-expanded","true");const r=btn.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
