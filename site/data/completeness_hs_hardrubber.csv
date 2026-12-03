@@ -1,0 +1,3576 @@
+year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,own_reported_exports_t,own_reported_imports_t,partners_report_imports_from_t,partners_report_exports_to_t
+2008,4,AFG,Afghanistan,LIC,no,no,0,0,0,19
+2008,8,ALB,Albania,LMC,yes,yes,2,81,47,3
+2008,12,DZA,Algeria,UMC,yes,yes,1,356,0,1680
+2008,20,AND,Andorra,HIC,no,yes,0,8,10,8
+2008,24,AGO,Angola,LMC,yes,yes,0,20,0,61
+2008,31,AZE,Azerbaijan,LMC,yes,yes,0,39,0,20
+2008,32,ARG,Argentina,UMC,yes,yes,66,17,51,28
+2008,36,AUS,Australia,HIC,yes,yes,21,417,166,763
+2008,40,AUT,Austria,HIC,yes,yes,352,243,248,290
+2008,44,BHS,Bahamas,HIC,no,yes,0,28,0,28
+2008,48,BHR,Bahrain,HIC,yes,yes,50,83,15,25
+2008,50,BGD,Bangladesh,LIC,yes,yes,99,67,0,19
+2008,51,ARM,Armenia,LMC,no,yes,0,1,0,15
+2008,52,BRB,Barbados,HIC,yes,yes,0,10,57,0
+2008,56,BEL,Belgium,HIC,yes,yes,1798,1678,2065,1478
+2008,60,BMU,Bermuda,HIC,no,no,0,0,0,1
+2008,64,BTN,Bhutan,LMC,no,yes,0,1,0,10
+2008,68,BOL,Bolivia,LMC,no,yes,0,1,0,8
+2008,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,106,92,26,102
+2008,72,BWA,Botswana,UMC,yes,yes,46,47,1,0
+2008,76,BRA,Brazil,UMC,yes,yes,15,229,56,575
+2008,84,BLZ,Belize,LMC,no,yes,0,20,24,21
+2008,96,BRN,Brunei,HIC,no,yes,0,3,0,14
+2008,100,BGR,Bulgaria,UMC,yes,yes,1969,202,496,94
+2008,104,MMR,Myanmar,LIC,no,no,0,0,0,109
+2008,112,BLR,Belarus,UMC,yes,yes,3,275,1,25
+2008,116,KHM,Cambodia,LIC,no,yes,0,33,0,45
+2008,120,CMR,Cameroon,LMC,no,yes,0,3,0,2
+2008,124,CAN,Canada,HIC,yes,yes,763,1215,754,1396
+2008,132,CPV,Cabo Verde,LMC,no,yes,0,0,0,2
+2008,140,CAF,Central African Republic,LIC,yes,no,0,0,0,0
+2008,144,LKA,Sri Lanka,LMC,yes,yes,57,112,32,219
+2008,152,CHL,Chile,UMC,yes,yes,95,66,3,139
+2008,156,CHN,China,LMC,yes,yes,13647,756,14610,3192
+2008,170,COL,Colombia,UMC,yes,yes,12,62,7,266
+2008,178,COG,Congo,LMC,no,yes,0,0,0,71
+2008,180,COD,DR Congo,LIC,no,no,0,0,0,9
+2008,188,CRI,Costa Rica,UMC,yes,yes,20,57,2,43
+2008,191,HRV,Croatia,HIC,yes,yes,34,200,241,238
+2008,192,CUB,Cuba,UMC,no,no,0,0,0,54
+2008,196,CYP,Cyprus,HIC,no,yes,0,29,1,52
+2008,203,CZE,Czechia,HIC,yes,yes,1912,489,231,451
+2008,204,BEN,Benin,LIC,no,yes,0,3,0,5
+2008,208,DNK,Denmark,HIC,yes,yes,1888,475,636,129
+2008,212,DMA,Dominica,UMC,no,yes,0,1,0,10
+2008,214,DOM,Dominican Republic,UMC,no,yes,0,30,0,23
+2008,218,ECU,Ecuador,LMC,yes,yes,0,245,0,35
+2008,222,SLV,El Salvador,LMC,yes,yes,3,25,4,19
+2008,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,6
+2008,231,ETH,Ethiopia,LIC,yes,yes,21,19,0,21
+2008,233,EST,Estonia,HIC,yes,yes,33,25,8,73
+2008,234,FRO,Faroe Islands,HIC,yes,yes,44,115,1,31
+2008,242,FJI,Fiji,UMC,yes,yes,16,10,0,3
+2008,246,FIN,Finland,HIC,yes,yes,25,42,85,204
+2008,251,FRA,France,HIC,yes,yes,2701,2873,1661,2310
+2008,258,PYF,French Polynesia,HIC,no,yes,0,1,0,1
+2008,262,DJI,Djibouti,LMC,no,no,0,0,0,8
+2008,266,GAB,Gabon,UMC,no,yes,0,16,0,21
+2008,268,GEO,Georgia,LMC,yes,yes,0,28,0,13
+2008,275,PSE,State of Palestine,LMC,no,no,0,0,0,15
+2008,276,DEU,Germany,HIC,yes,yes,1099,3734,5005,4277
+2008,288,GHA,Ghana,LIC,yes,yes,0,13,0,68
+2008,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2008,300,GRC,Greece,HIC,yes,yes,6,184,10,109
+2008,304,GRL,Greenland,HIC,no,yes,0,2,0,31
+2008,308,GRD,Grenada,UMC,no,yes,0,3,0,0
+2008,316,GUM,Guam,HIC,no,no,0,0,0,6
+2008,320,GTM,Guatemala,LMC,yes,yes,12,52,4,19
+2008,324,GIN,Guinea,LIC,no,yes,0,21,0,9
+2008,328,GUY,Guyana,LMC,yes,yes,0,65,0,4
+2008,340,HND,Honduras,LMC,no,no,0,0,0,36
+2008,344,HKG,Hong Kong,HIC,yes,yes,242,54,111,1036
+2008,348,HUN,Hungary,HIC,yes,yes,5,636,51,1876
+2008,352,ISL,Iceland,HIC,no,yes,0,6,0,72
+2008,360,IDN,Indonesia,LMC,yes,yes,773,352,27,757
+2008,364,IRN,Iran,LMC,no,no,0,0,54,124
+2008,368,IRQ,Iraq,LMC,no,no,0,0,0,106
+2008,372,IRL,Ireland,HIC,yes,yes,5,906,119,283
+2008,376,ISR,Israel,HIC,yes,yes,14,16,57,69
+2008,380,ITA,Italy,HIC,yes,yes,2184,813,2787,823
+2008,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,4,0,26
+2008,388,JAM,Jamaica,UMC,no,yes,0,53,0,42
+2008,392,JPN,Japan,HIC,yes,yes,148,4592,1013,5322
+2008,398,KAZ,Kazakhstan,UMC,yes,yes,0,437,0,257
+2008,400,JOR,Jordan,LMC,yes,yes,76,44,2,551
+2008,404,KEN,Kenya,LIC,yes,yes,8,19,4,66
+2008,408,PRK,North Korea,LIC,no,no,0,0,16,0
+2008,410,KOR,South Korea,HIC,yes,yes,450,660,499,2072
+2008,414,KWT,Kuwait,HIC,yes,yes,25,243,1,99
+2008,417,KGZ,Kyrgyzstan,LIC,yes,yes,2,11,0,0
+2008,418,LAO,Laos,LIC,no,no,0,0,0,6
+2008,422,LBN,Lebanon,UMC,yes,yes,3,30,23,184
+2008,426,LSO,Lesotho,LMC,no,no,0,0,0,8
+2008,428,LVA,Latvia,UMC,yes,yes,2,16,0,29
+2008,434,LBY,Libya,UMC,yes,yes,22,41,0,721
+2008,440,LTU,Lithuania,UMC,yes,yes,5,138,197,26
+2008,442,LUX,Luxembourg,HIC,yes,yes,1,50,52,69
+2008,446,MAC,Macao,HIC,yes,yes,3,28,0,23
+2008,450,MDG,Madagascar,LIC,yes,yes,0,12,0,4
+2008,454,MWI,Malawi,LIC,no,yes,0,5,0,3
+2008,458,MYS,Malaysia,UMC,yes,yes,496,353,1559,1399
+2008,462,MDV,Maldives,LMC,no,yes,0,10,0,0
+2008,466,MLI,Mali,LIC,no,yes,0,18,0,10
+2008,470,MLT,Malta,HIC,yes,yes,30,48,0,19
+2008,478,MRT,Mauritania,LIC,no,no,0,0,0,46
+2008,480,MUS,Mauritius,UMC,yes,yes,0,3,0,18
+2008,484,MEX,Mexico,UMC,yes,yes,377,577,50,656
+2008,490,S19,Taiwan,HIC,yes,yes,7789,1478,1425,329
+2008,496,MNG,Mongolia,LMC,no,no,0,0,0,12
+2008,498,MDA,Moldova,LMC,yes,yes,0,2,1,3
+2008,499,MNE,Montenegro,UMC,no,yes,0,29,0,15
+2008,504,MAR,Morocco,LMC,yes,yes,11,916,1,521
+2008,508,MOZ,Mozambique,LIC,no,yes,0,6,0,2
+2008,512,OMN,Oman,HIC,yes,yes,125,190,27,48
+2008,516,NAM,Namibia,UMC,yes,yes,0,40,0,0
+2008,524,NPL,Nepal,LIC,no,no,0,0,2,39
+2008,528,NLD,Netherlands,HIC,yes,yes,1126,753,950,2829
+2008,533,ABW,Aruba,HIC,no,no,0,0,0,1
+2008,540,NCL,New Caledonia,HIC,no,yes,0,2,0,37
+2008,548,VUT,Vanuatu,LMC,no,no,0,0,0,1
+2008,554,NZL,New Zealand,HIC,yes,yes,3,20,134,81
+2008,558,NIC,Nicaragua,LMC,yes,yes,0,19,7,16
+2008,562,NER,Niger,LIC,no,yes,0,0,0,2
+2008,566,NGA,Nigeria,LMC,yes,yes,58,1059,11,239
+2008,579,NOR,Norway,HIC,yes,yes,16,429,16,663
+2008,583,FSM,Micronesia,LMC,no,yes,0,0,0,0
+2008,584,MHL,Marshall Islands,LMC,no,no,0,0,0,3
+2008,585,PLW,Palau,UMC,no,yes,0,0,0,0
+2008,586,PAK,Pakistan,LMC,yes,yes,3,19,46,154
+2008,591,PAN,Panama,UMC,yes,yes,111,259,8,85
+2008,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,4
+2008,600,PRY,Paraguay,LMC,yes,yes,0,5,0,1
+2008,604,PER,Peru,UMC,yes,yes,0,14,73,123
+2008,608,PHL,Philippines,LMC,yes,yes,2562,401,67,206
+2008,616,POL,Poland,UMC,yes,yes,14,156,1535,278
+2008,620,PRT,Portugal,HIC,yes,yes,743,216,1531,165
+2008,634,QAT,Qatar,HIC,yes,yes,20,675,0,142
+2008,642,ROU,Romania,UMC,yes,yes,31,461,78,454
+2008,643,RUS,Russia,UMC,yes,yes,106,397,203,708
+2008,646,RWA,Rwanda,LIC,no,yes,0,0,0,0
+2008,659,KNA,Saint Kitts and Nevis,UMC,no,yes,0,2,0,0
+2008,662,LCA,Saint Lucia,UMC,yes,yes,0,1,0,0
+2008,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,3,0,0
+2008,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2008,682,SAU,Saudi Arabia,HIC,yes,yes,228,1220,100,722
+2008,686,SEN,Senegal,LIC,no,yes,0,25,0,40
+2008,688,SRB,Serbia,UMC,yes,yes,97,86,92,30
+2008,690,SYC,Seychelles,UMC,no,yes,0,0,0,0
+2008,699,IND,India,LMC,yes,yes,1092,1085,970,1249
+2008,702,SGP,Singapore,HIC,yes,yes,263,366,125,499
+2008,703,SVK,Slovakia,HIC,yes,yes,238,414,217,219
+2008,704,VNM,Vietnam,LIC,yes,yes,779,71,819,1011
+2008,705,SVN,Slovenia,HIC,yes,yes,80,313,37,21
+2008,706,SOM,Somalia,LIC,no,no,0,0,0,19
+2008,710,ZAF,South Africa,UMC,yes,yes,23,173,220,167
+2008,716,ZWE,Zimbabwe,LIC,no,yes,0,21,0,4
+2008,724,ESP,Spain,HIC,yes,yes,2196,5248,2101,1240
+2008,740,SUR,Suriname,UMC,no,yes,0,4,0,2
+2008,748,SWZ,Eswatini,LMC,yes,yes,0,13,0,0
+2008,752,SWE,Sweden,HIC,yes,yes,247,671,238,1457
+2008,757,CHE,Switzerland,HIC,yes,yes,8,483,107,537
+2008,760,SYR,Syria,LMC,yes,yes,78,47,90,24
+2008,762,TJK,Tajikistan,LIC,no,no,0,0,0,4
+2008,764,THA,Thailand,LMC,yes,yes,2232,580,1441,877
+2008,768,TGO,Togo,LIC,yes,yes,7,0,0,3
+2008,776,TON,Tonga,LMC,no,yes,0,0,0,1
+2008,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,20,1,49
+2008,784,ARE,United Arab Emirates,HIC,yes,yes,593,1241,505,700
+2008,788,TUN,Tunisia,LMC,yes,yes,1029,88,0,95
+2008,792,TUR,Turkey,UMC,yes,yes,1138,128,949,147
+2008,795,TKM,Turkmenistan,LMC,no,no,0,0,0,7
+2008,800,UGA,Uganda,LIC,yes,yes,0,17,0,6
+2008,804,UKR,Ukraine,LMC,yes,yes,5,134,85,121
+2008,807,MKD,North Macedonia,UMC,yes,yes,2,24,0,14
+2008,818,EGY,Egypt,LMC,yes,yes,941,268,7,341
+2008,826,GBR,United Kingdom,HIC,yes,yes,1280,4656,1252,1852
+2008,834,TZA,Tanzania,LIC,yes,yes,0,369,0,125
+2008,842,USA,United States,HIC,yes,yes,2811,1153,3018,5779
+2008,854,BFA,Burkina Faso,LIC,yes,yes,20,32,0,5
+2008,858,URY,Uruguay,UMC,no,yes,0,0,0,1
+2008,860,UZB,Uzbekistan,LIC,no,no,0,0,0,2
+2008,862,VEN,Venezuela,UMC,yes,yes,0,118,0,57
+2008,882,WSM,Samoa,LMC,no,yes,0,2,0,1
+2008,887,YEM,Yemen,LIC,yes,yes,1009,4,1,207
+2008,894,ZMB,Zambia,LIC,yes,yes,9,2,0,3
+2008,530,ANT,Netherlands Antilles (...2010),HIC,yes,yes,0,25,0,5
+2008,175,MYT,Mayotte (Overseas France),UMC,no,yes,0,3,0,1
+2008,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2008,660,AIA,Anguilla,NS,no,yes,0,3,0,3
+2008,736,SDN,Sudan (...2011),LMC,no,yes,0,55,0,171
+2008,798,TUV,Tuvalu,NS,no,yes,0,5,0,0
+2009,4,AFG,Afghanistan,LIC,no,no,0,0,0,8
+2009,8,ALB,Albania,UMC,yes,yes,3,39,0,41
+2009,12,DZA,Algeria,UMC,no,yes,0,52,0,88
+2009,20,AND,Andorra,HIC,no,yes,0,3,0,2
+2009,24,AGO,Angola,LMC,yes,yes,0,243,0,53
+2009,28,ATG,Antigua and Barbuda,UMC,no,yes,0,1,2,39
+2009,31,AZE,Azerbaijan,UMC,no,yes,0,61,0,51
+2009,32,ARG,Argentina,UMC,yes,yes,45,6,46,79
+2009,36,AUS,Australia,HIC,yes,yes,222,461,170,565
+2009,40,AUT,Austria,HIC,yes,yes,287,175,708,199
+2009,44,BHS,Bahamas,HIC,yes,yes,4,38,0,37
+2009,48,BHR,Bahrain,HIC,yes,yes,4,49,0,15
+2009,50,BGD,Bangladesh,LIC,yes,yes,352,15,25,5
+2009,51,ARM,Armenia,LMC,no,yes,0,6,0,1
+2009,52,BRB,Barbados,HIC,yes,yes,0,11,5,9
+2009,56,BEL,Belgium,HIC,yes,yes,714,1628,332,779
+2009,60,BMU,Bermuda,HIC,no,no,0,0,0,1
+2009,64,BTN,Bhutan,LMC,yes,yes,0,1,0,1
+2009,68,BOL,Bolivia,LMC,yes,yes,0,5,0,5
+2009,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,79,42,22,31
+2009,72,BWA,Botswana,UMC,yes,yes,1,35,0,1
+2009,76,BRA,Brazil,UMC,yes,yes,19,181,195,308
+2009,84,BLZ,Belize,LMC,no,yes,0,3,0,0
+2009,90,SLB,Solomon Islands,LIC,no,yes,0,2,0,1
+2009,96,BRN,Brunei,HIC,yes,yes,0,35,0,18
+2009,100,BGR,Bulgaria,UMC,yes,yes,1099,56,4,41
+2009,104,MMR,Myanmar,LIC,no,no,0,0,0,78
+2009,112,BLR,Belarus,UMC,yes,yes,5,101,0,25
+2009,116,KHM,Cambodia,LIC,no,yes,0,25,0,12
+2009,120,CMR,Cameroon,LMC,no,yes,0,8,0,5
+2009,124,CAN,Canada,HIC,yes,yes,721,774,741,754
+2009,132,CPV,Cabo Verde,LMC,no,yes,0,2,0,4
+2009,140,CAF,Central African Republic,LIC,yes,yes,0,0,0,0
+2009,144,LKA,Sri Lanka,LMC,yes,yes,175,364,87,353
+2009,152,CHL,Chile,UMC,yes,yes,58,94,2,68
+2009,156,CHN,China,LMC,yes,yes,12155,810,11773,1928
+2009,170,COL,Colombia,UMC,yes,yes,2,47,7,230
+2009,174,COM,Comoros,LIC,no,yes,0,0,0,0
+2009,178,COG,Congo,LMC,no,yes,0,1,0,9
+2009,180,COD,DR Congo,LIC,no,no,0,0,0,11
+2009,188,CRI,Costa Rica,UMC,yes,yes,100,27,4,39
+2009,191,HRV,Croatia,HIC,yes,yes,15,75,159,35
+2009,192,CUB,Cuba,UMC,no,no,0,0,0,28
+2009,196,CYP,Cyprus,HIC,no,yes,0,6,0,14
+2009,203,CZE,Czechia,HIC,yes,yes,385,1225,120,383
+2009,204,BEN,Benin,LIC,no,yes,0,6,0,21
+2009,208,DNK,Denmark,HIC,yes,yes,93,212,118,115
+2009,212,DMA,Dominica,UMC,no,yes,0,0,0,0
+2009,214,DOM,Dominican Republic,UMC,no,yes,0,8,1,43
+2009,218,ECU,Ecuador,LMC,yes,yes,101,149,1,24
+2009,222,SLV,El Salvador,LMC,yes,yes,5,22,1,14
+2009,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,10
+2009,231,ETH,Ethiopia,LIC,yes,yes,190,286,0,56
+2009,233,EST,Estonia,HIC,yes,yes,0,26,4,22
+2009,234,FRO,Faroe Islands,HIC,yes,yes,22,133,3,8
+2009,242,FJI,Fiji,UMC,yes,yes,31,14,0,5
+2009,246,FIN,Finland,HIC,yes,yes,93,32,114,157
+2009,251,FRA,France,HIC,yes,yes,1306,2107,817,2120
+2009,258,PYF,French Polynesia,HIC,no,yes,0,0,0,1
+2009,266,GAB,Gabon,UMC,no,yes,0,7,0,2
+2009,268,GEO,Georgia,LMC,yes,yes,1,54,4,9
+2009,276,DEU,Germany,HIC,yes,yes,742,2221,3391,2942
+2009,288,GHA,Ghana,LIC,no,yes,0,14,6,9
+2009,292,GIB,Gibraltar,HIC,no,no,0,0,0,2
+2009,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2009,300,GRC,Greece,HIC,yes,yes,46,155,5,89
+2009,304,GRL,Greenland,HIC,no,yes,0,5,0,16
+2009,308,GRD,Grenada,UMC,no,yes,0,0,0,0
+2009,320,GTM,Guatemala,LMC,yes,yes,14,22,6,30
+2009,324,GIN,Guinea,LIC,no,no,0,0,0,5
+2009,328,GUY,Guyana,LMC,yes,yes,0,25,0,1
+2009,332,HTI,Haiti,LIC,no,no,0,0,0,1
+2009,340,HND,Honduras,LMC,yes,yes,8,8,8,7
+2009,344,HKG,Hong Kong,HIC,yes,yes,159,120,443,3256
+2009,348,HUN,Hungary,HIC,yes,yes,6,395,16,290
+2009,352,ISL,Iceland,HIC,yes,yes,0,2,0,1
+2009,360,IDN,Indonesia,LMC,yes,yes,868,555,185,1103
+2009,364,IRN,Iran,UMC,no,no,0,0,18,148
+2009,368,IRQ,Iraq,LMC,no,no,0,0,0,667
+2009,372,IRL,Ireland,HIC,yes,yes,0,395,13,164
+2009,376,ISR,Israel,HIC,yes,yes,4,61,34,62
+2009,380,ITA,Italy,HIC,yes,yes,2831,638,2048,834
+2009,384,CIV,Côte d'Ivoire,LMC,no,yes,0,3,0,2
+2009,388,JAM,Jamaica,UMC,yes,yes,3,20,0,12
+2009,392,JPN,Japan,HIC,yes,yes,244,3270,1193,3730
+2009,398,KAZ,Kazakhstan,UMC,yes,yes,1,429,0,164
+2009,400,JOR,Jordan,LMC,yes,yes,8,38,2,241
+2009,404,KEN,Kenya,LIC,yes,yes,87,89,12,15
+2009,408,PRK,North Korea,LIC,no,no,0,0,3,1
+2009,410,KOR,South Korea,HIC,yes,yes,669,1619,771,4233
+2009,414,KWT,Kuwait,HIC,yes,no,33,0,0,33
+2009,417,KGZ,Kyrgyzstan,LIC,yes,yes,1,10,0,10
+2009,418,LAO,Laos,LIC,no,no,0,0,0,27
+2009,422,LBN,Lebanon,UMC,yes,yes,1,13,5,144
+2009,426,LSO,Lesotho,LMC,no,yes,0,2,0,12
+2009,428,LVA,Latvia,HIC,yes,yes,1,6,7,24
+2009,434,LBY,Libya,UMC,yes,yes,4,82,0,69
+2009,440,LTU,Lithuania,UMC,yes,yes,6,42,3,27
+2009,442,LUX,Luxembourg,HIC,yes,yes,1,210,43,67
+2009,446,MAC,Macao,HIC,no,yes,0,4,0,9
+2009,450,MDG,Madagascar,LIC,yes,yes,0,5,0,25
+2009,454,MWI,Malawi,LIC,no,yes,0,10,0,4
+2009,458,MYS,Malaysia,UMC,yes,yes,2579,1122,1827,1737
+2009,462,MDV,Maldives,LMC,no,yes,0,3,0,2
+2009,466,MLI,Mali,LIC,no,no,0,0,0,20
+2009,470,MLT,Malta,HIC,yes,yes,6,16,0,7
+2009,478,MRT,Mauritania,LIC,no,no,0,0,0,8
+2009,480,MUS,Mauritius,UMC,yes,yes,0,6,0,6
+2009,484,MEX,Mexico,UMC,yes,yes,175,512,184,638
+2009,490,S19,Taiwan,HIC,yes,yes,6734,170,3192,104
+2009,496,MNG,Mongolia,LMC,no,no,0,0,0,3
+2009,498,MDA,Moldova,LMC,no,yes,0,2,0,1
+2009,499,MNE,Montenegro,UMC,yes,yes,0,22,0,22
+2009,504,MAR,Morocco,LMC,yes,yes,8,119,13,58
+2009,508,MOZ,Mozambique,LIC,yes,yes,0,16,0,118
+2009,512,OMN,Oman,HIC,yes,yes,48,86,0,12
+2009,516,NAM,Namibia,UMC,yes,yes,0,77,0,0
+2009,524,NPL,Nepal,LIC,yes,yes,15,65,15,63
+2009,528,NLD,Netherlands,HIC,yes,yes,1026,1070,1081,2370
+2009,533,ABW,Aruba,HIC,yes,yes,1,74,0,0
+2009,540,NCL,New Caledonia,HIC,yes,yes,0,37,0,30
+2009,548,VUT,Vanuatu,LMC,no,yes,0,2,0,2
+2009,554,NZL,New Zealand,HIC,yes,yes,3,7,4,39
+2009,558,NIC,Nicaragua,LMC,yes,yes,0,22,4,8
+2009,562,NER,Niger,LIC,yes,yes,7,21,1,21
+2009,566,NGA,Nigeria,LMC,yes,yes,46,53,0,218
+2009,579,NOR,Norway,HIC,yes,yes,27,165,80,262
+2009,583,FSM,Micronesia,LMC,no,yes,0,0,0,0
+2009,584,MHL,Marshall Islands,LMC,no,no,0,0,0,2
+2009,585,PLW,Palau,UMC,no,yes,0,0,0,0
+2009,586,PAK,Pakistan,LMC,yes,yes,4,36,3,77
+2009,591,PAN,Panama,UMC,yes,yes,54,223,2,82
+2009,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,148
+2009,600,PRY,Paraguay,LMC,no,yes,0,6,0,2
+2009,604,PER,Peru,UMC,no,yes,0,8,8,24
+2009,608,PHL,Philippines,LMC,yes,yes,1553,202,75,181
+2009,616,POL,Poland,HIC,yes,yes,5,24,596,202
+2009,620,PRT,Portugal,HIC,yes,yes,560,492,936,151
+2009,634,QAT,Qatar,HIC,yes,no,5,0,0,80
+2009,642,ROU,Romania,UMC,yes,yes,16,162,172,262
+2009,643,RUS,Russia,UMC,yes,yes,59,284,220,452
+2009,646,RWA,Rwanda,LIC,no,yes,0,1,0,0
+2009,659,KNA,Saint Kitts and Nevis,UMC,no,yes,0,1,0,0
+2009,662,LCA,Saint Lucia,UMC,yes,yes,0,0,0,3
+2009,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,18,0,0
+2009,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2009,682,SAU,Saudi Arabia,HIC,yes,yes,376,1407,151,492
+2009,686,SEN,Senegal,LMC,no,yes,0,52,0,5
+2009,688,SRB,Serbia,UMC,yes,yes,92,53,37,50
+2009,690,SYC,Seychelles,UMC,no,yes,0,0,0,0
+2009,699,IND,India,LMC,yes,yes,1047,943,1334,602
+2009,702,SGP,Singapore,HIC,yes,yes,292,602,179,541
+2009,703,SVK,Slovakia,HIC,yes,yes,91,464,76,327
+2009,704,VNM,Vietnam,LMC,yes,yes,576,1159,679,2466
+2009,705,SVN,Slovenia,HIC,yes,yes,88,221,12,26
+2009,706,SOM,Somalia,LIC,no,no,0,0,0,72
+2009,710,ZAF,South Africa,UMC,yes,yes,50,97,229,138
+2009,716,ZWE,Zimbabwe,LIC,no,yes,0,41,0,2
+2009,724,ESP,Spain,HIC,yes,yes,1463,3265,1255,1166
+2009,740,SUR,Suriname,UMC,no,yes,0,3,0,1
+2009,748,SWZ,Eswatini,LMC,yes,yes,60,7,0,0
+2009,752,SWE,Sweden,HIC,yes,yes,420,308,138,230
+2009,757,CHE,Switzerland,HIC,yes,yes,70,660,68,677
+2009,760,SYR,Syria,LMC,yes,yes,798,20,92,26
+2009,762,TJK,Tajikistan,LIC,no,no,0,0,0,1
+2009,764,THA,Thailand,LMC,yes,yes,3061,968,1994,1274
+2009,768,TGO,Togo,LIC,yes,yes,8,4,0,4
+2009,776,TON,Tonga,LMC,no,yes,0,0,0,0
+2009,780,TTO,Trinidad and Tobago,HIC,yes,yes,1,69,1,64
+2009,784,ARE,United Arab Emirates,HIC,no,no,0,0,37,606
+2009,788,TUN,Tunisia,LMC,yes,yes,90,138,0,48
+2009,792,TUR,Turkey,UMC,yes,yes,970,70,716,136
+2009,795,TKM,Turkmenistan,LMC,no,no,0,0,0,13
+2009,800,UGA,Uganda,LIC,no,yes,0,22,0,22
+2009,804,UKR,Ukraine,LMC,yes,yes,2,69,2,155
+2009,807,MKD,North Macedonia,UMC,yes,yes,0,9,0,9
+2009,818,EGY,Egypt,LMC,yes,yes,27,220,3,359
+2009,826,GBR,United Kingdom,HIC,yes,yes,1628,1748,1369,996
+2009,834,TZA,Tanzania,LIC,yes,yes,2,12,0,89
+2009,842,USA,United States,HIC,yes,yes,1683,4409,1805,4408
+2009,854,BFA,Burkina Faso,LIC,no,yes,0,13,0,1
+2009,858,URY,Uruguay,UMC,no,yes,0,0,0,20
+2009,860,UZB,Uzbekistan,LMC,no,no,0,0,0,2
+2009,862,VEN,Venezuela,UMC,yes,yes,31,39,0,40
+2009,882,WSM,Samoa,LMC,no,yes,0,0,0,46
+2009,887,YEM,Yemen,LMC,yes,yes,362,1,0,17
+2009,894,ZMB,Zambia,LIC,yes,yes,4,7,0,4
+2009,175,MYT,Mayotte (Overseas France),UMC,no,yes,0,1,0,0
+2009,184,COK,Cook Islands,NS,no,yes,0,0,0,0
+2009,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2009,736,SDN,Sudan (...2011),LMC,no,yes,0,189,0,256
+2010,4,AFG,Afghanistan,LIC,no,no,0,0,0,15
+2010,8,ALB,Albania,UMC,no,yes,0,10,0,11
+2010,12,DZA,Algeria,UMC,no,yes,0,102,0,334
+2010,20,AND,Andorra,HIC,no,yes,0,6,0,6
+2010,24,AGO,Angola,LMC,yes,yes,1,165,0,46
+2010,28,ATG,Antigua and Barbuda,UMC,no,yes,0,1,0,270
+2010,31,AZE,Azerbaijan,UMC,no,yes,0,79,0,29
+2010,32,ARG,Argentina,UMC,yes,yes,50,19,67,31
+2010,36,AUS,Australia,HIC,yes,yes,86,466,98,740
+2010,40,AUT,Austria,HIC,yes,yes,222,281,357,236
+2010,44,BHS,Bahamas,HIC,yes,yes,0,22,0,23
+2010,48,BHR,Bahrain,HIC,yes,yes,33,58,0,14
+2010,50,BGD,Bangladesh,LIC,yes,yes,1018,50,1,47
+2010,51,ARM,Armenia,LMC,no,yes,0,12,0,1
+2010,52,BRB,Barbados,HIC,yes,yes,0,14,0,1
+2010,56,BEL,Belgium,HIC,yes,yes,416,597,362,504
+2010,60,BMU,Bermuda,HIC,no,yes,0,9,0,0
+2010,64,BTN,Bhutan,LMC,yes,yes,0,3,0,0
+2010,68,BOL,Bolivia,LMC,yes,yes,1,2,0,4
+2010,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,62,74,20,72
+2010,72,BWA,Botswana,UMC,yes,yes,0,12,21,14
+2010,76,BRA,Brazil,UMC,yes,yes,28,215,369,293
+2010,84,BLZ,Belize,LMC,no,yes,0,3,1,0
+2010,90,SLB,Solomon Islands,LMC,no,no,0,0,0,1
+2010,96,BRN,Brunei,HIC,yes,yes,0,59,0,10
+2010,100,BGR,Bulgaria,UMC,yes,yes,1188,57,125,23
+2010,104,MMR,Myanmar,LIC,no,no,0,0,0,146
+2010,108,BDI,Burundi,LIC,no,yes,0,0,0,0
+2010,112,BLR,Belarus,UMC,yes,yes,39,48,3,4
+2010,116,KHM,Cambodia,LIC,no,yes,0,28,0,52
+2010,120,CMR,Cameroon,LMC,yes,yes,0,2,0,4
+2010,124,CAN,Canada,HIC,yes,yes,423,926,415,913
+2010,132,CPV,Cabo Verde,LMC,no,yes,0,4,0,1
+2010,136,CYM,Cayman Islands,HIC,no,no,0,0,0,1
+2010,144,LKA,Sri Lanka,LMC,yes,yes,208,49,39,66
+2010,148,TCD,Chad,LIC,no,no,0,0,0,2
+2010,152,CHL,Chile,UMC,yes,yes,82,71,73,87
+2010,156,CHN,China,UMC,yes,yes,14877,1132,14921,2502
+2010,170,COL,Colombia,UMC,yes,yes,5,82,6,833
+2010,174,COM,Comoros,LIC,no,yes,0,4,0,0
+2010,178,COG,Congo,LMC,no,yes,0,1,0,2
+2010,180,COD,DR Congo,LIC,no,no,0,0,0,6
+2010,188,CRI,Costa Rica,UMC,yes,yes,0,27,4,14
+2010,191,HRV,Croatia,HIC,yes,yes,28,43,10,36
+2010,192,CUB,Cuba,UMC,no,no,0,0,0,29
+2010,196,CYP,Cyprus,HIC,no,yes,0,13,0,24
+2010,203,CZE,Czechia,HIC,yes,yes,125,1152,135,927
+2010,204,BEN,Benin,LIC,no,yes,0,2,0,17
+2010,208,DNK,Denmark,HIC,yes,yes,213,378,154,172
+2010,212,DMA,Dominica,UMC,no,yes,0,1,0,0
+2010,214,DOM,Dominican Republic,UMC,no,yes,0,6,8,23
+2010,218,ECU,Ecuador,UMC,yes,yes,0,109,0,33
+2010,222,SLV,El Salvador,LMC,yes,yes,7,16,2,13
+2010,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,57
+2010,231,ETH,Ethiopia,LIC,yes,yes,495,8,0,50
+2010,233,EST,Estonia,HIC,yes,yes,0,6,0,65
+2010,234,FRO,Faroe Islands,HIC,no,no,0,0,12,4
+2010,242,FJI,Fiji,LMC,yes,yes,0,16,0,7
+2010,246,FIN,Finland,HIC,yes,yes,2,68,146,164
+2010,251,FRA,France,HIC,yes,yes,790,2607,705,1624
+2010,258,PYF,French Polynesia,HIC,yes,yes,0,0,0,3
+2010,262,DJI,Djibouti,LMC,no,no,0,0,0,7
+2010,266,GAB,Gabon,UMC,no,yes,0,17,0,23
+2010,268,GEO,Georgia,LMC,yes,yes,0,16,0,11
+2010,270,GMB,Gambia,LIC,no,yes,0,0,0,3
+2010,275,PSE,State of Palestine,LMC,no,yes,0,2,0,0
+2010,276,DEU,Germany,HIC,yes,yes,1061,1285,3677,2264
+2010,288,GHA,Ghana,LMC,no,yes,0,11,1,5
+2010,292,GIB,Gibraltar,HIC,no,no,0,0,0,1
+2010,296,KIR,Kiribati,LMC,no,yes,0,2,0,0
+2010,300,GRC,Greece,HIC,yes,yes,95,35,1,71
+2010,304,GRL,Greenland,HIC,no,yes,0,1,0,0
+2010,308,GRD,Grenada,UMC,no,yes,0,0,0,12
+2010,316,GUM,Guam,HIC,no,no,0,0,0,1
+2010,320,GTM,Guatemala,LMC,yes,yes,22,43,12,60
+2010,324,GIN,Guinea,LIC,no,no,0,0,0,4
+2010,328,GUY,Guyana,LMC,yes,yes,0,26,0,20
+2010,332,HTI,Haiti,LIC,no,no,0,0,0,1
+2010,340,HND,Honduras,LMC,yes,yes,0,236,0,31
+2010,344,HKG,Hong Kong,HIC,yes,yes,243,231,397,2905
+2010,348,HUN,Hungary,HIC,yes,yes,5,148,18,134
+2010,352,ISL,Iceland,HIC,no,yes,0,3,0,7
+2010,360,IDN,Indonesia,LMC,yes,yes,166,515,143,727
+2010,364,IRN,Iran,UMC,yes,yes,51,93,71,200
+2010,368,IRQ,Iraq,LMC,no,no,0,0,0,266
+2010,372,IRL,Ireland,HIC,yes,yes,7,487,10,203
+2010,376,ISR,Israel,HIC,yes,yes,8,221,28,315
+2010,380,ITA,Italy,HIC,yes,yes,2441,756,1928,816
+2010,384,CIV,Côte d'Ivoire,LMC,yes,yes,1,4,0,2
+2010,388,JAM,Jamaica,UMC,no,yes,0,25,0,11
+2010,392,JPN,Japan,HIC,yes,yes,177,3895,1021,4289
+2010,398,KAZ,Kazakhstan,UMC,yes,yes,1,660,0,208
+2010,400,JOR,Jordan,UMC,yes,yes,3,32,0,103
+2010,404,KEN,Kenya,LIC,yes,yes,13,69,32,66
+2010,408,PRK,North Korea,LIC,no,no,0,0,7,27
+2010,410,KOR,South Korea,HIC,yes,yes,452,1745,889,1696
+2010,414,KWT,Kuwait,HIC,yes,yes,24,431,27,81
+2010,417,KGZ,Kyrgyzstan,LIC,yes,yes,1,4,0,4
+2010,418,LAO,Laos,LMC,no,yes,0,16,0,13
+2010,422,LBN,Lebanon,UMC,yes,yes,0,55,15,60
+2010,426,LSO,Lesotho,LMC,no,yes,0,1,0,15
+2010,428,LVA,Latvia,UMC,yes,yes,2,10,11,59
+2010,430,LBR,Liberia,LIC,no,no,0,0,0,3
+2010,434,LBY,Libya,UMC,yes,yes,27,188,0,77
+2010,440,LTU,Lithuania,UMC,yes,yes,7,94,25,60
+2010,442,LUX,Luxembourg,HIC,yes,yes,4,20,37,42
+2010,446,MAC,Macao,HIC,no,yes,0,5,0,8
+2010,450,MDG,Madagascar,LIC,yes,yes,1,4,3,2
+2010,454,MWI,Malawi,LIC,no,yes,0,6,0,7
+2010,458,MYS,Malaysia,UMC,yes,yes,1209,1036,1940,1797
+2010,462,MDV,Maldives,UMC,no,yes,0,7,0,0
+2010,466,MLI,Mali,LIC,no,yes,0,2,0,0
+2010,470,MLT,Malta,HIC,no,yes,0,38,3,6
+2010,478,MRT,Mauritania,LMC,no,no,0,0,0,8
+2010,480,MUS,Mauritius,UMC,yes,yes,2,5,1,4
+2010,484,MEX,Mexico,UMC,yes,yes,331,323,336,477
+2010,490,S19,Taiwan,HIC,yes,yes,8628,1424,2945,130
+2010,496,MNG,Mongolia,LMC,no,no,0,0,0,4
+2010,498,MDA,Moldova,LMC,yes,yes,0,1,0,9
+2010,499,MNE,Montenegro,UMC,yes,yes,0,15,0,26
+2010,504,MAR,Morocco,LMC,yes,yes,3,22,1,157
+2010,508,MOZ,Mozambique,LIC,no,yes,0,9,0,4
+2010,512,OMN,Oman,HIC,yes,yes,51,61,1,23
+2010,516,NAM,Namibia,UMC,yes,yes,0,33,34,35
+2010,524,NPL,Nepal,LIC,yes,yes,18,74,34,58
+2010,528,NLD,Netherlands,HIC,yes,yes,202,464,460,2280
+2010,533,ABW,Aruba,HIC,yes,yes,0,4,0,7
+2010,540,NCL,New Caledonia,HIC,no,yes,0,3,0,53
+2010,548,VUT,Vanuatu,LMC,no,yes,0,2,0,0
+2010,554,NZL,New Zealand,HIC,yes,yes,54,112,54,117
+2010,558,NIC,Nicaragua,LMC,yes,yes,0,32,1,19
+2010,562,NER,Niger,LIC,no,yes,0,0,0,1
+2010,566,NGA,Nigeria,LMC,yes,yes,281,53,0,90
+2010,579,NOR,Norway,HIC,yes,yes,12,233,19,400
+2010,583,FSM,Micronesia,LMC,no,yes,0,0,0,0
+2010,584,MHL,Marshall Islands,LMC,no,no,0,0,0,7
+2010,585,PLW,Palau,UMC,no,yes,0,0,0,2
+2010,586,PAK,Pakistan,LMC,yes,yes,35,25,4,153
+2010,591,PAN,Panama,UMC,yes,yes,110,743,8,114
+2010,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,17
+2010,600,PRY,Paraguay,LMC,yes,yes,0,5,0,3
+2010,604,PER,Peru,UMC,yes,yes,0,10,6,61
+2010,608,PHL,Philippines,LMC,yes,yes,1234,190,109,169
+2010,616,POL,Poland,HIC,yes,yes,3,38,715,272
+2010,620,PRT,Portugal,HIC,yes,yes,745,1953,754,69
+2010,634,QAT,Qatar,HIC,no,yes,0,728,0,110
+2010,642,ROU,Romania,UMC,yes,yes,6,184,230,707
+2010,643,RUS,Russia,UMC,yes,yes,67,294,132,634
+2010,646,RWA,Rwanda,LIC,no,yes,0,2,0,1
+2010,659,KNA,Saint Kitts and Nevis,UMC,no,yes,0,10,0,0
+2010,662,LCA,Saint Lucia,UMC,yes,yes,0,1,0,0
+2010,670,VCT,Saint Vincent and the Grenadines,UMC,yes,yes,0,5,0,0
+2010,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2010,682,SAU,Saudi Arabia,HIC,yes,yes,80,1531,294,1043
+2010,686,SEN,Senegal,LMC,no,yes,0,42,0,3
+2010,688,SRB,Serbia,UMC,yes,yes,534,79,532,29
+2010,690,SYC,Seychelles,UMC,no,yes,0,3,0,1
+2010,694,SLE,Sierra Leone,LIC,no,no,0,0,0,11
+2010,699,IND,India,LMC,yes,yes,870,663,791,487
+2010,702,SGP,Singapore,HIC,yes,yes,397,481,283,355
+2010,703,SVK,Slovakia,HIC,yes,yes,154,299,232,244
+2010,704,VNM,Vietnam,LMC,yes,yes,602,1559,752,2633
+2010,705,SVN,Slovenia,HIC,yes,yes,107,43,15,15
+2010,710,ZAF,South Africa,UMC,yes,yes,78,184,98,131
+2010,716,ZWE,Zimbabwe,LIC,no,yes,0,23,0,6
+2010,724,ESP,Spain,HIC,yes,yes,927,4030,2903,1102
+2010,740,SUR,Suriname,UMC,no,yes,0,2,0,6
+2010,748,SWZ,Eswatini,LMC,yes,yes,31,9,1,9
+2010,752,SWE,Sweden,HIC,yes,yes,586,705,221,495
+2010,757,CHE,Switzerland,HIC,yes,yes,53,460,66,541
+2010,760,SYR,Syria,LMC,yes,yes,294,63,311,222
+2010,762,TJK,Tajikistan,LIC,no,no,0,0,0,27
+2010,764,THA,Thailand,UMC,yes,yes,3388,914,2462,373
+2010,768,TGO,Togo,LIC,no,yes,0,0,0,5
+2010,780,TTO,Trinidad and Tobago,HIC,yes,yes,1,96,0,119
+2010,784,ARE,United Arab Emirates,HIC,no,no,0,0,206,737
+2010,788,TUN,Tunisia,UMC,yes,yes,6,96,0,91
+2010,792,TUR,Turkey,UMC,yes,yes,1781,96,841,420
+2010,795,TKM,Turkmenistan,LMC,no,no,0,0,0,35
+2010,800,UGA,Uganda,LIC,yes,yes,0,59,0,10
+2010,804,UKR,Ukraine,LMC,yes,yes,1,67,17,219
+2010,807,MKD,North Macedonia,UMC,yes,yes,3,7,1,7
+2010,818,EGY,Egypt,LMC,yes,yes,3,171,62,463
+2010,826,GBR,United Kingdom,HIC,yes,yes,746,1780,818,1763
+2010,834,TZA,Tanzania,LIC,yes,yes,1,17,0,5
+2010,842,USA,United States,HIC,yes,yes,2022,5302,2296,5335
+2010,854,BFA,Burkina Faso,LIC,no,yes,0,5,0,2
+2010,858,URY,Uruguay,UMC,no,yes,0,2,0,4
+2010,860,UZB,Uzbekistan,LMC,no,no,0,0,0,6
+2010,862,VEN,Venezuela,UMC,yes,yes,249,50,33,62
+2010,882,WSM,Samoa,LMC,no,yes,0,2,0,0
+2010,887,YEM,Yemen,LMC,no,yes,0,13,0,13
+2010,894,ZMB,Zambia,LMC,yes,yes,0,9,0,9
+2010,736,SDN,Sudan (...2011),LMC,yes,yes,30,81,0,525
+2010,184,COK,Cook Islands,NS,no,yes,0,0,0,0
+2011,4,AFG,Afghanistan,LIC,no,no,0,0,0,20
+2011,8,ALB,Albania,LMC,no,yes,0,15,0,8
+2011,12,DZA,Algeria,UMC,no,yes,0,399,0,407
+2011,20,AND,Andorra,HIC,yes,yes,0,1,0,1
+2011,24,AGO,Angola,UMC,yes,yes,1,144,0,84
+2011,28,ATG,Antigua and Barbuda,UMC,no,yes,0,2,0,0
+2011,31,AZE,Azerbaijan,UMC,no,yes,0,69,0,84
+2011,32,ARG,Argentina,UMC,yes,yes,46,11,53,52
+2011,36,AUS,Australia,HIC,yes,yes,43,577,143,788
+2011,40,AUT,Austria,HIC,yes,yes,162,634,545,240
+2011,44,BHS,Bahamas,HIC,yes,yes,0,46,0,27
+2011,48,BHR,Bahrain,HIC,yes,yes,99,106,0,79
+2011,50,BGD,Bangladesh,LIC,yes,yes,195,121,0,16
+2011,51,ARM,Armenia,LMC,yes,yes,0,3,0,10
+2011,52,BRB,Barbados,HIC,yes,yes,0,11,0,0
+2011,56,BEL,Belgium,HIC,yes,yes,1629,561,492,447
+2011,60,BMU,Bermuda,HIC,no,yes,0,6,0,0
+2011,64,BTN,Bhutan,LMC,yes,yes,2,0,0,159
+2011,68,BOL,Bolivia,LMC,yes,yes,0,2,0,4
+2011,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,95,65,8,59
+2011,72,BWA,Botswana,UMC,yes,yes,2,8,2,32
+2011,76,BRA,Brazil,UMC,yes,yes,26,214,63,234
+2011,84,BLZ,Belize,LMC,yes,yes,1,1,0,1
+2011,90,SLB,Solomon Islands,LMC,yes,yes,0,2,0,11
+2011,96,BRN,Brunei,HIC,yes,yes,4,161,4,23
+2011,100,BGR,Bulgaria,UMC,yes,yes,1099,69,225,13
+2011,104,MMR,Myanmar,LIC,no,yes,0,0,18,135
+2011,108,BDI,Burundi,LIC,no,yes,0,2,0,0
+2011,112,BLR,Belarus,UMC,yes,yes,116,26,1,7
+2011,116,KHM,Cambodia,LIC,no,yes,0,9,0,14
+2011,120,CMR,Cameroon,LMC,no,yes,0,6,0,23
+2011,124,CAN,Canada,HIC,yes,yes,495,882,494,867
+2011,132,CPV,Cabo Verde,LMC,yes,yes,0,2,0,1
+2011,136,CYM,Cayman Islands,HIC,no,no,0,0,0,1
+2011,144,LKA,Sri Lanka,LMC,yes,yes,33,171,15,18
+2011,148,TCD,Chad,LIC,no,no,0,0,0,68
+2011,152,CHL,Chile,UMC,yes,yes,28,93,27,187
+2011,156,CHN,China,UMC,yes,yes,16030,703,16439,2890
+2011,170,COL,Colombia,UMC,yes,yes,6,59,8,775
+2011,174,COM,Comoros,LIC,no,yes,0,1,0,1
+2011,178,COG,Congo,LMC,yes,yes,0,3,0,3
+2011,180,COD,DR Congo,LIC,no,no,0,0,4,12
+2011,188,CRI,Costa Rica,UMC,yes,yes,2,66,5,69
+2011,191,HRV,Croatia,HIC,yes,yes,18,75,7,21
+2011,192,CUB,Cuba,UMC,no,no,0,0,0,24
+2011,196,CYP,Cyprus,HIC,no,yes,0,0,0,271
+2011,203,CZE,Czechia,HIC,yes,yes,157,1710,75,913
+2011,204,BEN,Benin,LIC,no,yes,0,35,0,35
+2011,208,DNK,Denmark,HIC,yes,yes,485,264,105,178
+2011,212,DMA,Dominica,UMC,no,no,0,0,0,1
+2011,214,DOM,Dominican Republic,UMC,no,yes,0,9,0,38
+2011,218,ECU,Ecuador,UMC,yes,yes,0,119,0,27
+2011,222,SLV,El Salvador,LMC,yes,yes,0,17,0,18
+2011,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,2
+2011,231,ETH,Ethiopia,LIC,yes,yes,1332,8,0,11
+2011,233,EST,Estonia,HIC,yes,yes,1,6,0,64
+2011,234,FRO,Faroe Islands,HIC,no,no,0,0,0,8
+2011,242,FJI,Fiji,LMC,yes,yes,1,19,0,11
+2011,246,FIN,Finland,HIC,yes,yes,5,179,86,325
+2011,251,FRA,France,HIC,yes,yes,839,2326,866,1773
+2011,258,PYF,French Polynesia,HIC,yes,yes,0,0,0,1
+2011,262,DJI,Djibouti,LMC,no,no,0,0,2,14
+2011,266,GAB,Gabon,UMC,no,yes,0,6,0,6
+2011,268,GEO,Georgia,LMC,yes,yes,0,38,0,13
+2011,270,GMB,Gambia,LIC,no,no,0,0,1,4
+2011,276,DEU,Germany,HIC,yes,yes,1369,1536,3513,3621
+2011,288,GHA,Ghana,LMC,yes,yes,2,28,1,381
+2011,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2011,300,GRC,Greece,HIC,yes,yes,1,49,13,57
+2011,304,GRL,Greenland,HIC,no,yes,0,0,0,0
+2011,308,GRD,Grenada,UMC,no,yes,0,0,0,0
+2011,320,GTM,Guatemala,LMC,yes,yes,4,26,3,49
+2011,324,GIN,Guinea,LIC,no,no,0,0,0,6
+2011,328,GUY,Guyana,LMC,yes,yes,0,43,3,5
+2011,332,HTI,Haiti,LIC,no,no,0,0,0,2
+2011,340,HND,Honduras,LMC,yes,yes,3,156,1,10
+2011,344,HKG,Hong Kong,HIC,yes,yes,215,318,173,2667
+2011,348,HUN,Hungary,HIC,yes,yes,6,237,26,1266
+2011,352,ISL,Iceland,HIC,yes,yes,1,1,0,3
+2011,360,IDN,Indonesia,LMC,yes,yes,162,476,336,881
+2011,364,IRN,Iran,UMC,yes,yes,43,66,38,112
+2011,368,IRQ,Iraq,LMC,no,no,0,0,0,453
+2011,372,IRL,Ireland,HIC,yes,yes,7,676,3,142
+2011,376,ISR,Israel,HIC,yes,yes,9,222,15,244
+2011,380,ITA,Italy,HIC,yes,yes,2060,820,1864,943
+2011,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,2,0,12
+2011,388,JAM,Jamaica,UMC,no,yes,0,28,0,14
+2011,392,JPN,Japan,HIC,yes,yes,402,4972,1127,4263
+2011,398,KAZ,Kazakhstan,UMC,yes,yes,1,872,0,99
+2011,400,JOR,Jordan,UMC,yes,yes,5,28,0,134
+2011,404,KEN,Kenya,LIC,no,no,0,0,6,86
+2011,410,KOR,South Korea,HIC,yes,yes,389,703,674,886
+2011,414,KWT,Kuwait,HIC,yes,yes,39,528,0,397
+2011,417,KGZ,Kyrgyzstan,LIC,yes,yes,0,4,0,11
+2011,418,LAO,Laos,LMC,yes,yes,0,22,0,22
+2011,422,LBN,Lebanon,UMC,yes,yes,0,1,2,85
+2011,426,LSO,Lesotho,LMC,no,yes,0,1,0,4
+2011,428,LVA,Latvia,UMC,yes,yes,3,14,4,130
+2011,434,LBY,Libya,UMC,no,no,0,0,0,5
+2011,440,LTU,Lithuania,UMC,yes,yes,14,128,3,39
+2011,442,LUX,Luxembourg,HIC,yes,yes,4,163,1,290
+2011,446,MAC,Macao,HIC,no,yes,0,1,0,2
+2011,450,MDG,Madagascar,LIC,no,yes,0,3,0,2
+2011,454,MWI,Malawi,LIC,no,yes,0,6,0,1
+2011,458,MYS,Malaysia,UMC,yes,yes,288,848,1100,1446
+2011,462,MDV,Maldives,UMC,no,yes,0,9,0,1
+2011,466,MLI,Mali,LIC,yes,yes,9,0,0,35
+2011,470,MLT,Malta,HIC,yes,yes,6,11,0,45
+2011,478,MRT,Mauritania,LIC,no,yes,0,21,0,23
+2011,480,MUS,Mauritius,UMC,yes,yes,0,8,0,6
+2011,484,MEX,Mexico,UMC,yes,yes,482,307,489,430
+2011,490,S19,Taiwan,HIC,yes,yes,8499,1241,2916,153
+2011,496,MNG,Mongolia,LMC,no,no,0,0,0,66
+2011,498,MDA,Moldova,LMC,yes,yes,0,1,0,0
+2011,499,MNE,Montenegro,UMC,yes,yes,0,18,0,9
+2011,504,MAR,Morocco,LMC,yes,yes,3,551,0,749
+2011,508,MOZ,Mozambique,LIC,no,yes,0,59,0,56
+2011,512,OMN,Oman,HIC,yes,yes,50,240,0,3
+2011,516,NAM,Namibia,UMC,yes,yes,0,51,0,91
+2011,524,NPL,Nepal,LIC,no,yes,0,11,0,3546
+2011,528,NLD,Netherlands,HIC,yes,yes,244,776,459,2042
+2011,533,ABW,Aruba,HIC,yes,yes,0,5,0,1
+2011,540,NCL,New Caledonia,HIC,no,yes,0,37,0,42
+2011,548,VUT,Vanuatu,LMC,no,yes,0,2,0,8
+2011,554,NZL,New Zealand,HIC,yes,yes,266,91,266,94
+2011,558,NIC,Nicaragua,LMC,yes,yes,0,29,0,6
+2011,562,NER,Niger,LIC,no,yes,0,1,0,0
+2011,566,NGA,Nigeria,LMC,yes,yes,686,78,1,146
+2011,579,NOR,Norway,HIC,yes,yes,13,185,16,284
+2011,583,FSM,Micronesia,LMC,no,yes,0,0,0,0
+2011,584,MHL,Marshall Islands,LMC,no,no,0,0,0,1
+2011,585,PLW,Palau,UMC,no,yes,0,1,0,0
+2011,586,PAK,Pakistan,LMC,yes,yes,5,30,27,836
+2011,591,PAN,Panama,UMC,yes,yes,56,404,2,317
+2011,598,PNG,Papua New Guinea,LMC,yes,yes,26,10,0,8
+2011,600,PRY,Paraguay,LMC,yes,yes,0,17,0,20
+2011,604,PER,Peru,UMC,yes,yes,1,12,6,93
+2011,608,PHL,Philippines,LMC,yes,yes,1037,175,98,224
+2011,616,POL,Poland,HIC,yes,yes,4,57,724,226
+2011,620,PRT,Portugal,HIC,yes,yes,1168,256,194,76
+2011,634,QAT,Qatar,HIC,yes,no,0,0,0,39
+2011,642,ROU,Romania,UMC,yes,yes,26,201,270,323
+2011,643,RUS,Russia,UMC,yes,yes,97,336,235,686
+2011,646,RWA,Rwanda,LIC,no,yes,0,2,0,0
+2011,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,1,0,0
+2011,662,LCA,Saint Lucia,UMC,no,yes,0,1,0,1
+2011,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,5,0,0
+2011,678,STP,Sao Tome and Principe,LMC,no,yes,0,2,0,0
+2011,682,SAU,Saudi Arabia,HIC,yes,yes,897,2160,313,786
+2011,686,SEN,Senegal,LMC,yes,yes,26,30,0,24
+2011,688,SRB,Serbia,UMC,yes,yes,523,108,505,56
+2011,690,SYC,Seychelles,UMC,no,yes,0,12,0,1
+2011,699,IND,India,LMC,yes,yes,4326,984,798,882
+2011,702,SGP,Singapore,HIC,yes,yes,565,594,426,465
+2011,703,SVK,Slovakia,HIC,yes,yes,1637,205,109,227
+2011,704,VNM,Vietnam,LMC,yes,yes,639,2090,787,2543
+2011,705,SVN,Slovenia,HIC,yes,yes,147,48,44,29
+2011,710,ZAF,South Africa,UMC,yes,yes,216,236,231,183
+2011,716,ZWE,Zimbabwe,LIC,yes,yes,0,24,0,0
+2011,724,ESP,Spain,HIC,yes,yes,1220,2117,841,1500
+2011,740,SUR,Suriname,UMC,no,yes,0,3,0,6
+2011,748,SWZ,Eswatini,LMC,yes,yes,0,5,0,5
+2011,752,SWE,Sweden,HIC,yes,yes,136,1082,151,625
+2011,757,CHE,Switzerland,HIC,yes,yes,53,568,66,630
+2011,760,SYR,Syria,LMC,no,no,0,0,175,247
+2011,762,TJK,Tajikistan,LIC,no,no,0,0,0,57
+2011,764,THA,Thailand,UMC,yes,yes,3785,720,3535,604
+2011,768,TGO,Togo,LIC,no,yes,0,1,0,2
+2011,776,TON,Tonga,LMC,no,yes,0,0,0,0
+2011,780,TTO,Trinidad and Tobago,HIC,yes,yes,1,21,0,17
+2011,784,ARE,United Arab Emirates,HIC,no,no,0,0,546,654
+2011,788,TUN,Tunisia,UMC,yes,yes,4,122,1,158
+2011,792,TUR,Turkey,UMC,yes,yes,2473,73,1017,219
+2011,795,TKM,Turkmenistan,UMC,no,no,0,0,0,191
+2011,796,TCA,Turks and Caicos Islands,HIC,no,yes,0,7,0,0
+2011,800,UGA,Uganda,LIC,yes,yes,0,53,0,32
+2011,804,UKR,Ukraine,LMC,yes,yes,2,89,22,798
+2011,807,MKD,North Macedonia,UMC,yes,yes,1,6,0,9
+2011,818,EGY,Egypt,LMC,yes,yes,35,191,5,372
+2011,826,GBR,United Kingdom,HIC,yes,yes,1259,1835,967,1331
+2011,834,TZA,Tanzania,LIC,yes,yes,0,117,0,72
+2011,842,USA,United States,HIC,yes,yes,2004,5210,2264,5475
+2011,854,BFA,Burkina Faso,LIC,no,yes,0,34,0,2
+2011,858,URY,Uruguay,UMC,no,yes,0,4,0,20
+2011,860,UZB,Uzbekistan,LMC,no,no,0,0,0,4
+2011,862,VEN,Venezuela,UMC,yes,yes,186,70,0,54
+2011,882,WSM,Samoa,LMC,no,yes,0,0,0,1
+2011,887,YEM,Yemen,LMC,yes,yes,465,2,0,450
+2011,894,ZMB,Zambia,LMC,yes,yes,7,23,0,22
+2011,736,SDN,Sudan (...2011),LMC,yes,yes,30,18,0,1407
+2011,184,COK,Cook Islands,NS,no,yes,0,0,0,0
+2011,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2012,4,AFG,Afghanistan,LIC,no,no,0,0,0,8
+2012,8,ALB,Albania,UMC,yes,yes,25,3,0,1
+2012,12,DZA,Algeria,UMC,no,yes,0,194,0,73
+2012,20,AND,Andorra,HIC,no,yes,0,1,0,1
+2012,24,AGO,Angola,UMC,yes,yes,0,59,0,81
+2012,28,ATG,Antigua and Barbuda,HIC,no,yes,0,1,0,0
+2012,31,AZE,Azerbaijan,UMC,no,yes,0,19,0,73
+2012,32,ARG,Argentina,UMC,yes,yes,26,5,29,21
+2012,36,AUS,Australia,HIC,yes,yes,24,983,112,1515
+2012,40,AUT,Austria,HIC,yes,yes,162,676,462,301
+2012,44,BHS,Bahamas,HIC,no,yes,0,20,0,1
+2012,48,BHR,Bahrain,HIC,yes,yes,90,101,3,102
+2012,50,BGD,Bangladesh,LIC,yes,yes,101,73,0,57
+2012,51,ARM,Armenia,LMC,yes,yes,0,2,0,2
+2012,52,BRB,Barbados,HIC,yes,yes,19,14,0,0
+2012,56,BEL,Belgium,HIC,yes,yes,620,629,386,718
+2012,60,BMU,Bermuda,HIC,no,yes,0,4,0,0
+2012,64,BTN,Bhutan,LMC,yes,yes,133,2,0,280
+2012,68,BOL,Bolivia,LMC,no,yes,0,4,0,3
+2012,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,135,19,15,28
+2012,72,BWA,Botswana,UMC,yes,yes,0,27,0,26
+2012,76,BRA,Brazil,UMC,yes,yes,44,151,58,184
+2012,84,BLZ,Belize,UMC,no,yes,0,4,1,0
+2012,90,SLB,Solomon Islands,LMC,no,yes,0,9,0,2
+2012,96,BRN,Brunei,HIC,yes,yes,0,35,0,36
+2012,100,BGR,Bulgaria,UMC,yes,yes,956,46,96,28
+2012,104,MMR,Myanmar,LIC,no,yes,0,261,0,409
+2012,108,BDI,Burundi,LIC,no,yes,0,0,0,0
+2012,112,BLR,Belarus,UMC,yes,yes,13,75,3,66
+2012,116,KHM,Cambodia,LIC,no,yes,0,38,0,52
+2012,120,CMR,Cameroon,LMC,no,yes,0,88,0,17
+2012,124,CAN,Canada,HIC,yes,yes,581,1109,1082,1096
+2012,132,CPV,Cabo Verde,LMC,yes,yes,0,2,0,1
+2012,140,CAF,Central African Republic,LIC,no,yes,0,0,0,0
+2012,144,LKA,Sri Lanka,LMC,yes,yes,58,31,19,26
+2012,148,TCD,Chad,LIC,no,no,0,0,73,0
+2012,152,CHL,Chile,HIC,yes,yes,7,74,3,69
+2012,156,CHN,China,UMC,yes,yes,11114,437,18077,2599
+2012,170,COL,Colombia,UMC,yes,yes,7,63,13,143
+2012,178,COG,Congo,LMC,no,yes,0,5,0,34
+2012,180,COD,DR Congo,LIC,no,no,0,0,2,5
+2012,188,CRI,Costa Rica,UMC,yes,yes,0,44,7,32
+2012,191,HRV,Croatia,HIC,yes,yes,4,60,26,31
+2012,192,CUB,Cuba,UMC,no,no,0,0,0,21
+2012,196,CYP,Cyprus,HIC,no,yes,0,1,0,9
+2012,203,CZE,Czechia,HIC,yes,yes,140,1616,113,1006
+2012,204,BEN,Benin,LIC,no,no,0,0,0,33
+2012,208,DNK,Denmark,HIC,yes,yes,1107,372,228,306
+2012,212,DMA,Dominica,UMC,no,yes,0,0,0,0
+2012,214,DOM,Dominican Republic,UMC,yes,yes,941,30,915,50
+2012,218,ECU,Ecuador,UMC,yes,yes,0,65,0,23
+2012,222,SLV,El Salvador,LMC,yes,yes,0,14,1,12
+2012,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,7
+2012,231,ETH,Ethiopia,LIC,yes,yes,1518,7,0,70
+2012,232,ERI,Eritrea,LIC,no,no,0,0,0,22
+2012,233,EST,Estonia,HIC,yes,yes,1,4,0,67
+2012,234,FRO,Faroe Islands,HIC,no,no,0,0,0,4
+2012,242,FJI,Fiji,UMC,yes,yes,0,9,0,3
+2012,246,FIN,Finland,HIC,yes,yes,19,119,198,443
+2012,251,FRA,France,HIC,yes,yes,956,2132,662,1279
+2012,258,PYF,French Polynesia,HIC,no,yes,0,2,0,1
+2012,266,GAB,Gabon,UMC,no,yes,0,4,0,18
+2012,268,GEO,Georgia,LMC,yes,yes,0,15,0,75
+2012,270,GMB,Gambia,LIC,no,yes,0,1,0,0
+2012,276,DEU,Germany,HIC,yes,yes,906,1016,3611,2510
+2012,288,GHA,Ghana,LMC,yes,yes,101,40,40,60
+2012,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2012,300,GRC,Greece,HIC,yes,yes,1,282,4,75
+2012,304,GRL,Greenland,HIC,no,yes,0,0,0,4
+2012,308,GRD,Grenada,UMC,no,yes,0,0,0,0
+2012,320,GTM,Guatemala,LMC,yes,yes,6,50,3,39
+2012,324,GIN,Guinea,LIC,no,no,0,0,0,7
+2012,328,GUY,Guyana,LMC,yes,yes,0,49,0,36
+2012,332,HTI,Haiti,LIC,no,no,0,0,0,10
+2012,340,HND,Honduras,LMC,yes,yes,2,41,0,47
+2012,344,HKG,Hong Kong,HIC,yes,yes,309,315,103,2423
+2012,348,HUN,Hungary,UMC,yes,yes,10,134,27,114
+2012,352,ISL,Iceland,HIC,yes,yes,4,2,0,4
+2012,360,IDN,Indonesia,LMC,yes,yes,26,515,170,370
+2012,364,IRN,Iran,UMC,no,no,0,0,0,160
+2012,368,IRQ,Iraq,UMC,no,no,0,0,12,332
+2012,372,IRL,Ireland,HIC,yes,yes,0,636,1,99
+2012,376,ISR,Israel,HIC,yes,yes,99,97,68,114
+2012,380,ITA,Italy,HIC,yes,yes,1677,464,2039,631
+2012,384,CIV,Côte d'Ivoire,LMC,no,yes,0,43,1,94
+2012,388,JAM,Jamaica,UMC,no,yes,0,15,0,41
+2012,392,JPN,Japan,HIC,yes,yes,246,5936,951,4047
+2012,398,KAZ,Kazakhstan,UMC,yes,yes,3,717,0,70
+2012,400,JOR,Jordan,UMC,yes,yes,19,47,3,161
+2012,404,KEN,Kenya,LIC,no,no,0,0,13,21
+2012,408,PRK,North Korea,LIC,no,no,0,0,2,0
+2012,410,KOR,South Korea,HIC,yes,yes,637,471,988,510
+2012,414,KWT,Kuwait,HIC,no,no,0,0,0,95
+2012,417,KGZ,Kyrgyzstan,LIC,yes,yes,0,35,0,7
+2012,418,LAO,Laos,LMC,yes,yes,1,46,0,45
+2012,422,LBN,Lebanon,UMC,yes,yes,3,10,28,6
+2012,426,LSO,Lesotho,LMC,no,yes,0,0,0,16
+2012,428,LVA,Latvia,HIC,yes,yes,2,28,1,94
+2012,430,LBR,Liberia,LIC,no,no,0,0,0,2
+2012,434,LBY,Libya,UMC,no,no,0,0,0,6
+2012,440,LTU,Lithuania,HIC,yes,yes,90,120,79,152
+2012,442,LUX,Luxembourg,HIC,yes,yes,5,51,1,57
+2012,446,MAC,Macao,HIC,no,yes,0,0,0,1
+2012,450,MDG,Madagascar,LIC,yes,yes,15,5,0,0
+2012,454,MWI,Malawi,LIC,yes,yes,0,6,0,3
+2012,458,MYS,Malaysia,UMC,yes,yes,1320,1629,1453,1299
+2012,462,MDV,Maldives,UMC,no,yes,0,3,0,1
+2012,466,MLI,Mali,LIC,yes,yes,3,6,0,10
+2012,470,MLT,Malta,HIC,yes,yes,4,10,1,11
+2012,478,MRT,Mauritania,LMC,no,yes,0,11,0,6
+2012,480,MUS,Mauritius,UMC,yes,yes,0,9,0,7
+2012,484,MEX,Mexico,UMC,yes,yes,736,1207,615,1611
+2012,490,S19,Taiwan,HIC,yes,yes,7975,1043,2879,133
+2012,496,MNG,Mongolia,LMC,no,no,0,0,0,9
+2012,498,MDA,Moldova,LMC,yes,yes,0,8,0,4
+2012,499,MNE,Montenegro,UMC,yes,yes,0,27,0,20
+2012,504,MAR,Morocco,LMC,yes,yes,2,72,0,233
+2012,508,MOZ,Mozambique,LIC,no,yes,0,155,0,6
+2012,512,OMN,Oman,HIC,yes,yes,129,458,0,161
+2012,516,NAM,Namibia,UMC,yes,yes,9,100,11,138
+2012,524,NPL,Nepal,LIC,no,yes,0,15,0,13
+2012,528,NLD,Netherlands,HIC,yes,yes,221,1174,485,1992
+2012,531,CUW,Curaçao,HIC,no,no,0,0,0,2
+2012,533,ABW,Aruba,HIC,no,yes,0,2,0,0
+2012,540,NCL,New Caledonia,HIC,yes,yes,0,12,0,43
+2012,548,VUT,Vanuatu,LMC,no,no,0,0,0,8
+2012,554,NZL,New Zealand,HIC,yes,yes,347,20,345,50
+2012,558,NIC,Nicaragua,LMC,no,yes,0,25,3,2
+2012,562,NER,Niger,LIC,no,yes,0,1,0,0
+2012,566,NGA,Nigeria,LMC,yes,yes,86,56,0,79
+2012,579,NOR,Norway,HIC,yes,yes,65,247,30,559
+2012,583,FSM,Micronesia,LMC,no,yes,0,0,0,0
+2012,584,MHL,Marshall Islands,UMC,no,no,0,0,0,1
+2012,585,PLW,Palau,UMC,no,yes,0,0,0,0
+2012,586,PAK,Pakistan,LMC,no,yes,0,30,3,124
+2012,591,PAN,Panama,UMC,yes,yes,59,345,32,151
+2012,598,PNG,Papua New Guinea,LMC,yes,yes,2,3,0,3
+2012,600,PRY,Paraguay,LMC,yes,yes,0,9,0,17
+2012,604,PER,Peru,UMC,yes,yes,2,30,12,43
+2012,608,PHL,Philippines,LMC,yes,yes,1088,56,253,205
+2012,616,POL,Poland,HIC,yes,yes,370,54,759,533
+2012,620,PRT,Portugal,HIC,yes,yes,521,354,661,173
+2012,626,TLS,Timor-Leste,LMC,no,no,0,0,0,12
+2012,634,QAT,Qatar,HIC,no,yes,0,698,0,230
+2012,642,ROU,Romania,UMC,yes,yes,28,187,208,585
+2012,643,RUS,Russia,HIC,yes,yes,143,806,150,670
+2012,646,RWA,Rwanda,LIC,no,yes,0,1,0,4
+2012,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,1,0,0
+2012,662,LCA,Saint Lucia,UMC,yes,yes,27,44,0,0
+2012,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,2,0,0
+2012,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2012,682,SAU,Saudi Arabia,HIC,yes,yes,709,2968,358,474
+2012,686,SEN,Senegal,LMC,yes,yes,0,88,0,7
+2012,688,SRB,Serbia,UMC,yes,yes,735,94,591,77
+2012,690,SYC,Seychelles,UMC,no,yes,0,0,0,2
+2012,694,SLE,Sierra Leone,LIC,no,no,0,0,0,33
+2012,699,IND,India,LMC,yes,yes,798,1536,707,562
+2012,702,SGP,Singapore,HIC,yes,yes,244,354,373,313
+2012,703,SVK,Slovakia,HIC,yes,yes,506,235,56,164
+2012,704,VNM,Vietnam,LMC,yes,yes,611,633,684,1816
+2012,705,SVN,Slovenia,HIC,yes,yes,167,99,158,17
+2012,710,ZAF,South Africa,UMC,yes,yes,401,137,232,158
+2012,716,ZWE,Zimbabwe,LIC,yes,yes,0,6,0,2
+2012,724,ESP,Spain,HIC,yes,yes,1551,3293,692,906
+2012,729,SDN,Sudan,LMC,no,yes,0,38,0,1564
+2012,740,SUR,Suriname,UMC,no,yes,0,1,0,5
+2012,748,SWZ,Eswatini,LMC,no,yes,0,8,0,7
+2012,752,SWE,Sweden,HIC,yes,yes,324,1236,175,1339
+2012,757,CHE,Switzerland,HIC,yes,yes,63,347,76,324
+2012,760,SYR,Syria,LMC,no,no,0,0,627,13
+2012,762,TJK,Tajikistan,LIC,no,no,0,0,0,2
+2012,764,THA,Thailand,UMC,yes,yes,3033,1064,1523,390
+2012,768,TGO,Togo,LIC,no,yes,0,2,8,19
+2012,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2012,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,15,0,21
+2012,784,ARE,United Arab Emirates,HIC,yes,yes,591,1330,771,724
+2012,788,TUN,Tunisia,UMC,yes,yes,6,59,6,110
+2012,792,TUR,Turkey,UMC,yes,yes,1603,50,1086,208
+2012,795,TKM,Turkmenistan,UMC,no,no,0,0,0,189
+2012,796,TCA,Turks and Caicos Islands,HIC,no,yes,0,11,0,0
+2012,800,UGA,Uganda,LIC,no,yes,0,21,0,5
+2012,804,UKR,Ukraine,LMC,yes,yes,2,92,3,201
+2012,807,MKD,North Macedonia,UMC,no,yes,0,64,0,35
+2012,818,EGY,Egypt,LMC,yes,yes,63,222,19,302
+2012,826,GBR,United Kingdom,HIC,yes,yes,676,1332,958,936
+2012,834,TZA,Tanzania,LIC,no,yes,0,66,1,135
+2012,842,USA,United States,HIC,yes,yes,2791,6050,3587,6102
+2012,854,BFA,Burkina Faso,LIC,no,yes,0,3,0,2
+2012,858,URY,Uruguay,HIC,no,yes,0,2,2,57
+2012,860,UZB,Uzbekistan,LMC,no,no,0,0,0,18
+2012,862,VEN,Venezuela,UMC,no,yes,0,43,0,50
+2012,882,WSM,Samoa,LMC,no,yes,0,0,0,0
+2012,887,YEM,Yemen,LMC,yes,yes,0,11,0,462
+2012,894,ZMB,Zambia,LMC,yes,yes,0,27,0,23
+2012,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2013,4,AFG,Afghanistan,LIC,no,no,0,0,0,17
+2013,8,ALB,Albania,UMC,yes,yes,17,44,0,45
+2013,12,DZA,Algeria,UMC,no,yes,0,118,0,70
+2013,20,AND,Andorra,HIC,no,yes,0,13,0,14
+2013,24,AGO,Angola,UMC,no,yes,0,64,0,35
+2013,28,ATG,Antigua and Barbuda,HIC,yes,yes,0,1,0,0
+2013,31,AZE,Azerbaijan,UMC,no,yes,0,80,0,116
+2013,32,ARG,Argentina,UMC,yes,yes,4,5,5,14
+2013,36,AUS,Australia,HIC,yes,yes,397,503,65,767
+2013,40,AUT,Austria,HIC,yes,yes,104,751,155,310
+2013,44,BHS,Bahamas,HIC,yes,yes,0,68,0,13
+2013,48,BHR,Bahrain,HIC,yes,yes,21,79,0,11
+2013,50,BGD,Bangladesh,LIC,yes,yes,42,134,0,58
+2013,51,ARM,Armenia,LMC,yes,yes,0,5,0,0
+2013,52,BRB,Barbados,HIC,yes,yes,0,12,0,0
+2013,56,BEL,Belgium,HIC,yes,yes,480,767,651,641
+2013,60,BMU,Bermuda,HIC,no,yes,0,4,0,0
+2013,64,BTN,Bhutan,LMC,no,no,0,0,0,192
+2013,68,BOL,Bolivia,LMC,no,yes,0,55,0,3
+2013,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,47,52,14,47
+2013,72,BWA,Botswana,UMC,no,yes,0,4,7,25
+2013,76,BRA,Brazil,UMC,yes,yes,96,285,129,263
+2013,84,BLZ,Belize,UMC,no,yes,0,4,0,0
+2013,90,SLB,Solomon Islands,LMC,yes,yes,0,3,0,0
+2013,96,BRN,Brunei,HIC,yes,yes,0,53,0,23
+2013,100,BGR,Bulgaria,UMC,yes,yes,764,26,108,30
+2013,104,MMR,Myanmar,LIC,yes,yes,31,22,0,197
+2013,108,BDI,Burundi,LIC,no,yes,0,1,1,0
+2013,112,BLR,Belarus,UMC,yes,yes,12,68,18,69
+2013,116,KHM,Cambodia,LIC,no,yes,0,15,0,53
+2013,120,CMR,Cameroon,LMC,no,yes,0,158,0,6
+2013,124,CAN,Canada,HIC,yes,yes,426,1305,418,1323
+2013,132,CPV,Cabo Verde,LMC,no,yes,0,1,0,2
+2013,144,LKA,Sri Lanka,LMC,yes,yes,1,43,63,34
+2013,148,TCD,Chad,LIC,no,no,0,0,156,3
+2013,152,CHL,Chile,HIC,yes,yes,50,128,1,59
+2013,156,CHN,China,UMC,yes,yes,11683,634,17907,2052
+2013,170,COL,Colombia,UMC,yes,yes,2,155,6,105
+2013,178,COG,Congo,LMC,no,yes,0,9,0,3
+2013,180,COD,DR Congo,LIC,no,no,0,0,0,31
+2013,188,CRI,Costa Rica,UMC,yes,yes,0,49,21,38
+2013,191,HRV,Croatia,HIC,yes,yes,1,100,5,26
+2013,192,CUB,Cuba,UMC,no,no,0,0,0,36
+2013,196,CYP,Cyprus,HIC,no,yes,0,0,1,11
+2013,203,CZE,Czechia,HIC,yes,yes,147,648,74,449
+2013,204,BEN,Benin,LIC,no,yes,0,0,0,10
+2013,208,DNK,Denmark,HIC,yes,yes,447,631,301,257
+2013,212,DMA,Dominica,UMC,no,yes,0,0,0,0
+2013,214,DOM,Dominican Republic,UMC,yes,yes,801,44,784,56
+2013,218,ECU,Ecuador,UMC,yes,yes,2,102,3,73
+2013,222,SLV,El Salvador,LMC,yes,yes,0,28,0,11
+2013,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,26
+2013,231,ETH,Ethiopia,LIC,yes,yes,1436,28,0,27
+2013,233,EST,Estonia,HIC,yes,yes,1,3,12,55
+2013,242,FJI,Fiji,UMC,yes,yes,1,6,0,5
+2013,246,FIN,Finland,HIC,yes,yes,1,52,365,174
+2013,251,FRA,France,HIC,yes,yes,1201,2765,563,1442
+2013,258,PYF,French Polynesia,HIC,no,yes,0,0,0,0
+2013,262,DJI,Djibouti,LMC,no,no,0,0,0,9
+2013,266,GAB,Gabon,UMC,no,yes,0,2,0,2
+2013,268,GEO,Georgia,LMC,yes,yes,0,17,0,36
+2013,270,GMB,Gambia,LIC,no,yes,0,2,0,1
+2013,276,DEU,Germany,HIC,yes,yes,721,732,2860,2906
+2013,288,GHA,Ghana,LMC,yes,yes,0,25,0,38
+2013,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2013,300,GRC,Greece,HIC,yes,yes,1,192,22,48
+2013,304,GRL,Greenland,HIC,yes,yes,0,0,0,0
+2013,308,GRD,Grenada,UMC,no,yes,0,2,0,0
+2013,320,GTM,Guatemala,LMC,yes,yes,5,167,1,21
+2013,324,GIN,Guinea,LIC,yes,yes,4,2,0,1
+2013,328,GUY,Guyana,LMC,no,yes,0,41,0,23
+2013,332,HTI,Haiti,LIC,yes,yes,3,12,0,11
+2013,340,HND,Honduras,LMC,no,no,0,0,0,32
+2013,344,HKG,Hong Kong,HIC,yes,yes,169,76,278,2189
+2013,348,HUN,Hungary,UMC,yes,yes,117,119,57,140
+2013,352,ISL,Iceland,HIC,yes,yes,25,10,0,12
+2013,360,IDN,Indonesia,LMC,yes,yes,21,521,341,748
+2013,364,IRN,Iran,UMC,yes,yes,194,18,27,520
+2013,368,IRQ,Iraq,UMC,no,no,0,0,0,937
+2013,372,IRL,Ireland,HIC,yes,yes,23,493,2,164
+2013,376,ISR,Israel,HIC,yes,yes,75,175,10,223
+2013,380,ITA,Italy,HIC,yes,yes,2041,441,2128,677
+2013,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,28,29,2
+2013,388,JAM,Jamaica,UMC,yes,yes,0,19,0,4
+2013,392,JPN,Japan,HIC,yes,yes,249,5751,762,2532
+2013,398,KAZ,Kazakhstan,UMC,yes,yes,0,490,0,90
+2013,400,JOR,Jordan,UMC,yes,yes,8,38,0,120
+2013,404,KEN,Kenya,LIC,yes,yes,41,42,30,23
+2013,408,PRK,North Korea,LIC,no,no,0,0,3,0
+2013,410,KOR,South Korea,HIC,yes,yes,376,597,550,875
+2013,414,KWT,Kuwait,HIC,yes,yes,285,282,30,49
+2013,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,38,0,110
+2013,418,LAO,Laos,LMC,yes,yes,2,35,0,36
+2013,422,LBN,Lebanon,UMC,yes,yes,1,24,8,87
+2013,426,LSO,Lesotho,LMC,no,yes,0,1,0,11
+2013,428,LVA,Latvia,HIC,yes,yes,12,25,0,63
+2013,434,LBY,Libya,UMC,no,no,0,0,0,147
+2013,440,LTU,Lithuania,HIC,yes,yes,83,105,74,52
+2013,442,LUX,Luxembourg,HIC,yes,yes,23,36,15,59
+2013,446,MAC,Macao,HIC,no,no,0,0,13,1
+2013,450,MDG,Madagascar,LIC,yes,yes,0,3,0,3
+2013,454,MWI,Malawi,LIC,no,yes,0,3,0,1
+2013,458,MYS,Malaysia,UMC,yes,yes,243,1466,777,787
+2013,462,MDV,Maldives,UMC,no,yes,0,10,0,4
+2013,466,MLI,Mali,LIC,no,no,0,0,0,51
+2013,470,MLT,Malta,HIC,yes,yes,14,12,1,22
+2013,478,MRT,Mauritania,LMC,no,no,0,0,0,5
+2013,480,MUS,Mauritius,UMC,yes,yes,0,2,0,5
+2013,484,MEX,Mexico,UMC,yes,yes,901,947,897,927
+2013,490,S19,Taiwan,HIC,yes,yes,7756,1089,2840,138
+2013,496,MNG,Mongolia,LMC,no,yes,0,9,0,8
+2013,498,MDA,Moldova,LMC,yes,yes,0,1,0,6
+2013,499,MNE,Montenegro,UMC,yes,yes,0,17,0,8
+2013,504,MAR,Morocco,LMC,yes,yes,2,160,0,317
+2013,508,MOZ,Mozambique,LIC,no,yes,0,83,0,5
+2013,512,OMN,Oman,HIC,yes,yes,0,266,1,125
+2013,516,NAM,Namibia,UMC,yes,yes,1,20,1,14
+2013,524,NPL,Nepal,LIC,yes,yes,3,17,1,16
+2013,528,NLD,Netherlands,HIC,yes,yes,34,513,2104,2070
+2013,531,CUW,Curaçao,HIC,no,no,0,0,0,3
+2013,533,ABW,Aruba,HIC,yes,yes,0,3,0,1
+2013,534,SXM,Sint Maarten,HIC,no,no,0,0,0,3
+2013,540,NCL,New Caledonia,HIC,no,yes,0,10,0,43
+2013,548,VUT,Vanuatu,LMC,no,no,0,0,0,39
+2013,554,NZL,New Zealand,HIC,yes,yes,210,25,246,55
+2013,558,NIC,Nicaragua,LMC,no,yes,0,23,3,16
+2013,562,NER,Niger,LIC,no,yes,0,0,0,0
+2013,566,NGA,Nigeria,LMC,no,yes,0,101,3,140
+2013,579,NOR,Norway,HIC,yes,yes,61,397,76,461
+2013,583,FSM,Micronesia,LMC,no,yes,0,0,0,0
+2013,585,PLW,Palau,UMC,no,yes,0,0,0,0
+2013,586,PAK,Pakistan,LMC,yes,yes,29,39,37,400
+2013,591,PAN,Panama,UMC,yes,yes,86,318,5,133
+2013,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,6
+2013,600,PRY,Paraguay,LMC,no,yes,0,98,0,55
+2013,604,PER,Peru,UMC,yes,yes,5,19,3,55
+2013,608,PHL,Philippines,LMC,yes,yes,532,28,193,245
+2013,616,POL,Poland,HIC,yes,yes,50,53,697,306
+2013,620,PRT,Portugal,HIC,yes,yes,949,85,707,199
+2013,624,GNB,Guinea-Bissau,LIC,no,no,0,0,0,2
+2013,634,QAT,Qatar,HIC,yes,yes,286,742,0,133
+2013,642,ROU,Romania,UMC,yes,yes,146,223,190,623
+2013,643,RUS,Russia,HIC,yes,yes,124,1056,229,815
+2013,646,RWA,Rwanda,LIC,yes,yes,0,5,0,3
+2013,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,0,0,0
+2013,662,LCA,Saint Lucia,UMC,yes,yes,0,1,0,0
+2013,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,1,0,0
+2013,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2013,682,SAU,Saudi Arabia,HIC,yes,yes,358,2666,109,511
+2013,686,SEN,Senegal,LMC,no,yes,0,19,0,33
+2013,688,SRB,Serbia,UMC,yes,yes,810,80,635,40
+2013,690,SYC,Seychelles,UMC,no,yes,0,2,0,1
+2013,694,SLE,Sierra Leone,LIC,no,no,0,0,1,1
+2013,699,IND,India,LMC,yes,yes,998,1413,826,798
+2013,702,SGP,Singapore,HIC,yes,yes,284,294,661,321
+2013,703,SVK,Slovakia,HIC,yes,yes,64,211,90,183
+2013,704,VNM,Vietnam,LMC,yes,yes,64,562,531,1046
+2013,705,SVN,Slovenia,HIC,yes,yes,112,142,119,50
+2013,706,SOM,Somalia,LIC,no,no,0,0,0,17
+2013,710,ZAF,South Africa,UMC,yes,yes,730,253,486,400
+2013,716,ZWE,Zimbabwe,LIC,yes,yes,0,4,0,1
+2013,724,ESP,Spain,HIC,yes,yes,1740,3094,835,719
+2013,729,SDN,Sudan,LMC,no,yes,0,27,0,1485
+2013,740,SUR,Suriname,UMC,no,yes,0,0,0,3
+2013,748,SWZ,Eswatini,LMC,no,yes,0,17,0,14
+2013,752,SWE,Sweden,HIC,yes,yes,353,670,99,727
+2013,757,CHE,Switzerland,HIC,yes,yes,69,186,107,221
+2013,760,SYR,Syria,LMC,no,no,0,0,84,26
+2013,762,TJK,Tajikistan,LIC,no,no,0,0,0,6
+2013,764,THA,Thailand,UMC,yes,yes,2447,1264,1616,350
+2013,768,TGO,Togo,LIC,no,yes,0,53,0,1
+2013,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2013,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,20,0,9
+2013,784,ARE,United Arab Emirates,HIC,yes,yes,587,555,660,340
+2013,788,TUN,Tunisia,UMC,yes,yes,108,130,2,320
+2013,792,TUR,Turkey,UMC,yes,yes,1852,107,646,156
+2013,795,TKM,Turkmenistan,UMC,no,no,0,0,0,94
+2013,800,UGA,Uganda,LIC,yes,yes,17,31,0,41
+2013,804,UKR,Ukraine,LMC,yes,yes,6,115,8,213
+2013,807,MKD,North Macedonia,UMC,yes,yes,4,38,4,33
+2013,818,EGY,Egypt,LMC,yes,yes,97,235,54,617
+2013,826,GBR,United Kingdom,HIC,yes,yes,666,1697,685,1058
+2013,834,TZA,Tanzania,LIC,yes,yes,0,16,0,79
+2013,842,USA,United States,HIC,yes,yes,1872,6475,2494,6621
+2013,854,BFA,Burkina Faso,LIC,no,yes,0,11,1,1
+2013,858,URY,Uruguay,HIC,yes,yes,0,5,0,31
+2013,860,UZB,Uzbekistan,LMC,no,no,0,0,0,24
+2013,862,VEN,Venezuela,UMC,no,yes,0,60,25,83
+2013,882,WSM,Samoa,LMC,no,yes,0,0,0,0
+2013,887,YEM,Yemen,LMC,no,yes,0,21,0,74
+2013,894,ZMB,Zambia,LMC,yes,yes,2,18,0,15
+2013,500,MSR,Montserrat,NS,no,yes,0,1,0,0
+2014,4,AFG,Afghanistan,LIC,no,no,0,0,0,14
+2014,8,ALB,Albania,UMC,no,yes,0,1,0,5
+2014,12,DZA,Algeria,UMC,no,yes,0,371,0,117
+2014,20,AND,Andorra,HIC,no,yes,0,0,0,0
+2014,24,AGO,Angola,UMC,yes,yes,0,159,0,122
+2014,28,ATG,Antigua and Barbuda,HIC,no,yes,0,0,0,0
+2014,31,AZE,Azerbaijan,UMC,no,yes,0,68,0,121
+2014,32,ARG,Argentina,HIC,yes,yes,10,8,15,52
+2014,36,AUS,Australia,HIC,yes,yes,36,717,79,640
+2014,40,AUT,Austria,HIC,yes,yes,87,760,390,443
+2014,44,BHS,Bahamas,HIC,yes,yes,32,88,0,0
+2014,48,BHR,Bahrain,HIC,yes,yes,43,180,2,55
+2014,50,BGD,Bangladesh,LMC,no,no,0,0,10,107
+2014,51,ARM,Armenia,LMC,no,yes,0,1,0,0
+2014,52,BRB,Barbados,HIC,yes,yes,0,10,0,0
+2014,56,BEL,Belgium,HIC,yes,yes,384,678,572,636
+2014,60,BMU,Bermuda,HIC,no,yes,0,2,0,0
+2014,68,BOL,Bolivia,LMC,no,yes,0,184,0,110
+2014,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,5,25,8,24
+2014,72,BWA,Botswana,UMC,yes,yes,0,8,0,19
+2014,76,BRA,Brazil,UMC,yes,yes,89,268,110,129
+2014,84,BLZ,Belize,UMC,no,yes,0,5,0,1
+2014,90,SLB,Solomon Islands,LMC,no,yes,0,8,0,1
+2014,96,BRN,Brunei,HIC,yes,yes,0,115,0,39
+2014,100,BGR,Bulgaria,UMC,yes,yes,741,9,131,98
+2014,104,MMR,Myanmar,LMC,yes,yes,1,198,0,143
+2014,108,BDI,Burundi,LIC,no,yes,0,0,0,0
+2014,112,BLR,Belarus,UMC,yes,yes,15,50,30,46
+2014,116,KHM,Cambodia,LIC,no,yes,0,25,0,36
+2014,120,CMR,Cameroon,LMC,yes,yes,1,142,0,19
+2014,124,CAN,Canada,HIC,yes,yes,314,337,417,633
+2014,132,CPV,Cabo Verde,LMC,no,yes,0,0,0,1
+2014,136,CYM,Cayman Islands,HIC,no,no,0,0,0,2
+2014,144,LKA,Sri Lanka,LMC,yes,yes,195,38,191,34
+2014,148,TCD,Chad,LIC,no,no,0,0,84,4
+2014,152,CHL,Chile,HIC,yes,yes,3,82,23,57
+2014,156,CHN,China,UMC,yes,yes,13857,873,16361,2004
+2014,170,COL,Colombia,UMC,yes,yes,150,248,7,243
+2014,178,COG,Congo,LMC,no,yes,0,14,0,7
+2014,180,COD,DR Congo,LIC,no,no,0,0,0,5
+2014,188,CRI,Costa Rica,UMC,yes,yes,0,53,5,87
+2014,191,HRV,Croatia,HIC,yes,yes,3,113,1,13
+2014,192,CUB,Cuba,UMC,no,no,0,0,0,7
+2014,196,CYP,Cyprus,HIC,no,yes,0,2,0,5
+2014,203,CZE,Czechia,HIC,yes,yes,144,756,99,409
+2014,204,BEN,Benin,LIC,no,yes,0,0,0,8
+2014,208,DNK,Denmark,HIC,yes,yes,174,773,142,147
+2014,214,DOM,Dominican Republic,UMC,yes,yes,585,189,0,119
+2014,218,ECU,Ecuador,UMC,yes,yes,0,179,0,17
+2014,222,SLV,El Salvador,LMC,yes,yes,0,20,0,22
+2014,226,GNQ,Equatorial Guinea,HIC,no,no,0,0,0,2
+2014,231,ETH,Ethiopia,LIC,yes,yes,1419,76,0,40
+2014,233,EST,Estonia,HIC,yes,yes,1,5,1,48
+2014,234,FRO,Faroe Islands,HIC,no,no,0,0,0,10
+2014,242,FJI,Fiji,UMC,yes,yes,0,13,0,4
+2014,246,FIN,Finland,HIC,yes,yes,2,27,361,235
+2014,251,FRA,France,HIC,yes,yes,842,1359,590,1307
+2014,258,PYF,French Polynesia,HIC,no,yes,0,0,0,2
+2014,262,DJI,Djibouti,LMC,no,no,0,0,0,21
+2014,266,GAB,Gabon,UMC,no,yes,0,7,0,5
+2014,268,GEO,Georgia,LMC,yes,yes,0,18,0,12
+2014,270,GMB,Gambia,LIC,no,yes,0,0,0,0
+2014,275,PSE,State of Palestine,LMC,no,yes,0,0,0,0
+2014,276,DEU,Germany,HIC,yes,yes,827,833,3572,2726
+2014,288,GHA,Ghana,LMC,yes,yes,0,5,6,33
+2014,296,KIR,Kiribati,LMC,yes,yes,0,0,0,0
+2014,300,GRC,Greece,HIC,yes,yes,1,145,7,62
+2014,304,GRL,Greenland,HIC,no,yes,0,20,0,0
+2014,308,GRD,Grenada,UMC,no,yes,0,2,0,0
+2014,320,GTM,Guatemala,LMC,yes,yes,59,37,16,12
+2014,324,GIN,Guinea,LIC,no,yes,0,33,0,2
+2014,328,GUY,Guyana,LMC,yes,yes,0,82,0,12
+2014,332,HTI,Haiti,LIC,no,yes,0,2,0,25
+2014,340,HND,Honduras,LMC,yes,yes,2,56,9,16
+2014,344,HKG,Hong Kong,HIC,yes,yes,464,491,545,5053
+2014,348,HUN,Hungary,HIC,yes,yes,339,107,78,85
+2014,352,ISL,Iceland,HIC,no,yes,0,4,0,7
+2014,360,IDN,Indonesia,LMC,yes,yes,36,627,215,1087
+2014,364,IRN,Iran,UMC,yes,yes,74,92,90,206
+2014,368,IRQ,Iraq,UMC,no,yes,0,171,0,448
+2014,372,IRL,Ireland,HIC,yes,yes,0,443,3,104
+2014,376,ISR,Israel,HIC,yes,yes,6,20,7,363
+2014,380,ITA,Italy,HIC,yes,yes,2182,540,1821,793
+2014,384,CIV,Côte d'Ivoire,LMC,no,yes,0,6,0,7
+2014,388,JAM,Jamaica,UMC,no,yes,0,22,0,17
+2014,392,JPN,Japan,HIC,yes,yes,192,6288,992,3088
+2014,398,KAZ,Kazakhstan,UMC,yes,yes,3,824,2,206
+2014,400,JOR,Jordan,UMC,yes,yes,3,47,7,66
+2014,404,KEN,Kenya,LMC,no,no,0,0,53,48
+2014,408,PRK,North Korea,LIC,no,no,0,0,4,1
+2014,410,KOR,South Korea,HIC,yes,yes,353,174,426,434
+2014,414,KWT,Kuwait,HIC,yes,yes,194,302,3,128
+2014,417,KGZ,Kyrgyzstan,LMC,no,yes,0,13,0,8
+2014,418,LAO,Laos,LMC,yes,yes,5,6,0,48
+2014,422,LBN,Lebanon,UMC,yes,yes,2,21,10,105
+2014,426,LSO,Lesotho,LMC,no,yes,0,5,0,10
+2014,428,LVA,Latvia,HIC,yes,yes,1,42,1,73
+2014,434,LBY,Libya,UMC,no,no,0,0,0,583
+2014,440,LTU,Lithuania,HIC,yes,yes,51,104,22,38
+2014,442,LUX,Luxembourg,HIC,yes,yes,12,81,29,38
+2014,446,MAC,Macao,HIC,no,no,0,0,0,5
+2014,450,MDG,Madagascar,LIC,no,yes,0,3,0,1
+2014,454,MWI,Malawi,LIC,no,yes,0,5,0,3
+2014,458,MYS,Malaysia,UMC,yes,yes,815,2383,883,670
+2014,462,MDV,Maldives,UMC,no,yes,0,8,0,2
+2014,466,MLI,Mali,LIC,no,no,0,0,0,30
+2014,470,MLT,Malta,HIC,yes,yes,10,13,1,35
+2014,478,MRT,Mauritania,LMC,no,no,0,0,0,4
+2014,480,MUS,Mauritius,UMC,yes,yes,0,15,1,7
+2014,484,MEX,Mexico,UMC,yes,yes,271,1269,187,1106
+2014,490,S19,Taiwan,HIC,yes,yes,7435,1129,782,112
+2014,496,MNG,Mongolia,UMC,no,yes,0,59,0,28
+2014,498,MDA,Moldova,LMC,yes,yes,0,2,0,6
+2014,499,MNE,Montenegro,UMC,yes,yes,0,14,0,6
+2014,504,MAR,Morocco,LMC,yes,yes,7,1465,1,644
+2014,508,MOZ,Mozambique,LIC,no,yes,0,37,0,24
+2014,512,OMN,Oman,HIC,yes,yes,14,453,7,172
+2014,516,NAM,Namibia,UMC,yes,yes,0,5,0,5
+2014,524,NPL,Nepal,LIC,yes,yes,1,6,0,24
+2014,528,NLD,Netherlands,HIC,yes,yes,202,433,425,2043
+2014,531,CUW,Curaçao,HIC,no,no,0,0,0,1
+2014,533,ABW,Aruba,HIC,no,yes,0,7,0,0
+2014,534,SXM,Sint Maarten,HIC,no,no,0,0,0,1
+2014,540,NCL,New Caledonia,HIC,no,yes,0,1,0,28
+2014,548,VUT,Vanuatu,LMC,no,no,0,0,0,12
+2014,554,NZL,New Zealand,HIC,yes,yes,159,29,164,68
+2014,558,NIC,Nicaragua,LMC,yes,yes,0,21,0,39
+2014,562,NER,Niger,LIC,no,yes,0,8,0,0
+2014,566,NGA,Nigeria,LMC,no,yes,0,38,1,186
+2014,579,NOR,Norway,HIC,yes,yes,65,414,25,152
+2014,585,PLW,Palau,UMC,no,yes,0,0,0,0
+2014,586,PAK,Pakistan,LMC,yes,yes,33,55,11,107
+2014,591,PAN,Panama,UMC,yes,yes,131,273,17,240
+2014,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,3
+2014,600,PRY,Paraguay,UMC,yes,yes,0,18,0,16
+2014,604,PER,Peru,UMC,yes,yes,0,7,29,64
+2014,608,PHL,Philippines,LMC,yes,yes,206,257,124,248
+2014,616,POL,Poland,HIC,yes,yes,243,71,710,364
+2014,620,PRT,Portugal,HIC,yes,yes,286,132,1625,127
+2014,624,GNB,Guinea-Bissau,LIC,no,yes,0,3,0,0
+2014,626,TLS,Timor-Leste,LMC,no,no,0,0,0,3
+2014,634,QAT,Qatar,HIC,yes,yes,2,964,3,127
+2014,642,ROU,Romania,UMC,yes,yes,273,159,239,459
+2014,643,RUS,Russia,HIC,yes,yes,110,941,309,752
+2014,646,RWA,Rwanda,LIC,yes,yes,0,14,0,0
+2014,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,1,0,0
+2014,662,LCA,Saint Lucia,UMC,yes,yes,0,1,0,0
+2014,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,5,0,0
+2014,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2014,682,SAU,Saudi Arabia,HIC,yes,yes,81,2114,124,557
+2014,686,SEN,Senegal,LMC,yes,yes,0,8,0,23
+2014,688,SRB,Serbia,UMC,yes,yes,247,45,252,14
+2014,690,SYC,Seychelles,HIC,no,yes,0,1,0,0
+2014,694,SLE,Sierra Leone,LIC,no,yes,0,0,0,11
+2014,699,IND,India,LMC,yes,yes,396,1497,912,1073
+2014,702,SGP,Singapore,HIC,yes,yes,452,187,285,401
+2014,703,SVK,Slovakia,HIC,yes,yes,127,188,92,228
+2014,704,VNM,Vietnam,LMC,yes,yes,692,216,970,821
+2014,705,SVN,Slovenia,HIC,yes,yes,116,96,63,123
+2014,710,ZAF,South Africa,UMC,yes,yes,112,285,113,294
+2014,716,ZWE,Zimbabwe,LIC,yes,yes,0,144,0,4
+2014,724,ESP,Spain,HIC,yes,yes,1456,2320,1450,742
+2014,729,SDN,Sudan,LMC,no,yes,0,16,0,1442
+2014,740,SUR,Suriname,UMC,yes,yes,4,7,0,2
+2014,748,SWZ,Eswatini,LMC,yes,yes,1,41,1,14
+2014,752,SWE,Sweden,HIC,yes,yes,229,523,73,376
+2014,757,CHE,Switzerland,HIC,yes,yes,85,180,107,243
+2014,760,SYR,Syria,LMC,no,no,0,0,20,4
+2014,762,TJK,Tajikistan,LMC,no,yes,0,11,0,37
+2014,764,THA,Thailand,UMC,yes,yes,2950,1138,1558,538
+2014,768,TGO,Togo,LIC,no,yes,0,0,0,1
+2014,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2014,780,TTO,Trinidad and Tobago,HIC,yes,yes,15,10,5,2
+2014,784,ARE,United Arab Emirates,HIC,yes,yes,526,435,956,515
+2014,788,TUN,Tunisia,UMC,yes,yes,590,93,51,94
+2014,792,TUR,Turkey,UMC,yes,yes,1767,65,876,193
+2014,795,TKM,Turkmenistan,UMC,no,no,0,0,0,410
+2014,800,UGA,Uganda,LIC,yes,yes,1,63,1,41
+2014,804,UKR,Ukraine,LMC,yes,yes,0,74,3,166
+2014,807,MKD,North Macedonia,UMC,yes,yes,6,26,6,18
+2014,818,EGY,Egypt,LMC,yes,yes,281,272,13,346
+2014,826,GBR,United Kingdom,HIC,yes,yes,806,2486,1016,1267
+2014,834,TZA,Tanzania,LIC,no,yes,0,78,0,80
+2014,842,USA,United States,HIC,yes,yes,2800,1257,3210,5272
+2014,854,BFA,Burkina Faso,LIC,no,yes,0,14,0,1
+2014,858,URY,Uruguay,HIC,no,yes,0,8,0,41
+2014,860,UZB,Uzbekistan,LMC,no,no,0,0,0,38
+2014,862,VEN,Venezuela,HIC,no,no,0,0,67,84
+2014,882,WSM,Samoa,LMC,no,yes,0,3,0,0
+2014,887,YEM,Yemen,LMC,yes,yes,0,8,0,45
+2014,894,ZMB,Zambia,LMC,yes,yes,0,12,0,24
+2014,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2015,4,AFG,Afghanistan,LIC,no,no,0,0,0,3
+2015,8,ALB,Albania,UMC,no,yes,0,6,0,7
+2015,12,DZA,Algeria,UMC,no,yes,0,286,0,211
+2015,20,AND,Andorra,HIC,no,yes,0,2,0,2
+2015,24,AGO,Angola,UMC,yes,yes,0,214,0,101
+2015,28,ATG,Antigua and Barbuda,HIC,yes,yes,0,1,0,1
+2015,31,AZE,Azerbaijan,UMC,no,yes,0,19,0,21
+2015,32,ARG,Argentina,UMC,yes,yes,26,17,12,69
+2015,36,AUS,Australia,HIC,yes,yes,23,599,107,813
+2015,40,AUT,Austria,HIC,yes,yes,103,1006,148,346
+2015,44,BHS,Bahamas,HIC,yes,yes,0,38,0,0
+2015,48,BHR,Bahrain,HIC,yes,yes,70,148,3,27
+2015,50,BGD,Bangladesh,LMC,yes,yes,163,236,64,127
+2015,51,ARM,Armenia,LMC,no,yes,0,3,0,3
+2015,52,BRB,Barbados,HIC,yes,yes,1,17,0,0
+2015,56,BEL,Belgium,HIC,yes,yes,284,349,214,1415
+2015,60,BMU,Bermuda,HIC,no,yes,0,3,0,0
+2015,64,BTN,Bhutan,LMC,no,no,0,0,0,2
+2015,68,BOL,Bolivia,LMC,yes,yes,0,77,0,34
+2015,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,18,52,5,37
+2015,72,BWA,Botswana,UMC,yes,yes,0,8,8,30
+2015,76,BRA,Brazil,UMC,yes,yes,76,265,85,106
+2015,84,BLZ,Belize,UMC,no,yes,0,7,7,1
+2015,90,SLB,Solomon Islands,LMC,no,yes,0,2,0,0
+2015,96,BRN,Brunei,HIC,yes,yes,0,58,1,1
+2015,100,BGR,Bulgaria,UMC,yes,yes,795,130,129,125
+2015,104,MMR,Myanmar,LMC,no,yes,0,87,0,105
+2015,108,BDI,Burundi,LIC,yes,yes,0,0,0,1
+2015,112,BLR,Belarus,UMC,yes,yes,17,47,17,33
+2015,116,KHM,Cambodia,LMC,no,yes,0,5,0,21
+2015,120,CMR,Cameroon,LMC,no,yes,0,4,1,1
+2015,124,CAN,Canada,HIC,yes,yes,332,921,358,915
+2015,132,CPV,Cabo Verde,LMC,no,yes,0,0,0,0
+2015,140,CAF,Central African Republic,LIC,no,yes,0,0,0,0
+2015,144,LKA,Sri Lanka,LMC,yes,yes,622,399,31,20
+2015,152,CHL,Chile,HIC,yes,yes,77,95,0,93
+2015,156,CHN,China,UMC,yes,yes,16961,385,13771,2546
+2015,170,COL,Colombia,UMC,yes,yes,106,229,15,240
+2015,178,COG,Congo,LMC,no,yes,0,16,0,13
+2015,180,COD,DR Congo,LIC,no,yes,0,44,0,11
+2015,188,CRI,Costa Rica,UMC,yes,yes,1,20,15,96
+2015,191,HRV,Croatia,HIC,yes,yes,5,211,48,10
+2015,192,CUB,Cuba,UMC,no,no,0,0,0,7
+2015,196,CYP,Cyprus,HIC,yes,yes,3,4,0,34
+2015,203,CZE,Czechia,HIC,yes,yes,148,351,94,389
+2015,204,BEN,Benin,LIC,no,yes,0,13,0,7
+2015,208,DNK,Denmark,HIC,yes,yes,63,641,68,107
+2015,214,DOM,Dominican Republic,UMC,yes,yes,716,182,705,181
+2015,218,ECU,Ecuador,UMC,no,yes,0,204,0,68
+2015,222,SLV,El Salvador,LMC,yes,yes,1,34,1,14
+2015,231,ETH,Ethiopia,LIC,yes,yes,1550,72,0,21
+2015,232,ERI,Eritrea,LIC,no,no,0,0,0,2
+2015,233,EST,Estonia,HIC,yes,yes,2,28,2,45
+2015,242,FJI,Fiji,UMC,yes,yes,0,13,0,9
+2015,246,FIN,Finland,HIC,yes,yes,1,50,485,159
+2015,251,FRA,France,HIC,yes,yes,675,1449,528,898
+2015,258,PYF,French Polynesia,HIC,no,yes,0,0,0,0
+2015,262,DJI,Djibouti,LMC,no,no,0,0,0,1
+2015,266,GAB,Gabon,UMC,no,yes,0,7,0,4
+2015,268,GEO,Georgia,UMC,yes,yes,0,25,59,17
+2015,270,GMB,Gambia,LIC,no,yes,0,0,0,0
+2015,275,PSE,State of Palestine,LMC,no,yes,0,0,8,0
+2015,276,DEU,Germany,HIC,yes,yes,628,1134,3235,2376
+2015,288,GHA,Ghana,LMC,yes,yes,20,137,0,74
+2015,292,GIB,Gibraltar,HIC,no,no,0,0,0,12
+2015,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2015,300,GRC,Greece,HIC,yes,yes,4,137,77,61
+2015,304,GRL,Greenland,HIC,no,yes,0,0,0,0
+2015,308,GRD,Grenada,UMC,no,yes,0,2,0,0
+2015,320,GTM,Guatemala,LMC,yes,yes,179,40,8,30
+2015,324,GIN,Guinea,LIC,no,yes,0,5,0,6
+2015,328,GUY,Guyana,UMC,yes,yes,0,55,0,5
+2015,332,HTI,Haiti,LIC,no,yes,0,4,0,12
+2015,340,HND,Honduras,LMC,yes,yes,0,93,0,5
+2015,344,HKG,Hong Kong,HIC,yes,yes,274,806,395,9321
+2015,348,HUN,Hungary,HIC,yes,yes,106,115,88,105
+2015,352,ISL,Iceland,HIC,yes,yes,0,2,0,1
+2015,360,IDN,Indonesia,LMC,yes,yes,35,714,116,628
+2015,364,IRN,Iran,UMC,yes,yes,239,19,3,98
+2015,368,IRQ,Iraq,UMC,no,no,0,0,0,220
+2015,372,IRL,Ireland,HIC,yes,yes,0,347,3,101
+2015,376,ISR,Israel,HIC,yes,yes,2,26,8,200
+2015,380,ITA,Italy,HIC,yes,yes,2080,534,1845,922
+2015,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,45,0,27
+2015,388,JAM,Jamaica,UMC,no,yes,0,25,0,18
+2015,392,JPN,Japan,HIC,yes,yes,235,4675,1276,2414
+2015,398,KAZ,Kazakhstan,UMC,yes,yes,1,487,0,165
+2015,400,JOR,Jordan,UMC,yes,yes,3,16,3,37
+2015,404,KEN,Kenya,LMC,yes,yes,36,484,2,17
+2015,408,PRK,North Korea,LIC,no,no,0,0,3,0
+2015,410,KOR,South Korea,HIC,yes,yes,305,333,805,482
+2015,414,KWT,Kuwait,HIC,yes,yes,26,385,10,102
+2015,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,19,0,18
+2015,418,LAO,Laos,LMC,yes,yes,0,135,0,130
+2015,422,LBN,Lebanon,UMC,yes,yes,3,17,12,73
+2015,426,LSO,Lesotho,LMC,no,yes,0,0,0,1
+2015,428,LVA,Latvia,HIC,yes,yes,3,69,1,65
+2015,430,LBR,Liberia,LIC,no,no,0,0,0,1
+2015,434,LBY,Libya,UMC,no,no,0,0,0,396
+2015,440,LTU,Lithuania,HIC,yes,yes,27,35,15,17
+2015,442,LUX,Luxembourg,HIC,yes,yes,5,15,147,27
+2015,446,MAC,Macao,HIC,no,no,0,0,0,1
+2015,450,MDG,Madagascar,LIC,yes,yes,1,2,0,1
+2015,454,MWI,Malawi,LIC,no,yes,0,12,0,0
+2015,458,MYS,Malaysia,UMC,yes,yes,212,1089,476,604
+2015,462,MDV,Maldives,UMC,no,yes,0,4,0,1
+2015,466,MLI,Mali,LIC,no,no,0,0,0,24
+2015,470,MLT,Malta,HIC,yes,yes,3,8,1,178
+2015,478,MRT,Mauritania,LMC,no,no,0,0,0,9
+2015,480,MUS,Mauritius,UMC,yes,yes,0,10,1,10
+2015,484,MEX,Mexico,UMC,yes,yes,181,323,261,694
+2015,490,S19,Taiwan,HIC,yes,yes,7235,1179,2487,93
+2015,496,MNG,Mongolia,LMC,no,yes,0,28,0,10
+2015,498,MDA,Moldova,LMC,no,yes,0,2,0,3
+2015,499,MNE,Montenegro,UMC,yes,yes,0,20,0,6
+2015,504,MAR,Morocco,LMC,yes,yes,7,201,7,241
+2015,508,MOZ,Mozambique,LIC,no,yes,0,19,0,18
+2015,512,OMN,Oman,HIC,yes,yes,1,334,0,144
+2015,516,NAM,Namibia,UMC,yes,yes,0,5,0,1
+2015,524,NPL,Nepal,LIC,yes,yes,1,22,1,22
+2015,528,NLD,Netherlands,HIC,yes,yes,107,263,522,1698
+2015,531,CUW,Curaçao,HIC,no,no,0,0,0,4
+2015,533,ABW,Aruba,HIC,yes,yes,0,2,0,8
+2015,534,SXM,Sint Maarten,HIC,no,no,0,0,0,2
+2015,540,NCL,New Caledonia,HIC,no,yes,0,20,0,72
+2015,548,VUT,Vanuatu,LMC,no,no,0,0,0,1
+2015,554,NZL,New Zealand,HIC,yes,yes,169,44,168,55
+2015,558,NIC,Nicaragua,LMC,yes,yes,0,19,0,12
+2015,562,NER,Niger,LIC,no,yes,0,0,0,3
+2015,566,NGA,Nigeria,LMC,no,yes,0,31,2,87
+2015,579,NOR,Norway,HIC,yes,yes,19,239,70,85
+2015,585,PLW,Palau,UMC,no,yes,0,1,0,0
+2015,586,PAK,Pakistan,LMC,yes,yes,2,38,11,647
+2015,591,PAN,Panama,UMC,yes,yes,98,237,5,146
+2015,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,25
+2015,600,PRY,Paraguay,UMC,yes,yes,0,5,0,9
+2015,604,PER,Peru,UMC,yes,yes,0,12,16,126
+2015,608,PHL,Philippines,LMC,yes,yes,989,414,311,217
+2015,616,POL,Poland,HIC,yes,yes,9,36,252,223
+2015,620,PRT,Portugal,HIC,yes,yes,201,134,443,146
+2015,624,GNB,Guinea-Bissau,LIC,no,yes,0,0,0,0
+2015,626,TLS,Timor-Leste,LMC,no,no,0,0,0,1
+2015,634,QAT,Qatar,HIC,yes,yes,4,870,0,51
+2015,642,ROU,Romania,UMC,yes,yes,313,321,271,195
+2015,643,RUS,Russia,UMC,yes,yes,73,498,94,504
+2015,646,RWA,Rwanda,LIC,yes,yes,1,3,0,1
+2015,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,0,0,0
+2015,662,LCA,Saint Lucia,UMC,yes,yes,0,2,0,1
+2015,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,4,0,0
+2015,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2015,682,SAU,Saudi Arabia,HIC,yes,yes,73,1980,140,812
+2015,686,SEN,Senegal,LIC,no,yes,0,12,0,11
+2015,688,SRB,Serbia,UMC,yes,yes,198,29,154,42
+2015,690,SYC,Seychelles,HIC,no,no,0,0,0,1
+2015,694,SLE,Sierra Leone,LIC,no,no,0,0,0,25
+2015,699,IND,India,LMC,yes,yes,417,1684,745,564
+2015,702,SGP,Singapore,HIC,yes,yes,297,191,442,476
+2015,703,SVK,Slovakia,HIC,yes,yes,111,189,42,149
+2015,704,VNM,Vietnam,LMC,yes,yes,64,818,1011,846
+2015,705,SVN,Slovenia,HIC,yes,yes,130,92,25,76
+2015,710,ZAF,South Africa,UMC,yes,yes,89,159,87,229
+2015,716,ZWE,Zimbabwe,LIC,no,yes,0,6,0,5
+2015,724,ESP,Spain,HIC,yes,yes,1306,1314,1284,466
+2015,729,SDN,Sudan,LMC,no,yes,0,6,0,1584
+2015,740,SUR,Suriname,UMC,no,yes,0,6,0,5
+2015,748,SWZ,Eswatini,LMC,yes,yes,0,2,0,2
+2015,752,SWE,Sweden,HIC,yes,yes,64,213,74,219
+2015,757,CHE,Switzerland,HIC,yes,yes,190,163,387,156
+2015,760,SYR,Syria,LMC,no,no,0,0,8,2
+2015,762,TJK,Tajikistan,LMC,no,yes,0,9,0,5
+2015,764,THA,Thailand,UMC,yes,yes,3147,1295,2512,237
+2015,768,TGO,Togo,LIC,no,yes,0,18,0,3
+2015,780,TTO,Trinidad and Tobago,HIC,yes,yes,2,9,0,31
+2015,784,ARE,United Arab Emirates,HIC,yes,yes,464,420,593,319
+2015,788,TUN,Tunisia,LMC,yes,yes,461,34,34,149
+2015,792,TUR,Turkey,UMC,yes,yes,1415,60,729,449
+2015,795,TKM,Turkmenistan,UMC,no,no,0,0,0,165
+2015,800,UGA,Uganda,LIC,yes,yes,0,13,1,36
+2015,804,UKR,Ukraine,LMC,yes,yes,0,20,0,80
+2015,807,MKD,North Macedonia,UMC,yes,yes,20,42,5,40
+2015,818,EGY,Egypt,LMC,yes,yes,31,119,69,338
+2015,826,GBR,United Kingdom,HIC,yes,yes,1634,1746,1080,856
+2015,834,TZA,Tanzania,LIC,no,yes,0,30,0,117
+2015,842,USA,United States,HIC,yes,yes,1494,5444,2452,5394
+2015,854,BFA,Burkina Faso,LIC,no,yes,0,11,0,1
+2015,858,URY,Uruguay,HIC,no,yes,0,4,0,42
+2015,860,UZB,Uzbekistan,LMC,no,no,0,0,0,123
+2015,862,VEN,Venezuela,UMC,no,no,0,0,121,32
+2015,882,WSM,Samoa,LMC,no,yes,0,0,0,0
+2015,887,YEM,Yemen,LMC,no,yes,0,1,0,24
+2015,894,ZMB,Zambia,LMC,no,yes,0,8,0,7
+2015,500,MSR,Montserrat,NS,yes,yes,0,1,0,0
+2016,4,AFG,Afghanistan,LIC,no,no,0,0,0,4
+2016,8,ALB,Albania,UMC,no,yes,0,8,0,3
+2016,12,DZA,Algeria,UMC,no,yes,0,481,0,65
+2016,20,AND,Andorra,HIC,yes,yes,0,5,0,5
+2016,24,AGO,Angola,LMC,yes,yes,1,39,0,12
+2016,28,ATG,Antigua and Barbuda,HIC,yes,yes,0,10,0,0
+2016,31,AZE,Azerbaijan,UMC,yes,yes,0,26,0,10
+2016,32,ARG,Argentina,UMC,yes,yes,2,21,4,34
+2016,36,AUS,Australia,HIC,yes,yes,120,728,90,544
+2016,40,AUT,Austria,HIC,yes,yes,111,649,473,650
+2016,44,BHS,Bahamas,HIC,yes,yes,4,52,0,3
+2016,48,BHR,Bahrain,HIC,yes,yes,34,121,0,11
+2016,50,BGD,Bangladesh,LMC,no,yes,0,236,0,70
+2016,51,ARM,Armenia,LMC,no,yes,0,2,0,0
+2016,52,BRB,Barbados,HIC,yes,yes,0,15,0,0
+2016,56,BEL,Belgium,HIC,yes,yes,125,326,179,193
+2016,60,BMU,Bermuda,HIC,yes,yes,0,2,0,0
+2016,64,BTN,Bhutan,LMC,yes,yes,17,0,0,0
+2016,68,BOL,Bolivia,LMC,no,yes,0,19,0,2
+2016,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,5,43,5,39
+2016,72,BWA,Botswana,UMC,yes,yes,0,6,0,7
+2016,76,BRA,Brazil,UMC,yes,yes,36,252,91,61
+2016,84,BLZ,Belize,UMC,no,yes,0,9,0,4
+2016,90,SLB,Solomon Islands,LMC,no,yes,0,0,0,0
+2016,96,BRN,Brunei,HIC,yes,yes,0,16,0,0
+2016,100,BGR,Bulgaria,UMC,yes,yes,870,10,159,55
+2016,104,MMR,Myanmar,LMC,yes,yes,396,21,0,290
+2016,108,BDI,Burundi,LIC,no,yes,0,7,0,0
+2016,112,BLR,Belarus,UMC,yes,yes,19,54,32,50
+2016,116,KHM,Cambodia,LMC,no,yes,0,20,0,16
+2016,120,CMR,Cameroon,LMC,no,yes,0,15,1,18
+2016,124,CAN,Canada,HIC,yes,yes,357,395,337,429
+2016,132,CPV,Cabo Verde,LMC,no,yes,0,21,0,0
+2016,140,CAF,Central African Republic,LIC,no,yes,0,5,0,0
+2016,144,LKA,Sri Lanka,LMC,yes,yes,112,61,47,36
+2016,152,CHL,Chile,HIC,yes,yes,214,63,1,38
+2016,156,CHN,China,UMC,yes,yes,4070,834,10989,3743
+2016,170,COL,Colombia,UMC,yes,yes,81,149,45,111
+2016,178,COG,Congo,LMC,no,yes,0,1,0,2
+2016,180,COD,DR Congo,LIC,yes,yes,0,22,0,9
+2016,188,CRI,Costa Rica,UMC,yes,yes,0,42,13,82
+2016,191,HRV,Croatia,UMC,yes,yes,3,34,33,15
+2016,192,CUB,Cuba,UMC,no,yes,0,27,0,11
+2016,196,CYP,Cyprus,HIC,yes,yes,8,1,0,55
+2016,203,CZE,Czechia,HIC,yes,yes,121,1198,91,308
+2016,204,BEN,Benin,LIC,no,yes,0,5,0,0
+2016,208,DNK,Denmark,HIC,yes,yes,130,878,155,92
+2016,212,DMA,Dominica,UMC,no,yes,0,5,0,17
+2016,214,DOM,Dominican Republic,UMC,yes,yes,729,88,774,30
+2016,218,ECU,Ecuador,UMC,no,yes,0,104,0,23
+2016,222,SLV,El Salvador,LMC,yes,yes,0,21,0,8
+2016,231,ETH,Ethiopia,LIC,yes,yes,1098,19,0,27
+2016,233,EST,Estonia,HIC,yes,yes,7,9,18,36
+2016,242,FJI,Fiji,UMC,yes,yes,0,8,0,4
+2016,246,FIN,Finland,HIC,yes,yes,1,28,730,119
+2016,251,FRA,France,HIC,yes,yes,612,1144,914,722
+2016,258,PYF,French Polynesia,HIC,no,yes,0,0,0,1
+2016,262,DJI,Djibouti,LMC,no,no,0,0,0,1
+2016,266,GAB,Gabon,UMC,no,yes,0,27,0,9
+2016,268,GEO,Georgia,LMC,yes,yes,0,16,102,32
+2016,270,GMB,Gambia,LIC,no,yes,0,0,0,0
+2016,275,PSE,State of Palestine,LMC,no,yes,0,5,0,0
+2016,276,DEU,Germany,HIC,yes,yes,1198,1212,4119,2073
+2016,288,GHA,Ghana,LMC,no,yes,0,20,7,17
+2016,292,GIB,Gibraltar,HIC,no,no,0,0,0,4
+2016,296,KIR,Kiribati,LMC,yes,yes,0,0,0,0
+2016,300,GRC,Greece,HIC,yes,yes,5,74,48,30
+2016,304,GRL,Greenland,HIC,no,yes,0,1,0,1
+2016,308,GRD,Grenada,UMC,yes,yes,0,2,0,0
+2016,316,GUM,Guam,HIC,no,no,0,0,0,1
+2016,320,GTM,Guatemala,LMC,yes,yes,4,25,1,27
+2016,324,GIN,Guinea,LIC,no,yes,0,5,0,3
+2016,328,GUY,Guyana,UMC,yes,yes,0,7,0,1
+2016,332,HTI,Haiti,LIC,no,yes,0,269,0,1
+2016,340,HND,Honduras,LMC,yes,yes,2,35,3,6
+2016,344,HKG,Hong Kong,HIC,yes,yes,46,514,149,2195
+2016,348,HUN,Hungary,HIC,yes,yes,325,93,92,76
+2016,352,ISL,Iceland,HIC,no,yes,0,2,0,4
+2016,360,IDN,Indonesia,LMC,yes,yes,119,1011,113,714
+2016,364,IRN,Iran,UMC,yes,yes,351,25,8,119
+2016,368,IRQ,Iraq,UMC,no,no,0,0,0,367
+2016,372,IRL,Ireland,HIC,yes,yes,0,352,13,106
+2016,376,ISR,Israel,HIC,yes,yes,1,20,23,393
+2016,380,ITA,Italy,HIC,yes,yes,2311,467,2051,809
+2016,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,197,0,4
+2016,388,JAM,Jamaica,UMC,no,yes,0,43,0,24
+2016,392,JPN,Japan,HIC,yes,yes,427,3997,1260,3441
+2016,398,KAZ,Kazakhstan,UMC,yes,yes,0,245,0,70
+2016,400,JOR,Jordan,LMC,yes,yes,1,46,7,49
+2016,404,KEN,Kenya,LMC,yes,yes,8,20,7,12
+2016,410,KOR,South Korea,HIC,yes,yes,832,218,970,372
+2016,414,KWT,Kuwait,HIC,yes,yes,255,259,0,54
+2016,417,KGZ,Kyrgyzstan,LMC,no,yes,0,3,0,2
+2016,418,LAO,Laos,LMC,yes,yes,21,18,21,83
+2016,422,LBN,Lebanon,UMC,yes,yes,1,26,1,12
+2016,426,LSO,Lesotho,LMC,yes,yes,0,1,0,1
+2016,428,LVA,Latvia,HIC,yes,yes,1,43,7,15
+2016,434,LBY,Libya,UMC,no,yes,0,41,0,41
+2016,440,LTU,Lithuania,HIC,yes,yes,27,85,16,28
+2016,442,LUX,Luxembourg,HIC,yes,yes,2,50,0,25
+2016,446,MAC,Macao,HIC,no,no,0,0,0,1
+2016,450,MDG,Madagascar,LIC,no,yes,0,3,0,1
+2016,454,MWI,Malawi,LIC,yes,yes,0,1,0,0
+2016,458,MYS,Malaysia,UMC,yes,yes,457,1505,457,550
+2016,462,MDV,Maldives,UMC,yes,yes,0,10,0,3
+2016,466,MLI,Mali,LIC,yes,yes,12,0,0,34
+2016,470,MLT,Malta,HIC,no,yes,0,3,0,16
+2016,478,MRT,Mauritania,LMC,no,yes,0,0,0,7
+2016,480,MUS,Mauritius,UMC,yes,yes,0,14,0,8
+2016,484,MEX,Mexico,UMC,yes,yes,136,508,183,522
+2016,490,S19,Taiwan,HIC,yes,yes,7280,1373,2056,246
+2016,496,MNG,Mongolia,LMC,no,yes,0,10,0,1
+2016,498,MDA,Moldova,LMC,no,yes,0,2,0,4
+2016,499,MNE,Montenegro,UMC,yes,yes,0,32,0,5
+2016,504,MAR,Morocco,LMC,yes,yes,8,215,0,170
+2016,508,MOZ,Mozambique,LIC,yes,yes,0,22,0,3
+2016,512,OMN,Oman,HIC,yes,yes,1,420,0,122
+2016,516,NAM,Namibia,UMC,yes,yes,0,6,0,4
+2016,524,NPL,Nepal,LIC,yes,yes,0,17,0,66
+2016,528,NLD,Netherlands,HIC,yes,yes,79,121,606,1643
+2016,531,CUW,Curaçao,HIC,no,no,0,0,0,1
+2016,533,ABW,Aruba,HIC,no,yes,0,1,0,1
+2016,534,SXM,Sint Maarten,HIC,no,no,0,0,0,2
+2016,540,NCL,New Caledonia,HIC,no,no,0,0,0,29
+2016,554,NZL,New Zealand,HIC,yes,yes,114,36,114,118
+2016,558,NIC,Nicaragua,LMC,yes,yes,2,23,0,4
+2016,562,NER,Niger,LIC,no,yes,0,0,0,0
+2016,566,NGA,Nigeria,LMC,no,yes,0,9,8,27
+2016,579,NOR,Norway,HIC,yes,yes,50,193,8,159
+2016,584,MHL,Marshall Islands,UMC,no,no,0,0,0,1
+2016,585,PLW,Palau,HIC,no,yes,0,1,0,0
+2016,586,PAK,Pakistan,LMC,yes,yes,2,50,1,144
+2016,591,PAN,Panama,UMC,yes,yes,74,247,23,68
+2016,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,5
+2016,600,PRY,Paraguay,UMC,no,yes,0,6,0,8
+2016,604,PER,Peru,UMC,no,yes,0,3,13,259
+2016,608,PHL,Philippines,LMC,yes,yes,1924,529,65,302
+2016,616,POL,Poland,HIC,yes,yes,6,757,173,982
+2016,620,PRT,Portugal,HIC,yes,yes,87,179,356,196
+2016,626,TLS,Timor-Leste,LMC,no,no,0,0,0,2
+2016,634,QAT,Qatar,HIC,yes,yes,17,520,0,36
+2016,642,ROU,Romania,UMC,yes,yes,293,253,259,104
+2016,643,RUS,Russia,UMC,yes,yes,87,300,67,310
+2016,646,RWA,Rwanda,LIC,yes,yes,0,1,0,1
+2016,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,6,0,0
+2016,662,LCA,Saint Lucia,UMC,yes,yes,0,1,0,2
+2016,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,1,0,0
+2016,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2016,682,SAU,Saudi Arabia,HIC,yes,yes,26,2051,122,1076
+2016,686,SEN,Senegal,LIC,yes,yes,0,57,0,10
+2016,688,SRB,Serbia,UMC,yes,yes,203,60,129,14
+2016,690,SYC,Seychelles,HIC,no,yes,0,0,0,1
+2016,694,SLE,Sierra Leone,LIC,no,no,0,0,0,1
+2016,699,IND,India,LMC,yes,yes,297,1696,511,720
+2016,702,SGP,Singapore,HIC,yes,yes,473,291,476,563
+2016,703,SVK,Slovakia,HIC,yes,yes,92,155,149,186
+2016,704,VNM,Vietnam,LMC,yes,yes,39,256,1153,716
+2016,705,SVN,Slovenia,HIC,yes,yes,129,100,48,52
+2016,706,SOM,Somalia,LIC,no,no,0,0,0,18
+2016,710,ZAF,South Africa,UMC,yes,yes,101,40,174,97
+2016,716,ZWE,Zimbabwe,LIC,no,yes,0,5,0,1
+2016,724,ESP,Spain,HIC,yes,yes,1743,1525,2188,372
+2016,729,SDN,Sudan,LMC,no,yes,0,65,0,1108
+2016,740,SUR,Suriname,UMC,no,yes,0,4,0,3
+2016,748,SWZ,Eswatini,LMC,no,yes,0,1,0,2
+2016,752,SWE,Sweden,HIC,yes,yes,225,1015,83,185
+2016,757,CHE,Switzerland,HIC,yes,yes,133,118,195,243
+2016,760,SYR,Syria,LMC,no,no,0,0,0,1
+2016,762,TJK,Tajikistan,LMC,yes,yes,0,16,0,2
+2016,764,THA,Thailand,UMC,yes,yes,3728,1103,1886,500
+2016,768,TGO,Togo,LIC,no,yes,0,3,0,11
+2016,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,10,2,8
+2016,784,ARE,United Arab Emirates,HIC,yes,yes,300,424,547,206
+2016,788,TUN,Tunisia,LMC,yes,yes,146,29,154,403
+2016,792,TUR,Turkey,UMC,yes,yes,1166,76,491,375
+2016,795,TKM,Turkmenistan,UMC,no,no,0,0,0,45
+2016,800,UGA,Uganda,LIC,no,yes,0,43,2,8
+2016,804,UKR,Ukraine,LMC,yes,yes,4,18,4,36
+2016,807,MKD,North Macedonia,UMC,yes,yes,3,12,3,12
+2016,818,EGY,Egypt,LMC,yes,yes,38,146,69,126
+2016,826,GBR,United Kingdom,HIC,yes,yes,852,1602,684,604
+2016,834,TZA,Tanzania,LIC,yes,yes,0,28,0,24
+2016,842,USA,United States,HIC,yes,yes,1833,3917,2037,4067
+2016,854,BFA,Burkina Faso,LIC,no,yes,0,8,0,1
+2016,858,URY,Uruguay,HIC,no,yes,0,12,0,33
+2016,860,UZB,Uzbekistan,LMC,no,no,0,0,0,5
+2016,862,VEN,Venezuela,UMC,no,no,0,0,0,39
+2016,882,WSM,Samoa,UMC,no,yes,0,0,0,1
+2016,887,YEM,Yemen,LMC,no,no,0,0,40,17
+2016,894,ZMB,Zambia,LMC,yes,yes,1,20,1,20
+2016,500,MSR,Montserrat,NS,no,yes,0,1,0,0
+2017,4,AFG,Afghanistan,LIC,no,no,0,0,0,36
+2017,8,ALB,Albania,UMC,no,yes,0,2,0,4
+2017,12,DZA,Algeria,UMC,yes,yes,0,121,0,176
+2017,20,AND,Andorra,HIC,no,yes,0,8,0,8
+2017,24,AGO,Angola,LMC,yes,yes,0,60,0,64
+2017,28,ATG,Antigua and Barbuda,HIC,no,yes,0,1,0,0
+2017,31,AZE,Azerbaijan,UMC,yes,yes,2,152,0,7
+2017,32,ARG,Argentina,HIC,yes,yes,3,8,0,36
+2017,36,AUS,Australia,HIC,yes,yes,35,543,48,1387
+2017,40,AUT,Austria,HIC,yes,yes,65,578,172,279
+2017,44,BHS,Bahamas,HIC,yes,yes,1,38,0,0
+2017,48,BHR,Bahrain,HIC,yes,yes,26,224,0,10
+2017,50,BGD,Bangladesh,LMC,no,yes,0,307,1,126
+2017,51,ARM,Armenia,UMC,no,yes,0,0,0,0
+2017,52,BRB,Barbados,HIC,no,yes,0,5,0,0
+2017,56,BEL,Belgium,HIC,yes,yes,221,479,226,326
+2017,60,BMU,Bermuda,HIC,no,yes,0,2,0,0
+2017,64,BTN,Bhutan,LMC,yes,yes,0,1,0,0
+2017,68,BOL,Bolivia,LMC,no,yes,0,10,0,9
+2017,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,7,32,3,30
+2017,72,BWA,Botswana,UMC,yes,yes,0,6,0,6
+2017,76,BRA,Brazil,UMC,yes,yes,15,116,17,99
+2017,84,BLZ,Belize,UMC,no,yes,0,4,0,0
+2017,90,SLB,Solomon Islands,LMC,no,yes,0,3,0,0
+2017,96,BRN,Brunei,HIC,yes,yes,0,25,0,12
+2017,100,BGR,Bulgaria,UMC,yes,yes,891,46,162,24
+2017,104,MMR,Myanmar,LMC,yes,yes,4974,3,1,449
+2017,108,BDI,Burundi,LIC,yes,yes,18,3,0,0
+2017,112,BLR,Belarus,UMC,yes,yes,108,64,208,24
+2017,116,KHM,Cambodia,LMC,no,yes,0,1,0,54
+2017,120,CMR,Cameroon,LMC,no,yes,0,10,0,10
+2017,124,CAN,Canada,HIC,yes,yes,1094,805,1102,775
+2017,132,CPV,Cabo Verde,LMC,no,yes,0,1,0,0
+2017,140,CAF,Central African Republic,LIC,no,yes,0,0,0,0
+2017,144,LKA,Sri Lanka,LMC,yes,yes,78,118,79,27
+2017,152,CHL,Chile,HIC,yes,yes,117,65,26,97
+2017,156,CHN,China,UMC,yes,yes,10354,768,10946,8180
+2017,170,COL,Colombia,UMC,yes,yes,64,138,24,119
+2017,178,COG,Congo,LMC,no,yes,0,4,0,3
+2017,180,COD,DR Congo,LIC,no,yes,0,17,0,13
+2017,188,CRI,Costa Rica,UMC,yes,yes,5,60,4,24
+2017,191,HRV,Croatia,HIC,yes,yes,64,77,15,16
+2017,192,CUB,Cuba,UMC,no,yes,0,25,0,11
+2017,196,CYP,Cyprus,HIC,no,yes,0,0,0,6
+2017,203,CZE,Czechia,HIC,yes,yes,207,860,98,318
+2017,204,BEN,Benin,LIC,no,yes,0,9,0,0
+2017,208,DNK,Denmark,HIC,yes,yes,75,773,97,312
+2017,212,DMA,Dominica,UMC,no,yes,0,0,0,0
+2017,214,DOM,Dominican Republic,UMC,yes,yes,582,47,67,82
+2017,218,ECU,Ecuador,UMC,no,yes,0,208,5,49
+2017,222,SLV,El Salvador,LMC,yes,yes,1,27,0,10
+2017,231,ETH,Ethiopia,LIC,yes,yes,1352,35,0,72
+2017,232,ERI,Eritrea,LIC,no,no,0,0,0,1
+2017,233,EST,Estonia,HIC,yes,yes,1,8,20,24
+2017,234,FRO,Faroe Islands,HIC,no,no,0,0,0,3
+2017,242,FJI,Fiji,UMC,yes,yes,0,22,0,18
+2017,246,FIN,Finland,HIC,yes,yes,3,51,83,189
+2017,251,FRA,France,HIC,yes,yes,927,992,547,929
+2017,258,PYF,French Polynesia,HIC,no,yes,0,8,0,3
+2017,262,DJI,Djibouti,LMC,no,no,0,0,0,14
+2017,266,GAB,Gabon,UMC,no,yes,0,4,0,5
+2017,268,GEO,Georgia,LMC,yes,yes,0,27,133,67
+2017,270,GMB,Gambia,LIC,no,yes,0,0,0,0
+2017,275,PSE,State of Palestine,LMC,no,yes,0,0,0,0
+2017,276,DEU,Germany,HIC,yes,yes,435,1281,2668,2614
+2017,288,GHA,Ghana,LMC,no,yes,0,31,7,32
+2017,292,GIB,Gibraltar,HIC,no,no,0,0,0,23
+2017,296,KIR,Kiribati,LMC,no,yes,0,0,0,1
+2017,300,GRC,Greece,HIC,yes,yes,1,14,1,56
+2017,304,GRL,Greenland,HIC,yes,yes,0,28,0,27
+2017,308,GRD,Grenada,UMC,yes,yes,0,0,0,0
+2017,320,GTM,Guatemala,UMC,yes,yes,69,35,75,24
+2017,324,GIN,Guinea,LIC,no,no,0,0,0,12
+2017,328,GUY,Guyana,UMC,yes,yes,0,10,0,15
+2017,332,HTI,Haiti,LIC,no,yes,0,395,0,3
+2017,340,HND,Honduras,LMC,no,yes,0,130,0,74
+2017,344,HKG,Hong Kong,HIC,yes,yes,47,298,118,1100
+2017,348,HUN,Hungary,HIC,yes,yes,131,84,84,112
+2017,352,ISL,Iceland,HIC,no,yes,0,13,0,1
+2017,360,IDN,Indonesia,LMC,yes,yes,221,1851,58,609
+2017,364,IRN,Iran,UMC,yes,yes,546,4,16,99
+2017,368,IRQ,Iraq,UMC,no,no,0,0,0,678
+2017,372,IRL,Ireland,HIC,yes,yes,5,459,13,126
+2017,376,ISR,Israel,HIC,yes,yes,5,43,16,262
+2017,380,ITA,Italy,HIC,yes,yes,2450,429,1721,952
+2017,384,CIV,Côte d'Ivoire,LMC,yes,yes,13,69,0,56
+2017,388,JAM,Jamaica,UMC,no,yes,0,47,0,17
+2017,392,JPN,Japan,HIC,yes,yes,249,4456,2466,3071
+2017,398,KAZ,Kazakhstan,UMC,yes,yes,17,128,1,131
+2017,400,JOR,Jordan,UMC,yes,yes,0,7,0,34
+2017,404,KEN,Kenya,LMC,yes,yes,37,124,50,28
+2017,408,PRK,North Korea,LIC,no,no,0,0,0,1
+2017,410,KOR,South Korea,HIC,yes,yes,203,404,275,701
+2017,414,KWT,Kuwait,HIC,yes,yes,32,161,0,52
+2017,417,KGZ,Kyrgyzstan,LMC,yes,yes,1,1,1,3
+2017,418,LAO,Laos,LMC,no,yes,0,15,0,98
+2017,422,LBN,Lebanon,UMC,yes,yes,2,63,2,64
+2017,426,LSO,Lesotho,LMC,no,yes,0,3,0,2
+2017,428,LVA,Latvia,HIC,yes,yes,8,25,8,59
+2017,430,LBR,Liberia,LIC,yes,yes,4,8,0,12
+2017,434,LBY,Libya,UMC,no,no,0,0,0,27
+2017,440,LTU,Lithuania,HIC,yes,yes,85,85,28,25
+2017,442,LUX,Luxembourg,HIC,yes,yes,7,62,2,29
+2017,446,MAC,Macao,HIC,no,no,0,0,0,27
+2017,450,MDG,Madagascar,LIC,yes,yes,0,21,0,2
+2017,454,MWI,Malawi,LIC,no,yes,0,15,0,1
+2017,458,MYS,Malaysia,UMC,yes,yes,2011,604,644,817
+2017,462,MDV,Maldives,UMC,yes,yes,1,110,0,21
+2017,466,MLI,Mali,LIC,yes,yes,8,3,0,16
+2017,470,MLT,Malta,HIC,yes,yes,0,3,0,26
+2017,478,MRT,Mauritania,LMC,yes,yes,0,0,0,1
+2017,480,MUS,Mauritius,UMC,no,yes,0,9,0,10
+2017,484,MEX,Mexico,UMC,yes,yes,56,506,96,526
+2017,490,S19,Taiwan,HIC,yes,yes,7240,1206,1201,285
+2017,496,MNG,Mongolia,LMC,no,yes,0,14,0,2
+2017,498,MDA,Moldova,LMC,yes,yes,0,8,0,11
+2017,499,MNE,Montenegro,UMC,yes,yes,0,21,0,5
+2017,504,MAR,Morocco,LMC,yes,yes,1,57,3,212
+2017,508,MOZ,Mozambique,LIC,no,yes,0,25,0,13
+2017,512,OMN,Oman,HIC,yes,yes,86,902,1,356
+2017,516,NAM,Namibia,UMC,yes,yes,0,22,0,21
+2017,524,NPL,Nepal,LIC,no,yes,0,12,0,15
+2017,528,NLD,Netherlands,HIC,yes,yes,152,110,1001,1860
+2017,531,CUW,Curaçao,HIC,no,yes,0,6,0,2
+2017,533,ABW,Aruba,HIC,no,yes,0,3,0,0
+2017,540,NCL,New Caledonia,HIC,no,no,0,0,0,37
+2017,554,NZL,New Zealand,HIC,yes,yes,3,41,3,61
+2017,558,NIC,Nicaragua,LMC,yes,yes,11,20,11,37
+2017,562,NER,Niger,LIC,no,yes,0,2,0,2
+2017,566,NGA,Nigeria,LMC,no,yes,0,46,15,75
+2017,579,NOR,Norway,HIC,yes,yes,8,180,12,182
+2017,584,MHL,Marshall Islands,UMC,no,no,0,0,0,2
+2017,585,PLW,Palau,HIC,no,yes,0,0,0,0
+2017,586,PAK,Pakistan,LMC,no,yes,0,203,2,240
+2017,591,PAN,Panama,HIC,yes,yes,109,327,20,245
+2017,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,5
+2017,600,PRY,Paraguay,UMC,no,yes,0,8,0,6
+2017,604,PER,Peru,UMC,yes,yes,0,3,1,164
+2017,608,PHL,Philippines,LMC,yes,yes,333,561,81,249
+2017,616,POL,Poland,HIC,yes,yes,27,141,578,283
+2017,620,PRT,Portugal,HIC,yes,yes,67,279,629,285
+2017,624,GNB,Guinea-Bissau,LIC,no,yes,0,1,0,0
+2017,626,TLS,Timor-Leste,LMC,no,yes,0,1,0,1
+2017,634,QAT,Qatar,HIC,yes,yes,8,400,0,69
+2017,642,ROU,Romania,UMC,yes,yes,289,257,252,222
+2017,643,RUS,Russia,UMC,yes,yes,41,614,47,612
+2017,646,RWA,Rwanda,LIC,yes,yes,0,4,1,1
+2017,659,KNA,Saint Kitts and Nevis,HIC,no,yes,0,2,0,0
+2017,662,LCA,Saint Lucia,UMC,yes,yes,0,3,0,0
+2017,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,1,0,0
+2017,678,STP,Sao Tome and Principe,LMC,no,yes,0,1,0,0
+2017,682,SAU,Saudi Arabia,HIC,yes,yes,755,2055,63,423
+2017,686,SEN,Senegal,LIC,no,yes,0,37,0,5
+2017,688,SRB,Serbia,UMC,yes,yes,187,23,226,17
+2017,690,SYC,Seychelles,HIC,no,no,0,0,0,2
+2017,699,IND,India,LMC,yes,yes,281,674,744,899
+2017,702,SGP,Singapore,HIC,yes,yes,215,306,208,1313
+2017,703,SVK,Slovakia,HIC,yes,yes,78,257,72,164
+2017,704,VNM,Vietnam,LMC,yes,yes,44,187,1006,932
+2017,705,SVN,Slovenia,HIC,yes,yes,120,59,17,200
+2017,706,SOM,Somalia,LIC,no,no,0,0,0,57
+2017,710,ZAF,South Africa,UMC,yes,yes,52,42,124,131
+2017,716,ZWE,Zimbabwe,LIC,no,yes,0,2,0,2
+2017,724,ESP,Spain,HIC,yes,yes,1581,1115,1405,598
+2017,729,SDN,Sudan,LMC,no,yes,0,15,0,1364
+2017,740,SUR,Suriname,UMC,no,yes,0,33,0,1
+2017,748,SWZ,Eswatini,LMC,no,yes,0,1,0,2
+2017,752,SWE,Sweden,HIC,yes,yes,503,573,175,322
+2017,757,CHE,Switzerland,HIC,yes,yes,141,165,165,213
+2017,760,SYR,Syria,LIC,no,no,0,0,4,20
+2017,762,TJK,Tajikistan,LIC,no,yes,0,12,0,43
+2017,764,THA,Thailand,UMC,yes,yes,4407,756,1958,340
+2017,768,TGO,Togo,LIC,no,yes,0,8,0,1
+2017,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2017,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,17,0,4
+2017,784,ARE,United Arab Emirates,HIC,yes,yes,634,335,1603,206
+2017,788,TUN,Tunisia,LMC,yes,yes,115,33,88,119
+2017,792,TUR,Turkey,UMC,yes,yes,1229,88,429,325
+2017,795,TKM,Turkmenistan,UMC,no,no,0,0,0,83
+2017,800,UGA,Uganda,LIC,no,yes,0,56,2,55
+2017,804,UKR,Ukraine,LMC,yes,yes,1,19,3,78
+2017,807,MKD,North Macedonia,UMC,yes,yes,1,141,1,70
+2017,818,EGY,Egypt,LMC,yes,yes,37,271,2,251
+2017,826,GBR,United Kingdom,HIC,yes,yes,697,1635,517,1155
+2017,834,TZA,Tanzania,LIC,no,yes,0,26,0,50
+2017,842,USA,United States,HIC,yes,yes,932,2345,1605,5853
+2017,854,BFA,Burkina Faso,LIC,no,yes,0,1,0,2
+2017,858,URY,Uruguay,HIC,no,yes,0,0,0,45
+2017,860,UZB,Uzbekistan,LMC,no,yes,0,9,0,11
+2017,862,VEN,Venezuela,UMC,no,no,0,0,37,29
+2017,882,WSM,Samoa,UMC,no,yes,0,0,0,1
+2017,887,YEM,Yemen,LIC,no,no,0,0,5,97
+2017,894,ZMB,Zambia,LMC,yes,yes,0,20,0,22
+2017,500,MSR,Montserrat,NS,no,yes,0,1,0,0
+2018,4,AFG,Afghanistan,LIC,no,no,0,0,0,21
+2018,8,ALB,Albania,UMC,no,yes,0,1,0,8
+2018,12,DZA,Algeria,UMC,no,no,0,0,0,194
+2018,20,AND,Andorra,HIC,yes,yes,0,4,0,4
+2018,24,AGO,Angola,LMC,yes,yes,0,91,4,28
+2018,28,ATG,Antigua and Barbuda,HIC,no,yes,0,2,0,1
+2018,31,AZE,Azerbaijan,UMC,yes,yes,0,39,0,5
+2018,32,ARG,Argentina,UMC,no,yes,0,36,2,36
+2018,36,AUS,Australia,HIC,yes,yes,48,528,63,1424
+2018,40,AUT,Austria,HIC,yes,yes,26,315,169,253
+2018,44,BHS,Bahamas,HIC,yes,yes,0,45,0,5
+2018,48,BHR,Bahrain,HIC,yes,yes,2,292,2,308
+2018,50,BGD,Bangladesh,LMC,no,yes,0,336,0,95
+2018,51,ARM,Armenia,UMC,yes,yes,0,0,0,20
+2018,52,BRB,Barbados,HIC,yes,yes,0,11,0,2
+2018,56,BEL,Belgium,HIC,yes,yes,308,405,279,199
+2018,60,BMU,Bermuda,HIC,no,yes,0,1,0,0
+2018,64,BTN,Bhutan,LMC,yes,yes,51,0,0,0
+2018,68,BOL,Bolivia,LMC,no,yes,0,6,0,4
+2018,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,40,65,5,61
+2018,72,BWA,Botswana,UMC,yes,yes,0,2,0,6
+2018,76,BRA,Brazil,UMC,yes,yes,396,145,27,87
+2018,84,BLZ,Belize,UMC,no,yes,0,2,0,0
+2018,90,SLB,Solomon Islands,LMC,no,yes,0,2,0,0
+2018,96,BRN,Brunei,HIC,yes,yes,0,9,0,1
+2018,100,BGR,Bulgaria,UMC,yes,yes,1057,14,111,28
+2018,104,MMR,Myanmar,LMC,yes,yes,3810,160,0,408
+2018,108,BDI,Burundi,LIC,no,yes,0,5,0,0
+2018,112,BLR,Belarus,UMC,yes,yes,38,96,31,39
+2018,116,KHM,Cambodia,LMC,no,yes,0,0,0,94
+2018,120,CMR,Cameroon,LMC,no,yes,0,10,0,12
+2018,124,CAN,Canada,HIC,yes,yes,963,712,953,672
+2018,132,CPV,Cabo Verde,LMC,no,yes,0,1,0,0
+2018,136,CYM,Cayman Islands,HIC,no,no,0,0,0,1
+2018,144,LKA,Sri Lanka,UMC,no,no,0,0,167,350
+2018,148,TCD,Chad,LIC,no,no,0,0,0,23
+2018,152,CHL,Chile,HIC,yes,yes,7,109,18,115
+2018,156,CHN,China,UMC,yes,yes,10630,539,14500,5420
+2018,170,COL,Colombia,UMC,yes,yes,13,65,12,141
+2018,174,COM,Comoros,LMC,no,yes,0,1,0,1
+2018,178,COG,Congo,LMC,no,yes,0,1,0,16
+2018,180,COD,DR Congo,LIC,no,yes,0,570,0,33
+2018,188,CRI,Costa Rica,UMC,yes,yes,1,105,3,11
+2018,191,HRV,Croatia,HIC,yes,yes,80,26,2,25
+2018,192,CUB,Cuba,UMC,no,yes,0,16,0,15
+2018,196,CYP,Cyprus,HIC,no,yes,0,1,0,10
+2018,203,CZE,Czechia,HIC,yes,yes,287,1526,183,353
+2018,204,BEN,Benin,LIC,no,yes,0,16,0,22
+2018,208,DNK,Denmark,HIC,yes,yes,109,463,99,209
+2018,212,DMA,Dominica,UMC,no,yes,0,4,0,0
+2018,214,DOM,Dominican Republic,UMC,yes,yes,749,46,80,97
+2018,218,ECU,Ecuador,UMC,yes,yes,1,46,4,44
+2018,222,SLV,El Salvador,LMC,yes,yes,0,35,2,100
+2018,226,GNQ,Equatorial Guinea,UMC,no,no,0,0,0,2
+2018,231,ETH,Ethiopia,LIC,yes,yes,0,19,0,16
+2018,233,EST,Estonia,HIC,yes,yes,1,10,18,36
+2018,234,FRO,Faroe Islands,HIC,no,no,0,0,0,12
+2018,242,FJI,Fiji,UMC,yes,yes,0,2,0,4
+2018,246,FIN,Finland,HIC,yes,yes,1,30,180,189
+2018,251,FRA,France,HIC,yes,yes,462,1091,639,795
+2018,258,PYF,French Polynesia,HIC,no,yes,0,3,0,1
+2018,262,DJI,Djibouti,LMC,no,no,0,0,0,19
+2018,266,GAB,Gabon,UMC,no,yes,0,1,0,5
+2018,268,GEO,Georgia,UMC,yes,yes,0,17,0,24
+2018,270,GMB,Gambia,LIC,no,yes,0,0,0,4
+2018,275,PSE,State of Palestine,LMC,no,yes,0,0,0,0
+2018,276,DEU,Germany,HIC,yes,yes,492,1206,3754,2271
+2018,288,GHA,Ghana,LMC,yes,yes,0,21,0,10
+2018,292,GIB,Gibraltar,HIC,no,no,0,0,0,280
+2018,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2018,300,GRC,Greece,HIC,yes,yes,2,15,2,33
+2018,304,GRL,Greenland,HIC,no,yes,0,0,0,0
+2018,308,GRD,Grenada,UMC,no,yes,0,3,0,0
+2018,316,GUM,Guam,HIC,no,no,0,0,0,1
+2018,320,GTM,Guatemala,UMC,yes,yes,105,46,57,10
+2018,324,GIN,Guinea,LIC,no,no,0,0,0,22
+2018,328,GUY,Guyana,UMC,yes,yes,0,21,0,10
+2018,332,HTI,Haiti,LIC,no,no,0,0,0,1
+2018,340,HND,Honduras,LMC,yes,yes,0,55,0,68
+2018,344,HKG,Hong Kong,HIC,yes,yes,19,188,193,702
+2018,348,HUN,Hungary,HIC,yes,yes,7,67,37,67
+2018,352,ISL,Iceland,HIC,yes,yes,2,8,0,3
+2018,360,IDN,Indonesia,LMC,yes,yes,42,551,21,663
+2018,364,IRN,Iran,UMC,yes,yes,153,7,3,66
+2018,368,IRQ,Iraq,UMC,no,no,0,0,0,433
+2018,372,IRL,Ireland,HIC,yes,yes,6,649,23,106
+2018,376,ISR,Israel,HIC,yes,yes,0,77,10,355
+2018,380,ITA,Italy,HIC,yes,yes,1254,411,2206,989
+2018,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,280,0,14
+2018,388,JAM,Jamaica,UMC,no,yes,0,62,0,1
+2018,392,JPN,Japan,HIC,yes,yes,311,6518,1320,2814
+2018,398,KAZ,Kazakhstan,UMC,yes,yes,191,131,10,133
+2018,400,JOR,Jordan,UMC,no,yes,0,14,3,49
+2018,404,KEN,Kenya,LMC,yes,yes,39,168,44,171
+2018,408,PRK,North Korea,LIC,no,no,0,0,0,9
+2018,410,KOR,South Korea,HIC,yes,yes,482,237,280,480
+2018,414,KWT,Kuwait,HIC,yes,yes,17,392,8,291
+2018,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,4,0,18
+2018,418,LAO,Laos,LMC,yes,yes,0,24,0,83
+2018,422,LBN,Lebanon,UMC,no,yes,0,24,1,75
+2018,426,LSO,Lesotho,LMC,no,yes,0,2,0,2
+2018,428,LVA,Latvia,HIC,yes,yes,11,23,4,56
+2018,430,LBR,Liberia,LIC,no,yes,0,0,0,0
+2018,434,LBY,Libya,UMC,no,yes,0,17,0,9
+2018,440,LTU,Lithuania,HIC,yes,yes,147,62,36,17
+2018,442,LUX,Luxembourg,HIC,yes,yes,15,39,5,36
+2018,446,MAC,Macao,HIC,no,no,0,0,0,42
+2018,450,MDG,Madagascar,LIC,no,yes,0,26,0,13
+2018,454,MWI,Malawi,LIC,no,yes,0,4,0,2
+2018,458,MYS,Malaysia,UMC,yes,yes,937,345,125,363
+2018,462,MDV,Maldives,UMC,no,yes,0,12,0,6
+2018,466,MLI,Mali,LIC,no,yes,0,0,0,1
+2018,470,MLT,Malta,HIC,no,yes,0,3,0,9
+2018,478,MRT,Mauritania,LMC,no,yes,0,6,0,8
+2018,480,MUS,Mauritius,UMC,no,yes,0,3,0,4
+2018,484,MEX,Mexico,UMC,yes,yes,36,576,87,586
+2018,490,S19,Taiwan,HIC,yes,yes,7026,1147,979,262
+2018,496,MNG,Mongolia,LMC,no,yes,0,7,0,7
+2018,498,MDA,Moldova,LMC,yes,yes,0,8,0,3
+2018,499,MNE,Montenegro,UMC,yes,yes,0,33,0,18
+2018,504,MAR,Morocco,LMC,yes,yes,3,69,3,193
+2018,508,MOZ,Mozambique,LIC,no,yes,0,147,0,6
+2018,512,OMN,Oman,HIC,yes,yes,67,477,16,447
+2018,516,NAM,Namibia,UMC,yes,yes,0,4,0,6
+2018,524,NPL,Nepal,LIC,yes,yes,0,5,0,47
+2018,528,NLD,Netherlands,HIC,yes,yes,87,193,878,2124
+2018,531,CUW,Curaçao,HIC,yes,yes,1,8,1,0
+2018,533,ABW,Aruba,HIC,no,yes,0,1,0,0
+2018,540,NCL,New Caledonia,HIC,no,no,0,0,0,34
+2018,554,NZL,New Zealand,HIC,yes,yes,3,38,5,60
+2018,558,NIC,Nicaragua,LMC,yes,yes,0,14,0,7
+2018,562,NER,Niger,LIC,no,yes,0,1,0,1
+2018,566,NGA,Nigeria,LMC,yes,yes,37,173,41,70
+2018,579,NOR,Norway,HIC,yes,yes,11,113,9,132
+2018,585,PLW,Palau,HIC,no,yes,0,4,0,3
+2018,586,PAK,Pakistan,LMC,no,yes,0,136,1,114
+2018,591,PAN,Panama,HIC,yes,yes,57,408,11,54
+2018,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,6
+2018,600,PRY,Paraguay,UMC,no,yes,0,7,0,7
+2018,604,PER,Peru,UMC,yes,yes,0,6,0,56
+2018,608,PHL,Philippines,LMC,yes,yes,239,824,89,237
+2018,616,POL,Poland,HIC,yes,yes,12,119,551,422
+2018,620,PRT,Portugal,HIC,yes,yes,76,156,410,312
+2018,624,GNB,Guinea-Bissau,LIC,no,no,0,0,0,1
+2018,626,TLS,Timor-Leste,LMC,no,yes,0,0,0,1
+2018,634,QAT,Qatar,HIC,no,yes,0,283,3,171
+2018,642,ROU,Romania,UMC,yes,yes,488,252,307,226
+2018,643,RUS,Russia,UMC,yes,yes,97,1034,84,870
+2018,646,RWA,Rwanda,LIC,yes,yes,8,4,5,2
+2018,662,LCA,Saint Lucia,UMC,no,yes,0,0,0,0
+2018,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,1,0,0
+2018,678,STP,Sao Tome and Principe,LMC,yes,yes,0,0,0,0
+2018,682,SAU,Saudi Arabia,HIC,yes,yes,175,704,164,2012
+2018,686,SEN,Senegal,LMC,no,yes,0,13,0,11
+2018,688,SRB,Serbia,UMC,yes,yes,155,51,151,10
+2018,699,IND,India,LMC,yes,yes,600,827,531,2135
+2018,702,SGP,Singapore,HIC,yes,yes,54,249,33,230
+2018,703,SVK,Slovakia,HIC,yes,yes,56,324,73,229
+2018,704,VNM,Vietnam,LMC,yes,yes,53,283,745,838
+2018,705,SVN,Slovenia,HIC,yes,yes,116,47,3,188
+2018,706,SOM,Somalia,LIC,no,no,0,0,0,9
+2018,710,ZAF,South Africa,UMC,yes,yes,19,47,101,98
+2018,716,ZWE,Zimbabwe,LMC,yes,yes,0,4,0,14
+2018,724,ESP,Spain,HIC,yes,yes,2328,1627,1021,440
+2018,729,SDN,Sudan,LMC,no,yes,0,138,0,39
+2018,740,SUR,Suriname,UMC,no,yes,0,15,0,23
+2018,748,SWZ,Eswatini,LMC,yes,yes,0,2,0,1
+2018,752,SWE,Sweden,HIC,yes,yes,366,1333,94,423
+2018,757,CHE,Switzerland,HIC,yes,yes,76,159,181,110
+2018,760,SYR,Syria,LIC,no,no,0,0,1,7
+2018,762,TJK,Tajikistan,LIC,no,yes,0,1,0,45
+2018,764,THA,Thailand,UMC,yes,yes,4299,990,1740,359
+2018,768,TGO,Togo,LIC,no,yes,0,52,0,1
+2018,776,TON,Tonga,UMC,no,yes,0,0,0,0
+2018,780,TTO,Trinidad and Tobago,HIC,yes,yes,1,22,0,8
+2018,784,ARE,United Arab Emirates,HIC,yes,yes,3119,541,1124,524
+2018,788,TUN,Tunisia,LMC,yes,yes,75,22,1,54
+2018,792,TUR,Turkey,UMC,yes,yes,750,60,308,146
+2018,795,TKM,Turkmenistan,UMC,no,no,0,0,0,16
+2018,800,UGA,Uganda,LIC,yes,yes,1,56,0,50
+2018,804,UKR,Ukraine,LMC,yes,yes,1,17,2,67
+2018,807,MKD,North Macedonia,UMC,yes,yes,0,14,0,1
+2018,818,EGY,Egypt,LMC,yes,yes,23,191,32,291
+2018,826,GBR,United Kingdom,HIC,yes,yes,610,1694,352,1087
+2018,834,TZA,Tanzania,LIC,yes,yes,2,25,1,20
+2018,842,USA,United States,HIC,yes,yes,792,1951,1460,6124
+2018,854,BFA,Burkina Faso,LIC,yes,yes,0,34,3,1
+2018,858,URY,Uruguay,HIC,no,yes,0,8,0,88
+2018,860,UZB,Uzbekistan,LMC,no,yes,0,21,0,7
+2018,862,VEN,Venezuela,UMC,no,no,0,0,65,4
+2018,882,WSM,Samoa,UMC,no,yes,0,0,0,2
+2018,887,YEM,Yemen,LIC,no,yes,0,1,120,37
+2018,894,ZMB,Zambia,LMC,yes,yes,0,54,0,54
+2018,500,MSR,Montserrat,NS,yes,yes,0,1,0,0
+2019,4,AFG,Afghanistan,LIC,no,no,0,0,0,13
+2019,8,ALB,Albania,UMC,no,yes,0,5,0,6
+2019,12,DZA,Algeria,LMC,no,no,0,0,0,258
+2019,20,AND,Andorra,HIC,no,yes,0,25,0,22
+2019,24,AGO,Angola,LMC,yes,yes,0,82,0,31
+2019,28,ATG,Antigua and Barbuda,HIC,no,yes,0,4,0,5
+2019,31,AZE,Azerbaijan,UMC,yes,yes,0,21,0,19
+2019,32,ARG,Argentina,UMC,no,yes,0,61,2,65
+2019,36,AUS,Australia,HIC,yes,yes,77,483,129,1261
+2019,40,AUT,Austria,HIC,yes,yes,33,328,82,154
+2019,44,BHS,Bahamas,HIC,yes,yes,0,88,0,0
+2019,48,BHR,Bahrain,HIC,yes,yes,7,141,7,214
+2019,50,BGD,Bangladesh,LMC,no,no,0,0,0,31
+2019,51,ARM,Armenia,UMC,yes,yes,0,6,0,2
+2019,52,BRB,Barbados,HIC,yes,yes,0,9,0,1
+2019,56,BEL,Belgium,HIC,yes,yes,352,380,752,267
+2019,60,BMU,Bermuda,HIC,no,yes,0,1,0,0
+2019,64,BTN,Bhutan,LMC,yes,yes,148,0,0,0
+2019,68,BOL,Bolivia,LMC,no,yes,0,13,0,14
+2019,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,70,47,48,46
+2019,72,BWA,Botswana,UMC,no,yes,0,2,0,3
+2019,76,BRA,Brazil,UMC,yes,yes,571,226,205,89
+2019,84,BLZ,Belize,UMC,no,yes,0,3,0,0
+2019,96,BRN,Brunei,HIC,yes,yes,0,9,0,3
+2019,100,BGR,Bulgaria,UMC,yes,yes,795,13,113,19
+2019,104,MMR,Myanmar,LMC,yes,yes,15,18,0,509
+2019,108,BDI,Burundi,LIC,no,yes,0,4,0,3
+2019,112,BLR,Belarus,UMC,yes,yes,61,129,85,92
+2019,116,KHM,Cambodia,LMC,no,yes,0,3,1,107
+2019,120,CMR,Cameroon,LMC,no,yes,0,8,0,10
+2019,124,CAN,Canada,HIC,yes,yes,2766,612,2751,608
+2019,132,CPV,Cabo Verde,LMC,no,yes,0,0,0,0
+2019,140,CAF,Central African Republic,LIC,yes,no,0,0,0,0
+2019,144,LKA,Sri Lanka,LMC,yes,yes,1,56,58,435
+2019,152,CHL,Chile,HIC,yes,yes,1,178,0,230
+2019,156,CHN,China,UMC,yes,yes,13084,474,13660,2570
+2019,170,COL,Colombia,UMC,yes,yes,29,84,22,80
+2019,174,COM,Comoros,LMC,no,no,0,0,0,5
+2019,178,COG,Congo,LMC,yes,yes,0,4,0,6
+2019,180,COD,DR Congo,LIC,no,yes,0,97,0,20
+2019,188,CRI,Costa Rica,UMC,yes,yes,54,126,48,21
+2019,191,HRV,Croatia,HIC,yes,yes,87,33,3,43
+2019,192,CUB,Cuba,UMC,no,yes,0,10,0,3
+2019,196,CYP,Cyprus,HIC,no,yes,0,2,0,18
+2019,203,CZE,Czechia,HIC,yes,yes,298,1359,316,253
+2019,204,BEN,Benin,LMC,no,yes,0,6,0,55
+2019,208,DNK,Denmark,HIC,yes,yes,266,810,617,506
+2019,212,DMA,Dominica,UMC,no,yes,0,1,0,1
+2019,214,DOM,Dominican Republic,UMC,yes,yes,831,45,786,144
+2019,218,ECU,Ecuador,UMC,yes,yes,0,443,0,14
+2019,222,SLV,El Salvador,LMC,yes,yes,0,83,0,39
+2019,226,GNQ,Equatorial Guinea,UMC,no,no,0,0,0,2
+2019,231,ETH,Ethiopia,LIC,yes,yes,1300,12,0,22
+2019,233,EST,Estonia,HIC,yes,yes,1,54,50,12
+2019,234,FRO,Faroe Islands,HIC,no,no,0,0,0,3
+2019,242,FJI,Fiji,UMC,yes,yes,0,4,0,3
+2019,246,FIN,Finland,HIC,yes,yes,1,14,18,118
+2019,251,FRA,France,HIC,yes,yes,875,1391,479,783
+2019,258,PYF,French Polynesia,HIC,no,yes,0,2,0,3
+2019,262,DJI,Djibouti,LMC,no,no,0,0,0,14
+2019,266,GAB,Gabon,UMC,yes,yes,0,1,0,2
+2019,268,GEO,Georgia,UMC,yes,yes,0,17,0,30
+2019,270,GMB,Gambia,LIC,no,no,0,0,0,1
+2019,275,PSE,State of Palestine,LMC,no,yes,0,0,0,0
+2019,276,DEU,Germany,HIC,yes,yes,439,905,3423,1993
+2019,288,GHA,Ghana,LMC,no,yes,0,25,27,977
+2019,292,GIB,Gibraltar,HIC,no,no,0,0,0,175
+2019,300,GRC,Greece,HIC,yes,yes,2,31,2,80
+2019,308,GRD,Grenada,UMC,yes,yes,0,1,0,0
+2019,320,GTM,Guatemala,UMC,yes,yes,106,85,63,64
+2019,324,GIN,Guinea,LIC,no,no,0,0,0,15
+2019,328,GUY,Guyana,UMC,yes,yes,0,19,0,16
+2019,332,HTI,Haiti,LIC,no,no,0,0,0,1
+2019,340,HND,Honduras,LMC,yes,yes,0,10,0,29
+2019,344,HKG,Hong Kong,HIC,yes,yes,99,145,188,530
+2019,348,HUN,Hungary,HIC,yes,yes,5,71,25,40
+2019,352,ISL,Iceland,HIC,yes,yes,0,26,0,115
+2019,360,IDN,Indonesia,UMC,yes,yes,27,577,9,505
+2019,364,IRN,Iran,UMC,yes,yes,18,0,2,44
+2019,368,IRQ,Iraq,UMC,no,no,0,0,0,180
+2019,372,IRL,Ireland,HIC,yes,yes,4,507,29,96
+2019,376,ISR,Israel,HIC,yes,yes,5,100,3,439
+2019,380,ITA,Italy,HIC,yes,yes,631,400,1660,973
+2019,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,28,0,46
+2019,388,JAM,Jamaica,UMC,no,yes,0,32,0,3
+2019,392,JPN,Japan,HIC,yes,yes,223,6894,824,2747
+2019,398,KAZ,Kazakhstan,UMC,yes,yes,14,300,61,127
+2019,400,JOR,Jordan,UMC,yes,yes,2,12,5,302
+2019,404,KEN,Kenya,LMC,yes,yes,66,165,89,75
+2019,408,PRK,North Korea,LIC,no,no,0,0,0,2
+2019,410,KOR,South Korea,HIC,yes,yes,339,145,529,404
+2019,414,KWT,Kuwait,HIC,yes,yes,6,231,5,327
+2019,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,15,1,7
+2019,418,LAO,Laos,LMC,no,yes,0,124,0,95
+2019,422,LBN,Lebanon,UMC,yes,yes,2,144,4,63
+2019,426,LSO,Lesotho,LMC,no,yes,0,2,0,5
+2019,428,LVA,Latvia,HIC,yes,yes,4,12,2,45
+2019,430,LBR,Liberia,LIC,no,yes,0,0,0,2
+2019,434,LBY,Libya,UMC,no,yes,0,51,0,49
+2019,440,LTU,Lithuania,HIC,yes,yes,233,89,75,82
+2019,442,LUX,Luxembourg,HIC,yes,yes,6,110,1,41
+2019,446,MAC,Macao,HIC,no,yes,0,0,0,40
+2019,450,MDG,Madagascar,LIC,yes,yes,0,4,0,2286
+2019,454,MWI,Malawi,LIC,no,yes,0,1,0,0
+2019,458,MYS,Malaysia,UMC,yes,yes,1062,757,312,1313
+2019,462,MDV,Maldives,UMC,no,yes,0,7,0,4
+2019,466,MLI,Mali,LIC,yes,yes,4,28,0,3
+2019,470,MLT,Malta,HIC,no,yes,0,4,2,7
+2019,478,MRT,Mauritania,LMC,no,yes,0,0,0,9
+2019,480,MUS,Mauritius,HIC,no,yes,0,14,0,12
+2019,484,MEX,Mexico,UMC,yes,yes,149,912,194,919
+2019,490,S19,Taiwan,HIC,yes,yes,6916,1080,1438,297
+2019,496,MNG,Mongolia,LMC,no,yes,0,20,0,21
+2019,498,MDA,Moldova,LMC,yes,yes,0,3,0,4
+2019,499,MNE,Montenegro,UMC,yes,yes,0,24,0,8
+2019,504,MAR,Morocco,LMC,yes,yes,0,117,1,153
+2019,508,MOZ,Mozambique,LIC,yes,yes,1,107,0,17
+2019,512,OMN,Oman,HIC,yes,yes,77,368,10,303
+2019,516,NAM,Namibia,UMC,yes,yes,26,20,35,4
+2019,524,NPL,Nepal,LMC,yes,yes,0,10,0,22
+2019,528,NLD,Netherlands,HIC,yes,yes,79,388,596,1643
+2019,531,CUW,Curaçao,HIC,no,yes,0,5,0,0
+2019,533,ABW,Aruba,HIC,no,yes,0,2,0,0
+2019,540,NCL,New Caledonia,HIC,no,no,0,0,0,32
+2019,554,NZL,New Zealand,HIC,yes,yes,4,22,3,52
+2019,558,NIC,Nicaragua,LMC,yes,yes,0,27,0,4
+2019,562,NER,Niger,LIC,no,yes,0,4,0,1
+2019,566,NGA,Nigeria,LMC,yes,yes,1009,79,2,96
+2019,579,NOR,Norway,HIC,yes,yes,12,211,9,238
+2019,586,PAK,Pakistan,LMC,yes,yes,0,193,0,88
+2019,591,PAN,Panama,HIC,yes,yes,43,376,2,167
+2019,598,PNG,Papua New Guinea,LMC,no,yes,0,19,0,18
+2019,600,PRY,Paraguay,UMC,yes,yes,0,35,0,35
+2019,604,PER,Peru,UMC,yes,yes,0,3,2,53
+2019,608,PHL,Philippines,LMC,yes,yes,1,670,70,217
+2019,616,POL,Poland,HIC,yes,yes,146,98,313,535
+2019,620,PRT,Portugal,HIC,yes,yes,97,239,135,476
+2019,626,TLS,Timor-Leste,LMC,no,yes,0,2,0,2
+2019,634,QAT,Qatar,HIC,no,yes,0,117,15,189
+2019,642,ROU,Romania,HIC,yes,yes,444,216,312,231
+2019,643,RUS,Russia,UMC,yes,yes,87,1165,315,468
+2019,646,RWA,Rwanda,LIC,no,yes,0,17,0,2
+2019,662,LCA,Saint Lucia,UMC,yes,yes,0,1,0,0
+2019,670,VCT,Saint Vincent and the Grenadines,UMC,yes,yes,0,4,0,0
+2019,678,STP,Sao Tome and Principe,LMC,no,yes,0,2,0,0
+2019,682,SAU,Saudi Arabia,HIC,yes,yes,84,1500,61,1346
+2019,686,SEN,Senegal,LMC,yes,yes,0,27,0,17
+2019,688,SRB,Serbia,UMC,yes,yes,84,26,66,28
+2019,690,SYC,Seychelles,HIC,no,no,0,0,0,1
+2019,699,IND,India,LMC,yes,yes,695,191,349,552
+2019,702,SGP,Singapore,HIC,yes,yes,87,395,85,407
+2019,703,SVK,Slovakia,HIC,yes,yes,21,245,85,203
+2019,704,VNM,Vietnam,LMC,yes,yes,92,421,895,733
+2019,705,SVN,Slovenia,HIC,yes,yes,93,264,13,111
+2019,706,SOM,Somalia,LIC,no,no,0,0,0,79
+2019,710,ZAF,South Africa,UMC,yes,yes,31,91,156,166
+2019,716,ZWE,Zimbabwe,LMC,no,yes,0,6,0,6
+2019,724,ESP,Spain,HIC,yes,yes,2015,816,851,411
+2019,728,SSD,South Sudan,LIC,no,no,0,0,0,10
+2019,729,SDN,Sudan,LIC,no,no,0,0,0,1326
+2019,740,SUR,Suriname,UMC,no,yes,0,7,0,2
+2019,748,SWZ,Eswatini,LMC,yes,yes,0,6,0,7
+2019,752,SWE,Sweden,HIC,yes,yes,141,982,39,299
+2019,757,CHE,Switzerland,HIC,yes,yes,8,216,158,116
+2019,760,SYR,Syria,LIC,no,no,0,0,3,0
+2019,762,TJK,Tajikistan,LIC,no,yes,0,13,0,67
+2019,764,THA,Thailand,UMC,yes,yes,4401,900,1917,294
+2019,768,TGO,Togo,LIC,no,yes,0,2,0,61
+2019,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2019,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,12,1,6
+2019,784,ARE,United Arab Emirates,HIC,yes,yes,2503,365,1710,575
+2019,788,TUN,Tunisia,LMC,yes,yes,311,62,0,120
+2019,792,TUR,Turkey,UMC,yes,yes,807,44,255,63
+2019,795,TKM,Turkmenistan,UMC,no,no,0,0,0,16
+2019,800,UGA,Uganda,LIC,no,yes,0,92,0,85
+2019,804,UKR,Ukraine,LMC,yes,yes,1,22,13,85
+2019,807,MKD,North Macedonia,UMC,yes,yes,2,49,0,40
+2019,818,EGY,Egypt,LMC,yes,yes,0,73,13,172
+2019,826,GBR,United Kingdom,HIC,yes,yes,587,1499,258,1236
+2019,834,TZA,Tanzania,LMC,yes,yes,0,40,1,434
+2019,842,USA,United States,HIC,yes,yes,1069,4948,1517,7869
+2019,854,BFA,Burkina Faso,LIC,no,yes,0,5,0,2
+2019,858,URY,Uruguay,HIC,no,yes,0,32,0,89
+2019,860,UZB,Uzbekistan,LMC,no,yes,0,10,0,18
+2019,862,VEN,Venezuela,UMC,no,no,0,0,57,22
+2019,882,WSM,Samoa,UMC,no,yes,0,1,0,0
+2019,887,YEM,Yemen,LIC,no,yes,0,9,0,36
+2019,894,ZMB,Zambia,LMC,yes,yes,1,10,13,10
+2019,500,MSR,Montserrat,NS,no,yes,0,1,0,0
+2020,4,AFG,Afghanistan,LIC,no,no,0,0,0,1
+2020,8,ALB,Albania,UMC,no,no,0,0,0,10
+2020,12,DZA,Algeria,LMC,no,no,0,0,0,134
+2020,20,AND,Andorra,HIC,no,yes,0,2,0,2
+2020,24,AGO,Angola,LMC,yes,yes,0,30,0,26
+2020,28,ATG,Antigua and Barbuda,HIC,no,yes,0,3,0,0
+2020,31,AZE,Azerbaijan,UMC,yes,yes,0,7,0,38
+2020,32,ARG,Argentina,UMC,no,yes,0,48,4,79
+2020,36,AUS,Australia,HIC,yes,yes,24,500,157,2409
+2020,40,AUT,Austria,HIC,yes,yes,33,150,116,94
+2020,44,BHS,Bahamas,HIC,no,yes,0,39,0,0
+2020,48,BHR,Bahrain,HIC,yes,yes,2,138,1,123
+2020,50,BGD,Bangladesh,LMC,no,no,0,0,0,102
+2020,51,ARM,Armenia,UMC,no,yes,0,1,0,1
+2020,52,BRB,Barbados,HIC,no,yes,0,10,0,0
+2020,56,BEL,Belgium,HIC,yes,yes,261,277,418,260
+2020,60,BMU,Bermuda,HIC,no,yes,0,1,0,0
+2020,64,BTN,Bhutan,LMC,yes,yes,1,0,0,0
+2020,68,BOL,Bolivia,LMC,no,yes,0,65,0,5
+2020,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,20,180,9,176
+2020,72,BWA,Botswana,UMC,no,yes,0,4,0,2
+2020,76,BRA,Brazil,UMC,yes,yes,490,265,142,102
+2020,84,BLZ,Belize,LMC,no,yes,0,5,0,0
+2020,96,BRN,Brunei,HIC,no,yes,0,1,0,1
+2020,100,BGR,Bulgaria,UMC,yes,yes,915,14,123,13
+2020,104,MMR,Myanmar,LMC,yes,yes,0,82,0,81
+2020,108,BDI,Burundi,LIC,no,yes,0,4,0,0
+2020,112,BLR,Belarus,UMC,yes,yes,52,81,38,67
+2020,116,KHM,Cambodia,LMC,no,yes,0,0,2,33
+2020,120,CMR,Cameroon,LMC,no,yes,0,1,0,1
+2020,124,CAN,Canada,HIC,yes,yes,960,485,3449,481
+2020,132,CPV,Cabo Verde,LMC,no,yes,0,1,0,1
+2020,136,CYM,Cayman Islands,HIC,no,yes,0,0,0,0
+2020,144,LKA,Sri Lanka,LMC,yes,yes,135,94,47,23
+2020,148,TCD,Chad,LIC,no,no,0,0,0,1
+2020,152,CHL,Chile,HIC,yes,yes,8,99,6,59
+2020,156,CHN,China,UMC,yes,yes,11312,439,15349,1770
+2020,170,COL,Colombia,UMC,yes,yes,38,77,39,48
+2020,178,COG,Congo,LMC,no,yes,0,2,2,2
+2020,180,COD,DR Congo,LIC,no,yes,0,29,0,13
+2020,188,CRI,Costa Rica,UMC,yes,yes,1,88,44,31
+2020,191,HRV,Croatia,HIC,yes,yes,103,222,8,24
+2020,192,CUB,Cuba,UMC,no,yes,0,8,0,8
+2020,196,CYP,Cyprus,HIC,no,yes,0,3,0,28
+2020,203,CZE,Czechia,HIC,yes,yes,182,513,420,268
+2020,204,BEN,Benin,LMC,no,yes,0,22,0,86
+2020,208,DNK,Denmark,HIC,yes,yes,265,996,127,210
+2020,212,DMA,Dominica,UMC,no,yes,0,1,0,0
+2020,214,DOM,Dominican Republic,UMC,yes,yes,803,7,790,85
+2020,218,ECU,Ecuador,UMC,yes,yes,0,164,0,26
+2020,222,SLV,El Salvador,LMC,yes,yes,0,26,0,18
+2020,226,GNQ,Equatorial Guinea,UMC,no,no,0,0,0,2
+2020,231,ETH,Ethiopia,LIC,yes,yes,1120,24,0,59
+2020,233,EST,Estonia,HIC,yes,yes,1,17,7,23
+2020,242,FJI,Fiji,UMC,yes,yes,30,2,0,2
+2020,246,FIN,Finland,HIC,yes,yes,1,29,83,50
+2020,251,FRA,France,HIC,yes,yes,963,904,437,755
+2020,258,PYF,French Polynesia,HIC,no,yes,0,1,0,3
+2020,262,DJI,Djibouti,LMC,no,no,0,0,0,3
+2020,266,GAB,Gabon,UMC,yes,yes,0,1,0,0
+2020,268,GEO,Georgia,UMC,no,yes,0,4,8,19
+2020,270,GMB,Gambia,LIC,no,yes,0,0,0,1
+2020,275,PSE,State of Palestine,LMC,no,no,0,0,0,1
+2020,276,DEU,Germany,HIC,yes,yes,423,777,3177,1604
+2020,288,GHA,Ghana,LMC,no,no,0,0,1,104
+2020,292,GIB,Gibraltar,HIC,no,no,0,0,6,16
+2020,296,KIR,Kiribati,LMC,no,yes,0,0,0,0
+2020,300,GRC,Greece,HIC,yes,yes,49,15,50,160
+2020,304,GRL,Greenland,HIC,no,no,0,0,0,16
+2020,308,GRD,Grenada,UMC,no,yes,0,1,0,0
+2020,320,GTM,Guatemala,UMC,yes,yes,88,217,4,27
+2020,324,GIN,Guinea,LIC,no,no,0,0,0,6
+2020,328,GUY,Guyana,UMC,yes,yes,0,16,0,2
+2020,332,HTI,Haiti,LMC,no,no,0,0,0,4
+2020,340,HND,Honduras,LMC,yes,yes,3,8,0,26
+2020,344,HKG,Hong Kong,HIC,yes,yes,148,57,44,604
+2020,348,HUN,Hungary,HIC,yes,yes,9,58,41,51
+2020,352,ISL,Iceland,HIC,no,yes,0,2,0,112
+2020,360,IDN,Indonesia,LMC,yes,yes,20,348,30,337
+2020,364,IRN,Iran,LMC,yes,no,101,0,0,39
+2020,368,IRQ,Iraq,UMC,no,no,0,0,0,138
+2020,372,IRL,Ireland,HIC,yes,yes,6,532,21,105
+2020,376,ISR,Israel,HIC,yes,yes,0,25,6,90
+2020,380,ITA,Italy,HIC,yes,yes,599,278,1513,593
+2020,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,11,0,16
+2020,388,JAM,Jamaica,UMC,no,yes,0,24,0,15
+2020,392,JPN,Japan,HIC,yes,yes,326,6528,992,2464
+2020,398,KAZ,Kazakhstan,UMC,yes,yes,0,131,0,123
+2020,400,JOR,Jordan,UMC,yes,yes,0,10,1,229
+2020,404,KEN,Kenya,LMC,yes,yes,14,17,18,25
+2020,410,KOR,South Korea,HIC,yes,yes,619,333,681,438
+2020,414,KWT,Kuwait,HIC,yes,yes,2,58,0,115
+2020,417,KGZ,Kyrgyzstan,LMC,no,yes,0,2,0,25
+2020,418,LAO,Laos,LMC,yes,yes,0,66,0,34
+2020,422,LBN,Lebanon,UMC,yes,yes,0,3,13,4
+2020,426,LSO,Lesotho,LMC,no,yes,0,0,0,0
+2020,428,LVA,Latvia,HIC,yes,yes,4,12,1,52
+2020,430,LBR,Liberia,LIC,no,yes,0,0,0,0
+2020,434,LBY,Libya,UMC,no,no,0,0,0,7
+2020,440,LTU,Lithuania,HIC,yes,yes,220,91,31,55
+2020,442,LUX,Luxembourg,HIC,yes,yes,3,30,0,31
+2020,446,MAC,Macao,HIC,no,yes,0,33,0,33
+2020,450,MDG,Madagascar,LIC,no,yes,0,17,0,771
+2020,454,MWI,Malawi,LIC,no,yes,0,3,0,1
+2020,458,MYS,Malaysia,UMC,yes,yes,2639,758,301,2173
+2020,462,MDV,Maldives,UMC,no,yes,0,1,0,0
+2020,466,MLI,Mali,LIC,no,yes,0,6,0,1
+2020,470,MLT,Malta,HIC,no,yes,0,17,0,13
+2020,478,MRT,Mauritania,LMC,no,yes,0,0,0,1
+2020,480,MUS,Mauritius,UMC,no,yes,0,79,0,80
+2020,484,MEX,Mexico,UMC,yes,yes,17,798,139,812
+2020,490,S19,Taiwan,HIC,yes,yes,7088,1063,898,116
+2020,496,MNG,Mongolia,LMC,no,yes,0,1,0,2
+2020,498,MDA,Moldova,UMC,yes,yes,0,5,0,6
+2020,499,MNE,Montenegro,UMC,yes,yes,0,47,0,34
+2020,504,MAR,Morocco,LMC,yes,yes,0,94,2,256
+2020,508,MOZ,Mozambique,LIC,no,yes,0,50,0,73
+2020,512,OMN,Oman,HIC,yes,yes,35,633,2,281
+2020,516,NAM,Namibia,UMC,no,yes,0,4,0,3
+2020,524,NPL,Nepal,LMC,no,yes,0,15,0,15
+2020,528,NLD,Netherlands,HIC,yes,yes,104,258,503,1520
+2020,531,CUW,Curaçao,HIC,no,yes,0,70,0,2
+2020,533,ABW,Aruba,HIC,no,yes,0,4,0,3
+2020,540,NCL,New Caledonia,HIC,no,no,0,0,0,24
+2020,554,NZL,New Zealand,HIC,yes,yes,2,49,1,52
+2020,558,NIC,Nicaragua,LMC,yes,yes,0,20,0,6
+2020,562,NER,Niger,LIC,no,yes,0,1,0,0
+2020,566,NGA,Nigeria,LMC,no,yes,0,60,1,384
+2020,579,NOR,Norway,HIC,yes,yes,3,216,2,176
+2020,583,FSM,Micronesia,LMC,no,no,0,0,0,1
+2020,584,MHL,Marshall Islands,UMC,no,no,0,0,0,4
+2020,585,PLW,Palau,HIC,no,no,0,0,0,6
+2020,586,PAK,Pakistan,LMC,yes,yes,8,184,15,198
+2020,591,PAN,Panama,UMC,yes,yes,374,515,9,22
+2020,598,PNG,Papua New Guinea,LMC,yes,yes,0,8,0,12
+2020,600,PRY,Paraguay,UMC,no,yes,0,46,0,47
+2020,604,PER,Peru,UMC,no,yes,0,3,17,16
+2020,608,PHL,Philippines,LMC,yes,yes,27,458,70,278
+2020,616,POL,Poland,HIC,yes,yes,143,86,377,606
+2020,620,PRT,Portugal,HIC,yes,yes,113,170,281,321
+2020,626,TLS,Timor-Leste,LMC,no,yes,0,0,0,0
+2020,634,QAT,Qatar,HIC,yes,yes,1,44,1,87
+2020,642,ROU,Romania,UMC,yes,yes,443,192,196,131
+2020,643,RUS,Russia,UMC,yes,yes,145,521,564,469
+2020,646,RWA,Rwanda,LIC,no,yes,0,2,0,54
+2020,662,LCA,Saint Lucia,UMC,yes,yes,0,0,0,0
+2020,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,2,0,0
+2020,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2020,682,SAU,Saudi Arabia,HIC,yes,yes,467,4285,107,1857
+2020,686,SEN,Senegal,LMC,no,yes,0,42,0,48
+2020,688,SRB,Serbia,UMC,yes,yes,252,437,272,46
+2020,690,SYC,Seychelles,HIC,no,no,0,0,0,1
+2020,694,SLE,Sierra Leone,LIC,no,no,0,0,0,5
+2020,699,IND,India,LMC,yes,yes,330,165,479,809
+2020,702,SGP,Singapore,HIC,yes,yes,128,374,137,707
+2020,703,SVK,Slovakia,HIC,yes,yes,38,172,52,91
+2020,704,VNM,Vietnam,LMC,yes,yes,60,463,759,1107
+2020,705,SVN,Slovenia,HIC,yes,yes,66,162,5,107
+2020,706,SOM,Somalia,LIC,no,no,0,0,0,20
+2020,710,ZAF,South Africa,UMC,yes,yes,9,11,34,111
+2020,716,ZWE,Zimbabwe,LMC,no,yes,0,4,0,5
+2020,724,ESP,Spain,HIC,yes,yes,1242,1019,634,629
+2020,728,SSD,South Sudan,LIC,no,no,0,0,0,3
+2020,729,SDN,Sudan,LIC,no,no,0,0,0,1136
+2020,740,SUR,Suriname,UMC,no,yes,0,28,0,0
+2020,748,SWZ,Eswatini,LMC,no,yes,0,0,0,0
+2020,752,SWE,Sweden,HIC,yes,yes,63,1026,74,341
+2020,757,CHE,Switzerland,HIC,yes,yes,40,166,58,118
+2020,760,SYR,Syria,LIC,no,no,0,0,23,21
+2020,762,TJK,Tajikistan,LMC,no,yes,0,5,0,14
+2020,764,THA,Thailand,UMC,yes,yes,2804,872,1576,623
+2020,768,TGO,Togo,LIC,no,yes,0,9,0,1
+2020,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2020,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,11,0,11
+2020,784,ARE,United Arab Emirates,HIC,yes,yes,2378,322,2167,338
+2020,788,TUN,Tunisia,LMC,yes,yes,108,43,0,60
+2020,792,TUR,Turkey,UMC,yes,yes,781,32,485,61
+2020,795,TKM,Turkmenistan,UMC,no,no,0,0,0,24
+2020,800,UGA,Uganda,LIC,no,yes,0,17,0,1
+2020,804,UKR,Ukraine,LMC,yes,yes,9,28,1,357
+2020,807,MKD,North Macedonia,UMC,yes,yes,0,65,0,48
+2020,818,EGY,Egypt,LMC,yes,yes,14,56,17,55
+2020,826,GBR,United Kingdom,HIC,yes,yes,584,2524,351,1210
+2020,834,TZA,Tanzania,LMC,yes,yes,3,27,0,42
+2020,842,USA,United States,HIC,yes,yes,810,5671,1174,6170
+2020,854,BFA,Burkina Faso,LIC,no,yes,0,62,0,1
+2020,858,URY,Uruguay,HIC,yes,yes,0,47,0,93
+2020,860,UZB,Uzbekistan,LMC,yes,yes,7,30,0,29
+2020,882,WSM,Samoa,LMC,no,no,0,0,0,2
+2020,887,YEM,Yemen,LIC,no,no,0,0,0,377
+2020,894,ZMB,Zambia,LMC,no,yes,0,6,0,8
+2020,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2021,4,AFG,Afghanistan,LIC,no,no,0,0,0,7
+2021,8,ALB,Albania,UMC,no,yes,0,13,0,13
+2021,12,DZA,Algeria,LMC,no,no,0,0,0,245
+2021,20,AND,Andorra,HIC,no,yes,0,0,0,0
+2021,24,AGO,Angola,LMC,yes,yes,1,32,0,24
+2021,28,ATG,Antigua and Barbuda,HIC,no,yes,0,0,0,0
+2021,31,AZE,Azerbaijan,UMC,no,yes,0,18,0,20
+2021,32,ARG,Argentina,UMC,no,yes,0,29,6,60
+2021,36,AUS,Australia,HIC,yes,yes,20,84,223,625
+2021,40,AUT,Austria,HIC,yes,yes,47,124,107,148
+2021,44,BHS,Bahamas,HIC,no,yes,0,23,0,0
+2021,48,BHR,Bahrain,HIC,yes,yes,4,118,1,113
+2021,50,BGD,Bangladesh,LMC,no,no,0,0,0,169
+2021,51,ARM,Armenia,UMC,yes,yes,0,1,0,6
+2021,52,BRB,Barbados,HIC,no,yes,0,11,0,16
+2021,56,BEL,Belgium,HIC,yes,yes,613,359,723,276
+2021,60,BMU,Bermuda,HIC,no,yes,0,1,0,0
+2021,68,BOL,Bolivia,LMC,no,yes,0,56,0,25
+2021,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,23,58,18,58
+2021,72,BWA,Botswana,UMC,yes,yes,0,3,0,2
+2021,76,BRA,Brazil,UMC,yes,yes,313,315,181,166
+2021,84,BLZ,Belize,UMC,yes,yes,0,5,0,0
+2021,96,BRN,Brunei,HIC,no,yes,0,1,0,1
+2021,100,BGR,Bulgaria,UMC,yes,yes,839,15,146,35
+2021,104,MMR,Myanmar,LMC,yes,yes,0,8,0,30
+2021,108,BDI,Burundi,LIC,no,yes,0,4,0,0
+2021,112,BLR,Belarus,UMC,yes,yes,25,97,24,111
+2021,116,KHM,Cambodia,LMC,no,no,0,0,3,28
+2021,120,CMR,Cameroon,LMC,yes,yes,0,7,0,4
+2021,124,CAN,Canada,HIC,yes,yes,702,333,2233,481
+2021,132,CPV,Cabo Verde,LMC,no,yes,0,0,0,0
+2021,136,CYM,Cayman Islands,HIC,no,yes,0,0,0,3
+2021,140,CAF,Central African Republic,LIC,yes,no,4,0,0,0
+2021,144,LKA,Sri Lanka,LMC,yes,yes,78,23,47,35
+2021,152,CHL,Chile,HIC,yes,yes,34,156,1,108
+2021,156,CHN,China,UMC,yes,yes,12562,511,16763,1842
+2021,170,COL,Colombia,UMC,yes,yes,77,112,50,81
+2021,174,COM,Comoros,LMC,no,yes,0,1,0,68
+2021,178,COG,Congo,LMC,yes,yes,0,1,0,5
+2021,180,COD,DR Congo,LIC,no,yes,0,75,0,54
+2021,188,CRI,Costa Rica,UMC,no,yes,0,77,1,18
+2021,191,HRV,Croatia,HIC,yes,yes,155,12,6,14
+2021,192,CUB,Cuba,UMC,no,yes,0,5,0,0
+2021,196,CYP,Cyprus,HIC,no,yes,0,0,1,8
+2021,203,CZE,Czechia,HIC,yes,yes,175,947,187,274
+2021,204,BEN,Benin,LMC,no,no,0,0,0,1
+2021,208,DNK,Denmark,HIC,yes,yes,292,432,339,155
+2021,212,DMA,Dominica,UMC,no,yes,0,0,0,0
+2021,214,DOM,Dominican Republic,UMC,yes,yes,1082,57,1089,87
+2021,218,ECU,Ecuador,UMC,yes,yes,0,44,37,32
+2021,222,SLV,El Salvador,LMC,yes,yes,0,190,0,142
+2021,226,GNQ,Equatorial Guinea,UMC,no,no,0,0,0,1
+2021,231,ETH,Ethiopia,LIC,yes,yes,361,9,1,21
+2021,233,EST,Estonia,HIC,yes,yes,3,22,11,31
+2021,242,FJI,Fiji,UMC,no,yes,0,2,0,2
+2021,246,FIN,Finland,HIC,yes,yes,2,17,9,94
+2021,251,FRA,France,HIC,yes,yes,1303,1134,748,812
+2021,258,PYF,French Polynesia,HIC,no,yes,0,2,0,1
+2021,262,DJI,Djibouti,LMC,no,yes,0,1,0,10
+2021,266,GAB,Gabon,UMC,no,yes,0,2,0,11
+2021,268,GEO,Georgia,UMC,yes,yes,0,4,0,5
+2021,270,GMB,Gambia,LIC,no,yes,0,0,0,5
+2021,275,PSE,State of Palestine,LMC,no,yes,0,0,0,0
+2021,276,DEU,Germany,HIC,yes,yes,463,1060,3595,1734
+2021,288,GHA,Ghana,LMC,yes,yes,0,39,2,38
+2021,292,GIB,Gibraltar,HIC,no,no,0,0,0,19
+2021,300,GRC,Greece,HIC,yes,yes,14,24,4,91
+2021,304,GRL,Greenland,HIC,no,no,0,0,0,13
+2021,308,GRD,Grenada,UMC,no,yes,0,0,0,1
+2021,320,GTM,Guatemala,UMC,yes,yes,388,173,170,39
+2021,324,GIN,Guinea,LIC,no,no,0,0,0,3
+2021,328,GUY,Guyana,UMC,yes,yes,0,14,0,10
+2021,332,HTI,Haiti,LMC,no,no,0,0,0,3
+2021,340,HND,Honduras,LMC,yes,yes,0,6,21,205
+2021,344,HKG,Hong Kong,HIC,yes,yes,70,49,61,903
+2021,348,HUN,Hungary,HIC,yes,yes,12,99,49,67
+2021,352,ISL,Iceland,HIC,yes,yes,0,1,0,1
+2021,360,IDN,Indonesia,LMC,yes,yes,68,565,47,431
+2021,364,IRN,Iran,LMC,yes,yes,62,1,141,32
+2021,368,IRQ,Iraq,UMC,no,yes,0,576,0,68
+2021,372,IRL,Ireland,HIC,yes,yes,1,783,21,58
+2021,376,ISR,Israel,HIC,yes,yes,0,14,1,129
+2021,380,ITA,Italy,HIC,yes,yes,427,429,1931,929
+2021,384,CIV,Côte d'Ivoire,LMC,no,yes,0,10,0,14
+2021,388,JAM,Jamaica,UMC,no,yes,0,13,0,1
+2021,392,JPN,Japan,HIC,yes,yes,476,6730,1092,2464
+2021,398,KAZ,Kazakhstan,UMC,yes,yes,0,171,0,252
+2021,400,JOR,Jordan,UMC,yes,yes,1,4,5,85
+2021,404,KEN,Kenya,LMC,yes,yes,0,440,93,465
+2021,410,KOR,South Korea,HIC,yes,yes,195,296,391,457
+2021,414,KWT,Kuwait,HIC,yes,yes,0,12,0,47
+2021,417,KGZ,Kyrgyzstan,LMC,no,yes,0,8,0,9
+2021,418,LAO,Laos,LMC,yes,yes,0,52,0,47
+2021,422,LBN,Lebanon,LMC,yes,yes,0,5,1,12
+2021,426,LSO,Lesotho,LMC,no,yes,0,0,0,1
+2021,428,LVA,Latvia,HIC,yes,yes,5,25,0,16
+2021,430,LBR,Liberia,LIC,no,yes,0,0,0,3
+2021,434,LBY,Libya,UMC,no,no,0,0,0,9
+2021,440,LTU,Lithuania,HIC,yes,yes,301,66,52,11
+2021,442,LUX,Luxembourg,HIC,yes,yes,3,26,1,28
+2021,446,MAC,Macao,HIC,no,yes,0,16,0,21
+2021,450,MDG,Madagascar,LIC,yes,yes,0,18,0,101
+2021,454,MWI,Malawi,LIC,no,yes,0,4,0,0
+2021,458,MYS,Malaysia,UMC,yes,yes,891,306,327,1369
+2021,462,MDV,Maldives,UMC,no,yes,0,4,0,1
+2021,466,MLI,Mali,LIC,no,yes,0,26,0,26
+2021,470,MLT,Malta,HIC,no,yes,0,4,0,10
+2021,478,MRT,Mauritania,LMC,no,yes,0,145,0,111
+2021,480,MUS,Mauritius,UMC,no,yes,0,116,0,15
+2021,484,MEX,Mexico,UMC,yes,yes,44,759,128,866
+2021,490,S19,Taiwan,HIC,yes,yes,7675,1098,804,193
+2021,496,MNG,Mongolia,LMC,no,yes,0,0,0,14
+2021,498,MDA,Moldova,UMC,no,yes,0,1,0,2
+2021,499,MNE,Montenegro,UMC,yes,yes,0,18,0,16
+2021,504,MAR,Morocco,LMC,yes,yes,2,68,2,226
+2021,508,MOZ,Mozambique,LIC,yes,yes,0,69,0,75
+2021,512,OMN,Oman,HIC,yes,yes,5,126,0,150
+2021,516,NAM,Namibia,UMC,yes,yes,2,3,0,2
+2021,524,NPL,Nepal,LMC,no,yes,0,29,4,22
+2021,528,NLD,Netherlands,HIC,yes,yes,99,235,355,2030
+2021,533,ABW,Aruba,HIC,no,yes,0,1,0,0
+2021,534,SXM,Sint Maarten,HIC,no,no,0,0,0,1
+2021,540,NCL,New Caledonia,HIC,no,no,0,0,0,22
+2021,554,NZL,New Zealand,HIC,yes,yes,2,56,0,87
+2021,558,NIC,Nicaragua,LMC,yes,yes,0,38,0,35
+2021,562,NER,Niger,LIC,no,yes,0,21,0,15
+2021,566,NGA,Nigeria,LMC,no,yes,0,793,18,129
+2021,579,NOR,Norway,HIC,yes,yes,69,187,2,177
+2021,584,MHL,Marshall Islands,UMC,no,no,0,0,0,3
+2021,586,PAK,Pakistan,LMC,yes,yes,0,180,13,459
+2021,591,PAN,Panama,HIC,no,yes,0,203,4,78
+2021,598,PNG,Papua New Guinea,LMC,no,yes,0,5,0,4
+2021,600,PRY,Paraguay,UMC,no,yes,0,55,0,63
+2021,604,PER,Peru,UMC,yes,yes,0,5,29,57
+2021,608,PHL,Philippines,LMC,yes,yes,315,376,75,231
+2021,616,POL,Poland,HIC,yes,yes,22,40,1024,619
+2021,620,PRT,Portugal,HIC,yes,yes,58,172,461,430
+2021,626,TLS,Timor-Leste,LMC,no,yes,0,1,0,1
+2021,634,QAT,Qatar,HIC,yes,yes,1,30,0,122
+2021,642,ROU,Romania,HIC,yes,yes,338,320,200,136
+2021,643,RUS,Russia,UMC,yes,yes,329,561,208,547
+2021,646,RWA,Rwanda,LIC,no,yes,0,2,0,1
+2021,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,0,0,0
+2021,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2021,682,SAU,Saudi Arabia,HIC,yes,yes,1354,4481,21,1098
+2021,686,SEN,Senegal,LMC,yes,yes,24,7,24,56
+2021,688,SRB,Serbia,UMC,yes,yes,124,36,83,50
+2021,690,SYC,Seychelles,HIC,no,no,0,0,0,1
+2021,694,SLE,Sierra Leone,LIC,no,no,0,0,0,23
+2021,699,IND,India,LMC,yes,yes,491,336,656,389
+2021,702,SGP,Singapore,HIC,yes,yes,51,396,69,640
+2021,703,SVK,Slovakia,HIC,yes,yes,22,101,89,86
+2021,704,VNM,Vietnam,LMC,yes,yes,70,395,703,1558
+2021,705,SVN,Slovenia,HIC,yes,yes,102,536,7,578
+2021,706,SOM,Somalia,LIC,no,no,0,0,0,8
+2021,710,ZAF,South Africa,UMC,yes,yes,23,42,40,178
+2021,716,ZWE,Zimbabwe,LMC,no,yes,0,6,0,8
+2021,724,ESP,Spain,HIC,yes,yes,1488,2206,906,576
+2021,728,SSD,South Sudan,LIC,no,no,0,0,0,29
+2021,729,SDN,Sudan,LIC,no,no,0,0,0,428
+2021,740,SUR,Suriname,UMC,no,yes,0,16,0,0
+2021,748,SWZ,Eswatini,LMC,no,yes,0,1,0,1
+2021,752,SWE,Sweden,HIC,yes,yes,155,449,43,406
+2021,757,CHE,Switzerland,HIC,yes,yes,13,94,32,168
+2021,760,SYR,Syria,LIC,no,no,0,0,55,3
+2021,762,TJK,Tajikistan,LMC,yes,yes,0,20,0,21
+2021,764,THA,Thailand,UMC,yes,yes,3861,1439,1294,923
+2021,768,TGO,Togo,LIC,no,yes,0,1,0,1
+2021,776,TON,Tonga,UMC,no,yes,0,0,0,1
+2021,780,TTO,Trinidad and Tobago,HIC,yes,yes,18,5,0,2
+2021,784,ARE,United Arab Emirates,HIC,yes,yes,1829,600,773,349
+2021,788,TUN,Tunisia,LMC,yes,yes,6,66,76,111
+2021,792,TUR,Turkey,UMC,yes,yes,1002,106,267,72
+2021,795,TKM,Turkmenistan,UMC,no,no,0,0,0,6
+2021,800,UGA,Uganda,LIC,no,yes,0,94,0,17
+2021,804,UKR,Ukraine,LMC,yes,yes,0,19,0,82
+2021,807,MKD,North Macedonia,UMC,yes,yes,32,17,31,7
+2021,818,EGY,Egypt,LMC,yes,yes,10,45,373,97
+2021,826,GBR,United Kingdom,HIC,yes,yes,422,2150,482,1612
+2021,834,TZA,Tanzania,LMC,yes,yes,0,23,0,296
+2021,842,USA,United States,HIC,yes,yes,626,4400,900,7737
+2021,854,BFA,Burkina Faso,LIC,no,yes,0,18,0,0
+2021,858,URY,Uruguay,HIC,no,yes,0,42,0,89
+2021,860,UZB,Uzbekistan,LMC,yes,yes,0,10,0,36
+2021,882,WSM,Samoa,LMC,yes,yes,0,0,0,0
+2021,887,YEM,Yemen,LIC,no,no,0,0,0,1199
+2021,894,ZMB,Zambia,LIC,no,yes,0,9,0,12
+2021,500,MSR,Montserrat,NS,no,yes,0,1,0,0
+2022,8,ALB,Albania,UMC,no,no,0,0,0,6
+2022,12,DZA,Algeria,LMC,no,no,0,0,0,113
+2022,20,AND,Andorra,HIC,no,yes,0,1,0,1
+2022,24,AGO,Angola,LMC,yes,yes,0,48,17,31
+2022,28,ATG,Antigua and Barbuda,HIC,no,yes,0,3,0,1
+2022,31,AZE,Azerbaijan,UMC,no,yes,0,17,0,10
+2022,32,ARG,Argentina,UMC,no,yes,0,27,1,59
+2022,36,AUS,Australia,HIC,yes,yes,34,106,120,789
+2022,40,AUT,Austria,HIC,yes,yes,52,123,88,153
+2022,44,BHS,Bahamas,HIC,no,yes,0,23,0,0
+2022,48,BHR,Bahrain,HIC,yes,yes,6,44,3,19
+2022,50,BGD,Bangladesh,LMC,no,no,0,0,0,191
+2022,51,ARM,Armenia,UMC,yes,yes,0,8,0,2
+2022,52,BRB,Barbados,HIC,no,yes,0,53,0,21
+2022,56,BEL,Belgium,HIC,yes,yes,262,718,328,260
+2022,60,BMU,Bermuda,HIC,no,yes,0,1,0,1
+2022,64,BTN,Bhutan,LMC,yes,yes,1,0,0,0
+2022,68,BOL,Bolivia,LMC,no,yes,0,4,0,5
+2022,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,18,42,5,35
+2022,72,BWA,Botswana,UMC,no,yes,0,5,0,5
+2022,76,BRA,Brazil,UMC,yes,yes,175,323,98,214
+2022,84,BLZ,Belize,UMC,no,yes,0,11,0,0
+2022,96,BRN,Brunei,HIC,no,yes,0,2,0,2
+2022,100,BGR,Bulgaria,UMC,yes,yes,795,35,180,24
+2022,104,MMR,Myanmar,LMC,no,yes,0,265,0,185
+2022,108,BDI,Burundi,LIC,no,yes,0,21,0,0
+2022,112,BLR,Belarus,UMC,no,no,0,0,0,51
+2022,116,KHM,Cambodia,LMC,no,yes,0,2,1,60
+2022,120,CMR,Cameroon,LMC,no,yes,0,15,0,5
+2022,124,CAN,Canada,HIC,yes,yes,2319,353,2310,608
+2022,132,CPV,Cabo Verde,LMC,no,yes,0,0,0,1
+2022,136,CYM,Cayman Islands,HIC,no,yes,0,0,0,1
+2022,144,LKA,Sri Lanka,LMC,yes,yes,10,61,42,9
+2022,152,CHL,Chile,HIC,yes,yes,1,87,3,79
+2022,156,CHN,China,UMC,yes,yes,11722,343,16086,1885
+2022,170,COL,Colombia,UMC,yes,yes,77,126,52,144
+2022,174,COM,Comoros,LMC,no,yes,0,0,0,1
+2022,178,COG,Congo,LMC,no,yes,0,0,0,12
+2022,180,COD,DR Congo,LIC,no,yes,0,105,0,64
+2022,188,CRI,Costa Rica,UMC,yes,yes,0,30,1,54
+2022,191,HRV,Croatia,HIC,yes,yes,134,23,3,15
+2022,192,CUB,Cuba,UMC,no,yes,0,3,0,2
+2022,196,CYP,Cyprus,HIC,yes,yes,0,8,1,3
+2022,203,CZE,Czechia,HIC,yes,yes,180,1851,196,289
+2022,204,BEN,Benin,LMC,no,yes,0,1,0,1
+2022,208,DNK,Denmark,HIC,yes,yes,240,398,204,193
+2022,212,DMA,Dominica,UMC,no,yes,0,3,0,0
+2022,214,DOM,Dominican Republic,UMC,yes,yes,922,41,921,139
+2022,218,ECU,Ecuador,UMC,yes,yes,0,52,72,32
+2022,222,SLV,El Salvador,UMC,yes,yes,0,359,0,285
+2022,231,ETH,Ethiopia,LIC,yes,yes,173,32,0,58
+2022,233,EST,Estonia,HIC,yes,yes,4,10,13,96
+2022,242,FJI,Fiji,UMC,yes,yes,0,2,0,6
+2022,246,FIN,Finland,HIC,yes,yes,2,48,10,92
+2022,251,FRA,France,HIC,yes,yes,984,1032,781,809
+2022,258,PYF,French Polynesia,HIC,no,yes,0,1,0,3
+2022,262,DJI,Djibouti,LMC,no,yes,0,2,0,40
+2022,266,GAB,Gabon,UMC,yes,yes,0,6,0,6
+2022,268,GEO,Georgia,UMC,yes,yes,0,10,0,11
+2022,270,GMB,Gambia,LIC,no,yes,0,0,0,0
+2022,275,PSE,State of Palestine,UMC,no,yes,0,1,0,26
+2022,276,DEU,Germany,HIC,yes,yes,692,749,4420,1550
+2022,288,GHA,Ghana,LMC,no,yes,0,48,0,36
+2022,292,GIB,Gibraltar,HIC,no,no,0,0,0,31
+2022,300,GRC,Greece,HIC,yes,yes,120,148,114,65
+2022,304,GRL,Greenland,HIC,no,no,0,0,0,13
+2022,308,GRD,Grenada,UMC,no,yes,0,1,0,0
+2022,320,GTM,Guatemala,UMC,yes,yes,819,235,317,16
+2022,324,GIN,Guinea,LMC,no,no,0,0,8,15
+2022,328,GUY,Guyana,HIC,yes,yes,1,35,0,10
+2022,332,HTI,Haiti,LMC,no,no,0,0,0,3
+2022,340,HND,Honduras,LMC,no,yes,0,7,0,444
+2022,344,HKG,Hong Kong,HIC,yes,yes,28,109,43,477
+2022,348,HUN,Hungary,HIC,yes,yes,2,60,37,52
+2022,352,ISL,Iceland,HIC,no,yes,0,1,0,32
+2022,360,IDN,Indonesia,UMC,yes,yes,69,839,32,1454
+2022,364,IRN,Iran,LMC,yes,yes,21,1,8,59
+2022,368,IRQ,Iraq,UMC,no,yes,0,53,0,390
+2022,372,IRL,Ireland,HIC,yes,yes,5,759,3,47
+2022,376,ISR,Israel,HIC,yes,yes,2,12,11,120
+2022,380,ITA,Italy,HIC,yes,yes,490,518,2778,909
+2022,384,CIV,Côte d'Ivoire,LMC,yes,yes,1,55,1,35
+2022,388,JAM,Jamaica,UMC,no,yes,0,20,0,4
+2022,392,JPN,Japan,HIC,yes,yes,762,6362,1054,2642
+2022,398,KAZ,Kazakhstan,UMC,yes,yes,0,374,0,36
+2022,400,JOR,Jordan,LMC,yes,yes,1,6,5,164
+2022,404,KEN,Kenya,LMC,yes,yes,27,42,1,46
+2022,410,KOR,South Korea,HIC,yes,yes,181,323,240,410
+2022,414,KWT,Kuwait,HIC,no,yes,0,20,0,76
+2022,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,46,0,48
+2022,418,LAO,Laos,LMC,no,yes,0,32,0,34
+2022,422,LBN,Lebanon,LMC,yes,yes,0,9,2,65
+2022,426,LSO,Lesotho,LMC,no,yes,0,0,1,1
+2022,428,LVA,Latvia,HIC,yes,yes,34,19,2,27
+2022,430,LBR,Liberia,LIC,no,yes,0,0,0,15
+2022,434,LBY,Libya,UMC,no,no,0,0,0,16
+2022,440,LTU,Lithuania,HIC,yes,yes,81,110,4,39
+2022,442,LUX,Luxembourg,HIC,yes,yes,0,45,48,31
+2022,446,MAC,Macao,HIC,no,yes,0,12,0,13
+2022,450,MDG,Madagascar,LIC,no,yes,0,36,0,35
+2022,454,MWI,Malawi,LIC,yes,yes,0,3,0,4
+2022,458,MYS,Malaysia,UMC,yes,yes,1540,652,254,1551
+2022,462,MDV,Maldives,UMC,no,yes,0,2,0,4
+2022,466,MLI,Mali,LIC,yes,yes,2,1,0,2
+2022,470,MLT,Malta,HIC,no,yes,0,2,0,4
+2022,478,MRT,Mauritania,LMC,no,yes,0,127,0,18
+2022,480,MUS,Mauritius,UMC,no,yes,0,5,0,19
+2022,484,MEX,Mexico,UMC,yes,yes,120,892,145,734
+2022,490,S19,Taiwan,HIC,yes,yes,6427,975,1291,199
+2022,496,MNG,Mongolia,LMC,yes,yes,0,108,0,127
+2022,498,MDA,Moldova,UMC,no,yes,0,5,1,3
+2022,499,MNE,Montenegro,UMC,yes,yes,0,10,0,14
+2022,504,MAR,Morocco,LMC,yes,yes,3,24,25,203
+2022,508,MOZ,Mozambique,LIC,yes,yes,0,13,0,2
+2022,512,OMN,Oman,HIC,yes,yes,7,58,0,51
+2022,516,NAM,Namibia,UMC,yes,yes,1,4,0,11
+2022,524,NPL,Nepal,LMC,no,yes,0,113,4,56
+2022,528,NLD,Netherlands,HIC,yes,yes,135,432,323,1606
+2022,533,ABW,Aruba,HIC,no,yes,0,2,0,0
+2022,540,NCL,New Caledonia,HIC,no,no,0,0,0,32
+2022,548,VUT,Vanuatu,LMC,no,no,0,0,0,1
+2022,554,NZL,New Zealand,HIC,yes,yes,2,37,0,79
+2022,558,NIC,Nicaragua,LMC,yes,yes,0,21,0,16
+2022,562,NER,Niger,LIC,no,yes,0,63,0,34
+2022,566,NGA,Nigeria,LMC,no,yes,0,12,4,261
+2022,579,NOR,Norway,HIC,yes,yes,8,108,2,102
+2022,586,PAK,Pakistan,LMC,yes,yes,1,106,15,52
+2022,591,PAN,Panama,HIC,no,yes,0,152,3,87
+2022,598,PNG,Papua New Guinea,LMC,no,yes,0,12,0,2
+2022,600,PRY,Paraguay,UMC,no,yes,0,36,0,37
+2022,604,PER,Peru,UMC,yes,yes,0,4,1,20
+2022,608,PHL,Philippines,LMC,yes,yes,288,361,81,434
+2022,616,POL,Poland,HIC,yes,yes,25,59,287,708
+2022,620,PRT,Portugal,HIC,yes,yes,51,198,439,1619
+2022,626,TLS,Timor-Leste,LMC,no,yes,0,0,0,4
+2022,634,QAT,Qatar,HIC,no,yes,0,170,0,205
+2022,642,ROU,Romania,HIC,yes,yes,403,337,186,153
+2022,643,RUS,Russia,UMC,no,no,0,0,363,474
+2022,646,RWA,Rwanda,LIC,no,yes,0,9,2,1
+2022,662,LCA,Saint Lucia,UMC,no,no,0,0,4,0
+2022,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,0,0,0
+2022,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2022,682,SAU,Saudi Arabia,HIC,yes,yes,775,6107,0,820
+2022,686,SEN,Senegal,LMC,yes,yes,0,5,0,11
+2022,688,SRB,Serbia,UMC,yes,yes,125,135,102,20
+2022,694,SLE,Sierra Leone,LIC,no,no,0,0,0,2
+2022,699,IND,India,LMC,yes,yes,503,267,974,133
+2022,702,SGP,Singapore,HIC,yes,yes,216,212,167,1215
+2022,703,SVK,Slovakia,HIC,yes,yes,23,136,75,82
+2022,704,VNM,Vietnam,LMC,yes,yes,245,356,255,896
+2022,705,SVN,Slovenia,HIC,yes,yes,85,166,7,166
+2022,706,SOM,Somalia,LIC,no,no,0,0,0,3
+2022,710,ZAF,South Africa,UMC,yes,yes,32,75,49,130
+2022,716,ZWE,Zimbabwe,LMC,no,yes,0,3,0,10
+2022,724,ESP,Spain,HIC,yes,yes,3098,1616,673,380
+2022,728,SSD,South Sudan,LIC,no,no,0,0,0,13
+2022,729,SDN,Sudan,LIC,no,no,0,0,0,233
+2022,740,SUR,Suriname,UMC,no,yes,0,19,0,1
+2022,748,SWZ,Eswatini,LMC,no,yes,0,1,0,1
+2022,752,SWE,Sweden,HIC,yes,yes,155,361,34,185
+2022,757,CHE,Switzerland,HIC,yes,yes,13,173,25,170
+2022,760,SYR,Syria,LIC,no,no,0,0,37,0
+2022,762,TJK,Tajikistan,LMC,yes,yes,0,2,0,8
+2022,764,THA,Thailand,UMC,yes,yes,4035,1178,1651,557
+2022,768,TGO,Togo,LIC,no,yes,0,2,1,0
+2022,776,TON,Tonga,UMC,no,no,0,0,0,1
+2022,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,10,0,2
+2022,784,ARE,United Arab Emirates,HIC,yes,yes,968,423,385,349
+2022,788,TUN,Tunisia,LMC,yes,yes,1,39,0,143
+2022,792,TUR,Turkey,UMC,yes,yes,1202,65,279,131
+2022,795,TKM,Turkmenistan,UMC,no,no,0,0,0,25
+2022,800,UGA,Uganda,LIC,no,yes,0,7,0,30
+2022,804,UKR,Ukraine,LMC,yes,yes,0,10,67,29
+2022,807,MKD,North Macedonia,UMC,yes,yes,5,132,0,120
+2022,818,EGY,Egypt,LMC,yes,yes,10,57,94,114
+2022,826,GBR,United Kingdom,HIC,yes,yes,163,1032,135,1273
+2022,834,TZA,Tanzania,LMC,yes,yes,0,42,0,129
+2022,842,USA,United States,HIC,yes,yes,678,4552,931,9192
+2022,854,BFA,Burkina Faso,LIC,no,yes,0,27,0,3
+2022,858,URY,Uruguay,HIC,no,yes,0,40,0,64
+2022,860,UZB,Uzbekistan,LMC,yes,yes,0,2,0,6
+2022,882,WSM,Samoa,LMC,yes,yes,0,1,0,0
+2022,887,YEM,Yemen,LIC,no,no,0,0,0,505
+2022,894,ZMB,Zambia,LMC,yes,yes,0,3,17,7
+2022,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2023,4,AFG,Afghanistan,LIC,no,no,0,0,0,2
+2023,8,ALB,Albania,UMC,no,yes,0,1,0,2
+2023,12,DZA,Algeria,UMC,no,no,0,0,0,141
+2023,20,AND,Andorra,HIC,no,yes,0,1,0,1
+2023,24,AGO,Angola,LMC,yes,yes,0,41,0,51
+2023,28,ATG,Antigua and Barbuda,HIC,yes,yes,0,1,0,0
+2023,31,AZE,Azerbaijan,UMC,yes,yes,1,20,0,14
+2023,32,ARG,Argentina,UMC,no,yes,0,23,0,42
+2023,36,AUS,Australia,HIC,yes,yes,27,617,110,2162
+2023,40,AUT,Austria,HIC,yes,yes,50,117,92,248
+2023,44,BHS,Bahamas,HIC,no,yes,0,23,0,0
+2023,48,BHR,Bahrain,HIC,yes,yes,6,29,2,26
+2023,50,BGD,Bangladesh,LMC,no,no,0,0,0,237
+2023,51,ARM,Armenia,UMC,yes,yes,0,19,0,1
+2023,52,BRB,Barbados,HIC,no,yes,0,21,0,1
+2023,56,BEL,Belgium,HIC,yes,yes,194,974,599,311
+2023,60,BMU,Bermuda,HIC,no,yes,0,1,0,0
+2023,64,BTN,Bhutan,LMC,yes,yes,0,1,0,1
+2023,68,BOL,Bolivia,LMC,no,yes,0,3,0,3
+2023,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,74,41,6,39
+2023,72,BWA,Botswana,UMC,yes,yes,0,7,0,4
+2023,76,BRA,Brazil,UMC,yes,yes,125,372,84,263
+2023,84,BLZ,Belize,UMC,no,yes,0,8,0,1
+2023,90,SLB,Solomon Islands,LMC,no,no,0,0,0,6
+2023,96,BRN,Brunei,HIC,yes,yes,0,43,0,43
+2023,100,BGR,Bulgaria,HIC,yes,yes,653,20,86,30
+2023,104,MMR,Myanmar,LMC,no,yes,0,40,0,156
+2023,108,BDI,Burundi,LIC,no,yes,0,18,0,0
+2023,112,BLR,Belarus,UMC,no,no,0,0,5,58
+2023,116,KHM,Cambodia,LMC,no,yes,0,21,3,138
+2023,120,CMR,Cameroon,LMC,yes,yes,0,3,0,20
+2023,124,CAN,Canada,HIC,yes,yes,2491,426,2499,412
+2023,132,CPV,Cabo Verde,LMC,no,yes,0,2,0,2
+2023,136,CYM,Cayman Islands,HIC,no,yes,0,0,0,0
+2023,140,CAF,Central African Republic,LIC,no,yes,0,0,0,0
+2023,144,LKA,Sri Lanka,LMC,yes,yes,341,72,67,22
+2023,152,CHL,Chile,HIC,yes,yes,24,67,0,68
+2023,156,CHN,China,UMC,yes,yes,10752,364,12972,1300
+2023,170,COL,Colombia,UMC,yes,yes,180,83,130,73
+2023,174,COM,Comoros,LMC,no,yes,0,0,0,0
+2023,178,COG,Congo,LMC,no,yes,0,4,0,17
+2023,180,COD,DR Congo,LIC,no,yes,0,193,0,56
+2023,188,CRI,Costa Rica,UMC,yes,yes,0,166,30,86
+2023,191,HRV,Croatia,HIC,yes,yes,139,31,2,20
+2023,192,CUB,Cuba,UMC,no,no,0,0,0,2
+2023,196,CYP,Cyprus,HIC,no,yes,0,26,0,31
+2023,203,CZE,Czechia,HIC,yes,yes,150,2220,129,191
+2023,204,BEN,Benin,LMC,no,yes,0,24,0,9
+2023,208,DNK,Denmark,HIC,yes,yes,287,318,173,225
+2023,212,DMA,Dominica,UMC,no,yes,0,0,0,3
+2023,214,DOM,Dominican Republic,UMC,yes,yes,561,120,199,160
+2023,218,ECU,Ecuador,UMC,yes,yes,0,18,42,16
+2023,222,SLV,El Salvador,UMC,yes,yes,6,318,0,223
+2023,226,GNQ,Equatorial Guinea,UMC,no,no,0,0,0,1
+2023,231,ETH,Ethiopia,LIC,yes,yes,73,14,0,50
+2023,232,ERI,Eritrea,LIC,no,no,0,0,0,1
+2023,233,EST,Estonia,HIC,yes,yes,3,31,6,120
+2023,234,FRO,Faroe Islands,HIC,no,no,0,0,0,26
+2023,242,FJI,Fiji,UMC,yes,yes,1,24,0,3
+2023,246,FIN,Finland,HIC,yes,yes,5,29,18,49
+2023,251,FRA,France,HIC,yes,yes,826,871,1935,686
+2023,258,PYF,French Polynesia,HIC,no,yes,0,1,0,1
+2023,262,DJI,Djibouti,LMC,yes,yes,14,14,0,33
+2023,266,GAB,Gabon,UMC,no,yes,0,1,0,7
+2023,268,GEO,Georgia,UMC,yes,yes,0,18,0,43
+2023,270,GMB,Gambia,LIC,no,yes,0,1,0,1
+2023,275,PSE,State of Palestine,LMC,no,yes,0,0,0,7
+2023,276,DEU,Germany,HIC,yes,yes,777,1173,3853,1544
+2023,288,GHA,Ghana,LMC,yes,yes,0,79,1,48
+2023,292,GIB,Gibraltar,HIC,no,no,0,0,0,7
+2023,296,KIR,Kiribati,LMC,no,no,0,0,0,1
+2023,300,GRC,Greece,HIC,yes,yes,57,59,48,57
+2023,304,GRL,Greenland,HIC,no,no,0,0,1,45
+2023,308,GRD,Grenada,UMC,no,yes,0,0,0,0
+2023,316,GUM,Guam,HIC,no,no,0,0,0,1
+2023,320,GTM,Guatemala,UMC,yes,yes,817,103,329,393
+2023,324,GIN,Guinea,LMC,no,no,0,0,0,26
+2023,328,GUY,Guyana,HIC,yes,yes,0,31,0,16
+2023,332,HTI,Haiti,LMC,no,no,0,0,0,2
+2023,340,HND,Honduras,LMC,yes,yes,0,75,0,532
+2023,344,HKG,Hong Kong,HIC,yes,yes,49,206,34,653
+2023,348,HUN,Hungary,HIC,yes,yes,7,60,45,332
+2023,352,ISL,Iceland,HIC,no,yes,0,1,0,16
+2023,360,IDN,Indonesia,UMC,yes,yes,566,1094,173,2530
+2023,364,IRN,Iran,UMC,yes,yes,50,1,579,32
+2023,368,IRQ,Iraq,UMC,no,yes,0,750,0,347
+2023,372,IRL,Ireland,HIC,yes,yes,74,482,19,49
+2023,376,ISR,Israel,HIC,yes,yes,0,22,0,86
+2023,380,ITA,Italy,HIC,yes,yes,852,426,1423,652
+2023,384,CIV,Côte d'Ivoire,LMC,yes,yes,0,55,0,22
+2023,388,JAM,Jamaica,UMC,no,yes,0,9,0,1
+2023,392,JPN,Japan,HIC,yes,yes,356,5036,956,2410
+2023,398,KAZ,Kazakhstan,UMC,yes,yes,1,289,0,115
+2023,400,JOR,Jordan,LMC,yes,yes,0,89,4,121
+2023,404,KEN,Kenya,LMC,yes,yes,11,24,4,36
+2023,408,PRK,North Korea,LIC,no,no,0,0,0,9
+2023,410,KOR,South Korea,HIC,yes,yes,97,258,208,466
+2023,414,KWT,Kuwait,HIC,no,yes,0,77,1,30
+2023,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,27,0,25
+2023,418,LAO,Laos,LMC,no,yes,0,84,0,73
+2023,422,LBN,Lebanon,LMC,yes,yes,2,3,0,19
+2023,426,LSO,Lesotho,LMC,no,yes,0,2,0,1
+2023,428,LVA,Latvia,HIC,yes,yes,3,20,1,18
+2023,430,LBR,Liberia,LIC,no,yes,0,1,0,2
+2023,434,LBY,Libya,UMC,no,no,0,0,0,31
+2023,440,LTU,Lithuania,HIC,yes,yes,58,69,7,49
+2023,442,LUX,Luxembourg,HIC,yes,yes,0,56,120,31
+2023,446,MAC,Macao,HIC,no,no,0,0,0,15
+2023,450,MDG,Madagascar,LIC,yes,yes,2,63,0,63
+2023,454,MWI,Malawi,LIC,yes,yes,0,4,0,4
+2023,458,MYS,Malaysia,UMC,yes,yes,3392,791,726,292
+2023,462,MDV,Maldives,UMC,no,yes,0,3,0,2
+2023,466,MLI,Mali,LIC,no,yes,0,23,0,2
+2023,470,MLT,Malta,HIC,yes,yes,0,11,0,8
+2023,478,MRT,Mauritania,LMC,no,yes,0,2,0,14
+2023,480,MUS,Mauritius,UMC,no,yes,0,8,0,8
+2023,484,MEX,Mexico,UMC,yes,yes,63,637,153,644
+2023,490,S19,Taiwan,HIC,yes,yes,4152,773,1028,123
+2023,496,MNG,Mongolia,UMC,no,yes,0,43,0,27
+2023,498,MDA,Moldova,UMC,yes,yes,0,4,0,3
+2023,499,MNE,Montenegro,UMC,yes,yes,0,33,0,19
+2023,504,MAR,Morocco,LMC,yes,yes,2,54,102,187
+2023,508,MOZ,Mozambique,LIC,no,yes,0,16,0,16
+2023,512,OMN,Oman,HIC,yes,yes,20,59,43,92
+2023,516,NAM,Namibia,UMC,yes,yes,0,3,0,3
+2023,524,NPL,Nepal,LMC,no,no,0,0,4,26
+2023,528,NLD,Netherlands,HIC,yes,yes,145,1312,391,1358
+2023,533,ABW,Aruba,HIC,no,yes,0,3,1,2
+2023,540,NCL,New Caledonia,HIC,no,no,0,0,0,45
+2023,554,NZL,New Zealand,HIC,yes,yes,4,61,1,68
+2023,558,NIC,Nicaragua,LMC,yes,yes,0,54,0,41
+2023,562,NER,Niger,LIC,no,yes,0,58,0,14
+2023,566,NGA,Nigeria,LMC,no,yes,0,2,0,199
+2023,579,NOR,Norway,HIC,yes,yes,13,145,11,69
+2023,584,MHL,Marshall Islands,UMC,no,no,0,0,0,1
+2023,586,PAK,Pakistan,LMC,yes,yes,1,22,6,31
+2023,591,PAN,Panama,HIC,no,yes,0,236,5,67
+2023,598,PNG,Papua New Guinea,LMC,yes,yes,0,6,0,6
+2023,600,PRY,Paraguay,UMC,no,yes,0,32,0,41
+2023,604,PER,Peru,UMC,no,yes,0,2,8,17
+2023,608,PHL,Philippines,LMC,yes,yes,260,631,62,379
+2023,616,POL,Poland,HIC,yes,yes,29,69,790,593
+2023,620,PRT,Portugal,HIC,yes,yes,35,86,370,118
+2023,626,TLS,Timor-Leste,LMC,no,yes,0,1,0,4
+2023,634,QAT,Qatar,HIC,no,yes,0,25,0,84
+2023,642,ROU,Romania,HIC,yes,yes,92,201,135,130
+2023,643,RUS,Russia,HIC,no,no,0,0,155,564
+2023,646,RWA,Rwanda,LIC,no,yes,0,5,0,17
+2023,662,LCA,Saint Lucia,UMC,no,no,0,0,0,2
+2023,670,VCT,Saint Vincent and the Grenadines,UMC,no,yes,0,0,0,0
+2023,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2023,682,SAU,Saudi Arabia,HIC,yes,yes,188,1817,225,1389
+2023,686,SEN,Senegal,LMC,no,yes,0,39,0,115
+2023,688,SRB,Serbia,UMC,yes,yes,152,83,122,12
+2023,690,SYC,Seychelles,HIC,no,yes,0,0,0,0
+2023,694,SLE,Sierra Leone,LIC,no,no,0,0,0,19
+2023,699,IND,India,LMC,yes,yes,211,390,186,509
+2023,702,SGP,Singapore,HIC,yes,yes,1672,490,69,842
+2023,703,SVK,Slovakia,HIC,yes,yes,25,109,39,115
+2023,704,VNM,Vietnam,LMC,yes,yes,131,493,168,1347
+2023,705,SVN,Slovenia,HIC,yes,yes,45,128,14,154
+2023,706,SOM,Somalia,LIC,no,no,0,0,0,1
+2023,710,ZAF,South Africa,UMC,yes,yes,20,92,65,154
+2023,716,ZWE,Zimbabwe,LMC,no,yes,0,4,0,4
+2023,724,ESP,Spain,HIC,yes,yes,1307,1639,528,567
+2023,728,SSD,South Sudan,LIC,no,no,0,0,0,7
+2023,729,SDN,Sudan,LIC,no,no,0,0,0,109
+2023,740,SUR,Suriname,UMC,no,yes,0,26,0,16
+2023,748,SWZ,Eswatini,LMC,no,yes,0,2,0,2
+2023,752,SWE,Sweden,HIC,yes,yes,74,237,46,140
+2023,757,CHE,Switzerland,HIC,yes,yes,30,100,50,101
+2023,760,SYR,Syria,LIC,no,no,0,0,2,30
+2023,762,TJK,Tajikistan,LMC,no,yes,0,11,0,11
+2023,764,THA,Thailand,UMC,yes,yes,3884,1419,1358,888
+2023,768,TGO,Togo,LIC,yes,yes,0,4,2,29
+2023,776,TON,Tonga,UMC,no,yes,0,0,0,0
+2023,780,TTO,Trinidad and Tobago,HIC,yes,yes,1,6,0,11
+2023,784,ARE,United Arab Emirates,HIC,yes,yes,1788,513,1252,338
+2023,788,TUN,Tunisia,LMC,yes,yes,0,43,0,112
+2023,792,TUR,Turkey,UMC,yes,yes,1047,47,499,102
+2023,795,TKM,Turkmenistan,UMC,no,no,0,0,0,24
+2023,800,UGA,Uganda,LIC,no,yes,0,12,0,9
+2023,804,UKR,Ukraine,UMC,yes,yes,0,24,92,32
+2023,807,MKD,North Macedonia,UMC,yes,yes,0,58,0,59
+2023,818,EGY,Egypt,LMC,yes,yes,39,43,6,50
+2023,826,GBR,United Kingdom,HIC,yes,yes,141,842,153,1043
+2023,834,TZA,Tanzania,LMC,yes,yes,0,134,0,139
+2023,842,USA,United States,HIC,yes,yes,640,3913,760,7449
+2023,854,BFA,Burkina Faso,LIC,yes,yes,0,4,0,2
+2023,858,URY,Uruguay,HIC,no,yes,0,26,0,60
+2023,860,UZB,Uzbekistan,LMC,yes,yes,1,17,1,27
+2023,882,WSM,Samoa,LMC,no,yes,0,0,0,0
+2023,887,YEM,Yemen,LIC,no,yes,0,92,0,134
+2023,894,ZMB,Zambia,LMC,yes,yes,0,7,0,8
+2023,500,MSR,Montserrat,NS,no,yes,0,0,0,0
+2024,8,ALB,Albania,UMC,no,yes,0,24,0,21
+2024,12,DZA,Algeria,UMC,yes,yes,0,64,0,61
+2024,20,AND,Andorra,HIC,no,yes,0,0,0,0
+2024,24,AGO,Angola,LMC,no,yes,0,66,0,65
+2024,28,ATG,Antigua and Barbuda,HIC,yes,yes,0,3,0,1
+2024,31,AZE,Azerbaijan,UMC,yes,yes,0,51,0,6
+2024,32,ARG,Argentina,UMC,no,yes,0,25,0,55
+2024,36,AUS,Australia,HIC,yes,yes,31,373,43,1390
+2024,40,AUT,Austria,HIC,yes,yes,31,106,140,342
+2024,44,BHS,Bahamas,HIC,yes,yes,0,12,0,6
+2024,48,BHR,Bahrain,HIC,yes,yes,77,31,71,3
+2024,50,BGD,Bangladesh,LMC,no,no,0,0,2,281
+2024,51,ARM,Armenia,UMC,yes,yes,0,10,0,12
+2024,52,BRB,Barbados,HIC,yes,yes,0,17,0,3
+2024,56,BEL,Belgium,HIC,yes,yes,246,277,711,335
+2024,60,BMU,Bermuda,HIC,yes,yes,0,1,0,0
+2024,68,BOL,Bolivia,LMC,no,yes,0,2,0,19
+2024,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,29,45,28,47
+2024,72,BWA,Botswana,UMC,yes,yes,0,7,0,0
+2024,76,BRA,Brazil,UMC,yes,yes,131,433,88,496
+2024,84,BLZ,Belize,UMC,no,yes,0,1,0,0
+2024,96,BRN,Brunei,HIC,no,yes,0,15,0,15
+2024,100,BGR,Bulgaria,HIC,yes,yes,643,33,58,33
+2024,104,MMR,Myanmar,LMC,no,yes,0,0,0,6
+2024,108,BDI,Burundi,LIC,no,no,0,0,0,2
+2024,112,BLR,Belarus,UMC,no,no,0,0,8,23
+2024,116,KHM,Cambodia,LMC,no,yes,0,19,0,55
+2024,120,CMR,Cameroon,LMC,no,no,0,0,0,2
+2024,124,CAN,Canada,HIC,yes,yes,3160,489,3163,489
+2024,132,CPV,Cabo Verde,UMC,no,yes,0,0,0,1
+2024,136,CYM,Cayman Islands,HIC,no,yes,0,1,0,1
+2024,144,LKA,Sri Lanka,LMC,yes,yes,413,57,39,24
+2024,152,CHL,Chile,HIC,yes,yes,2,41,0,70
+2024,156,CHN,China,UMC,yes,yes,12976,324,18899,1140
+2024,170,COL,Colombia,UMC,yes,yes,116,124,66,57
+2024,174,COM,Comoros,LMC,no,yes,0,0,0,0
+2024,178,COG,Congo,LMC,no,yes,0,4,0,7
+2024,180,COD,DR Congo,LIC,yes,yes,0,62,0,34
+2024,188,CRI,Costa Rica,HIC,yes,yes,15,364,46,386
+2024,191,HRV,Croatia,HIC,yes,yes,181,22,3,14
+2024,192,CUB,Cuba,UMC,no,no,0,0,0,1
+2024,196,CYP,Cyprus,HIC,no,yes,0,48,0,37
+2024,203,CZE,Czechia,HIC,yes,yes,90,1143,70,179
+2024,204,BEN,Benin,LMC,no,yes,0,1,0,2
+2024,208,DNK,Denmark,HIC,yes,yes,141,170,82,145
+2024,214,DOM,Dominican Republic,UMC,yes,yes,0,53,0,85
+2024,218,ECU,Ecuador,UMC,yes,yes,0,51,35,56
+2024,222,SLV,El Salvador,UMC,yes,yes,7,221,0,41
+2024,226,GNQ,Equatorial Guinea,UMC,no,no,0,0,0,2
+2024,233,EST,Estonia,HIC,yes,yes,2,10,15,11
+2024,234,FRO,Faroe Islands,HIC,no,no,0,0,1,12
+2024,242,FJI,Fiji,UMC,no,yes,0,9,0,4
+2024,246,FIN,Finland,HIC,yes,yes,5,54,34,77
+2024,251,FRA,France,HIC,yes,yes,961,844,942,646
+2024,258,PYF,French Polynesia,HIC,no,yes,0,1,0,8
+2024,262,DJI,Djibouti,LMC,no,no,0,0,0,78
+2024,266,GAB,Gabon,UMC,no,no,0,0,0,3
+2024,268,GEO,Georgia,UMC,yes,yes,4,6,0,5
+2024,270,GMB,Gambia,LIC,no,yes,0,4,0,0
+2024,275,PSE,State of Palestine,LMC,no,no,0,0,0,481
+2024,276,DEU,Germany,HIC,yes,yes,689,913,3678,1486
+2024,288,GHA,Ghana,LMC,yes,yes,2,94,0,93
+2024,292,GIB,Gibraltar,HIC,no,no,0,0,0,4
+2024,300,GRC,Greece,HIC,yes,yes,584,783,316,47
+2024,304,GRL,Greenland,HIC,no,no,0,0,0,9
+2024,308,GRD,Grenada,UMC,no,yes,0,3,0,0
+2024,320,GTM,Guatemala,UMC,yes,yes,973,151,916,35
+2024,324,GIN,Guinea,LMC,no,no,0,0,0,55
+2024,328,GUY,Guyana,HIC,no,yes,0,52,0,19
+2024,332,HTI,Haiti,LMC,no,no,0,0,0,2
+2024,340,HND,Honduras,LMC,no,yes,0,8,0,593
+2024,344,HKG,Hong Kong,HIC,yes,yes,46,557,23,747
+2024,348,HUN,Hungary,HIC,yes,yes,6,64,30,494
+2024,352,ISL,Iceland,HIC,no,yes,0,19,0,18
+2024,360,IDN,Indonesia,UMC,yes,yes,84,647,92,858
+2024,364,IRN,Iran,UMC,no,no,0,0,70,17
+2024,368,IRQ,Iraq,UMC,no,yes,0,4442,0,217
+2024,372,IRL,Ireland,HIC,yes,yes,0,412,3,43
+2024,376,ISR,Israel,HIC,yes,yes,3,19,7,137
+2024,380,ITA,Italy,HIC,yes,yes,475,2179,1939,938
+2024,384,CIV,Côte d'Ivoire,LMC,no,yes,0,19,0,18
+2024,388,JAM,Jamaica,UMC,yes,yes,0,40,0,6
+2024,392,JPN,Japan,HIC,yes,yes,223,3790,748,3712
+2024,398,KAZ,Kazakhstan,UMC,yes,yes,1,175,0,96
+2024,400,JOR,Jordan,LMC,yes,yes,5,15,45,350
+2024,404,KEN,Kenya,LMC,no,yes,0,28,0,36
+2024,408,PRK,North Korea,LIC,no,no,0,0,0,44
+2024,410,KOR,South Korea,HIC,yes,yes,51,269,156,467
+2024,414,KWT,Kuwait,HIC,yes,yes,1,41,15,55
+2024,417,KGZ,Kyrgyzstan,LMC,yes,yes,0,1,0,30
+2024,418,LAO,Laos,LMC,no,no,0,0,0,64
+2024,422,LBN,Lebanon,LMC,no,yes,0,10,1,12
+2024,426,LSO,Lesotho,LMC,no,yes,0,0,0,0
+2024,428,LVA,Latvia,HIC,yes,yes,1,11,1,12
+2024,430,LBR,Liberia,LIC,no,yes,0,0,0,16
+2024,434,LBY,Libya,UMC,no,no,0,0,0,6
+2024,440,LTU,Lithuania,HIC,yes,yes,11,47,2,27
+2024,442,LUX,Luxembourg,HIC,yes,yes,0,16,60,39
+2024,446,MAC,Macao,HIC,no,no,0,0,0,15
+2024,450,MDG,Madagascar,LIC,yes,yes,0,12,0,39
+2024,454,MWI,Malawi,LIC,no,yes,0,9,0,3
+2024,458,MYS,Malaysia,UMC,yes,yes,2807,389,426,374
+2024,462,MDV,Maldives,UMC,no,yes,0,11,0,13
+2024,466,MLI,Mali,LIC,no,yes,0,2,0,66
+2024,470,MLT,Malta,HIC,yes,yes,0,4,312,18
+2024,478,MRT,Mauritania,LMC,no,yes,0,29,0,33
+2024,480,MUS,Mauritius,UMC,no,yes,0,7,0,17
+2024,484,MEX,Mexico,UMC,yes,yes,59,827,162,796
+2024,490,S19,Taiwan,HIC,yes,yes,6160,870,902,130
+2024,496,MNG,Mongolia,UMC,no,no,0,0,0,29
+2024,498,MDA,Moldova,UMC,yes,yes,0,6,0,6
+2024,499,MNE,Montenegro,UMC,no,yes,0,29,0,24
+2024,504,MAR,Morocco,LMC,yes,yes,0,138,166,187
+2024,508,MOZ,Mozambique,LIC,no,yes,0,10,0,25
+2024,512,OMN,Oman,HIC,yes,yes,3,128,0,29
+2024,516,NAM,Namibia,LMC,yes,yes,4,8,0,5
+2024,524,NPL,Nepal,LMC,no,no,0,0,6,68
+2024,528,NLD,Netherlands,HIC,yes,yes,154,590,1579,1408
+2024,531,CUW,Curaçao,HIC,no,no,0,0,1,0
+2024,540,NCL,New Caledonia,HIC,no,no,0,0,0,21
+2024,554,NZL,New Zealand,HIC,yes,yes,5,179,4,152
+2024,558,NIC,Nicaragua,LMC,yes,yes,0,65,0,46
+2024,562,NER,Niger,LIC,no,yes,0,16,0,2
+2024,566,NGA,Nigeria,LMC,no,yes,0,10,0,169
+2024,579,NOR,Norway,HIC,yes,yes,11,99,10,105
+2024,584,MHL,Marshall Islands,UMC,no,no,0,0,0,1
+2024,586,PAK,Pakistan,LMC,yes,yes,2,66,11,61
+2024,591,PAN,Panama,HIC,yes,yes,28,194,8,59
+2024,598,PNG,Papua New Guinea,LMC,no,yes,0,10,0,57
+2024,600,PRY,Paraguay,UMC,yes,yes,0,18,0,16
+2024,604,PER,Peru,UMC,yes,yes,0,14,1,35
+2024,608,PHL,Philippines,LMC,yes,yes,159,263,54,473
+2024,616,POL,Poland,HIC,yes,yes,14,81,645,290
+2024,620,PRT,Portugal,HIC,yes,yes,41,122,397,101
+2024,624,GNB,Guinea-Bissau,LIC,no,no,0,0,0,2
+2024,634,QAT,Qatar,HIC,yes,yes,0,61,0,34
+2024,642,ROU,Romania,HIC,yes,yes,48,121,79,188
+2024,643,RUS,Russia,HIC,no,no,0,0,118,589
+2024,646,RWA,Rwanda,LIC,yes,yes,0,5,0,29
+2024,678,STP,Sao Tome and Principe,LMC,no,yes,0,0,0,0
+2024,682,SAU,Saudi Arabia,HIC,yes,yes,2093,7712,56,278
+2024,686,SEN,Senegal,LMC,no,yes,0,38,0,39
+2024,688,SRB,Serbia,UMC,yes,yes,150,116,72,23
+2024,694,SLE,Sierra Leone,LIC,no,no,0,0,0,36
+2024,699,IND,India,LMC,yes,yes,279,708,582,647
+2024,702,SGP,Singapore,HIC,yes,yes,232,476,93,745
+2024,703,SVK,Slovakia,HIC,yes,yes,62,64,47,72
+2024,704,VNM,Vietnam,LMC,no,no,0,0,214,1193
+2024,705,SVN,Slovenia,HIC,yes,yes,42,204,11,248
+2024,710,ZAF,South Africa,UMC,yes,yes,17,62,39,191
+2024,716,ZWE,Zimbabwe,LMC,no,yes,0,19,0,19
+2024,724,ESP,Spain,HIC,yes,yes,1200,1584,463,566
+2024,728,SSD,South Sudan,LIC,no,no,0,0,0,6
+2024,729,SDN,Sudan,LIC,no,no,0,0,0,7
+2024,740,SUR,Suriname,UMC,yes,yes,0,3,0,0
+2024,748,SWZ,Eswatini,LMC,no,no,0,0,0,1
+2024,752,SWE,Sweden,HIC,yes,yes,109,257,72,144
+2024,757,CHE,Switzerland,HIC,yes,yes,14,153,17,149
+2024,760,SYR,Syria,LIC,no,no,0,0,0,16
+2024,762,TJK,Tajikistan,LMC,no,no,0,0,0,22
+2024,764,THA,Thailand,UMC,yes,yes,5228,752,1003,1077
+2024,768,TGO,Togo,LIC,no,yes,0,1,3,26
+2024,780,TTO,Trinidad and Tobago,HIC,yes,yes,0,7,0,4
+2024,784,ARE,United Arab Emirates,HIC,no,no,0,0,572,558
+2024,788,TUN,Tunisia,LMC,yes,yes,1,38,1,35
+2024,792,TUR,Turkey,UMC,yes,yes,891,106,509,155
+2024,795,TKM,Turkmenistan,UMC,no,no,0,0,0,2
+2024,800,UGA,Uganda,LIC,yes,yes,1,13,1,2
+2024,804,UKR,Ukraine,UMC,yes,yes,1,10,20,51
+2024,807,MKD,North Macedonia,UMC,yes,yes,2,170,0,185
+2024,818,EGY,Egypt,LMC,yes,yes,72,57,184,50
+2024,826,GBR,United Kingdom,HIC,yes,yes,234,895,174,1073
+2024,834,TZA,Tanzania,LMC,no,yes,0,25,0,200
+2024,842,USA,United States,HIC,yes,yes,536,4937,1189,10074
+2024,854,BFA,Burkina Faso,LIC,yes,yes,1,36,1,0
+2024,858,URY,Uruguay,HIC,yes,yes,1,33,0,47
+2024,860,UZB,Uzbekistan,LMC,yes,yes,1,6,1,66
+2024,882,WSM,Samoa,UMC,no,yes,0,0,0,0
+2024,887,YEM,Yemen,LIC,no,yes,0,33,0,884
+2024,894,ZMB,Zambia,LMC,yes,yes,0,3,0,3
+2024,500,MSR,Montserrat,NS,no,yes,0,1,0,0
+2025,8,ALB,Albania,UMC,no,no,0,0,0,5
+2025,12,DZA,Algeria,UMC,no,no,0,0,0,19
+2025,20,AND,Andorra,HIC,no,yes,0,1,0,1
+2025,24,AGO,Angola,LMC,yes,yes,0,110,0,85
+2025,31,AZE,Azerbaijan,UMC,yes,yes,0,17,0,12
+2025,32,ARG,Argentina,UMC,no,yes,0,37,0,61
+2025,36,AUS,Australia,HIC,yes,yes,59,402,48,2104
+2025,40,AUT,Austria,HIC,yes,yes,23,99,265,201
+2025,44,BHS,Bahamas,HIC,no,yes,0,17,0,2
+2025,48,BHR,Bahrain,HIC,no,no,0,0,107,11
+2025,50,BGD,Bangladesh,LMC,no,no,0,0,0,372
+2025,51,ARM,Armenia,UMC,yes,yes,0,30,0,5
+2025,52,BRB,Barbados,HIC,yes,yes,0,22,0,2
+2025,56,BEL,Belgium,HIC,yes,yes,171,141,217,266
+2025,60,BMU,Bermuda,HIC,no,yes,0,0,0,0
+2025,64,BTN,Bhutan,LMC,yes,yes,0,4,0,4
+2025,68,BOL,Bolivia,LMC,no,yes,0,3,0,3
+2025,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,14,130,12,103
+2025,72,BWA,Botswana,UMC,no,no,0,0,0,1
+2025,76,BRA,Brazil,UMC,yes,yes,192,332,155,391
+2025,84,BLZ,Belize,UMC,no,yes,0,55,0,51
+2025,100,BGR,Bulgaria,HIC,yes,yes,512,43,103,49
+2025,104,MMR,Myanmar,LMC,no,yes,0,0,0,24
+2025,108,BDI,Burundi,LIC,no,yes,0,6,0,0
+2025,112,BLR,Belarus,UMC,no,no,0,0,16,18
+2025,116,KHM,Cambodia,LMC,yes,yes,0,25,0,70
+2025,120,CMR,Cameroon,LMC,no,no,0,0,0,5
+2025,124,CAN,Canada,HIC,yes,yes,2013,547,2012,539
+2025,132,CPV,Cabo Verde,UMC,no,yes,0,24,0,2
+2025,144,LKA,Sri Lanka,UMC,yes,yes,11,28,11,29
+2025,152,CHL,Chile,HIC,yes,yes,0,31,1,103
+2025,156,CHN,China,UMC,yes,yes,14931,273,16825,473
+2025,170,COL,Colombia,UMC,yes,yes,43,229,21,108
+2025,180,COD,DR Congo,LIC,no,yes,0,5,3,136
+2025,188,CRI,Costa Rica,HIC,yes,yes,1,168,1,171
+2025,191,HRV,Croatia,HIC,yes,yes,196,19,3,17
+2025,192,CUB,Cuba,UMC,no,no,0,0,0,5
+2025,196,CYP,Cyprus,HIC,no,yes,0,73,0,117
+2025,203,CZE,Czechia,HIC,yes,yes,162,881,57,187
+2025,204,BEN,Benin,LMC,no,no,0,0,0,34
+2025,208,DNK,Denmark,HIC,yes,yes,186,165,32,471
+2025,214,DOM,Dominican Republic,UMC,yes,yes,0,27,13,34
+2025,218,ECU,Ecuador,UMC,no,yes,0,23,18,43
+2025,222,SLV,El Salvador,UMC,yes,yes,1,266,0,47
+2025,231,ETH,Ethiopia,LIC,no,no,0,0,0,108
+2025,233,EST,Estonia,HIC,yes,yes,0,2,13,8
+2025,234,FRO,Faroe Islands,HIC,yes,yes,13,12,6,7
+2025,242,FJI,Fiji,UMC,yes,yes,8,1,0,4
+2025,246,FIN,Finland,HIC,yes,yes,4,46,19,52
+2025,251,FRA,France,HIC,yes,yes,1045,1172,649,411
+2025,258,PYF,French Polynesia,HIC,no,yes,0,1,0,4
+2025,262,DJI,Djibouti,LMC,no,no,0,0,0,63
+2025,266,GAB,Gabon,UMC,no,no,0,0,0,18
+2025,268,GEO,Georgia,UMC,yes,yes,0,19,0,15
+2025,275,PSE,State of Palestine,LMC,no,no,0,0,0,60
+2025,276,DEU,Germany,HIC,yes,yes,500,1388,2054,1343
+2025,288,GHA,Ghana,LMC,yes,yes,1,127,0,72
+2025,292,GIB,Gibraltar,HIC,no,no,0,0,0,2
+2025,296,KIR,Kiribati,LMC,no,no,0,0,0,8
+2025,300,GRC,Greece,HIC,yes,yes,97,104,124,76
+2025,304,GRL,Greenland,HIC,no,no,0,0,0,13
+2025,308,GRD,Grenada,UMC,no,yes,0,0,0,0
+2025,320,GTM,Guatemala,UMC,yes,yes,1328,44,1029,18
+2025,324,GIN,Guinea,LMC,no,no,0,0,0,157
+2025,328,GUY,Guyana,HIC,yes,yes,0,66,0,48
+2025,340,HND,Honduras,LMC,no,no,0,0,0,290
+2025,344,HKG,Hong Kong,HIC,yes,yes,16,737,165,302
+2025,348,HUN,Hungary,HIC,yes,yes,3,49,27,306
+2025,352,ISL,Iceland,HIC,yes,yes,1,25,0,72
+2025,360,IDN,Indonesia,UMC,yes,yes,177,951,79,689
+2025,364,IRN,Iran,UMC,no,no,0,0,3,29
+2025,368,IRQ,Iraq,UMC,no,no,0,0,0,201
+2025,372,IRL,Ireland,HIC,yes,yes,0,484,18,34
+2025,376,ISR,Israel,HIC,yes,yes,6,74,3,285
+2025,380,ITA,Italy,HIC,yes,yes,337,396,2295,701
+2025,384,CIV,Côte d'Ivoire,LMC,no,yes,0,14,0,9
+2025,388,JAM,Jamaica,UMC,no,yes,0,8,0,5
+2025,392,JPN,Japan,HIC,yes,yes,471,3077,631,1698
+2025,398,KAZ,Kazakhstan,UMC,yes,yes,5,168,0,71
+2025,400,JOR,Jordan,UMC,no,no,0,0,1,564
+2025,404,KEN,Kenya,LMC,yes,yes,0,20,6,22
+2025,408,PRK,North Korea,LIC,no,no,0,0,0,11
+2025,410,KOR,South Korea,HIC,yes,yes,138,206,256,353
+2025,414,KWT,Kuwait,HIC,no,yes,0,10,15,77
+2025,417,KGZ,Kyrgyzstan,LMC,yes,yes,1,147,0,150
+2025,418,LAO,Laos,LMC,no,no,0,0,0,98
+2025,422,LBN,Lebanon,LMC,no,no,0,0,0,189
+2025,426,LSO,Lesotho,LMC,no,no,0,0,0,1
+2025,428,LVA,Latvia,HIC,yes,yes,2,20,2,20
+2025,430,LBR,Liberia,LIC,no,yes,0,14,0,14
+2025,434,LBY,Libya,UMC,no,no,0,0,0,3
+2025,440,LTU,Lithuania,HIC,yes,yes,4,93,2,16
+2025,442,LUX,Luxembourg,HIC,yes,yes,1,26,1,16
+2025,446,MAC,Macao,HIC,no,no,0,0,0,14
+2025,450,MDG,Madagascar,LIC,no,yes,0,1,0,2
+2025,454,MWI,Malawi,LIC,no,yes,0,53,0,49
+2025,458,MYS,Malaysia,UMC,yes,yes,3017,195,386,230
+2025,462,MDV,Maldives,UMC,no,yes,0,5,0,110
+2025,470,MLT,Malta,HIC,no,yes,0,2,0,37
+2025,478,MRT,Mauritania,LMC,no,yes,0,7,0,9
+2025,480,MUS,Mauritius,UMC,no,yes,0,5,0,11
+2025,484,MEX,Mexico,UMC,yes,yes,212,671,231,546
+2025,490,S19,Taiwan,HIC,no,no,0,0,998,211
+2025,496,MNG,Mongolia,UMC,no,no,0,0,0,101
+2025,498,MDA,Moldova,UMC,yes,yes,0,6,0,6
+2025,499,MNE,Montenegro,UMC,no,yes,0,18,0,16
+2025,504,MAR,Morocco,LMC,yes,yes,0,142,200,124
+2025,508,MOZ,Mozambique,LIC,yes,yes,0,23,1,53
+2025,512,OMN,Oman,HIC,yes,yes,18,249,0,25
+2025,516,NAM,Namibia,LMC,yes,yes,0,4,0,1
+2025,524,NPL,Nepal,LMC,no,no,0,0,8,96
+2025,528,NLD,Netherlands,HIC,yes,yes,90,325,334,1113
+2025,531,CUW,Curaçao,HIC,no,no,0,0,16,0
+2025,534,SXM,Sint Maarten,HIC,no,no,0,0,17,0
+2025,540,NCL,New Caledonia,HIC,no,no,0,0,0,3
+2025,554,NZL,New Zealand,HIC,yes,yes,0,63,2,59
+2025,558,NIC,Nicaragua,LMC,no,yes,0,189,0,102
+2025,562,NER,Niger,LIC,no,yes,0,11,0,0
+2025,566,NGA,Nigeria,LMC,no,yes,0,173,2,177
+2025,579,NOR,Norway,HIC,yes,yes,391,77,3,82
+2025,586,PAK,Pakistan,LMC,yes,yes,1,39,56,33
+2025,591,PAN,Panama,HIC,yes,yes,81,83,6,81
+2025,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,7
+2025,600,PRY,Paraguay,UMC,yes,yes,0,112,0,113
+2025,604,PER,Peru,UMC,yes,yes,1,8,2,48
+2025,608,PHL,Philippines,UMC,yes,yes,222,334,46,407
+2025,616,POL,Poland,HIC,yes,yes,27,126,454,739
+2025,620,PRT,Portugal,HIC,yes,yes,22,126,219,72
+2025,626,TLS,Timor-Leste,LMC,no,no,0,0,0,1
+2025,634,QAT,Qatar,HIC,no,no,0,0,0,79
+2025,642,ROU,Romania,HIC,yes,yes,22,170,46,140
+2025,643,RUS,Russia,HIC,no,no,0,0,160,721
+2025,646,RWA,Rwanda,LIC,yes,yes,0,26,0,19
+2025,678,STP,Sao Tome and Principe,LMC,no,yes,0,1,0,0
+2025,682,SAU,Saudi Arabia,HIC,yes,yes,1962,9507,2,468
+2025,686,SEN,Senegal,LMC,yes,yes,0,20,0,108
+2025,688,SRB,Serbia,UMC,yes,yes,223,117,189,21
+2025,694,SLE,Sierra Leone,LIC,no,no,0,0,0,32
+2025,699,IND,India,LMC,yes,yes,321,805,832,350
+2025,702,SGP,Singapore,HIC,yes,yes,45,235,58,333
+2025,703,SVK,Slovakia,HIC,yes,yes,3,67,25,104
+2025,704,VNM,Vietnam,UMC,no,no,0,0,314,776
+2025,705,SVN,Slovenia,HIC,yes,yes,58,222,29,234
+2025,706,SOM,Somalia,LIC,no,no,0,0,0,15
+2025,710,ZAF,South Africa,UMC,yes,yes,101,54,89,215
+2025,716,ZWE,Zimbabwe,LMC,no,yes,0,52,0,99
+2025,724,ESP,Spain,HIC,yes,yes,891,987,703,381
+2025,728,SSD,South Sudan,LIC,no,no,0,0,0,1
+2025,729,SDN,Sudan,LIC,no,no,0,0,0,20
+2025,740,SUR,Suriname,UMC,no,yes,0,14,0,5
+2025,748,SWZ,Eswatini,LMC,no,no,0,0,0,1
+2025,752,SWE,Sweden,HIC,yes,yes,80,225,62,111
+2025,757,CHE,Switzerland,HIC,yes,yes,8,67,22,54
+2025,760,SYR,Syria,LIC,no,no,0,0,0,31
+2025,762,TJK,Tajikistan,LMC,no,no,0,0,0,28
+2025,764,THA,Thailand,UMC,yes,yes,7757,1039,1024,956
+2025,768,TGO,Togo,LMC,no,yes,0,1,2,4
+2025,780,TTO,Trinidad and Tobago,HIC,yes,yes,5,4,0,1
+2025,784,ARE,United Arab Emirates,HIC,no,no,0,0,405,768
+2025,788,TUN,Tunisia,LMC,no,no,0,0,0,24
+2025,792,TUR,Turkey,UMC,yes,yes,848,97,334,233
+2025,795,TKM,Turkmenistan,UMC,no,no,0,0,0,6
+2025,800,UGA,Uganda,LIC,no,yes,0,8,0,4
+2025,804,UKR,Ukraine,UMC,yes,yes,1,28,13,37
+2025,807,MKD,North Macedonia,UMC,yes,yes,0,133,24,123
+2025,818,EGY,Egypt,LMC,yes,yes,90,54,89,61
+2025,826,GBR,United Kingdom,HIC,yes,yes,173,885,185,1060
+2025,834,TZA,Tanzania,LMC,no,yes,0,88,0,100
+2025,842,USA,United States,HIC,yes,yes,462,4245,834,11488
+2025,854,BFA,Burkina Faso,LIC,yes,yes,1,64,1,4
+2025,858,URY,Uruguay,HIC,no,yes,0,15,0,72
+2025,860,UZB,Uzbekistan,LMC,yes,yes,0,13,0,44
+2025,862,VEN,Venezuela,LMC,no,no,0,0,0,22
+2025,882,WSM,Samoa,UMC,no,yes,0,0,0,0
+2025,887,YEM,Yemen,LIC,no,no,0,0,0,592
+2025,894,ZMB,Zambia,LMC,yes,yes,0,9,1,14
+2026,4,AFG,Afghanistan,LIC,no,no,0,0,0,1
+2026,8,ALB,Albania,UMC,no,no,0,0,0,3
+2026,12,DZA,Algeria,UMC,no,no,0,0,0,17
+2026,20,AND,Andorra,HIC,no,yes,0,1,0,1
+2026,24,AGO,Angola,LMC,yes,yes,0,205,0,1
+2026,31,AZE,Azerbaijan,UMC,no,yes,0,19,0,7
+2026,32,ARG,Argentina,UMC,no,yes,0,138,0,60
+2026,36,AUS,Australia,HIC,yes,yes,37,79,35,1434
+2026,40,AUT,Austria,HIC,yes,yes,18,102,246,135
+2026,48,BHR,Bahrain,HIC,no,no,0,0,96,94
+2026,50,BGD,Bangladesh,LMC,no,no,0,0,0,17
+2026,51,ARM,Armenia,UMC,yes,yes,0,59,0,0
+2026,52,BRB,Barbados,HIC,no,yes,0,11,0,0
+2026,56,BEL,Belgium,HIC,yes,yes,114,187,345,313
+2026,60,BMU,Bermuda,HIC,no,yes,0,1,0,0
+2026,64,BTN,Bhutan,LMC,no,no,0,0,0,1
+2026,68,BOL,Bolivia,LMC,no,yes,0,1,0,1
+2026,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,23,111,9,105
+2026,76,BRA,Brazil,UMC,yes,yes,241,377,202,216
+2026,84,BLZ,Belize,UMC,no,yes,0,60,0,0
+2026,100,BGR,Bulgaria,HIC,yes,yes,538,60,10,14
+2026,104,MMR,Myanmar,LMC,no,no,0,0,0,2
+2026,112,BLR,Belarus,UMC,no,no,0,0,6,7
+2026,116,KHM,Cambodia,LMC,no,no,0,0,2,0
+2026,120,CMR,Cameroon,LMC,no,no,0,0,0,2
+2026,124,CAN,Canada,HIC,yes,yes,2187,288,2192,207
+2026,144,LKA,Sri Lanka,UMC,no,no,0,0,33,6
+2026,152,CHL,Chile,HIC,yes,yes,1,39,4,15
+2026,156,CHN,China,UMC,no,no,0,0,18378,346
+2026,170,COL,Colombia,UMC,yes,yes,89,357,55,6
+2026,178,COG,Congo,LMC,no,no,0,0,0,1
+2026,188,CRI,Costa Rica,HIC,no,no,0,0,0,17
+2026,191,HRV,Croatia,HIC,yes,yes,155,23,4,16
+2026,196,CYP,Cyprus,HIC,no,yes,0,71,0,4
+2026,203,CZE,Czechia,HIC,yes,yes,89,524,45,149
+2026,208,DNK,Denmark,HIC,yes,yes,156,530,87,148
+2026,214,DOM,Dominican Republic,UMC,no,yes,0,29,0,47
+2026,218,ECU,Ecuador,UMC,no,yes,0,17,11,5
+2026,222,SLV,El Salvador,UMC,yes,yes,61,349,0,24
+2026,231,ETH,Ethiopia,LIC,no,no,0,0,0,3
+2026,233,EST,Estonia,HIC,yes,yes,0,21,1,2
+2026,234,FRO,Faroe Islands,HIC,yes,yes,0,53,0,31
+2026,242,FJI,Fiji,UMC,no,yes,0,61,0,0
+2026,246,FIN,Finland,HIC,yes,yes,4,95,21,265
+2026,251,FRA,France,HIC,yes,yes,1064,1094,954,165
+2026,258,PYF,French Polynesia,HIC,no,no,0,0,0,1
+2026,266,GAB,Gabon,UMC,no,no,0,0,0,1
+2026,268,GEO,Georgia,UMC,no,yes,0,8,0,7
+2026,276,DEU,Germany,HIC,yes,yes,425,972,2075,825
+2026,288,GHA,Ghana,LMC,no,yes,0,50,0,9
+2026,292,GIB,Gibraltar,HIC,no,no,0,0,0,1
+2026,300,GRC,Greece,HIC,yes,yes,259,77,224,5
+2026,304,GRL,Greenland,HIC,no,no,0,0,0,2
+2026,308,GRD,Grenada,UMC,no,yes,0,1,0,0
+2026,320,GTM,Guatemala,UMC,yes,yes,167,195,508,68
+2026,328,GUY,Guyana,HIC,yes,yes,0,55,0,0
+2026,340,HND,Honduras,LMC,no,no,0,0,8,49
+2026,344,HKG,Hong Kong,HIC,yes,yes,6,510,138,302
+2026,348,HUN,Hungary,HIC,yes,yes,5,55,8,36
+2026,352,ISL,Iceland,HIC,no,yes,0,1,0,6
+2026,360,IDN,Indonesia,UMC,yes,yes,356,1073,58,248
+2026,364,IRN,Iran,UMC,no,no,0,0,2,88
+2026,368,IRQ,Iraq,UMC,no,no,0,0,0,310
+2026,372,IRL,Ireland,HIC,yes,yes,0,361,11,12
+2026,376,ISR,Israel,HIC,yes,yes,1,31,5,79
+2026,380,ITA,Italy,HIC,yes,yes,323,986,1184,513
+2026,384,CIV,Côte d'Ivoire,LMC,no,yes,0,141,0,0
+2026,392,JPN,Japan,HIC,yes,yes,387,3279,466,1056
+2026,398,KAZ,Kazakhstan,UMC,yes,yes,0,69,1,2
+2026,400,JOR,Jordan,UMC,no,no,0,0,0,551
+2026,404,KEN,Kenya,LMC,no,no,0,0,2,2
+2026,410,KOR,South Korea,HIC,no,no,0,0,217,206
+2026,414,KWT,Kuwait,HIC,no,no,0,0,5,132
+2026,417,KGZ,Kyrgyzstan,LMC,yes,yes,5,22,0,3
+2026,418,LAO,Laos,LMC,no,no,0,0,0,27
+2026,422,LBN,Lebanon,LMC,no,no,0,0,0,3
+2026,428,LVA,Latvia,HIC,yes,yes,51,11,1,12
+2026,434,LBY,Libya,UMC,no,no,0,0,0,15
+2026,440,LTU,Lithuania,HIC,yes,yes,3,122,3,18
+2026,442,LUX,Luxembourg,HIC,yes,yes,0,32,2,17
+2026,450,MDG,Madagascar,LIC,no,no,0,0,0,3
+2026,454,MWI,Malawi,LIC,no,no,0,0,0,3
+2026,458,MYS,Malaysia,UMC,yes,yes,2775,1925,253,143
+2026,470,MLT,Malta,HIC,no,yes,0,13,0,11
+2026,478,MRT,Mauritania,LMC,no,no,0,0,0,1
+2026,480,MUS,Mauritius,UMC,no,yes,0,1,0,1
+2026,484,MEX,Mexico,UMC,yes,yes,363,1127,370,119
+2026,490,S19,Taiwan,HIC,no,no,0,0,1501,255
+2026,496,MNG,Mongolia,UMC,no,no,0,0,0,7
+2026,498,MDA,Moldova,UMC,no,yes,0,5,0,1
+2026,499,MNE,Montenegro,UMC,no,no,0,0,0,34
+2026,504,MAR,Morocco,LMC,no,no,0,0,142,86
+2026,508,MOZ,Mozambique,LIC,no,no,0,0,0,2
+2026,512,OMN,Oman,HIC,yes,yes,174,298,9,8
+2026,516,NAM,Namibia,LMC,no,no,0,0,0,2
+2026,524,NPL,Nepal,LMC,no,no,0,0,6,22
+2026,528,NLD,Netherlands,HIC,yes,yes,167,429,248,920
+2026,531,CUW,Curaçao,HIC,no,no,0,0,38,0
+2026,534,SXM,Sint Maarten,HIC,no,no,0,0,152,0
+2026,540,NCL,New Caledonia,HIC,no,no,0,0,0,1
+2026,554,NZL,New Zealand,HIC,yes,yes,1,18,2,26
+2026,558,NIC,Nicaragua,LMC,no,no,0,0,0,6
+2026,566,NGA,Nigeria,LMC,no,no,0,0,1,27
+2026,579,NOR,Norway,HIC,yes,yes,29,58,30,59
+2026,586,PAK,Pakistan,LMC,no,yes,0,202,12,1
+2026,591,PAN,Panama,HIC,yes,yes,81,68,6,35
+2026,598,PNG,Papua New Guinea,LMC,no,no,0,0,0,2
+2026,600,PRY,Paraguay,UMC,no,yes,0,122,0,118
+2026,604,PER,Peru,UMC,no,no,0,0,0,1
+2026,608,PHL,Philippines,UMC,yes,yes,144,1386,62,12
+2026,616,POL,Poland,HIC,yes,yes,25,69,425,229
+2026,620,PRT,Portugal,HIC,yes,yes,24,163,184,315
+2026,624,GNB,Guinea-Bissau,LIC,no,no,0,0,0,4
+2026,634,QAT,Qatar,HIC,no,no,0,0,8,5
+2026,642,ROU,Romania,HIC,yes,yes,6,162,17,100
+2026,643,RUS,Russia,HIC,no,no,0,0,83,37
+2026,682,SAU,Saudi Arabia,HIC,yes,yes,1216,5704,0,129
+2026,686,SEN,Senegal,LMC,no,no,0,0,0,2
+2026,688,SRB,Serbia,UMC,yes,yes,344,219,301,14
+2026,699,IND,India,LMC,yes,yes,142,1231,959,85
+2026,702,SGP,Singapore,HIC,yes,yes,38,194,54,644
+2026,703,SVK,Slovakia,HIC,yes,yes,3,22,18,23
+2026,704,VNM,Vietnam,UMC,no,no,0,0,243,239
+2026,705,SVN,Slovenia,HIC,yes,yes,273,263,38,165
+2026,710,ZAF,South Africa,UMC,yes,yes,5,35,5,32
+2026,724,ESP,Spain,HIC,yes,yes,1282,808,797,276
+2026,729,SDN,Sudan,LIC,no,no,0,0,0,1
+2026,752,SWE,Sweden,HIC,yes,yes,313,596,74,113
+2026,757,CHE,Switzerland,HIC,yes,yes,7,71,16,53
+2026,760,SYR,Syria,LIC,no,no,0,0,4,25
+2026,762,TJK,Tajikistan,LMC,no,no,0,0,0,8
+2026,764,THA,Thailand,UMC,yes,yes,3313,2584,1425,239
+2026,768,TGO,Togo,LMC,no,yes,0,9,0,0
+2026,776,TON,Tonga,UMC,no,yes,0,2,0,0
+2026,780,TTO,Trinidad and Tobago,HIC,no,no,0,0,0,3
+2026,784,ARE,United Arab Emirates,HIC,no,no,0,0,329,26
+2026,788,TUN,Tunisia,LMC,no,no,0,0,0,28
+2026,792,TUR,Turkey,UMC,yes,yes,802,54,195,114
+2026,800,UGA,Uganda,LIC,no,no,0,0,0,1
+2026,804,UKR,Ukraine,UMC,no,no,0,0,2,7
+2026,807,MKD,North Macedonia,UMC,no,yes,0,415,0,404
+2026,818,EGY,Egypt,LMC,yes,yes,71,31,152,2
+2026,826,GBR,United Kingdom,HIC,yes,yes,428,1180,383,211
+2026,834,TZA,Tanzania,LMC,no,no,0,0,0,3
+2026,842,USA,United States,HIC,yes,yes,456,4528,467,4560
+2026,854,BFA,Burkina Faso,LIC,no,no,0,0,127,0
+2026,858,URY,Uruguay,HIC,no,no,0,0,0,22
+2026,860,UZB,Uzbekistan,LMC,yes,yes,21,5,3,3
+2026,862,VEN,Venezuela,LMC,no,no,0,0,0,27
+2026,887,YEM,Yemen,LIC,no,no,0,0,0,634
