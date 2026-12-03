@@ -473,7 +473,9 @@ section.block.tsx{margin-top:6px}
 #timeseries .ax line,#timeseries .ax path{stroke:var(--grid)}
 #timeseries .gl line{stroke:var(--grid)}
 #timeseries .note text{fill:var(--muted);font-size:11px;font-family:var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
-#timeseries .note line{stroke:var(--muted);stroke-dasharray:3 3}
+#timeseries .note line,#timeseries .note path{stroke:var(--muted);stroke-dasharray:3 3}
+#timeseries .legend .mhk{width:14px;height:12px;border:1px solid var(--border);background:repeating-linear-gradient(135deg,var(--muted) 0 1px,transparent 1px 5px);opacity:.7;flex:none}
+#timeseries .legend .evn{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--muted);color:var(--panel);font-size:10px;font-weight:700;flex:none}
 #timeseries .lbl{font-size:11.5px;font-family:var(--body);font-weight:600}
 #timeseries .axl{fill:var(--ink);font-size:12.5px;font-weight:600;font-family:var(--body)}
 #timeseries .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);justify-content:flex-start;flex:none;padding:0}
@@ -720,7 +722,7 @@ section.block.tsx{margin-top:6px}
     <div class="tsgrid">
       <aside class="tspanel" aria-label="Chart controls">
         <div class="tsp" data-for="totals">
-          <div class="ctl"><span>Split by</span><div class="seg vl" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
+          <div class="ctl"><span>Split by</span><div class="seg vl" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
           <div class="ctl"><span>Chart</span><div class="seg vl" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
           <div class="ctl"><span class="hint" tabindex="0" data-tip="Share of high-income countries' exports that went to middle- and low-income countries, on the right-hand axis.">High → middle- and low-income share</span><div class="seg" data-k="hshare"><button data-v="off">Off</button><button data-v="on">Line, right axis</button></div></div>
           <div class="ctl"><span>Events</span><div class="seg vl" id="tsev"><button data-ev="china">China import ban, 2018</button><button data-ev="bplas">Basel plastic amendments, 2021</button><button data-ev="bew">Basel e-waste amendments, 2025</button><button data-ev="eu">EU waste shipment rules, 2026</button></div></div>
@@ -822,7 +824,7 @@ section.block.tsx{margin-top:6px}
 <script src="glossary.js?v=1"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=1"></script>
+<script src="timeseries.js?v=2"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
