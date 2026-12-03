@@ -23,6 +23,7 @@ function chip(d){
 
 GWTData.fetch("validation.json").then(function(r){return r.json()}).then(function(v){
   var S=v.sources;
+  if(window.GWTFoot)GWTFoot.data(v.built);
   function srcLink(k){var s=S[k];return s?'<a href="#ref-'+esc(k)+'">'+esc(s.short)+"</a>":esc(k)}
 
   // Comparisons table

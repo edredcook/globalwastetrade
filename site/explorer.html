@@ -408,9 +408,6 @@ tbody tr:hover td{background:var(--raise)}
 .presets i{width:12px;height:12px;border-radius:3px;flex:none}
 .x{font:inherit;font-size:22px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 8px}
 
-footer{margin-top:40px;padding-block:22px 40px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);scroll-margin-top:104px}
-footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-footer b{color:var(--ink);font-weight:600}
 .loading{padding:60px 20px;text-align:center;color:var(--muted)}
 /* Explorer tabs, in the masthead's second strip */
 nav.xtabs{gap:2px 4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -533,7 +530,7 @@ section.block.tsx{margin-top:6px}
 #timeseries .nrleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:12px;color:var(--muted)}
 @media (max-width:600px){#timeseries .nrhd input{margin-left:0;width:100%}#timeseries .nrt .rg{display:none}}
 </style>
-<link rel="stylesheet" href="share.css?v=5">
+<link rel="stylesheet" href="share.css?v=6">
 <script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -815,10 +812,18 @@ section.block.tsx{margin-top:6px}
 
 
 </main>
-<footer class="sitefoot"><div class="wrap">
-  <span>Global Waste Trade Data Observatory · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
-  <nav aria-label="Site"><a href="about.html#cite">How to cite</a><a href="about.html#sources">Sources</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a><a href="mailto:ed@globalwastetrade.org">Contact</a></nav>
+<footer class="gf" data-name="Data Explorer" data-updated="2026-12-03"><div class="gf-in">
+  <section class="gf-share gwt-pageshare" aria-label="Share this page"><h2>Share this page</h2></section>
+  <div class="gf-mid">
+    <section class="gf-cite"><h2>Cite this page</h2><p></p><div class="gf-row"><button type="button" class="gf-btn gf-copy">Copy citation</button><span class="gf-upd"></span></div></section>
+    <div><h2>Data</h2><ul><li><a href="about.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="about.html#sources">National data sources</a><a href="about.html#method">Assumptions</a></div></li></ul></div>
+    <div><h2>Licence</h2><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></p></div>
+    <div><h2>Contact</h2><p><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p></div>
+    <div><h2>Built with</h2><p>Claude, by Anthropic</p></div>
+  </div>
+  <nav class="gf-nav" aria-label="Site"><a href="about.html">About</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></nav>
 </div></footer>
+<script src="footer.js?v=1"></script>
 
 <div class="tip" id="tip" hidden></div>
 <div class="rmpop" id="rmpop" role="dialog" aria-label="How each method works" hidden></div>
@@ -828,7 +833,7 @@ section.block.tsx{margin-top:6px}
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
-<script src="share.js?v=7"></script>
+<script src="share.js?v=8"></script>
 <script src="download.js?v=2"></script>
 <script src="glossary.js?v=1"></script>
 <script src="matcol.js?v=1"></script>
@@ -1037,7 +1042,7 @@ function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)
   SPEC.textContent=JSON.stringify({prerender:[{source:"list",urls:[p],eagerness:"immediate"}]});document.head.appendChild(SPEC)}
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
 VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong trade counted with mainland China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
-const SRCL=`UN Comtrade ${YL}${NATL}`;$("#srcline").textContent=SRCL;
+if(window.GWTFoot)GWTFoot.data(data.meta.built);const SRCL=`UN Comtrade ${YL}${NATL}`;$("#srcline").textContent=SRCL;
 $("#mapsrc").textContent=`Source: UN Comtrade ${YL}${NATL}. ${CODE}.`+(HKCN?" Hong Kong trade counted with mainland China.":"");
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],basis:r[0]===0?"exporter report":"importer report"}));
 const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]})).filter(r=>C[r.ex]&&C[r.rc]);
