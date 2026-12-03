@@ -418,26 +418,33 @@ const vTitle=()=>`Reported, modelled and imputed ${wNoun(wGroup())} trade, ${VN[
 function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   if(!WR||!WR.built_t){card.hidden=true;return}card.hidden=false;
   const rows=vRows();$("#hV").textContent=vTitle();el.innerHTML="";if(!rows.length)return empty(el,$("#lV"));
-  const Wd=Math.max(300,el.clientWidth||600),H=Wd<600?320:400,m={l:48,r:12,t:26,b:40};
+  // Two panels on one year axis: all tonnes by how they were built, then the imputed share on its own scale.
+  const Wd=Math.max(300,el.clientWidth||600),Ht=Wd<600?240:300,Hb=Wd<600?120:140,gap=30,m={l:48,r:12,t:16,b:30},H=m.t+Ht+gap+Hb+m.b;
   const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${Wd} ${H}`);
   const x=d3.scaleBand().domain(rows.map(d=>d.year)).range([m.l,Wd-m.r]).padding(.28),bw=x.bandwidth();
-  const y=d3.scaleLinear().domain([0,d3.max(rows,d=>d.tot)*1.08]).nice().range([H-m.b,m.t]);
-  svg.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(t=>d3.format("~g")(t/1e6)).tickSize(-(Wd-m.l-m.r)).tickPadding(6))
-    .call(g=>{g.select(".domain").remove();g.selectAll(".tick line").attr("stroke",css("--border")).attr("stroke-opacity",.6)});
-  svg.append("text").attr("class","axl").attr("transform",`translate(12,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Million tonnes");
+  const y=d3.scaleLinear().domain([0,d3.max(rows,d=>d.tot)*1.04]).nice().range([m.t+Ht,m.t]);
+  const b0=m.t+Ht+gap,ys=d3.scaleLinear().domain([0,Math.max(.02,d3.max(rows,d=>d.imp/d.tot)*1.2)]).nice().range([b0+Hb,b0+12]);
+  const grid=g=>{g.select(".domain").remove();g.selectAll(".tick line").attr("stroke",css("--border")).attr("stroke-opacity",.6)};
+  svg.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(t=>d3.format("~g")(t/1e6)).tickSize(-(Wd-m.l-m.r)).tickPadding(6)).call(grid);
+  svg.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(ys).ticks(3).tickFormat(d3.format(".0%")).tickSize(-(Wd-m.l-m.r)).tickPadding(6)).call(grid);
+  svg.append("text").attr("class","axl").attr("transform",`translate(12,${m.t+Ht/2}) rotate(-90)`).attr("text-anchor","middle").text("Million tonnes");
+  svg.append("text").attr("class","axl").attr("transform",`translate(12,${b0+Hb/2}) rotate(-90)`).attr("text-anchor","middle").text("Imputed (%)");
   const vc=css(VCOL[WV()]),muted=css("--muted");
+  svg.append("text").attr("x",m.l).attr("y",b0-4).attr("fill",css("--ink")).style("font-size","12px").style("font-weight",600).text("Imputed share of the year's tonnes");
   const FILL={annual:[muted,.6],monthly:[muted,.25],partner:[vc,1],line:[vc,.6],trend:[vc,.35]};
   const fp=d3.format(".1%"),lg=svg.append("g").attr("pointer-events","none");
-  rows.forEach(d=>{let acc=0;const g=svg.append("g")
+  rows.forEach(d=>{let acc=0,sa=0;const g=svg.append("g")
       .on("mousemove",e=>showTip(e,vTip(d))).on("mouseleave",hideTip);
     g.append("rect").attr("x",x(d.year)-2).attr("width",bw+4).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent");
     BK.forEach(k=>{if(!d[k])return;g.append("rect").attr("x",x(d.year)).attr("width",bw).attr("y",y(acc+d[k])).attr("height",Math.max(.5,y(acc)-y(acc+d[k]))).attr("fill",FILL[k][0]).attr("opacity",FILL[k][1]);acc+=d[k]});
-    const lx=x(d.year)+bw/2,ly=y(d.tot)-5,t=fp(d.imp/d.tot),txt=lg.append("text").attr("fill",vc).style("font-family","var(--mono)").style("font-weight",600);
+    ["partner","line","trend"].forEach(k=>{if(!d[k])return;const v=d[k]/d.tot;g.append("rect").attr("x",x(d.year)).attr("width",bw).attr("y",ys(sa+v)).attr("height",Math.max(.5,ys(sa)-ys(sa+v))).attr("fill",FILL[k][0]).attr("opacity",FILL[k][1]);sa+=v});
+    const lx=x(d.year)+bw/2,ly=ys(sa)-4,t=fp(d.imp/d.tot),txt=lg.append("text").attr("fill",css("--ink")).style("font-family","var(--mono)");
     if(bw>=30)txt.attr("x",lx).attr("y",ly).attr("text-anchor","middle").style("font-size","10.5px").text(t);
     else txt.attr("transform",`translate(${lx+3.5},${ly}) rotate(-90)`).attr("text-anchor","start").style("font-size","9.5px").text(t);
     svg.append("text").attr("x",lx).attr("y",H-m.b+16).attr("text-anchor","middle").attr("fill",muted).style("font-family","var(--mono)").style("font-size","11px").text(bw<16&&(d.year-rows[0].year)%2?"":bw<24?"’"+String(d.year).slice(2):d.year)});
+  svg.append("line").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",b0+Hb).attr("y2",b0+Hb).attr("stroke",css("--ink")).attr("stroke-width",1);
   const chip=k=>`<span><i style="background:${FILL[k][0]};opacity:${FILL[k][1]}"></i><span${REC&&REC.method[k]?` data-def="rec-m-${k}" tabindex="0"`:""}>${esc(bName(k))}</span></span>`;
-  $("#lV").innerHTML=BK.map(chip).join("")+`<span><b style="color:${vc};font-family:var(--mono);font-size:11px">%</b> Imputed share of the year's tonnes</span>`;
+  $("#lV").innerHTML=BK.map(chip).join("");
   methodsTable()}
 function vTip(d){const p=d3.format(".1%"),s=d.src,line=k=>d[k]?`<br>${esc(bName(k))}: ${fTn(d[k])} (${p(d[k]/d.tot)})`:"";
   let h=`<b>${d.year}</b> · ${fTn(d.tot)}`+BK.map(line).join("")+`<br><b>Imputed: ${p(d.imp/d.tot)}</b>`;
