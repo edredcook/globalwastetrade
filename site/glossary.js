@@ -1,4 +1,5 @@
 // What 'resolved' means, the same on every page. Any element with data-def="res" gets a pop-out:
+// (other terms a page registers with GWTDef.add get the same pop-out, under their own data-def)
 // on hover or keyboard focus with a mouse, on tap with a touch screen. It links to the fuller account on
 // the About page (about.html#resolved). GWTDef.wrap(html) marks each 'resolved' in page text, so text
 // edited at /admin needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
@@ -8,7 +9,10 @@ window.GWTDef=(function(){
   const HOW={rel:"a weighted mean that gives more weight to the report of the country whose reports agree more closely with its partners' reports",
     mean:"the mean of the two reports",imp:"the importer's report wherever the importer reports",exp:"the exporter's report wherever the exporter reports",
     high:"the mean of the two reports, plus any gap that points the same way on that route year after year",max:"the larger of the two reports, which gives a ceiling"};
-  const api={method:()=>"rel",wrap,html};
+  // Other terms: GWTDef.add("key", () => html) and data-def="key" on the element.
+  const DEFS={};
+  const api={method:()=>"rel",wrap,html,add:(k,f)=>{DEFS[k]=f}};
+  function htmlFor(t){const k=t&&t.dataset?t.dataset.def:"res";if(k!=="res"&&DEFS[k]){try{return DEFS[k]()}catch(e){}}return html()}
   function html(){
     let m="rel";try{m=api.method()||"rel"}catch(e){}
     if(!HOW[m])m="rel";
@@ -45,7 +49,7 @@ button[data-def],label[data-def],th[data-def]{cursor:pointer}
   function show(t){
     const p=el();clearTimeout(timer);
     if(on&&on!==t)on.removeAttribute("aria-describedby");
-    on=t;p.innerHTML=html();p.hidden=false;t.setAttribute("aria-describedby","gdef");
+    on=t;p.innerHTML=htmlFor(t);p.hidden=false;t.setAttribute("aria-describedby","gdef");
     const r=t.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=document.documentElement.clientWidth;
     p.style.left=Math.max(12,Math.min(r.left,vw-w-12))+"px";
     p.style.top=(r.bottom+8+h>innerHeight-8&&r.top-8-h>8?r.top-8-h:r.bottom+8)+"px";
