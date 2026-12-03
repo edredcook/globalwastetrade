@@ -126,6 +126,13 @@
    "cite": "Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) <i>Global Transboundary E-waste Flows Monitor – 2022</i>. Bonn: United Nations Institute for Training and Research (UNITAR).",
    "url": "https://ewastemonitor.info/wp-content/uploads/2022/06/Global-TBM_webversion_june_2_pages.pdf",
    "data": "Transboundary movements of used EEE and e-waste in 2019 and how they were estimated, pp. 8 to 11 and 22 to 28"
+  },
+  "gbm2026": {
+   "short": "Forti et al. (2026)",
+   "kind": "Official report",
+   "cite": "Forti, V. et al. (2026) <i>The Global Batteries Monitor 2026: Quantities, Flows, Legislation, and Resources</i>. Bonn: UNITAR SCYCLE Programme.",
+   "url": "https://www.scycle.info/wp-content/uploads/2026/12/Global_Batteries_Monitor_2026_UNITAR_Final.pdf",
+   "data": "Waste batteries moved across borders in 2024, pp. 11 and 27; Basel Convention reports, UN Comtrade and Eurostat, p. 22"
   }
  },
  "checks": [
@@ -981,6 +988,26 @@
     "epcb",
     "weee",
     "weeeo"
+   ]
+  },
+  {
+   "group": "Batteries",
+   "label": "Waste batteries moved across borders",
+   "year": 2024,
+   "published": 2700000,
+   "source": "gbm2026",
+   "material": "batteries",
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "The Monitor's total is 2.4 Mt reported under the Basel Convention and an estimated 0.3 Mt moved outside its controls. Basel reports and customs records do not cover exactly the same shipments. The site's total is customs records of waste batteries (HS 8549.11 to 8549.19).",
+   "streams": [
+    "bpba",
+    "bpbo",
+    "bsort",
+    "bunsort",
+    "both"
    ]
   }
  ],
