@@ -562,7 +562,7 @@ async function makeFile(c,f){
   if(!READY){toast("The chart is still loading.");return null}
   if(c!=="W"&&KEYSUB[c]!==S.tab)try{({T:chartT,E:chartE,F:chartF,G:chartG})[c]()}catch(e){console.error(e)}// a chart on another sub-tab is drawn first
   const title=TITLE[c](),base=c==="W"?`gwt-reporting-coverage-hs3915`:c==="G"?`gwt-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-${slug(title)}-${Y[0]}-${LAST}`;
-  if(f==="csv"||f==="xlsx"){if(c==="W")return GWTDown.make(await GWTDown.whoSpec(()=>page.link("W")),f);
+  if(f==="csv"||f==="json"||f==="xlsx"){if(c==="W")return GWTDown.make(await GWTDown.whoSpec(()=>page.link("W")),f);
     if(!ROWS[c]){toast("Nothing to save for this selection.");return null}
     return GWTDown.make(dlSpec(c),f)}
   const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg){toast("Nothing to save for this selection.");return null}
