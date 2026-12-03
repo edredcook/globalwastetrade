@@ -200,7 +200,7 @@
   }
 
   Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
-    const L=D.landing,T=tokens(L,D.built);routes=L.routes;
+    const L=D.landing,T=tokens(L,D.built);if(window.GWTFoot)GWTFoot.data(D.built);routes=L.routes;
     document.querySelectorAll("[data-t]").forEach(el=>{const v=C[el.dataset.t];if(v!=null)el.textContent=fill(v,T)});
     $("#ld-lede").textContent=fill(C.lede,T);
     svg.setAttribute("aria-label",fill(C.map_caption,T));

@@ -1,34 +1,4 @@
 // Home, Plastics, Tyres, E-waste and Textiles pages: text, sources and charts. Data: data/stories_<page>.json (pipeline/build_stories.py).
-// ---------------- page footer: last updated, cite this page, credits ----------------
-function renderFoot(DATA_BUILT){
-  const PAGES={home:{name:"Overview",url:"https://globalwastetrade.org/overview.html",refs:"h-refs"},plastics:{name:"Plastics",url:"https://globalwastetrade.org/plastics.html",refs:"p-refs"},tyres:{name:"Used tyres and rubber",url:"https://globalwastetrade.org/tyres.html",refs:"t-refs"},ewaste:{name:"E-waste trade",url:"https://globalwastetrade.org/ewaste.html",refs:"e-refs"},textiles:{name:"Textiles trade",url:"https://globalwastetrade.org/textiles.html",refs:"x-refs"}};
-  const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  const fmt=d=>`${d.getUTCDate()} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-  const now=new Date();
-  document.querySelectorAll(".pfoot").forEach(f=>{
-    const P=PAGES[f.dataset.page];
-    const upd=new Date([f.dataset.updated,DATA_BUILT].sort().pop()+"T00:00:00Z");
-    const yr=upd.getUTCFullYear();
-    const html=P.name
-      ?`Cook, E. (${yr}) '${P.name}', <i>Global Waste Trade Data Observatory</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`
-      :`Cook, E. (${yr}) <i>Global Waste Trade Data Observatory</i>. Last updated ${fmt(upd)}. Available at: ${P.url} (Accessed: ${fmt(now)}).`;
-    f.innerHTML=`<div><h2>Last updated</h2><p class="upd"><time datetime="${upd.toISOString().slice(0,10)}">${fmt(upd)}</time></p>
-      <h2>Cite this page</h2><div class="cite">${html}</div><button type="button" class="copy">Copy citation</button></div>
-      <div><h2>Credits</h2><dl>
-        <div><dt>Created by</dt><dd><a href="about.html">Ed Cook</a></dd></div>
-        <div><dt>Data</dt><dd><a href="about.html#src-comtrade">UN Comtrade</a></dd></div>
-        <div><dt>Income groups</dt><dd><a href="about.html#src-wb-income">World Bank historical classifications</a></dd></div>
-        <div><dt>Sources</dt><dd><a href="#${P.refs}">Sources for this page</a></dd></div>
-        <div><dt>Built with</dt><dd>Claude, by Anthropic</dd></div>
-        <div><dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></dd></div>
-        <div><dt>Questions or feedback</dt><dd><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></dd></div>
-      </dl></div>`;
-    f.querySelector('a[href="#'+P.refs+'"]').onclick=e=>{e.preventDefault();const r=document.getElementById(P.refs);r.open=true;r.scrollIntoView({behavior:"smooth"})};
-    const btn=f.querySelector(".copy"), txt=f.querySelector(".cite").textContent;
-    btn.onclick=async()=>{try{await navigator.clipboard.writeText(txt);btn.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents(f.querySelector(".cite"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);btn.textContent="Selected, press Ctrl+C"}setTimeout(()=>btn.textContent="Copy citation",2000)};
-  });
-}
-renderFoot("");
 
 // ---------------- sources: content/sources.json, edited at /admin ----------------
 const REFS={};
@@ -1078,5 +1048,5 @@ function shareInit(){
 
 const PG=document.body.dataset.page;
 Promise.all([GWTData.fetch(`stories_${PG}.json`).then(r=>r.json()),PG==="tyres"?GWTData.fetch("world-110m.json").then(r=>r.json()):null,TEXT_READY,
-  PG==="ewaste"?GWTData.fetch("grey_ewaste.json").then(r=>r.json()).catch(()=>null):null]).then(([d,w,,g])=>{D=d;W=w;G=g;renderFoot(d.built||"");show();shareInit()});
+  PG==="ewaste"?GWTData.fetch("grey_ewaste.json").then(r=>r.json()).catch(()=>null):null]).then(([d,w,,g])=>{D=d;W=w;G=g;if(window.GWTFoot)GWTFoot.data(d.built);show();shareInit()});
 show();

@@ -55,11 +55,14 @@ class Heads(unittest.TestCase):
 
 
 class Footer(unittest.TestCase):
-    def test_every_page_links_to_terms_and_privacy(self):
+    def test_every_page_has_the_one_footer(self):
         for page in PAGES:
             html = (SITE / page).read_text(encoding="utf-8")
             with self.subTest(page=page):
-                self.assertEqual(html.count('<footer class="sitefoot">'), 1)
+                self.assertEqual(html.count('<footer class="gf"'), 1)
+                self.assertIn('<script src="footer.js', html)
+                self.assertIn('<script src="share.js', html)
+                self.assertNotIn('self-funded', html.split('<footer class="gf"')[1].split('</footer>')[0])
                 self.assertIn('href="terms.html"', html)
                 self.assertIn('href="terms.html#privacy"', html)
                 self.assertIn('share.css', html)
