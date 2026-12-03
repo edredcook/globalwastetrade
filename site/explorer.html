@@ -85,15 +85,19 @@ header.mast .wrap{max-width:1934px}
 .controls .seg{flex-wrap:nowrap}
 @media (max-width:420px){.controls>.ctl{flex-basis:100%}.controls .seg{flex-wrap:wrap}}
 .ctlh{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
-.ctlh .sublink{align-self:auto;font-size:11px}
-.grpbtn{color:var(--muted);text-transform:none;letter-spacing:0}
-.grpbtn.on{color:var(--out);font-weight:600}
+.ctlh{align-items:center}
+.findrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.findrow input{flex:1 1 9.5em;min-width:0}
+.grpbtn{flex:none;padding:5px 11px}
+.grpbtn.on{border-color:var(--out);color:var(--out);background:color-mix(in srgb,var(--out) 9%,var(--panel))}
+.grpbtn.on svg{display:none}
+.grpbtn span{max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grpcard{margin:0 0 10px;padding:10px 12px}
 .grphd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .grphd b{font-family:var(--display);font-stretch:85%;font-size:17px}
 .grphd .x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
 .grpbody{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
-.grpbody .seg button{font-size:13px;padding:4px 10px}
+#grppre{font:inherit;font-size:13px;width:100%;max-width:320px}
 .grpbody input[type=text],.grpbody input[type=search]{font:inherit;font-size:13px;width:100%;max-width:320px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
 .grpmem input{max-width:320px}
 .grpchips{display:flex;flex-wrap:wrap;gap:4px}
@@ -105,8 +109,6 @@ header.mast .wrap{max-width:1934px}
 .controls>.ctl[hidden]{display:none}
 .controls .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
 .controls select,.controls input[type=search]{font-size:13px}
-.sublink{font-size:12px;color:var(--muted);text-underline-offset:2px;align-self:flex-start}
-.sublink:hover{color:var(--ink)}
 .hint{position:relative;cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--muted) 60%,transparent);text-underline-offset:3px;align-self:flex-start;outline-offset:2px}
 .hint:hover::after,.hint:focus-visible::after,.hint:focus::after{content:attr(data-tip);position:absolute;left:-4px;top:calc(100% + 6px);z-index:30;width:max-content;max-width:min(280px,80vw);background:var(--ink);color:var(--panel);font:400 12.5px/1.4 var(--body);letter-spacing:0;text-transform:none;padding:7px 9px;border-radius:6px;box-shadow:0 4px 14px rgb(0 0 0 / .18);pointer-events:none;white-space:normal}
 .ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -222,7 +224,14 @@ html.fslock,html.fslock body{overflow:hidden}
 .tip b{font-weight:600}
 #mapsrc{flex:1 1 320px;min-width:0;font-size:11px;line-height:1.4}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
-.linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--out);cursor:pointer;padding:0;text-decoration:underline}
+/* Two looks only. A control (opens, toggles, resets or hides something) is a small outlined pill; a link to more
+   information is orange underlined text with an (i) icon. */
+.ctlbtn{font:inherit;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:5px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.ctlbtn:hover{border-color:var(--ink);background:var(--raise)}
+.ctlbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ctlbtn svg{width:11px;height:11px;flex:none}
+.infolink{font:inherit;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--out);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.infolink svg{width:13px;height:13px;flex:none}
 .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .save .lab{margin-right:4px}
 .save button{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--raise);color:var(--ink);padding:3px 9px;border-radius:5px;cursor:pointer;font-family:var(--mono)}
@@ -473,7 +482,9 @@ section.block.tsx{margin-top:6px}
 #timeseries .ax line,#timeseries .ax path{stroke:var(--grid)}
 #timeseries .gl line{stroke:var(--grid)}
 #timeseries .note text{fill:var(--muted);font-size:11px;font-family:var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
-#timeseries .note line{stroke:var(--muted);stroke-dasharray:3 3}
+#timeseries .note line,#timeseries .note path{stroke:var(--muted);stroke-dasharray:3 3}
+#timeseries .legend .mhk{width:14px;height:12px;border:1px solid var(--border);background:repeating-linear-gradient(135deg,var(--muted) 0 1px,transparent 1px 5px);opacity:.7;flex:none}
+#timeseries .legend .evn{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--muted);color:var(--panel);font-size:10px;font-weight:700;flex:none}
 #timeseries .lbl{font-size:11.5px;font-family:var(--body);font-weight:600}
 #timeseries .axl{fill:var(--ink);font-size:12.5px;font-weight:600;font-family:var(--body)}
 #timeseries .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);justify-content:flex-start;flex:none;padding:0}
@@ -518,7 +529,7 @@ section.block.tsx{margin-top:6px}
 #timeseries .nrt.src td.n{font-family:var(--mono);font-size:12px}
 #timeseries .nrbar{display:inline-block;height:8px;border-radius:2px;background:var(--in);opacity:.55;margin-right:8px;vertical-align:middle}
 #timeseries .nrdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
-#timeseries .nrmore{margin-top:8px;font:inherit;font-size:13px;font-weight:600;color:var(--in);background:none;border:0;padding:4px 0;cursor:pointer}
+#timeseries .nrmore{margin-top:8px}
 #timeseries .nrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 22px}
 #timeseries .nrg h4{margin:0 0 6px;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
 #timeseries .nrg h4 span{font-family:var(--mono);font-weight:400;margin-left:4px}
@@ -562,7 +573,7 @@ section.block.tsx{margin-top:6px}
       <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
     <div class="card mdet" id="mdet" hidden>
-      <span class="macts"><button class="linkbtn" id="hpshape">Select all</button><button class="linkbtn" id="hpclear">Clear all</button><button class="linkbtn" id="hpoff" aria-pressed="false">Own shipments only</button></span>
+      <span class="macts"><button class="ctlbtn" id="hpshape" type="button">Select all</button><button class="ctlbtn" id="hpclear" type="button">Clear all</button><button class="ctlbtn" id="hpoff" type="button" aria-pressed="false">Own shipments only</button></span>
       <div class="mcomp" id="hpgrid"></div>
     </div>
   </section>
@@ -579,12 +590,12 @@ section.block.tsx{margin-top:6px}
       </div></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
-    <div class="ctl grow"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Select a country</span><button class="sublink linkbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region">+ Group</button></div>
-      <input type="search" id="find" list="clist" placeholder="e.g. Malaysia" aria-label="Select a country"><datalist id="clist"></datalist></div>
+    <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Select a country</span>
+      <div class="findrow"><input type="search" id="find" list="clist" placeholder="e.g. Malaysia" aria-label="Select a country"><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div><datalist id="clist"></datalist></div>
     <button type="button" class="morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset">More settings<em id="moren" hidden></em></button>
   </div>
   <section class="card moreset" id="moreset" aria-label="More settings" hidden>
-    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="linkbtn sublink" id="rmhelp" aria-expanded="false" aria-controls="rmpop">How each works</button></div>
+    <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="infolink" id="rmhelp" aria-expanded="false" aria-controls="rmpop"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>How each works</button></div>
       <select id="resmethod" aria-label="How to resolve the two sets of reports">
         <option value="rel" selected>Reliability-weighted mean</option>
         <option value="mean">Mean of export and import reports</option>
@@ -600,7 +611,7 @@ section.block.tsx{margin-top:6px}
         <label><input type="checkbox" value="e"><span>Among OECD countries</span></label>
       </div></details></div>
       <div class="seg" id="incf"><button data-f="all" aria-pressed="true">All</button><button data-f="hl" aria-pressed="false">High → middle- and low-income</button><button data-f="oe" aria-pressed="false">OECD → non-OECD</button></div></div>
-    <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="sublink" href="#reporting-coverage">Reporting coverage</a></div>
+    <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="infolink" href="#reporting-coverage"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>Reporting coverage</a></div>
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
           <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
@@ -608,7 +619,7 @@ section.block.tsx{margin-top:6px}
   <section class="card grpcard" id="grpcard" aria-label="Group of countries" hidden>
     <div class="grphd"><b>Group of countries</b><button class="x" id="grpclose" type="button" aria-label="Close">×</button></div>
     <div class="grpbody">
-      <div class="ctl"><span class="hint" tabindex="0" data-tip="Current members. You can add or remove countries after choosing one.">Start from</span><div class="seg" id="grppre"></div></div>
+      <div class="ctl"><span class="hint" tabindex="0" data-tip="Regions, income groups and OECD membership as in the year shown; blocs with their current members. You can add or remove countries after choosing one.">Start from</span><select id="grppre" aria-label="Start from"></select></div>
       <div class="ctl"><span>Name</span><input type="text" id="grpname" maxlength="40" aria-label="Group name"></div>
       <div class="ctl grpmem"><span>Countries <output id="grpn"></output></span><div class="grpchips" id="grpchips"></div>
         <input type="search" id="grpadd" list="clist" placeholder="Add a country" aria-label="Add a country to the group"></div>
@@ -630,7 +641,7 @@ section.block.tsx{margin-top:6px}
         <span class="save"><button class="btn ghost sm fsbtn" id="fullbtn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="fs-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg><span>Full screen</span></button>          <span class="lab" style="margin-left:8px">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button><button data-save="map" data-fmt="xlsx">Excel</button><button type="button" data-share="map">Share</button></span></div>
     </div>
     <aside class="mapside" id="mapside" aria-label="Map controls"><div class="msin">
-      <div class="mshd"><b>Map controls</b><button class="btn ghost sm" id="mapreset">Map reset</button><button class="linkbtn" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
+      <div class="mshd"><b>Map controls</b><button class="btn ghost sm" id="mapreset">Map reset</button><button class="ctlbtn" type="button" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
       <details class="tbox mdes" id="mdes"><summary class="tbt">Map design</summary>
         <div class="ctl"><span>Colour presets</span><div class="presets" id="presets"></div></div>
         <div class="ccols"><label><input type="color" id="c-out">Exports</label><label><input type="color" id="c-in">Imports</label><label data-def="res"><input type="color" id="c-res">Resolved</label></div>
@@ -684,8 +695,8 @@ section.block.tsx{margin-top:6px}
           </div>
       </div>
       <div class="bopts" id="bopts">
-        <div class="mshd"><b>Chart controls</b><button class="linkbtn" id="bclose" type="button" aria-controls="bopts" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
-        <div class="ctl" data-for="sankey"><span class="hint" tabindex="0" data-tip="Up to five levels, left to right. Each level groups the trade by the sender, the material or the receiver.">Levels</span><div class="lvs" id="blevels"></div><button class="linkbtn lvadd" id="blvadd" type="button">+ Add a level</button></div>
+        <div class="mshd"><b>Chart controls</b><button class="ctlbtn" id="bclose" type="button" aria-controls="bopts" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
+        <div class="ctl" data-for="sankey"><span class="hint" tabindex="0" data-tip="Up to five levels, left to right. Each level groups the trade by the sender, the material or the receiver.">Levels</span><div class="lvs" id="blevels"></div><button class="ctlbtn lvadd" id="blvadd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add a level</button></div>
         <div class="ctl" data-for="bars treemap scatter stack"><span>Show</span><div class="seg" id="bside"><button data-v="ex" aria-pressed="true">Senders</button><button data-v="rc" aria-pressed="false">Receivers</button><button data-v="rt" aria-pressed="false" data-only="bars">Routes</button></div></div>
         <div class="ctl" data-for="bars treemap stack"><span>Group by</span><div class="seg" id="bgroup"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">Regions</button><button data-v="g" aria-pressed="false">Income groups</button></div></div>
         <div class="ctl" data-for="stack"><span class="hint" tabindex="0" data-tip="Each bar is divided by where its trade goes to (for senders) or comes from (for receivers).">Split by partner</span><div class="seg" id="bsplit"><button data-v="r" aria-pressed="true">Region</button><button data-v="g" aria-pressed="false">Income group</button></div></div>
@@ -730,7 +741,7 @@ section.block.tsx{margin-top:6px}
     <div class="tsgrid">
       <aside class="tspanel" aria-label="Chart controls">
         <div class="tsp" data-for="totals">
-          <div class="ctl"><span>Split by</span><div class="seg vl" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
+          <div class="ctl"><span>Split by</span><div class="seg vl" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
           <div class="ctl"><span>Chart</span><div class="seg vl" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
           <div class="ctl"><span class="hint" tabindex="0" data-tip="Share of high-income countries' exports that went to middle- and low-income countries, on the right-hand axis.">High → middle- and low-income share</span><div class="seg" data-k="hshare"><button data-v="off">Off</button><button data-v="on">Line, right axis</button></div></div>
           <div class="ctl"><span>Events</span><div class="seg vl" id="tsev"><button data-ev="china">China import ban, 2018</button><button data-ev="bplas">Basel plastic amendments, 2021</button><button data-ev="bew">Basel e-waste amendments, 2025</button><button data-ev="eu">EU waste shipment rules, 2026</button></div></div>
@@ -757,7 +768,7 @@ section.block.tsx{margin-top:6px}
           <div class="ctl"><span>Scale</span><div class="seg" data-k="cscale"><button data-v="lin">Linear</button><button data-v="log">Log</button></div></div>
         </div>
         <div class="tsp tsf" data-for="totals years glance compare">
-          <div class="tsfh"><b>Filters</b><button class="linkbtn" id="tsreset" type="button">Reset</button></div>
+          <div class="tsfh"><b>Filters</b><button class="ctlbtn" id="tsreset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button></div>
           <div class="ctl" id="tsfocus" hidden><span id="tsfocusn"></span><div class="seg" data-k="fdir"><button type="button" data-v="out">Exports</button><button type="button" data-v="in">Imports</button><button type="button" data-v="both">Both</button></div></div>
           <div class="ctl pick"><span>From</span><div class="pickbox" data-p="from"><input placeholder="Country, region or income group" aria-label="Add exporters" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
           <div class="ctl pick"><span>To</span><div class="pickbox" data-p="to"><input placeholder="Country, region or income group" aria-label="Add importers" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
@@ -801,7 +812,7 @@ section.block.tsx{margin-top:6px}
             <label><input type="radio" name="dlc" id="dlc-map" value="map"> <span>Map filters: <b id="dlmapdesc"></b></span></label>
             <label><input type="radio" name="dlc" id="dlc-sel" value="sel"> One country</label>
             <select id="dlcountry" aria-label="Country to download"></select></div></div>
-          <div class="ctl dlmatbox"><span class="hint" tabindex="0" data-tip="The count and the materials chosen at the top of the page. With Material content, each row splits into own shipments and material found in other shipments.">Materials</span><div class="dlmat" id="dlmat"></div><button class="linkbtn" id="dlmatedit" type="button">Change materials</button></div>
+          <div class="ctl dlmatbox"><span class="hint" tabindex="0" data-tip="The count and the materials chosen at the top of the page. With Material content, each row splits into own shipments and material found in other shipments.">Materials</span><div class="dlmat" id="dlmat"></div><button class="ctlbtn" id="dlmatedit" type="button">Change materials</button></div>
           <div class="ctl"><span>Format</span><div class="seg" id="dlfmt"><button data-f="csv" aria-pressed="true">CSV</button><button data-f="xlsx" aria-pressed="false">Excel</button><button data-f="json" aria-pressed="false">JSON</button></div></div>
         </div>
         <div class="ctl dlcolbox"><span>Columns</span><div class="dlcols" id="dlcols"></div></div>
@@ -2266,24 +2277,55 @@ function rdirUI(){const reg=!!S.region;
   document.querySelectorAll("#rdir button").forEach(b=>{const d=b.dataset.d;b.hidden=reg&&d==="between";if(d==="within")b.textContent=reg?"Within":"Within regions"});
   pressed("#rdir","d",S.rdir)}
 // ---------- GROUP OF COUNTRIES ----------
-{const PRE={"EU-27":"AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE",
+// Start from: World Bank regions and income groups (each country's group in the year shown), UN regions and
+// sub-regions, OECD members in the year shown, and trade and political blocs (current members, ISO3 codes; Taiwan is S19 in Comtrade).
+{const BLOC={"EU-27":"AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE",
   "EU-27 + UK":"AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE GBR",
-  "ASEAN":"BRN KHM IDN LAO MYS MMR PHL SGP THA VNM TLS","G7":"CAN FRA DEU ITA JPN GBR USA",
-  "BRICS":"BRA RUS IND CHN ZAF EGY ETH IRN ARE IDN","Mercosur":"ARG BRA PRY URY BOL","GCC":"BHR KWT OMN QAT SAU ARE"};
+  "EFTA":"ISL LIE NOR CHE",
+  "EEA":"AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE ISL LIE NOR",
+  "G7":"CAN FRA DEU ITA JPN GBR USA",
+  "G20 countries":"ARG AUS BRA CAN CHN FRA DEU IND IDN ITA JPN KOR MEX RUS SAU ZAF TUR GBR USA",
+  "BRICS":"BRA RUS IND CHN ZAF EGY ETH IRN ARE IDN",
+  "ASEAN":"BRN KHM IDN LAO MYS MMR PHL SGP THA VNM TLS",
+  "APEC":"AUS BRN CAN CHL CHN HKG IDN JPN KOR MYS MEX NZL PNG PER PHL RUS SGP S19 THA USA VNM",
+  "USMCA":"CAN MEX USA",
+  "Mercosur":"ARG BRA PRY URY BOL",
+  "Andean Community":"BOL COL ECU PER",
+  "CARICOM":"ATG BHS BRB BLZ DMA GRD GUY HTI JAM MSR KNA LCA VCT SUR TTO",
+  "GCC":"BHR KWT OMN QAT SAU ARE",
+  "African Union":"DZA AGO BEN BWA BFA BDI CPV CMR CAF TCD COM COG COD CIV DJI EGY GNQ ERI SWZ ETH GAB GMB GHA GIN GNB KEN LSO LBR LBY MDG MWI MLI MRT MUS MAR MOZ NAM NER NGA RWA ESH STP SEN SYC SLE SOM ZAF SSD SDN TZA TGO TUN UGA ZMB ZWE",
+  "ECOWAS":"BEN CPV CIV GMB GHA GIN GNB LBR NGA SEN SLE TGO",
+  "SADC":"AGO BWA COM COD SWZ LSO MDG MWI MUS MOZ NAM SYC ZAF TZA ZMB ZWE",
+  "East African Community":"BDI COD KEN RWA SOM SSD TZA UGA",
+  "Pacific Islands Forum":"AUS COK FJI PYF KIR MHL FSM NRU NCL NZL NIU PLW PNG WSM SLB TON TUV VUT"};
  const byIso={};for(const [c,v] of Object.entries(C))byIso[v[0]]=byIso[v[0]]||c;
  let draft={name:"",members:[]};
  try{const sv=JSON.parse(localStorage.getItem("gwt-group")||"null");if(sv&&Array.isArray(sv.members))draft={name:String(sv.name||"").slice(0,40),members:sv.members.filter(c=>C[c])}}catch(e){}
  const card=$("#grpcard"),btn=$("#grpbtn");
- $("#grppre").innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-p="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join("")+`<button type="button" data-p="" aria-pressed="false">Your own list</button>`;
+ // Places, not Comtrade's catch-all areas ("Other Africa, nes", "Bunkers"); Taiwan is S19.
+ const real=c=>/^[A-Z]{3}$/.test(iso(c))||iso(c)==="S19";
+ const ofSch=(sch,r)=>Object.keys(SCH0[sch]).filter(c=>SCH0[sch][c]===r&&real(c));
+ const PRE={},OPTG=[],add=(lab,list)=>{OPTG.push([lab,list.map(([k,n,f])=>{PRE[k]={n,f};return k})])};
+ const regs=sch=>[...new Set(Object.values(SCH0[sch]))].sort().map(r=>[sch+":"+r,r,()=>ofSch(sch,r)]);
+ const incG=gs=>()=>Object.keys(C).filter(c=>gs.includes(inc(c)));
+ add("World Bank regions",regs("wb"));
+ add(`World Bank income groups, ${YEAR}`,[["HIC","High income"],["UMC","Upper-middle income"],["LMC","Lower-middle income"],["LIC","Low income"]].map(([g,n])=>["inc:"+g,`${n} (${YEAR})`,incG([g])])
+   .concat([["inc:MLI",`Middle- and low-income (${YEAR})`,incG(["UMC","LMC","LIC"])]]));
+ add("UN regions",regs("un"));add("UN sub-regions",regs("unsub"));
+ add("OECD",[["oecd:in",`OECD members (${YEAR})`,()=>Object.keys(C).filter(isOECD)],["oecd:out",`Non-OECD (${YEAR})`,()=>Object.keys(C).filter(c=>!isOECD(c)&&real(c))]]);
+ add("Trade and political blocs",Object.entries(BLOC).map(([k,v])=>["bloc:"+k,k,()=>v.split(" ").map(i=>byIso[i]).filter(Boolean)]));
+ const KEY={};for(const k in PRE)KEY[PRE[k].n]=k;
+ $("#grppre").innerHTML=`<option value="">Your own list</option>`+OPTG.map(([lab,ks])=>`<optgroup label="${esc(lab)}">${ks.map(k=>`<option value="${esc(k)}">${esc(PRE[k].n)}</option>`).join("")}</optgroup>`).join("");
  const ui=()=>{draft.members=[...new Set(draft.members)].filter(c=>C[c]).sort((a,b)=>name(a).localeCompare(name(b)));
    $("#grpname").value=draft.name;$("#grpn").textContent=draft.members.length?`(${draft.members.length})`:"";
    $("#grpchips").innerHTML=draft.members.map(c=>`<button type="button" data-c="${c}" aria-label="Remove ${esc(name(c))}">${esc(name(c))}<i>×</i></button>`).join("");
    $("#grpgo").disabled=!draft.members.length;$("#grpoff").hidden=!GRP;
-   btn.textContent=GRP?`Group: ${GRP.name}`:"+ Group";btn.classList.toggle("on",!!GRP)};
+   $("#grppre").value=KEY[draft.name]||"";
+   btn.innerHTML=GRP?`<span>Group: ${esc(GRP.name)}</span>`:`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group`;btn.classList.toggle("on",!!GRP)};
  const open=o=>{card.hidden=!o;btn.setAttribute("aria-expanded",o);if(o)ui()};
  btn.onclick=()=>open(card.hidden);$("#grpclose").onclick=()=>open(false);
- $("#grppre").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.p;
-   pressed("#grppre","p",k);draft=k?{name:k,members:PRE[k].split(" ").map(i=>byIso[i]).filter(Boolean)}:{name:draft.name&&!PRE[draft.name]?draft.name:"My group",members:k===""&&!PRE[draft.name]?draft.members:[]};ui()});
+ $("#grppre").addEventListener("change",e=>{const k=e.target.value;
+   draft=k?{name:PRE[k].n,members:PRE[k].f()}:{name:draft.name&&!KEY[draft.name]?draft.name:"My group",members:KEY[draft.name]?[]:draft.members};ui()});
  $("#grpname").addEventListener("input",e=>{draft.name=e.target.value.slice(0,40)});
  $("#grpchips").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;draft.members=draft.members.filter(c=>c!==b.dataset.c);ui()});
  $("#grpadd").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const hit=Object.entries(C).find(([k,c])=>c[1].toLowerCase()===q||c[0].toLowerCase()===q)||Object.entries(C).find(([k,c])=>c[1].toLowerCase().startsWith(q));
