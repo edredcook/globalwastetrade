@@ -684,7 +684,7 @@ async function makeFile(c,f){
   if(c!=="W"&&c!=="V"&&KEYSUB[c]!==S.tab)try{({T:chartT,E:chartE,F:chartF,G:chartG})[c]()}catch(e){console.error(e)}// a chart on another sub-tab is drawn first
   if((c==="W"||c==="V")&&!WR){try{await loadWR();chartW()}catch(e){toast("The chart is still loading.");return null}}
   const wb=wGroup()==="plastic"?"hs3915":wGroup(),title=TITLE[c](),base=c==="W"?`gwt-reporting-coverage-${wb}`:c==="V"?`gwt-reported-modelled-imputed-${wb}`:c==="G"?`gwt-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-${slug(title)}-${Y[0]}-${LAST}`;
-  if(f==="csv"||f==="xlsx"){if(c==="W")return GWTDown.make(await GWTDown.whoSpec(()=>page.link("W"),{file:wFile(wGroup())+".csv",noun:wNoun(wGroup()),materials:wMat(wGroup())}),f);
+  if(f==="csv"||f==="json"||f==="xlsx"){if(c==="W")return GWTDown.make(await GWTDown.whoSpec(()=>page.link("W"),{file:wFile(wGroup())+".csv",noun:wNoun(wGroup()),materials:wMat(wGroup())}),f);
     if(c==="V")return GWTDown.make(vSpec(),f);
     if(!ROWS[c]){toast("Nothing to save for this selection.");return null}
     return GWTDown.make(dlSpec(c),f)}
@@ -769,7 +769,8 @@ $$(".pickbox").forEach(box=>{const inp=box.querySelector("input"),menu=box.query
   box.addEventListener("click",e=>{if(e.target===box)inp.focus()})});
 
 function yearsUI(){const a=D.span[0],b=D.span[1];const r0=$("#y0"),r1=$("#y1");[r0,r1].forEach(r=>{r.min=D.years[a];r.max=D.years[b];r.step=1});
-  r0.value=Y[0];r1.value=LAST;$("#yrs").textContent=Y[0]===LAST?Y[0]:`${Y[0]}–${LAST}`;
+  r0.value=Y[0];r1.value=LAST;
+  const yo=D.years.slice(a,b+1).map(y=>`<option value="${y}">${y}</option>`).join("");for(const [id,v] of [["#y0s",Y[0]],["#y1s",LAST]]){const s=$(id);if(s.dataset.o!==yo){s.innerHTML=yo;s.dataset.o=yo}s.value=v}
   const span=D.years[b]-D.years[a]||1,p=v=>(v-D.years[a])/span*100;$("#yfill").style.left=`calc(${p(Y[0])}% )`;$("#yfill").style.width=`${p(LAST)-p(Y[0])}%`}
 function cmpYears(){const opts=Y.map(y=>`<option value="${y}">${y}</option>`).join("");$("#ya").innerHTML=opts;$("#yb").innerHTML=opts;
   if(!Y.includes(S.ya))S.ya=Y.includes(2016)?2016:Y[0];if(!Y.includes(S.yb))S.yb=LAST;if(S.ya===S.yb&&N>1)S.ya=Y[0];$("#ya").value=S.ya;$("#yb").value=S.yb}
@@ -824,6 +825,7 @@ $("#tssch").onchange=e=>{S.sch=e.target.value;options();update()};
 $("#tstop").oninput=e=>{S.ts=+e.target.value;update()};$("#trtop").oninput=e=>{S.tr=+e.target.value;update()};
 const yr=()=>{let a=+$("#y0").value,b=+$("#y1").value;if(a>b)[a,b]=[b,a];S.y0=a;S.y1=b;update()};
 $("#y0").addEventListener("input",yr);$("#y1").addEventListener("input",yr);
+for(const [s,r] of [["#y0s","#y0"],["#y1s","#y1"]])$(s).addEventListener("change",e=>{$(r).value=e.target.value;yr()});
 $("#tsreset").onclick=()=>{Object.assign(S,{sch:"wb",ts:0,tr:0,from:DEF.from.slice(),to:DEF.to.slice(),y0:0,y1:0});update()};
 $$(".tstabs button").forEach(b=>b.onclick=()=>GWTTS.show(b.dataset.tab));
 $("#hrows").oninput=e=>{S.hrows=+e.target.value;chartE()};
