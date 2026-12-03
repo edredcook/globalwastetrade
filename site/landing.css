@@ -103,8 +103,6 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .ld-go{padding-block:clamp(40px,6vw,80px)}
 .ld-go h2{font-size:clamp(28px,3.4vw,44px);margin:0 0 20px}
 .ld-go .ld-b{min-height:56px;font-size:17px}
-.ld-foot{border-top:1px solid #2c3d48;color:#9fb0b8;font-size:14px;padding-block:28px 36px}
-.ld-foot a{color:#cfdbe0}
 .ld-js .ld-rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .ld-js .ld-rv.shown{opacity:1;transform:none}
 /* charts build as their band scrolls in: bars fill from the left, columns rise, squares and dots pop in */
