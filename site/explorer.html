@@ -431,7 +431,12 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .moreset .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
 .moreset select{font-size:13px;max-width:100%}
 .moreset>.ctl[hidden]{display:none}
-#yearsbox{flex:1 1 220px}
+#yearbox,#yearsbox{flex:1 1 220px;max-width:260px}
+@media (max-width:420px){#yearbox,#yearsbox{max-width:none}}
+.yrsh{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.yrsh>span:first-child{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.yrsel{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.controls .yrsel select{font-size:13px;padding:2px 4px;min-width:0;width:auto}
 #yearsbox>span b,#timeseries .ctl>span b{font-weight:600;color:var(--ink);letter-spacing:0;text-transform:none;font-family:var(--mono);margin-left:6px}
 .dual{position:relative;height:22px;width:100%;min-width:180px}
 .dual .track,.dual .fill{position:absolute;top:9px;height:4px;border-radius:2px}
@@ -601,7 +606,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
   <div class="controls">
     <div class="ctl" id="yearbox"><span class="hint" tabindex="0" data-tip="Calendar year of the trade. The current year is modelled from the monthly returns filed so far.">Year</span>
       <select id="year" aria-label="Year"></select></div>
-    <div class="ctl" id="yearsbox" hidden><span class="hint" tabindex="0" data-tip="First and last year shown in the time series. The current year is modelled from the monthly returns filed so far.">Years<b id="yrs"></b></span><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
+    <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="hint" tabindex="0" data-tip="First and last year shown in the time series. The current year is modelled from the monthly returns filed so far.">Years</span><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span>
       <div class="seg" id="view">
         <button data-v="0" aria-pressed="false"><span class="dot" style="background:var(--out)"></span>Exporters'</button>
