@@ -20,6 +20,8 @@
   else if(h==="cE")to="year-by-year";else if(h==="cW"||h==="reported")to="reporting-coverage";
   else if(h==="cB"){o.set("split",q.get("split")||"rg");o.set("ct","area")}
   else if(h==="cC"){o.set("inc","hl");o.set("split","none");o.set("ct","bars");o.set("hs","on")}
+  // older links had no default filters or split
+  if(!o.has("from"))o.set("from","-");if(!o.has("to"))o.set("to","-");if(!o.has("split"))o.set("split","rep");
   var s=o.toString();location.replace("explorer.html"+(s?"?"+s:"")+"#"+to)})();
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=explorer.html#time-series"></noscript>
