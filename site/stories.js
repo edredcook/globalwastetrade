@@ -94,12 +94,11 @@ function frame(sel,h,m){
 }
 function xAxis(f,x,every){
   const yrs=D.years.filter(y=>((y-2008)%every===0&&y<=2026-every)||y===2026);
-  const ax=f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`)
-    .call(d3.axisBottom(x).tickValues(yrs).tickFormat(y=>y).tickSizeOuter(0).tickPadding(7));
+  const ax=GWTChart.x(f.g,x,f.ih,{values:yrs,fmt:y=>y,pad:7,minor:D.years});
   ax.selectAll(".tick").filter(d=>d===2026).select("text").append("tspan").attr("x",0).attr("dy","1.25em").attr("font-size",13.5).text("(modelled)");
 }
 function yAxis(f,y,n,fmt,title){
-  f.g.append("g").attr("class","ax").call(d3.axisLeft(y).ticks(n).tickFormat(fmt).tickSize(-f.iw).tickPadding(9)).call(g=>g.select(".domain").remove()).selectAll("line").attr("opacity",.45);
+  GWTChart.y(f.g,y,f.iw,{ticks:n,fmt,pad:8});
   if(title) f.g.append("text").attr("class","ytitle").attr("transform",`translate(${-f.m.l+13},${f.ih/2}) rotate(-90)`).attr("text-anchor","middle").text(title);
 }
 function hatch(f,id){f.svg.append("defs").html(`<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${css('--panel')}" stroke-width="2" opacity=".55"/></pattern>`);
@@ -132,7 +131,7 @@ function stackChart(sel,keys,get,o={}){
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
   yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Share of exported tonnes":"Million tonnes");
-  f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>kcol(keys[i][2]));
+  f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)).attr("fill",(d,i)=>kcol(keys[i][2]));
   f.g.append("rect").attr("x",x(2025)).attr("y",0).attr("width",x(2026)-x(2025)).attr("height",f.ih).attr("fill",`url(#${hid})`);
   // event labels sit in a band above the plot: year on one line, the event below, each kept clear of the others
   if(compact) EL.forEach((e,k)=>{
@@ -167,18 +166,20 @@ function lines(sel,series,o={}){
   yAxis(f,y,3,mt,o.ytitle||"Million tonnes");
   series.forEach(s=>{
     const pts=s.v.map((v,i)=>[D.years[i],v]);
-    if(s.fill) f.g.append("path").attr("d",d3.area().x(d=>x(d[0])).y0(f.ih).y1(d=>y(d[1])).curve(d3.curveMonotoneX)(pts)).attr("fill",s.c).attr("opacity",.18);
-    f.g.append("path").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(d3.curveMonotoneX)(pts.slice(0,-1))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.2);
-    f.g.append("path").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(d3.curveMonotoneX)(pts.slice(-2))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.2).attr("stroke-dasharray","3 3");
+    if(s.fill) f.g.append("path").attr("d",d3.area().x(d=>x(d[0])).y0(f.ih).y1(d=>y(d[1])).curve(GWTChart.curve)(pts)).attr("fill",s.c).attr("opacity",.18);
+    f.g.append("path").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve)(pts.slice(0,-1))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.2);
+    f.g.append("path").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve)(pts.slice(-2))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.2).attr("stroke-dasharray","3 3");
+    GWTChart.dots(f.g,pts,x,y,s.c,{r:3.2});
   });
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(o.ticks||[2008,2013,2018,2023]).tickFormat(d3.format("d")).tickSizeOuter(0));
+  GWTChart.x(f.g,x,f.ih,{values:o.ticks||[2008,2013,2018,2023],fmt:d3.format("d"),minor:D.years});
 }
 function hbars(sel,rows,keys,o={}){
   // rows:[{label, vals:{key:v}}]
   const rh=26, f=frame(sel,rows.length*rh+30,{t:4,r:54,b:24,l:o.l||150});
   const max=d3.max(rows,r=>d3.sum(keys,k=>r.vals[k[0]]||0));
   const x=d3.scaleLinear().domain([0,max]).nice(4).range([0,f.iw]);
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${rows.length*rh})`).call(d3.axisBottom(x).ticks(4).tickFormat(v=>v?mt(v)+" Mt":"0").tickSizeOuter(0));
+  GWTChart.grid(f.g,x,"x",rows.length*rh,4);
+  GWTChart.x(f.g,x,rows.length*rh,{ticks:4,fmt:v=>v?mt(v)+" Mt":"0"});
   rows.forEach((r,i)=>{
     let x0=0; const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`);
     g.append("text").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end").attr("font-size",15.5).style("fill",css("--ink")).text(r.label);
@@ -207,15 +208,16 @@ function twoLines(sel,series,o={}){
   gr.append("stop").attr("offset",0).attr("stop-color",series[0].c).attr("stop-opacity",.22);
   gr.append("stop").attr("offset",1).attr("stop-color",series[0].c).attr("stop-opacity",0);
   const pts=s=>s.map((v,i)=>[D.years[i],v]);
-  const ln=d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(d3.curveMonotoneX);
-  f.g.append("path").attr("d",d3.area().x(d=>x(d[0])).y0(f.ih).y1(d=>y(d[1])).curve(d3.curveMonotoneX)(pts(series[0].v))).attr("fill",`url(#${gid})`);
+  const ln=d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve);
+  f.g.append("path").attr("d",d3.area().x(d=>x(d[0])).y0(f.ih).y1(d=>y(d[1])).curve(GWTChart.curve)(pts(series[0].v))).attr("fill",`url(#${gid})`);
   if(o.event){const [yr,txt]=o.event, xb=x(yr);
     f.g.append("line").attr("x1",xb).attr("x2",xb).attr("y1",-26).attr("y2",f.ih).attr("stroke",css("--ink")).attr("stroke-opacity",.5).attr("stroke-dasharray","2 3");
     const left=xb>f.iw*.55, bt=f.g.append("text").attr("x",left?xb-6:xb+6).attr("text-anchor",left?"end":"start").attr("y",-15).attr("font-size",wide?15:13).style("fill",css("--ink"));
     bt.append("tspan").attr("font-weight",700).text(yr+" ");bt.append("tspan").text(txt);}
   series.forEach(s=>{const p=pts(s.v);
     f.g.append("path").attr("d",ln(p.slice(0,-1))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.8).attr("stroke-linejoin","round");
-    f.g.append("path").attr("d",ln(p.slice(-2))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.8).attr("stroke-dasharray","3 4");});
+    f.g.append("path").attr("d",ln(p.slice(-2))).attr("fill","none").attr("stroke",s.c).attr("stroke-width",2.8).attr("stroke-dasharray","3 4");
+    GWTChart.dots(f.g,p,x,y,s.c,{r:3.6});});
   if(o.peak){const [k,yr]=o.peak, s=series[k], i=D.years.indexOf(yr);
     f.g.append("circle").attr("cx",x(yr)).attr("cy",y(s.v[i])).attr("r",4.5).attr("fill",css("--panel")).attr("stroke",s.c).attr("stroke-width",2);
     f.g.append("text").attr("x",x(yr)).attr("y",y(s.v[i])-11).attr("text-anchor","middle").attr("font-size",15).attr("font-weight",600).style("fill",s.c).text(fmtMt(s.v[i])+" Mt in "+yr);}
@@ -226,7 +228,7 @@ function twoLines(sel,series,o={}){
     f.g.append("circle").attr("cx",x(2025)).attr("cy",y(e.v)).attr("r",4).attr("fill",e.s.c);
     const t=f.g.append("text").attr("x",f.iw+8).attr("y",Math.min(e.yy+5,f.ih-2)).attr("font-size",15).style("fill",e.s.c);
     t.append("tspan").attr("font-weight",700).text(e.s.n+" ");t.append("tspan").text(fmtMt(e.v));});
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(wide?[2008,2012,2016,2020,2025]:[2008,2016,2025]).tickFormat(d3.format("d")).tickSizeOuter(0).tickPadding(7));
+  GWTChart.x(f.g,x,f.ih,{values:wide?[2008,2012,2016,2020,2025]:[2008,2016,2025],fmt:d3.format("d"),pad:7,minor:D.years});
 }
 function paperChart(){
   const P=D.paper["1"];
@@ -329,8 +331,8 @@ function drawPlastics(){
     const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
     const y=d3.scaleLinear().domain([0,d3.max(st[st.length-1],d=>d[1])*1.08]).nice(3).range([f.ih,0]);
     yAxis(f,y,3,v=>v?String(+(v/1e6).toFixed(2)):"0","Million tonnes");
-    f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).attr("fill",(d,i)=>kcol(MKEYS[i][2]));
-    f.g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(d3.range(2008,2027,innerWidth<400?6:3)).tickFormat(d3.format("d")).tickSizeOuter(0));
+    f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)).attr("fill",(d,i)=>kcol(MKEYS[i][2]));
+    GWTChart.x(f.g,x,f.ih,{values:d3.range(2008,2027,innerWidth<400?6:3),fmt:d3.format("d"),minor:D.years});
   });
   // embedded table
   const SH=[["Plastic scrap","HS 3915","100%",["Plastic scrap",1],"By definition"],
@@ -488,15 +490,14 @@ function tyShare(T){
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]), y=d3.scaleLinear().domain([0,d3.max(T.world)*1.08]).nice(4).range([f.ih,0]);
   const df=f.svg.append("defs"), gi=df.append("linearGradient").attr("id","tyA").attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
   gi.append("stop").attr("offset",0).attr("stop-color","#ff7a3d").attr("stop-opacity",.95);gi.append("stop").attr("offset",1).attr("stop-color","#ff4d2e").attr("stop-opacity",.35);
-  f.g.append("g").selectAll("line").data(y.ticks(4)).join("line").attr("x1",0).attr("x2",f.iw).attr("y1",y).attr("y2",y).attr("stroke","var(--hero-line)");
-  f.g.append("g").selectAll("text").data(y.ticks(4)).join("text").attr("x",-8).attr("y",d=>y(d)+4).attr("text-anchor","end").style("fill","var(--hero-muted)").attr("font-size",13.5).style("font-family","var(--mono)").text(d=>d?+(d/1e6).toFixed(1):"0");
+  GWTChart.y(f.g,y,f.iw,{ticks:4,fmt:d=>d?+(d/1e6).toFixed(1):"0"}).attr("font-size",13.5).style("font-family","var(--mono)");
   f.g.append("text").attr("x",-f.m.l).attr("y",-12).attr("text-anchor","start").style("fill","var(--hero-muted)").attr("font-size",13.5).text("Million tonnes");
-  const ar=(lo,hi)=>d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo(i))).y1((d,i)=>y(hi(i))).curve(d3.curveMonotoneX)(T.world);
+  const ar=(lo,hi)=>d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo(i))).y1((d,i)=>y(hi(i))).curve(GWTChart.curve)(T.world);
   f.g.append("path").attr("d",ar(()=>0,i=>T.world[i])).style("fill","var(--hero-land)");
-  f.g.append("path").attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(d3.curveMonotoneX)(T.world)).style("fill","none").attr("stroke","var(--hero-muted)").attr("stroke-width",1.2);
+  f.g.append("path").attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(GWTChart.curve)(T.world)).style("fill","none").attr("stroke","var(--hero-muted)").attr("stroke-width",1.2);
   f.g.append("path").attr("d",ar(()=>0,i=>T.india[i])).style("fill","url(#tyA)").attr("filter","url(#tyglow2)");
   df.append("filter").attr("id","tyglow2").attr("x","-20%").attr("y","-20%").attr("width","140%").attr("height","140%").html('<feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>');
-  f.g.append("path").attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(d3.curveMonotoneX)(T.india)).style("fill","none").attr("stroke","#ffd166").attr("stroke-width",2);
+  f.g.append("path").attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(GWTChart.curve)(T.india)).style("fill","none").attr("stroke","#ffd166").attr("stroke-width",2);
   // the 2022 ban on importing waste tyres for pyrolysis
   const bx=x(2022.5); f.g.append("line").attr("x1",bx).attr("x2",bx).attr("y1",-4).attr("y2",f.ih).attr("stroke","var(--hero-ink)").attr("stroke-dasharray","2 3").attr("opacity",.6);
   f.g.append("text").attr("x",bx-6).attr("y",innerWidth<500?20:4).attr("text-anchor","end").style("fill","var(--hero-ink)").attr("font-size",13.5).attr("font-weight",600).style("paint-order","stroke").style("stroke","var(--hero)").style("stroke-width","6px").style("stroke-linejoin","round").text(innerWidth<500?"2022 ban":"July 2022: pyrolysis import ban");
@@ -508,7 +509,7 @@ function tyShare(T){
   const ex=f.iw+8;
   f.g.append("text").attr("x",ex).attr("y",y(T.world[last])+4).style("fill","var(--hero-ink)").attr("font-size",14.5).attr("font-weight",600).html(`World <tspan fill="var(--hero-muted)" font-weight="500">${fmtMt(T.world[last])} Mt</tspan>`);
   f.g.append("text").attr("x",ex).attr("y",y(T.india[last])+4).style("fill","#ff9a5c").attr("font-size",14.5).attr("font-weight",700).html(`India <tspan font-weight="500">${fmtMt(T.india[last])} Mt</tspan>`);
-  f.g.append("g").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(d3.range(2008,2027,innerWidth<500?6:3)).tickFormat(d3.format("d")).tickSizeOuter(0)).call(g=>{g.selectAll("text").style("fill","var(--hero-muted)").style("font-family","var(--mono)");g.selectAll("line,path").attr("stroke","var(--hero-line)")});
+  GWTChart.x(f.g,x,f.ih,{values:d3.range(2008,2027,innerWidth<500?6:3),fmt:d3.format("d"),minor:Y}).style("font-family","var(--mono)");
 }
 // India's suppliers in 2025: ranked glowing bars that grow in when scrolled into view
 function tySuppliers(v){
@@ -534,7 +535,9 @@ function buildRace(){
   const C=D.csel[S.pv], narrow=innerWidth<600, N=RC_N, rh=narrow?24:27;
   const f=frame("#p-recv",N*rh+30+rh+18,{t:30,r:narrow?52:64,b:rh+18,l:narrow?104:170});
   const cs=Object.keys(C).filter(c=>D.countries[c]);
-  ["world","grid","bars","other","ann","yr"].forEach(c=>f.g.append("g").attr("class",c));
+  ["world","grid gc-grid","bars","other","ann","yr"].forEach(c=>f.g.append("g").attr("class",c));
+  // the value axis line on the bars' starting edge
+  f.g.append("g").attr("class","gc-axis").append("line").attr("class","domain").attr("y1",-6).attr("y2",(N+1)*rh+10);
   f.g.select(".yr").append("text").attr("class","rc-yr").attr("text-anchor","end").attr("x",f.iw+(narrow?40:0)).attr("y",N*rh-10).style("font-size",narrow?"26px":null);
   RC={f,C,cs,N,rh,narrow,pos:{},beats:raceBeats(C)};
   setRaceYear(rcYear);
@@ -581,7 +584,7 @@ function setRaceYear(y,dt){
   const step=[0.25,0.5,1,2,5].find(s=>max/1e6/s<=(narrow?6:10))||10;
   const x=d3.scaleLinear().domain([0,max*1.04]).range([0,f.iw]);
   const ticks=d3.range(0,max*1.04/1e6+1e-9,step).map(v=>v*1e6);
-  f.g.select(".grid").selectAll("g").data(ticks,d=>d).join(en=>{const g=en.append("g");g.append("line").attr("y1",-6).attr("y2",(N+1)*rh+10).attr("stroke",css("--border"));g.append("text").attr("y",-10).attr("text-anchor","middle").attr("font-size",13.5).style("fill",css("--muted")).style("font-family","var(--mono)");return g})
+  f.g.select(".grid").selectAll("g").data(ticks,d=>d).join(en=>{const g=en.append("g");g.append("line").attr("y1",-6).attr("y2",(N+1)*rh+10);g.append("text").attr("y",-10).attr("text-anchor","middle").attr("font-size",13.5).style("fill",css("--muted")).style("font-family","var(--mono)");return g})
     .attr("transform",d=>`translate(${x(d)},0)`).call(g=>g.select("text").text(d=>d?`${+(d/1e6).toFixed(2)}`:"0 Mt"));
   // rows ease towards their rank, so countries glide past each other
   const k=dt?Math.min(1,dt/160):1, keep=new Set(top.map(r=>r.c));
@@ -783,8 +786,8 @@ function drawEwaste(){
   const c=stackChart("#e-all",EKEYS,(k,i)=>E.streams[v][k][i],{ymax});
   if(G){
     const pts=band.filter(Boolean), {f,x,y}=c;
-    f.g.append("path").attr("d",d3.area().x(d=>x(d.y)).y0(d=>y(d.lo)).y1(d=>y(d.hi)).curve(d3.curveMonotoneX)(pts)).attr("fill",css("--res")).attr("opacity",.42);
-    f.g.append("path").attr("d",d3.line().x(d=>x(d.y)).y(d=>y(d.mid)).curve(d3.curveMonotoneX)(pts)).attr("fill","none").attr("stroke",css("--res")).attr("stroke-width",2).attr("stroke-dasharray","5 4");
+    f.g.append("path").attr("d",d3.area().x(d=>x(d.y)).y0(d=>y(d.lo)).y1(d=>y(d.hi)).curve(GWTChart.curve)(pts)).attr("fill",css("--res")).attr("opacity",.42);
+    f.g.append("path").attr("d",d3.line().x(d=>x(d.y)).y(d=>y(d.mid)).curve(GWTChart.curve)(pts)).attr("fill","none").attr("stroke",css("--res")).attr("stroke-width",2).attr("stroke-dasharray","5 4");
     const L=pts.find(d=>d.y===2019);
     if(L&&innerWidth>760) f.g.append("text").attr("x",x(2019)).attr("y",y(L.hi)-10).attr("text-anchor","middle").attr("font-size",13.5).attr("font-weight",600).style("fill",css("--ink")).text("Shipped as used goods (estimate)");
     // hover: one strip per year with every figure for that year
@@ -820,7 +823,8 @@ function ebars(sel,rows,keys,lab){
   const max=d3.max(rows,r=>r.c+r.ghi)||1;
   const x=d3.scaleLinear().domain([0,max]).nice(4).range([0,f.iw]);
   const kt=t=>t>=1e6?fmtMt(t)+" Mt":Math.round(t/1e3)+" kt";
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${rows.length*rh})`).call(d3.axisBottom(x).ticks(4).tickFormat(v=>v?kt(v):"0").tickSizeOuter(0));
+  GWTChart.grid(f.g,x,"x",rows.length*rh,4);
+  GWTChart.x(f.g,x,rows.length*rh,{ticks:4,fmt:v=>v?kt(v):"0"});
   rows.forEach((r,i)=>{
     const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`);
     g.append("text").attr("x",-8).attr("y",rh/2+4).attr("text-anchor","end").attr("font-size",14).style("fill",css("--ink")).text(r.label);
@@ -880,13 +884,14 @@ function priceChart(sel,v){
   const S2=K.map(k=>({k,v:D.years.map((y,i)=>xprice(v,k[0],i))}));
   const y=d3.scaleLinear().domain([0,d3.max(S2.flatMap(s=>s.v))*1.1]).nice(5).range([f.ih,0]);
   yAxis(f,y,5,d3.format(","),"US$ a tonne");
-  const ln=d3.line().defined(d=>d[1]!=null).x(d=>x(d[0])).y(d=>y(d[1])).curve(d3.curveMonotoneX);
+  const ln=d3.line().defined(d=>d[1]!=null).x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve);
   const hid=hatch(f,sel.slice(1)+"h");
   f.g.append("rect").attr("x",x(2025)).attr("y",0).attr("width",x(2026)-x(2025)).attr("height",f.ih).attr("fill",`url(#${hid})`);
   const ends=[];
   S2.forEach(s=>{const p=s.v.map((u,i)=>[D.years[i],u]),c=kcol(s.k[2]);
     f.g.append("path").attr("d",ln(p.slice(0,-1))).attr("fill","none").attr("stroke",c).attr("stroke-width",2.6);
     f.g.append("path").attr("d",ln(p.slice(-2))).attr("fill","none").attr("stroke",c).attr("stroke-width",2.6).attr("stroke-dasharray","3 4");
+    GWTChart.dots(f.g,p,x,y,c,{r:3.5});
     const iE=D.years.indexOf(2025);ends.push({c,v:s.v[iE],yy:y(s.v[iE]),n:XSHORT[s.k[0]]})});
   ends.sort((a,b)=>a.yy-b.yy);for(let j=1;j<ends.length;j++)if(ends[j].yy-ends[j-1].yy<18)ends[j].yy=ends[j-1].yy+18;
   const xE=x(2025);
@@ -902,7 +907,8 @@ function estChart(sel){
   const wide=innerWidth>760, rh=wide?66:92;
   const f=frame(sel,E.length*rh+60,{t:8,r:wide?96:14,b:56,l:wide?400:12});
   const x=d3.scaleLinear().domain([0,Math.max(50,d3.max(E,e=>e.high))]).nice(5).range([0,f.iw]);
-  f.g.append("g").attr("class","ax").attr("transform",`translate(0,${E.length*rh})`).call(d3.axisBottom(x).ticks(5).tickFormat(v=>v+"%").tickSize(-E.length*rh).tickSizeOuter(0).tickPadding(8)).call(g=>g.selectAll("line").attr("opacity",.35));
+  GWTChart.grid(f.g,x,"x",E.length*rh,5);
+  GWTChart.x(f.g,x,E.length*rh,{ticks:5,fmt:v=>v+"%",pad:8});
   f.g.append("text").attr("class","ytitle").attr("x",f.iw/2).attr("y",E.length*rh+40).attr("text-anchor","middle").text("Share of imported used clothing (%)");
   const col=k=>kcol((XEST.find(z=>z[0]===k)||XEST[1])[1]);
   E.forEach((e,i)=>{

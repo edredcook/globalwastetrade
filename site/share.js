@@ -79,7 +79,7 @@ window.GWTShare=(function(){
     const col=c=>{if(!c)return "none";const m=/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)$/.exec(c);if(m)return `rgba(${Math.round(m[1]*255)},${Math.round(m[2]*255)},${Math.round(m[3]*255)},${m[4]??1})`;return c};
     const clear=c=>!c||c==="transparent"||/rgba\(.*,\s*0\)$/.test(c);
     const fam=f=>esc(f.replace(/"/g,"'"));
-    const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility"];
+    const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility","shape-rendering"];
     const walk=(node,clipR)=>{
       if(node.nodeType===3){const t=node.textContent;if(!t.trim())return;const pe=node.parentElement,cs=getComputedStyle(pe);if(cs.visibility==="hidden"||+cs.opacity===0)return;
         const up=cs.textTransform==="uppercase",fs=parseFloat(cs.fontSize),ls=parseFloat(cs.letterSpacing)||0,rg=document.createRange(),re=/[^\s-]+-?|-/g;let m,run=null,cut=false;
