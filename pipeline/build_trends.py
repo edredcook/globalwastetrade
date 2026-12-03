@@ -13,7 +13,10 @@ Hong Kong and mainland China (both directions), which the pages take out when th
 count Hong Kong as part of China.
 
 It also writes site/data/completeness.json and completeness.csv: for HS 3915, who
-reported exports and imports each year, and what partners recorded with those who did not.
+reported exports and imports each year, and what partners recorded with those who did not;
+and how each year's tonnes were built (annual returns, monthly returns scaled to a year,
+imputed by method) with the national sources used. completeness_<group>.json and .csv
+do the same for each other material group, over the group's own streams.
 
 It also writes site/data/flows.json and flows_<stream>.json: every route for every
 year, per view, so the Trends page can filter by country, region and income group,
@@ -212,6 +215,80 @@ def completeness(years, data):
     return out, rows
 
 
+IMP_KEYS = {1: "partner", 2: "line", 3: "trend"}   # impute.py's methods
+
+
+def built(years, data, imp):
+    """How each year's HS 3915 tonnes were put together, per view: routes from annual returns,
+    routes from monthly returns scaled to a full year (model_part_year.py, with national
+    months where Comtrade had none yet) and imputed routes by method. Also, per year, the
+    months modelled and the national sources used."""
+    from model_part_year import SOURCE_NAMES
+    out = {v: {k: [] for k in ("annual", "monthly", "partner", "line", "trend")} for v in ("0", "1")}
+    src = []
+    for d, ir in zip(data, imp):
+        m = d.get("meta", {})
+        flows = m.get("modelled_flows")
+        known = flows is not None or not m.get("modelled")
+        mod = {f.split(":")[-1] for f in flows or []}
+        # Older site files only say what share of reporter flows was modelled.
+        allm = m.get("modelled") and flows is None and m.get("modelled_share", 1) >= 0.5
+        acc = {"0": [0.0, 0.0], "1": [0.0, 0.0]}
+        for v, ex, rc, t, *_ in d["routes"]:
+            if str(ex) == str(rc):
+                continue
+            rep, fl = (ex, "X") if v == 0 else (rc, "M")
+            acc[str(v)][1 if allm or f"{rep}{fl}" in mod else 0] += t
+        for v in ("0", "1"):
+            out[v]["annual"].append(round(acc[v][0]))
+            out[v]["monthly"].append(round(acc[v][1]))
+            by = defaultdict(float)
+            for r in ir:
+                if str(r[0]) == v:
+                    by[IMP_KEYS.get(r[5], "trend")] += r[3]
+            for k in IMP_KEYS.values():
+                out[v][k].append(round(by[k]))
+        nat = m.get("national")
+        if nat is None:   # older site files name the national sources only in the source note
+            nat = {k: {} for k, n in SOURCE_NAMES.items() if m.get("modelled") and n in m.get("source", "")}
+        src.append({"modelled": bool(m.get("modelled")), "months": m.get("months") or [],
+                    "modelled_share": m.get("modelled_share", 0) if m.get("modelled") else 0,
+                    "flows_known": known, "national": {k: v.get("months", []) for k, v in nat.items()}})
+    return out, src, SOURCE_NAMES
+
+
+def group_coverage(mat, years, mdata, mimp):
+    """completeness_<group>.json and .csv for one material group, like completeness.json for
+    HS 3915: the group's own streams (not those it carries for other groups) taken together.
+    An economy reported a direction if it reported that direction for any of them."""
+    data, imp = [], []
+    for d, mi in zip(mdata, mimp):
+        if not d:
+            data.append({"routes": [], "reporting": None, "countries": {}, "meta": {}})
+            imp.append([])
+            continue
+        home = [k for k in d.get("hidden", {}) if not sitefiles.is_claim(mat, k)]
+        routes = [r for k in home for r in d["hidden"][k]]
+        X = sorted({str(r[1]) for r in routes if r[0] == 0 and str(r[1]) != str(r[2])})
+        M = sorted({str(r[2]) for r in routes if r[0] == 1 and str(r[1]) != str(r[2])})
+        U = dict((d.get("reporting") or {}).get("universe", {}))
+        for c in X + M:                       # a reporter outside the universe still counts
+            if c not in U and c in d["countries"]:
+                U[c] = list(d["countries"][c][:2]) + [c]
+        rp = {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]}
+        data.append({"routes": routes, "reporting": rp, "countries": d["countries"],
+                     "schemes": d.get("schemes", {}), "meta": d.get("meta", {})})
+        imp.append([r for k in home for r in mi.get(k, [])])
+    comp, rows = completeness(years, data)
+    comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in imp] for v in (0, 1)}
+    comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, imp)
+    write(f"completeness_{mat}.json", comp)
+    with open(SITE_DATA / f"completeness_{mat}.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(CSV_HEAD)
+        w.writerows(rows)
+
+
 CSV_HEAD = ["year", "comtrade_code", "iso3", "country", "income_group", "reported_exports", "reported_imports",
             "own_reported_exports_t", "own_reported_imports_t", "partners_report_imports_from_t",
             "partners_report_exports_to_t"]
@@ -245,6 +322,7 @@ def main():
     imp = impute(years, [d["routes"] for d in data], universes)
     comp, rows = completeness(years, data)
     comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in imp] for v in (0, 1)}
+    comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, imp)
     comp["default"] = default_year(comp)
     write("completeness.json", comp)
     # "modelled": mostly modelled from monthly returns; "part_modelled": some reporters modelled.
@@ -312,6 +390,7 @@ def main():
         for y, d, mi in zip(years, mdata, mimp):
             if d:
                 write(f"imputed_{mat}_{y}.json", mi)
+        group_coverage(mat, years, mdata, mimp)
     for y, d in zip(years, by_year):
         write(f"imputed_{y}.json", d)
     print(f"Wrote trends for {len(years)} years: plastic ({sum(1 for x in pidx if x)} years by polymer) and "
