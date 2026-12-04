@@ -41,13 +41,15 @@ class Content(unittest.TestCase):
         for page, name in PAGES.items():
             html = (SITE / page).read_text(encoding="utf-8")
             C = load(name)
-            slots = re.findall(r'data-(?:t|text|md)="([^"]+)"', html)
+            # a slot marked data-opt (text Ed may add later) must exist but may be empty
+            slots = re.findall(r'data-(?:t|text|md)="([^"]+)"((?:\s+data-opt)?)', html)
             self.assertTrue(slots, page)
-            for key in slots:
+            for key, opt in slots:
                 with self.subTest(page=page, key=key):
                     v = pick(C, key)
                     self.assertIsInstance(v, str)
-                    self.assertTrue(v.strip())
+                    if not opt:
+                        self.assertTrue(v.strip())
             pos = html.find('src="text.js')
             self.assertGreater(pos, 0, page)
             self.assertLess(pos, html.find({"about": 'src="about.js', "landing": 'src="landing.js'}.get(name, 'src="stories.js')), page)

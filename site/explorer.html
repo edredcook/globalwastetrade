@@ -732,6 +732,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
             <button data-t="treemap" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><rect x="0" y="0" width="32" height="26" fill="var(--g-hic)"/><rect x="34" y="0" width="26" height="14" fill="var(--g-umc)"/><rect x="34" y="16" width="14" height="10" fill="var(--g-lmc)"/><rect x="50" y="16" width="10" height="10" fill="var(--g-lic)"/></svg>Shares (treemap)</button>
             <button data-t="scatter" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 24L58 2" stroke="var(--muted)" stroke-dasharray="2 2"/><circle cx="12" cy="19" r="3" fill="var(--g-hic)"/><circle cx="25" cy="12" r="3" fill="var(--g-umc)"/><circle cx="40" cy="12" r="3" fill="var(--g-lmc)"/><circle cx="48" cy="5" r="3" fill="var(--g-hic)"/></svg>Mirror check</button>
             <button data-t="stack" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><rect x="0" y="1" width="30" height="6" fill="var(--g-hic)"/><rect x="30" y="1" width="18" height="6" fill="var(--g-umc)"/><rect x="48" y="1" width="10" height="6" fill="var(--g-lmc)"/><rect x="0" y="10" width="20" height="6" fill="var(--g-hic)"/><rect x="20" y="10" width="16" height="6" fill="var(--g-umc)"/><rect x="36" y="10" width="6" height="6" fill="var(--g-lic)"/><rect x="0" y="19" width="12" height="6" fill="var(--g-hic)"/><rect x="12" y="19" width="14" height="6" fill="var(--g-lmc)"/></svg>Stacked bars</button>
+            <button data-t="value" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><rect x="0" y="1" width="40" height="4" fill="var(--res)" opacity=".38"/><rect x="0" y="6" width="12" height="4" fill="var(--res)"/><rect x="0" y="14" width="8" height="4" fill="var(--out)" opacity=".38"/><rect x="0" y="19" width="46" height="4" fill="var(--out)"/></svg>Weight and value</button>
           </div>
       </div>
       <div class="bopts" id="bopts">
@@ -744,16 +745,16 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl" data-for="treemap"><span>Colours</span><div class="seg" id="btcol"><button data-v="shade" aria-pressed="true">One colour</button><button data-v="reg" aria-pressed="false">By region</button><button data-v="inc" aria-pressed="false">By income group</button><button data-v="mix" aria-pressed="false">Mixed</button></div></div>
         <div class="ctl" data-for="scatter"><label class="lab hint" for="bnlab" tabindex="0" data-tip="Labels the largest countries first. A label that would overlap another label or a dot is skipped and the next country is tried.">Number of labels <output id="o-bnlab"></output></label><input type="range" id="bnlab" min="0" max="80" step="1" value="15" aria-label="Number of labels"></div>
         <div class="ctl" data-for="scatter"><span>Label text</span><div class="seg" id="blabt"><button data-v="c" aria-pressed="true">Codes</button><button data-v="n" aria-pressed="false">Names</button></div></div>
-        <div class="ctl" data-for="sankey bars treemap stack"><span>Region type</span><select id="bscheme" aria-label="Region definition for the chart"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
-        <div class="ctl follow" data-for="sankey bars treemap stack"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button></div></div>
+        <div class="ctl" data-for="sankey bars treemap stack value"><span>Region type</span><select id="bscheme" aria-label="Region definition for the chart"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
+        <div class="ctl follow" data-for="sankey bars treemap stack value"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button></div></div>
         <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span>Measure</span><div class="seg" id="bmeasure"><button data-v="t" aria-pressed="true">Tonnes</button><button data-v="usd" aria-pressed="false">US$</button><button data-v="ppt" aria-pressed="false" data-only="bars">US$/t</button></div></div>
-        <div class="ctl" data-for="sankey bars treemap stack"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
-        <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span class="hint" tabindex="0" data-tip="The same choices as Leave out trade in the Routes box at the top, which change together. In charts, within a region uses the chart's region type.">Leave out trade</span><div class="chk" id="blout" style="flex-direction:column;align-items:flex-start">
+        <div class="ctl" data-for="sankey bars treemap stack value"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
+        <div class="ctl follow" data-for="sankey bars treemap scatter stack value"><span class="hint" tabindex="0" data-tip="The same choices as Leave out trade in the Routes box at the top, which change together. In charts, within a region uses the chart's region type.">Leave out trade</span><div class="chk" id="blout" style="flex-direction:column;align-items:flex-start">
           <label><input type="checkbox" value="r"> <span>Within a region</span></label>
           <label><input type="checkbox" value="i"> <span>Within an income group</span></label>
           <label><input type="checkbox" value="m"> <span>Among middle- and low-income countries</span></label>
           <label><input type="checkbox" value="e"> <span>Among OECD countries</span></label></div></div>
-        <div class="ctl" data-for="sankey bars treemap stack"><span>Filters</span><div class="chk" style="flex-direction:column;align-items:flex-start">
+        <div class="ctl" data-for="sankey bars treemap stack value"><span>Filters</span><div class="chk" style="flex-direction:column;align-items:flex-start">
           <label><input type="checkbox" id="bfocus"> <span>Only trade involving <b id="bfocusname">the selected country</b></span></label></div></div>
         <details class="ctl cdes" id="cdes"><summary>Chart design</summary>
           <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" id="d-font" min="9" max="18" step="1"></label>
@@ -900,6 +901,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
 <script src="timeseries.js?v=5"></script>
+<script src="valuebars.js?v=1"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -1201,14 +1203,14 @@ const hTot=(k,v)=>d3.sum(hViews(k),r=>r.v===v?r.t:0);
 function resolve(){
   const nz=a=>polyAll()?a:a.filter(r=>r.t>0||r.usd>0);
   const RAW=S.scrap?nz(BASE):[],out=pairUp(RAW);
-  const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[]).map(r=>({...r,hid:0,hu:0,hs:null})).concat(out.map(r=>({...r,hid:0,hu:0,hs:null})));
+  const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[]).map(r=>({...r,hid:0,hu:0,hs:null,hsu:null})).concat(out.map(r=>({...r,hid:0,hu:0,hs:null,hsu:null})));
   const on=hidOn();
   if(on.length){
     const idx=new Map();for(const r of rows)idx.set(r.v+"|"+r.ex+"|"+r.rc,r);
     for(const k of on){
       for(const h of hViews(k)){const {v,ex,rc}=h,f=shareOf(k,ex),key=v+"|"+ex+"|"+rc;let r=idx.get(key);
-        if(!r){r={v,ex,rc,t:0,usd:0,est:false,basis:"hidden or embedded plastic only",hid:0,hu:0,hs:null};rows.push(r);idx.set(key,r)}
-        const tt=h.t*f,uu=h.usd*f;r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;if(!HS[k].core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt}}
+        if(!r){r={v,ex,rc,t:0,usd:0,est:false,basis:"hidden or embedded plastic only",hid:0,hu:0,hs:null,hsu:null};rows.push(r);idx.set(key,r)}
+        const tt=h.t*f,uu=h.usd*f;r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;if(!HS[k].core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt;(r.hsu||(r.hsu={}))[k]=(r.hsu[k]||0)+uu}}
   }
   R=rows;
 }
@@ -1809,11 +1811,11 @@ function pk(a,b){return `<span><span class="dot" style="background:conic-gradien
 function legendFor(kind){if(kind==="s")return [...(S.scrap?HASP?polyOn():["scrap"]:[]),...hidOn()].map(k=>`<span><span class="dot" style="background:${HSCOL[k]}"></span><span>${nm2(klabel("s:"+k))}</span></span>`).join("");if(kind==="g")return GORDER.filter(g=>g!=="NS").map(g=>`<span><span class="dot" style="background:var(--g-${g.toLowerCase()})"></span>${INC[g]}</span>`).join("");
   if(kind==="r")return regionNames(B.scheme).map(r=>`<span><span class="dot" style="background:${rcol(r,B.scheme)}"></span>${esc(r)}</span>`).join("");return ""}
 function drawChart(){
-  chart.selectAll("*").remove();$("#cleg").innerHTML="";
+  chart.selectAll("*").remove();chart.style("min-width",null);$("#cleg").innerHTML="";
   $("#bfocusname").textContent=S.sel?name(S.sel):"the selected country (pick one on the map)";
   $("#bfocus").disabled=!S.sel;
   const m=B.measure,who=VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
-  if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else scatter(m);
+  if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
 }
 const FS=()=>D.font;
 // Sankey levels: "ex:c|r|g" sender country, region or income group; "s" material stream; "rc:c|r|g" the receiver's
@@ -1824,7 +1826,7 @@ function sankey(m,who,scope){
   if(m==="ppt")m="t";
   const LV=B.lv,NL=LV.length,N=B.top;
   let rs=dropNS(bRoutes(),LV.filter(l=>lvGrp(l)==="g").map(lvSide));
-  if(LV.includes("s")){const x=[];for(const r of rs){for(const [k,t,u] of scrapParts(r))x.push({...r,s:k,t,usd:u});if(r.hs)for(const [k,v] of Object.entries(r.hs))x.push({...r,s:k,t:v,usd:r.t>0?r.usd*v/r.t:0})}rs=x}
+  if(LV.includes("s")){const x=[];for(const r of rs){for(const [k,t,u] of scrapParts(r))x.push({...r,s:k,t,usd:u});if(r.hs)for(const [k,v] of Object.entries(r.hs))x.push({...r,s:k,t:v,usd:r.hsu?r.hsu[k]||0:r.t>0?r.usd*v/r.t:0})}rs=x}
   const kf=LV.map(l=>r=>key(r,lvSide(l),lvGrp(l)));
   const keep=kf.map(f=>new Set(d3.rollups(rs,v=>d3.sum(v,r=>r[m]),f).sort((a,b)=>b[1]-a[1]).slice(0,N).map(d=>d[0])));
   const links=new Map();
@@ -1911,6 +1913,23 @@ function barChart(m,who,scope){
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?" Price is value ÷ weight; shown for the largest by weight, minimum 50 t.":""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")$("#cleg").innerHTML=legendFor(B.group);
+}
+// Each stream's share of the weight and of the value, with its average value a tonne (site/valuebars.js)
+function valueChart(who,scope){
+  const A=new Map(),add=(k,t,u)=>{const a=A.get(k)||{t:0,usd:0};a.t+=t;a.usd+=u;A.set(k,a)};
+  for(const r of bRoutes()){if(S.scrap)for(const [k,t,u] of scrapParts(r))add(k,t,u);if(r.hs)for(const k in r.hs)add(k,r.hs[k],r.hsu?r.hsu[k]||0:0)}
+  const code=k=>k==="scrap"?CODE:POLY[k]&&HASP?POLY[k].codes:HS[k]?HS[k].codes:"";
+  const all=[...A].filter(([,a])=>a.t>0||a.usd>0).sort((a,b)=>b[1].t-a[1].t),rest=all.slice(B.top);
+  const rows=all.slice(0,B.top).map(([k,a])=>({name:klabel("s:"+k),codes:code(k),col:HSCOL[k]||"#9aa7ad",t:a.t,usd:a.usd}));
+  if(rest.length)rows.push({name:`Other streams (${rest.length})`,codes:"",col:css("--g-ns"),t:d3.sum(rest,d=>d[1].t),usd:d3.sum(rest,d=>d[1].usd)});
+  if(!rows.length){chart.attr("viewBox","0 0 960 300");emptyChart(960,300);return}
+  const bw=$(".chartbox").clientWidth-24,nar=bw>0&&bw<560;chart.style("min-width",nar?"0":null);
+  const R=GWTValue.draw(chart.node(),rows,{width:nar?bw:960,height:false,ink:"var(--ink)",muted:"var(--muted)"});
+  chartRows=R.map(r=>({stream:r.name,codes:r.codes,tonnes:Math.round(r.t),weight_share:+(r.wt*100).toFixed(2),usd:Math.round(r.usd),value_share:+(r.vu*100).toFixed(2),usd_per_tonne:r.t>=50?Math.round(r.p):""}));
+  chartCols=["stream","codes","tonnes","weight_share","usd","value_share","usd_per_tonne"];
+  $("#ctitle").textContent=`Share of the weight and of the value of ${PW()}, by stream, ${YL}${scope}`;
+  $("#cnote").textContent=`Based on ${who}.`;
+  $("#cleg").innerHTML=GWTValue.legend("span","var(--ink)");
 }
 function treemap(m,who,scope){
   if(m==="ppt")m="t";
@@ -2064,7 +2083,7 @@ function dlSpec(o){const v=o.v;
     reporter:v==="all"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
     filters:dlFilters(o.filters,o.noMap),years:YL,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
 // a column of the chart builder's rows, in words, with its format and code name
-const CHARTCOL={from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"]};
+const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"]};
 function chartColSpec(k){if(k==="name"){const l=B.side==="rt"?"Route":(B.side==="rc"?"Importer":"Exporter")+(B.group==="g"?" income group":B.group==="r"?" region":"");return ["name",l,"text"]}
   const c=CHARTCOL[k];if(c)return [k,c[0],c[1],c[2]];
   const m=chartRows.length&&chartCols.includes("total_usd")?"usd":"t";return [k,`${k} (${m==="usd"?"US$":"tonnes"})`,m]}

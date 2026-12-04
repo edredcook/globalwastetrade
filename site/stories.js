@@ -66,7 +66,7 @@ const css=n=>getComputedStyle(cssEl()).getPropertyValue(n).trim();
 const fmtMt=t=>(t/1e6).toFixed(t>=1e8?0:1);
 const fmtBn=u=>(u/1e9).toFixed(u>=1e10?0:1);
 const VIEW={"0":"exporters' reports","1":"importers' reports","2":"resolved reports"};
-const S={hv:"2",ht:"all",hpk:"all",hps:"dest",pv:"2",pt:"all",pk:"all",pm:"t",ry:2023,ey:"2023",xy:"2023",sy:"2023"};
+const S={hv:"2",ht:"all",hpk:"all",hps:"dest",pv:"2",pt:"all",pk:"all",pm:"t",ry:2023,ey:"2023",xy:"2023",sy:"2023",vy:"2023"};
 let D,W,G=null,drawn={};
 const ROWS={}; // CSV rows for each chart, by its svg id
 let cur=document.body.dataset.page;
@@ -81,6 +81,7 @@ document.querySelectorAll(".seg[data-k]").forEach(seg=>seg.addEventListener("cli
   const b=e.target.closest("button"); if(!b) return; const k=seg.dataset.k;
   S[k]=b.dataset.v;
   document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S[k]));
+  if(k==="vy"){if(D)valChart(cur,+S.vy);return}
   drawn={}; show();
 }));
 let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{drawn={};show()},150)});
@@ -297,6 +298,7 @@ function drawTyres(){
   const v=S.pv;
   buildTyMap(); window.tyTicks&&tyTicks(); tyAutoplay();
   tyShare(D.tyresIndia[v]); tySuppliers(v);
+  valChart("tyres",+S.vy);
   refList("tyres","#t-refs");
 }
 function drawPlastics(){
@@ -354,6 +356,7 @@ function drawPlastics(){
     const val=r[3]?fmtMt(D.streams[v][r[3][0]][i23]).replace(/^0\.0$/,"<0.1")+" Mt":"";
     return `<tr><td>${r[0]}</td><td><small>${r[1]}</small></td><td class="n">${r[2]}</td><td class="n">${val}</td><td>${r[4]}${r[5]?cited("plastics",`[[${r[5]}]]`):""}</td></tr>`}).join("")+
     `<tr><td>Textiles together</td><td></td><td></td><td class="n">${fmtMt(D.streams[v]["Textiles"][i23])} Mt</td><td></td></tr><tr><td>Rubber and tyres together</td><td></td><td></td><td class="n">${fmtMt(D.streams[v]["Rubber and tyres"][i23])} Mt</td><td></td></tr>`;
+  valChart("plastics",+S.vy);
   refList("plastics","#p-refs");
   }
 }
@@ -820,6 +823,7 @@ function drawEwaste(){
   // 4. batteries
   legend("#e-bat-leg",BKEYS);
   stackChart("#e-bat",BKEYS,(k,i)=>(E.batteries[v][k]||[])[i]||0,{});
+  valChart("ewaste",+S.vy);
   if(!CITES.ewaste.includes("comtrade")) CITES.ewaste.push("comtrade");
   refList("ewaste","#e-refs");
 }
@@ -877,6 +881,8 @@ function drawTextiles(){
   const TK=[["c","Used clothing (HS 6309)","--d5"],["g","","--d5"]];
   legend("#x-top-leg",TK.slice(0,1));
   [["from","#x-from"],["to","#x-to"]].forEach(([side,sel])=>ebars(sel,(X[side][v][iy]||[]).slice(0,12).map(([c,t])=>({label:X.names[c]||c,c:t,g:0,glo:0,ghi:0})),TK,"Used clothing"));
+  // 3. weight and value
+  valChart("textiles",+S.vy);
   // 5. published waste estimates
   estChart("#x-est");
   if(!CITES.textiles.includes("comtrade")) CITES.textiles.push("comtrade");
@@ -958,8 +964,7 @@ function drawSlag(){
   stackChart("#s-all",SKEYS,(k,i)=>L.streams[v][k][i],{years:Y});
   // 2. weight and value
   const yr=+S.sy, iy=D.years.indexOf(yr);
-  document.getElementById("s-val-title").textContent=`Share of the weight and of the value of slag and ash traded, by type, ${yr}`;
-  valBars("#s-val",v,iy);
+  valChart("slag",yr);
   // 3, 4. routes for each use
   document.getElementById("s-crt-title").textContent=`Largest routes for granulated slag and other slag and ash, ${yr}`;
   document.getElementById("s-mrt-title").textContent=`Largest routes for metal-bearing ash and residues, ${yr}`;
@@ -992,40 +997,32 @@ function sbars(sel,rows,col,o={}){
     g.append("title").text(`${r.label}: ${kt2(r.t)}`)});
   ROWS[sel.slice(1)]=()=>[["year","route or country","tonnes"],rows.map(r=>({year:+S.sy,"route or country":r.label,tonnes:Math.round(r.t)}))];
 }
-const pct=v=>v>0&&v<.005?"<1%":d3.format(".0%")(v);
-// Each type's share of the weight (pale bar) and of the value (solid bar), with its average price a tonne
-function valBars(sel,v,iy){
-  const L=D.slag, T=ssum(v,iy)||1, U=susd(v,iy)||1, wide=innerWidth>760;
-  const R=SKEYS.map(k=>({k,t:L.streams[v][k[0]][iy]||0,u:L.usd[v][k[0]][iy]||0})).map(r=>({...r,wt:r.t/T,vu:r.u/U,p:r.t?r.u*1000/r.t:0}));
-  const nar=(d3.select(sel).node().getBoundingClientRect().width||600)<560;
-  const rh=nar?72:50, f=frame(sel,R.length*rh+40,{t:4,r:nar?40:wide?150:96,b:30,l:nar?10:wide?330:150});
-  const x=d3.scaleLinear().domain([0,Math.max(.7,d3.max(R,r=>Math.max(r.wt,r.vu)))]).nice(5).range([0,f.iw]);
-  xGrid(f,x,R.length*rh,nar?4:5,d3.format(".0%"));
-  if(nar){R.forEach((r,i)=>{const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), c=kcol(r.k[2]), nmS=r.k[1].replace(/ \(.*$/,"");
-      const t=g.append("text").attr("x",4).attr("y",17).attr("font-size",14).style("fill",css("--ink"));
-      t.append("tspan").attr("font-weight",600).text(nmS.length>34?nmS.slice(0,33)+"…":nmS);
-      g.append("text").attr("x",f.iw+f.m.r-4).attr("y",17).attr("text-anchor","end").attr("font-size",13.5).attr("font-weight",700).style("fill",c).text(r.p?"US$"+d3.format(",")(Math.round(r.p)):"–");
-      g.append("rect").attr("x",0).attr("y",26).attr("height",12).attr("width",Math.max(1,x(r.wt))).attr("fill",c).attr("opacity",.38);
-      g.append("rect").attr("x",0).attr("y",42).attr("height",12).attr("width",Math.max(1,x(r.vu))).attr("fill",c);
-      g.append("text").attr("x",x(r.wt)+6).attr("y",36).attr("font-size",12.5).style("fill",css("--muted")).text(pct(r.wt));
-      g.append("text").attr("x",x(r.vu)+6).attr("y",52).attr("font-size",12.5).attr("font-weight",600).style("fill",css("--ink")).text(pct(r.vu));});
-    f.g.append("text").attr("x",f.iw+f.m.r-4).attr("y",-2).attr("text-anchor","end").attr("font-size",12).attr("font-weight",600).style("fill",css("--muted")).text("US$ a tonne");}
-  else{
-  const lw=f.m.l-12, cx=document.createElement("canvas").getContext("2d"); cx.font=`14.5px "IBM Plex Sans",sans-serif`;
-  R.forEach((r,i)=>{const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), c=kcol(r.k[2]), nmS=r.k[1].replace(/ \(.*$/,"");
-    let lab=nmS; if(cx.measureText(lab).width>lw){const w=lab.split(" ");lab=w[0];while(w.length>1&&cx.measureText(lab+" "+w[1]+"…").width<=lw){lab+=" "+w.splice(1,1)[0]}if(w.length>1)lab+="…"}
-    g.append("text").attr("x",-10).attr("y",rh/2-2).attr("text-anchor","end").attr("font-size",14.5).attr("font-weight",600).style("fill",css("--ink")).text(lab);
-    g.append("text").attr("x",-10).attr("y",rh/2+15).attr("text-anchor","end").attr("font-size",13).style("fill",css("--muted")).text(r.k[1].match(/\((.*)\)/)[1]);
-    g.append("rect").attr("x",0).attr("y",rh/2-15).attr("height",12).attr("width",Math.max(1,x(r.wt))).attr("fill",c).attr("opacity",.38);
-    g.append("rect").attr("x",0).attr("y",rh/2+1).attr("height",12).attr("width",Math.max(1,x(r.vu))).attr("fill",c);
-    g.append("text").attr("x",x(r.wt)+6).attr("y",rh/2-5).attr("font-size",12.5).style("fill",css("--muted")).text(pct(r.wt));
-    g.append("text").attr("x",x(r.vu)+6).attr("y",rh/2+11).attr("font-size",12.5).attr("font-weight",600).style("fill",css("--ink")).text(pct(r.vu));
-    g.append("text").attr("x",f.iw+(wide?140:88)).attr("y",rh/2+5).attr("text-anchor","end").attr("font-size",wide?15:13.5).attr("font-weight",700).style("fill",c).text(r.p?"US$"+d3.format(",")(Math.round(r.p)):"–");
-    g.append("title").text(`${nmS}\nShare of weight: ${d3.format(".1%")(r.wt)} (${kt2(r.t)})\nShare of value: ${d3.format(".1%")(r.vu)} (US$${fmtBn(r.u*1000)} bn)\nAverage price: US$${d3.format(",")(Math.round(r.p))} a tonne`)});
-  f.g.append("text").attr("x",f.iw+(wide?140:88)).attr("y",-2).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600).style("fill",css("--muted")).text("US$ a tonne");}
-  f.g.attr("transform",`translate(${f.m.l},${f.m.t+14})`); f.svg.attr("height",f.h+14).attr("viewBox",`0 0 ${f.w} ${f.h+14}`);
-  d3.select(sel+"-leg").html(`<li><i style="background:var(--ink);opacity:.38"></i><span>Share of the weight</span></li><li><i style="background:var(--ink)"></i><span>Share of the value</span></li>`);
-  ROWS[sel.slice(1)]=()=>[["year","type","tonnes","share of weight, %","value, US$","share of value, %","average price, US$ a tonne"],R.map(r=>({year:+S.sy,type:r.k[1],tonnes:Math.round(r.t),"share of weight, %":+(r.wt*100).toFixed(1),"value, US$":Math.round(r.u*1000),"share of value, %":+(r.vu*100).toFixed(1),"average price, US$ a tonne":Math.round(r.p)}))];
+// ---------------- weight and value, by type (site/valuebars.js) ----------------
+// Each page's streams: [stream keys, name, HS codes, colour]. Values in the data are thousand US$, free on board.
+const VK={
+  plastics:{d:()=>D.valPl,what:"plastic scrap, tyres and rubber",rows:[[["pe"],"Ethylene polymers (PE)","HS 3915.10","--d4"],[["ps"],"Styrene polymers (PS)","HS 3915.20","--d7"],
+    [["pvc"],"Vinyl chloride polymers (PVC)","HS 3915.30","--d5"],[["pother"],"Other plastics, including PET and PP","HS 3915.90","--d2"],
+    [["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"],[["hardrubber"],"Hard rubber","HS 4017","--d9"]]},
+  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"],[["hardrubber"],"Hard rubber","HS 4017","--d9"]]},
+  ewaste:{d:()=>D.valEw,what:"e-waste and waste batteries",rows:[...EKEYS.map(k=>[[k[0]],k[1].replace(/ \(.*$/,""),k[1].match(/\((.*)\)/)[1],k[2]]),
+    [["ball"],"All waste batteries, to 2021","HS 8548.10","--m5"],[["bpba"],"Lead-acid batteries","HS 8549.11","--d5"],[["bpbo"],"Other batteries with lead, cadmium or mercury","HS 8549.12","--d4"],
+    [["bsort"],"Batteries sorted by type, no lead, cadmium or mercury","HS 8549.13","--d7"],[["bunsort"],"Unsorted batteries, no lead, cadmium or mercury","HS 8549.14","--d9"],[["both"],"Other battery waste","HS 8549.19","--m3"]]},
+  textiles:{d:()=>D.textiles,what:"used and waste textiles",rows:XKEYS.map(k=>[k[3],k[1].replace(/ \(.*$/,""),k[1].match(/\((.*)\)/)[1],k[2]])},
+  slag:{d:()=>D.slag,what:"slag and ash",rows:SKEYS.map(k=>[[k[0]],k[1].replace(/ \(.*$/,""),k[1].match(/\((.*)\)/)[1],k[2]])}};
+const VSEL={plastics:"#p-val",tyres:"#t-val",ewaste:"#e-val",textiles:"#x-val",slag:"#s-val"};
+const VCODES=p=>cap1(VK[p].what).slice(0,-1)+": "+VK[p].rows.map(r=>r[1].toLowerCase().replace(/\b(pe|ps|pvc|pet|pp)\b/gi,w=>w.toUpperCase())+" ("+r[2]+")").join("; ")+".";
+const VNOTE="Average value a tonne: value divided by weight. Values free on board; importers' values, which include freight and insurance, converted to free on board.";
+// Each type's share of the weight (pale bar) and of the value (solid bar), with its average value a tonne
+function valChart(page,yr){
+  const C=VK[page],X=C.d(),sel=VSEL[page];if(!X||!document.querySelector(sel))return;
+  const v=S.pv,iy=D.years.indexOf(yr),at=(o,k)=>((o[v][k]||[])[iy])||0;
+  document.querySelector(sel+"-title").textContent=`Share of the weight and of the value of ${C.what} traded, by type, ${yr}`;
+  const cs=getComputedStyle(document.querySelector(sel).closest(".card")),cv=n=>cs.getPropertyValue(n).trim(); // this card's colours
+  const rows=C.rows.map(([ks,name,codes,col])=>({name,codes,col:col.startsWith("--")?cv(col):col,t:d3.sum(ks,k=>at(X.streams,k)),usd:d3.sum(ks,k=>at(X.usd,k))*1000})).filter(r=>r.t>0||r.usd>0);
+  const R=GWTValue.draw(sel,rows,{ink:cv("--ink"),muted:cv("--muted")});
+  d3.select(sel+"-leg").html(GWTValue.legend("li","var(--ink)"));
+  ROWS[sel.slice(1)]=()=>[["year","type","commodity codes","tonnes","share of the weight, %","value, US$","share of the value, %","average value, US$ a tonne"],
+    R.map(r=>({year:yr,type:r.name,"commodity codes":r.codes,tonnes:Math.round(r.t),"share of the weight, %":+(r.wt*100).toFixed(1),"value, US$":Math.round(r.usd),"share of the value, %":+(r.vu*100).toFixed(1),"average value, US$ a tonne":Math.round(r.p)}))];
 }
 
 // ---------------- save and share ----------------
@@ -1086,7 +1083,8 @@ const cap1=t=>t[0].toUpperCase()+t.slice(1)+".";
 // What each chart counts, as parts: materials (HS codes), reporter type, other notes; joined into the caption under
 // pictures and spread over the notes block of data files.
 function chartParts(k){const pl=all=>all?HSP+" "+HSE:HSP,V=cap1(VIEW[S.pv]).slice(0,-1),o={mat:"",rep:V,oth:[],mod:true};
-  if(k==="h-pl"){o.mat=pl(S.hpk==="all");o.rep=cap1(VIEW[S.hv]).slice(0,-1)}
+  if(/^[ptex]-val$/.test(k))Object.assign(o,{mat:VCODES({p:"plastics",t:"tyres",e:"ewaste",x:"textiles"}[k[0]]),oth:[VNOTE,HKN],mod:false});
+  else if(k==="h-pl"){o.mat=pl(S.hpk==="all");o.rep=cap1(VIEW[S.hv]).slice(0,-1)}
   else if(k==="p-mat")Object.assign(o,{mat:pl(true),oth:S.pt==="hm"?[INCN,HKN]:[]});
   else if(k==="p-recv"||k==="p-cards")o.mat=pl(true);
   else if(k==="h-mb")Object.assign(o,{mat:"Each stream counted once, as whole shipments.",rep:cap1(VIEW[S.hv]).slice(0,-1),oth:S.ht==="hm"?[INCN,HKN]:[],mod:false});
@@ -1100,9 +1098,9 @@ function chartParts(k){const pl=all=>all?HSP+" "+HSE:HSP,V=cap1(VIEW[S.pv]).slic
   else if(k==="e-ginc")Object.assign(o,{mat:EGREY,rep:"Exporters' reports.",oth:["Receiving countries outside the OECD and the Gulf only. Income groups: World Bank, by year."]});
   else if(k==="e-bat")o.mat=EBAT;
   else if(k==="x-all")Object.assign(o,{mat:XCODES,oth:[HKN]});
-  else if(k==="x-price")Object.assign(o,{mat:XCODES,oth:["Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",HKN]});
+  else if(k==="x-price")Object.assign(o,{mat:XCODES,oth:[VNOTE,HKN]});
   else if(k==="x-reg"||k==="x-from")Object.assign(o,{mat:"Used clothing: HS 6309.",oth:["Regions: current World Bank regions.",HKN],mod:k!=="x-from"});
-  else if(k==="s-all"||k==="s-inc"||k==="s-val")Object.assign(o,{mat:SCODES,oth:k==="s-inc"?[INCN,HKN]:k==="s-val"?["Average value per tonne: exporters' reports are valued free on board, importers' reports include freight and insurance.",HKN]:[HKN],mod:false});
+  else if(k==="s-all"||k==="s-inc"||k==="s-val")Object.assign(o,{mat:SCODES,oth:k==="s-inc"?[INCN,HKN]:k==="s-val"?[VNOTE,HKN]:[HKN],mod:false});
   else if(k==="s-crt"||k==="s-mrt")Object.assign(o,{mat:SUSE[k==="s-crt"?"cement":"metal"],oth:[HKN],mod:false});
   else if(k==="s-from")Object.assign(o,{mat:SCODES,oth:[HKN],mod:false});
   else if(k==="x-est")Object.assign(o,{mat:"Unsold or unusable share of used clothing, as estimated by each study.",rep:"Published estimates.",mod:false,
@@ -1127,7 +1125,7 @@ function storySpec(k){const t0=chartTitle(k),[keys,rows]=ROWS[k](),o=chartParts(
   const t=(k==="ty-box"||k==="p-hic")&&ys.length>1?t0.replace(/, \d{4}( \(modelled\))?$/,"")+", "+yrs:t0;
   const v=/^Importers'/.test(o.rep)?1:/^Exporters'/.test(o.rep)?0:+S[k.startsWith("h-")?"hv":"pv"];
   const EACH={"h-mb":"One material","p-hic":"One year, exporter, material and the importer's income group","p-recv":"One year and receiving country","p-cards":"One receiving country and year",
-    "ty-box":"One year and exporting country","t-from":"One exporting country","e-from":"One country and its role (sender or receiver)","x-from":"One country and its role (sender or receiver)","x-est":"One published estimate"};
+    "ty-box":"One year and exporting country","t-from":"One exporting country","e-from":"One country and its role (sender or receiver)","x-from":"One country and its role (sender or receiver)","x-est":"One published estimate","p-val":"One type","t-val":"One type","e-val":"One type","x-val":"One type","s-val":"One type"};
   return {name:[PG==="home"?"overview":PG==="ewaste"?"e-waste":PG==="slag"?"slag-and-ash":PG,t.replace(/,? (resolved|importers'|exporters') reports?$/i,"").replace(/,? (\d{4} to \d{4}|\d{4})( \(modelled\))?$/,""),ys.length>1?`${ys[0]}-${ys[ys.length-1]}`:yrs,k==="x-est"?"":GWTDown.VIEW[v]],
     title:t,eachRow:EACH[k]||(keys[0]==="year"?"One year":"One row of the chart"),
     materials:o.mat,reporter:k==="x-est"?"Published estimates":o.rep.replace(/\.$/,"")+(o.rep==="Resolved reports."?": one value per route from the exporter's and importer's reports (reliability-weighted mean); where only one side reports, that report":""),

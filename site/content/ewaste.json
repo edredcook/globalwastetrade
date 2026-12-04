@@ -20,5 +20,9 @@
   "batteries": {
     "title": "Waste batteries",
     "text": "More waste batteries are traded than e-waste in customs records: 2.0 million tonnes in 2023, four fifths of them lead-acid batteries.[[gwt|2023, resolved reports: 1.96 Mt, of which lead-acid (HS 8549.11) 1.59 Mt. Exporters' reports 1.47 Mt; importers' reports 2.07 Mt.]] The Global E-waste Monitor does not count batteries as e-waste,[[gem]] so they are shown separately. Until 2021 all waste batteries shared one code (HS 8548.10); since 2022 they have been split by type."
+  },
+  "value": {
+    "title": "Weight and value",
+    "text": ""
   }
 }
