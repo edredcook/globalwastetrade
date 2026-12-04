@@ -501,7 +501,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .nrhd b{font-weight:600}#timeseries .nrhd>span{color:var(--muted)}
 #timeseries .nrhd input{margin-left:auto;width:auto;min-width:200px}
 #timeseries .seg.sm button{font-size:12.5px;padding:4px 10px}
-#timeseries .nrt{width:100%;border-collapse:collapse;font-size:13px}
+#timeseries .nrt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
 #timeseries .nrt th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-bottom:1px solid var(--border)}
 #timeseries .nrt td{padding:5px 8px;border-bottom:1px solid var(--border)}
 #timeseries .nrt .n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
@@ -822,6 +822,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <section class="card tsc" id="p-glance" hidden><div class="hd"><h2 id="hF">Exporters at a glance</h2><span class="count" id="fcount"></span></div><div class="small many" id="cF"></div><div class="sbar"><span class="save"><span class="lab">Save charts</span><button type="button" data-save="F" data-fmt="png">PNG</button><button type="button" data-save="F" data-fmt="svg">SVG</button><button type="button" data-save="F" data-fmt="csv">CSV</button><button type="button" data-save="F" data-fmt="xlsx">Excel</button><button type="button" data-save="F" data-fmt="json">JSON</button><button type="button" data-share="F">Share</button></span></div></section>
         <section class="card tsc" id="p-compare" hidden><div class="hd"><h2 id="hG">Compare two years</h2></div><div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-save="G" data-fmt="xlsx">Excel</button><button type="button" data-save="G" data-fmt="json">JSON</button><button type="button" data-share="G">Share</button></span></div></section>
         <div class="tsstack" id="p-coverage" hidden><section class="card tsc"><div class="hd"><h2 id="hW">Reporting coverage of plastic scrap trade</h2><div class="seg sm" id="wgrp" hidden></div></div><div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button><button type="button" data-save="W" data-fmt="xlsx">Excel</button><button type="button" data-save="W" data-fmt="json">JSON</button><button type="button" data-share="W">Share</button></span></div><div class="nrlist" id="wlist"></div></section>
+          <section class="card tsc" id="p-oneside"><div class="hd"><h2 id="hS">Trade reported by the importer only, as a share of all plastic scrap trade</h2></div><div class="chart" id="cS"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="S" data-fmt="png">PNG</button><button type="button" data-save="S" data-fmt="svg">SVG</button><button type="button" data-save="S" data-fmt="csv">CSV</button><button type="button" data-save="S" data-fmt="xlsx">Excel</button><button type="button" data-save="S" data-fmt="json">JSON</button><button type="button" data-share="S">Share</button></span></div></section>
           <section class="card tsc" id="p-built"><div class="hd"><h2 id="hV">Reported, modelled and imputed plastic scrap trade</h2></div><div class="chart" id="cV"></div><div class="legend" id="lV"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="V" data-fmt="png">PNG</button><button type="button" data-save="V" data-fmt="svg">SVG</button><button type="button" data-save="V" data-fmt="csv">CSV</button><button type="button" data-save="V" data-fmt="xlsx">Excel</button><button type="button" data-save="V" data-fmt="json">JSON</button><button type="button" data-share="V">Share</button></span></div><div class="nrlist" id="vmethods"></div></section>
           <section class="card tsc" id="p-sources"><div class="hd"><h2 id="hR">Where the records come from</h2></div><div class="srcwrap" id="recsrc"></div></section></div>
       </div>
@@ -892,7 +893,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=2"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=4"></script>
+<script src="timeseries.js?v=5"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
