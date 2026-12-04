@@ -231,6 +231,11 @@ html.fslock,html.fslock body{overflow:hidden}
 .ctlbtn:hover{border-color:var(--ink);background:var(--raise)}
 .ctlbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .ctlbtn svg{width:11px;height:11px;flex:none}
+.ctlbtn:disabled{opacity:.45;cursor:default}.ctlbtn:disabled:hover{border-color:var(--border);background:var(--panel)}
+.mnone{display:none;margin-top:12px;padding:56px 16px;text-align:center;color:var(--muted);font-size:15px}
+body.nomat .mnone{display:block}
+body.nogrp .mtabs>.mmat{padding-bottom:8px}
+body.nomat .controls,body.nomat [data-panel],body.nomat #moreset,body.nomat #grpcard,body.nogrp #mgplas,body.nogrp #mdet{display:none!important}
 .infolink{font:inherit;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--out);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .infolink svg{width:13px;height:13px;flex:none}
 .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
@@ -601,7 +606,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <button data-count="whole" aria-pressed="true" class="hint" data-tip="Trade as reported by customs: each product code at its full weight, counted once in its own group.">Whole shipments</button>
         <button data-count="content" aria-pressed="false" class="hint" data-tip="What the shipments contain: each material in its own total, including material found inside other shipments, such as plastic in paper bales. Shares are estimated.">Material content</button>
       </div></div>
-      <div class="ctl mmat"><span class="lab">Material</span>
+      <div class="ctl mmat"><div class="mmh"><span class="lab">Material</span><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span></div>
       <div class="seg" id="mgroups"></div>
       <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
@@ -610,6 +615,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="mcomp" id="hpgrid"></div>
     </div>
   </section>
+  <div class="card mnone" id="mnone" role="status">No material selected</div>
   <div class="hpop" id="hpop" role="dialog" aria-modal="false" hidden></div>
   <div class="controls">
     <div class="ctl" id="yearbox"><span class="hint" tabindex="0" data-tip="Calendar year of the trade. The current year is modelled from the monthly returns filed so far.">Year</span>
@@ -917,8 +923,10 @@ const INCS=["HIC","UMC","LMC","LIC"];
 // address straight away, so every link made from here on carries it.
 const MATQ=QS.get("mat")||(QS.toString()?"plastic":"all");
 const GROUPS=MATQ==="all"?GORD.slice():GORD.filter(g=>MATQ.split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
+// Clear all (mat=none): plastics load underneath but nothing shows until a material is picked.
+let NOMAT=MATQ==="none";
 if(!QS.has("mat")){const u=new URL(location.href);u.searchParams.set("mat",MATQ);history.replaceState(null,"",u)}
-$("#mgroups").innerHTML=GWTC.groupButtons(GROUPS);
+$("#mgroups").innerHTML=GWTC.groupButtons(NOMAT?[]:GROUPS);
 // Count (Ed, 28 Nov 2026): whole shipments, each product code at its full weight in its own group (the default), or
 // material content, where every stream is split into parts and each part sits in exactly one material's total.
 const CONTENT=QS.get("count")==="content";
@@ -2329,24 +2337,37 @@ let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=
 $("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[k].on=OWNSV?!!OWNSV[k]:!HS[k].off;OWNSV=null}else{OWNSV=Object.fromEntries(ks.map(k=>[k,HON[k].on]));for(const k of ks)HON[k].on=false}hpUI();hpApply()};
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.
 const matURL=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash=TAB==="map"?"":location.hash;
-  u.searchParams.set("mat",list.length===GORD.length?"all":list.join(","));
+  u.searchParams.set("mat",!list.length?"none":list.length===GORD.length?"all":list.join(","));
   u.searchParams.delete("part");u.searchParams.delete("ov");
   if(content)u.searchParams.set("count","content");else u.searchParams.delete("count");
   if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");
-  if(!yearsOf(list).includes(YEAR))u.searchParams.delete("year");return u},
+  if(!yearsOf(list.length?list:GROUPS).includes(YEAR))u.searchParams.delete("year");return u},
   goMat=(gs,content)=>go(matURL(gs,content));
 // What each material and count button would open; null when it would change nothing.
-const matTarget=b=>{if(b.dataset.count!=null){const c=b.dataset.count==="content";return c===CONTENT?null:matURL(GROUPS,c)}
-  const g=b.dataset.mat,on=GROUPS.includes(g);if(b.disabled||(on&&GROUPS.length===1))return null;return matURL(on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))};
+const matTarget=b=>{if(b.dataset.count!=null){const c=b.dataset.count==="content";return c===CONTENT?null:matURL(NOMAT?[]:GROUPS,c)}
+  const g=b.dataset.mat,on=GROUPS.includes(g);if(b.disabled||(on&&GROUPS.length===1&&!NOMAT))return null;return matURL(NOMAT?[g]:on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))};
 // Get the next page ready while the pointer rests on a button, so the switch is instant where the browser can prerender.
 {let t=0;const ready=b=>{const u=matTarget(b);if(u)prerender(u)};
  document.querySelectorAll("#mgroups [data-mat],#mcount [data-count]").forEach(b=>{
    b.addEventListener("pointerenter",()=>{clearTimeout(t);t=setTimeout(()=>ready(b),120)});b.addEventListener("pointerleave",()=>clearTimeout(t));
    b.addEventListener("pointerdown",()=>{clearTimeout(t);ready(b)});b.addEventListener("focus",()=>ready(b))})}
-document.querySelectorAll("#mgroups [data-mat]").forEach(b=>{const g=b.dataset.mat,on=GROUPS.includes(g),ok=g==="plastic"||!!(MAN.materials||{})[g];
-  b.setAttribute("aria-pressed",on);if(!ok){b.disabled=true;return}
-  b.onclick=()=>{if(on&&GROUPS.length===1){toast("Tick another material first.");return}b.setAttribute("aria-pressed",!on);goMat(on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))}});
-document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));goMat(GROUPS,c)}});
+// Select all and Clear all (Ed, 4 Dec 2026). Clear all needs no reload: the data stay loaded, the charts give way to
+// "No material selected", and the next material clicked opens on its own. Unticking the last material does the same.
+const MAVAIL=GORD.filter(g=>g==="plastic"||!!(MAN.materials||{})[g]);
+const setMatQ=v=>{const u=new URL(location.href);u.searchParams.set("mat",v);history.replaceState(null,"",u)};
+function mgUI(){document.body.classList.toggle("nogrp",NOMAT);
+  document.querySelectorAll("#mgroups [data-mat]").forEach(b=>b.setAttribute("aria-pressed",!NOMAT&&GROUPS.includes(b.dataset.mat)));
+  const off=(b,o,t)=>{b.disabled=o;b.title=o?t:""};
+  off($("#mgall"),!NOMAT&&MAVAIL.every(g=>GROUPS.includes(g)),"Every material is ticked");off($("#mgnone"),NOMAT,"No material is ticked")}
+function mgClear(){NOMAT=true;if(!$("#mdet").hidden)mgSet(false);setMatQ("none");mgUI();render()}
+document.querySelectorAll("#mgroups [data-mat]").forEach(b=>{const g=b.dataset.mat,ok=MAVAIL.includes(g);
+  if(!ok){b.disabled=true;return}
+  b.onclick=()=>{const on=!NOMAT&&GROUPS.includes(g);if(on&&GROUPS.length===1){mgClear();return}
+    if(NOMAT&&GROUPS.length===1&&GROUPS[0]===g){NOMAT=false;setMatQ(g);mgUI();render();return}b.setAttribute("aria-pressed",!on);goMat(NOMAT?[g]:on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))}});
+$("#mgall").onclick=()=>{if(MAVAIL.every(g=>GROUPS.includes(g))){NOMAT=false;setMatQ(GROUPS.length===GORD.length?"all":GORD.filter(g=>GROUPS.includes(g)).join(","));mgUI();render()}else goMat(MAVAIL)};
+$("#mgnone").onclick=mgClear;
+mgUI();
+document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));goMat(NOMAT?[]:GROUPS,c)}});
 hpUI();polyTR();
 function fillRegions(){const sel=$("#region");sel.innerHTML=`<option value="">Whole world</option>`+regionNames(S.scheme).map(r=>`<option>${esc(r)}</option>`).join("");sel.value=S.region||""}
 $("#scheme").onchange=e=>{S.scheme=e.target.value;B.scheme=S.scheme;$("#bscheme").value=B.scheme;S.region=null;rdirUI();fillRegions();render();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};
@@ -2447,7 +2468,11 @@ $("#find").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCa
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
-function render(){hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();if(TAB==="time")GWTTS.set(tsState())}
+// Nothing ticked, at either level (Clear all on the materials, or every stream unticked under Details): the charts,
+// tables and downloads give way to "No material selected".
+function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
+function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
+  hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
