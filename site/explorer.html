@@ -911,7 +911,12 @@ let VERSION="UN Comtrade";
 const {MCFG,POLY,PKEYS,GORD,RMETH}=GWTC;
 const QS=new URLSearchParams(location.search);
 const INCS=["HIC","UMC","LMC","LIC"];
-const GROUPS=GORD.filter(g=>(QS.get("mat")||"plastic").split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
+// Every material is ticked when the Explorer opens (Ed, 4 Dec 2026). Links made before then carried no mat= when they
+// showed plastics alone, so a link with other settings but no mat= still opens on plastics. The choice goes into the
+// address straight away, so every link made from here on carries it.
+const MATQ=QS.get("mat")||(QS.toString()?"plastic":"all");
+const GROUPS=MATQ==="all"?GORD.slice():GORD.filter(g=>MATQ.split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
+if(!QS.has("mat")){const u=new URL(location.href);u.searchParams.set("mat",MATQ);history.replaceState(null,"",u)}
 $("#mgroups").innerHTML=GWTC.groupButtons(GROUPS);
 // Count (Ed, 28 Nov 2026): whole shipments, each product code at its full weight in its own group (the default), or
 // material content, where every stream is split into parts and each part sits in exactly one material's total.
@@ -1020,7 +1025,7 @@ function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},
   return o}
 // The map draws as soon as the year's routes and the world outline are in; the trend files (one per stream) follow.
 try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTData.fetch("world-110m.json").then(ok);getW.catch(()=>{});MAN=await GWTData.manifest();
-  if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
+  if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.set("mat","plastic");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
   getOE=GWTData.fetch("oecd.json").then(ok).then(d=>d.members||{}).catch(()=>({}));
@@ -2323,7 +2328,7 @@ let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=
 $("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[k].on=OWNSV?!!OWNSV[k]:!HS[k].off;OWNSV=null}else{OWNSV=Object.fromEntries(ks.map(k=>[k,HON[k].on]));for(const k of ks)HON[k].on=false}hpUI();hpApply()};
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.
 const matURL=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash=TAB==="map"?"":location.hash;
-  if(list.length===1&&list[0]==="plastic")u.searchParams.delete("mat");else u.searchParams.set("mat",list.join(","));
+  u.searchParams.set("mat",list.length===GORD.length?"all":list.join(","));
   u.searchParams.delete("part");u.searchParams.delete("ov");
   if(content)u.searchParams.set("count","content");else u.searchParams.delete("count");
   if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");
