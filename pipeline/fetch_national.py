@@ -22,7 +22,7 @@ Sources and what they need:
     hkcsd   Hong Kong Census and Statistics Department trade data API, HS6 by country. No key.
     moc     Thailand Ministry of Commerce trade report open data API, HS6 by country. No key.
     psa     Philippine Statistics Authority OpenSTAT (PXWeb), tariff line by country. No key.
-    sunat   Peru (SUNAT customs statistics on aduanet.gob.pe), 10-digit subpartida by country.
+    sunat   Peru (SUNAT customs statistics on aduanet.gob.pe), imports by 10-digit subpartida and country.
             The public form gives only the year so far, so the year so far is spread evenly over
             the complete months it covers (the part-year model uses only their sum). No key; http only.
     sars    South African Revenue Service trade statistics data download, tariff line by country,
@@ -593,7 +593,7 @@ def sunat_table(page, flow, year):
 
 
 def sunat_year(year):
-    """Year so far for every waste subpartida, both flows: (flow, code, iso2, name) -> [kg, US$].
+    """Year so far for every waste subpartida: (flow, code, iso2, name) -> [kg, US$].
     A failure is kept too, so the other months of the year do not wait for the server again."""
     if year not in _SUNAT:
         try:
@@ -610,7 +610,10 @@ def _sunat_fetch(year):
     codes = sorted({c for h in HS4 for c in sunat_codes(tariff, h)})
     op = sunat_session(SUNAT_QUERY)
     acc = {}
-    for flow, regime in (("M", "01"), ("X", "02")):
+    # Imports only. SUNAT's export table covers definitive exports and holds about 1% of the scrap
+    # exports Peru reports to UN Comtrade (copper scrap 2025: 173 t against 14,000 t), while its
+    # imports agree (iron and steel scrap 2025: 740 kt against 743 kt).
+    for flow, regime in (("M", "01"),):
         for code in codes:
             page = sunat_post(op, SUNAT_QUERY, {"ano_prese": year, "tipo_regimen": regime,
                                                 "part_nandi": code, "accion": "consultarResumenPPais"})
