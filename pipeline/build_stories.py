@@ -1,4 +1,4 @@
-"""Build site/data/stories_<page>.json for the Home, Plastics, Tyres, E-waste and Textiles pages.
+"""Build site/data/stories_<page>.json for the Home, Plastics, Tyres, E-waste, Textiles and Slag and ash pages.
 
 Reads the per-stream flow files written by build_site_data.py (site/data/flows*.json and the
 country files) and pre-computes every series those pages draw, for each reporter type:
@@ -18,14 +18,14 @@ OUT = D + "stories_{}.json"
 
 # Each page downloads only the series it draws (site/stories.js). A key not listed here goes to
 # every page; an empty tuple means no page draws it (computed for the record, not published).
-PAGES = ("home", "plastics", "tyres", "ewaste", "textiles", "landing")
+PAGES = ("home", "plastics", "tyres", "ewaste", "textiles", "slag", "landing")
 ONLY = {
     "landing": ("landing",),
     "homeMat": ("home",), "paper": ("home",), "steel": ("home",),
     "dest": ("home", "plastics"), "destAll": ("home", "plastics"), "streams": ("home", "plastics"),
     "countries": ("plastics", "tyres"),
     "csel": ("plastics",), "hicX": ("plastics",), "rcTot": ("plastics",), "hicCN": ("plastics",),
-    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",), "textiles": ("textiles",),
+    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",), "textiles": ("textiles",), "slag": ("slag",),
     "routes": (), "routesAll": (), "hic": (), "hicNoHK": (), "hicAll": (), "recv": (), "indiaFrom": (),
     "materials": (), "world_trade_2023": (),
 }
@@ -665,6 +665,76 @@ def stage11(store):
     store['textiles'] = tx
 
 
+# Slag and ash page streams (the Slag and ash group's own streams), and the two uses the page follows.
+SL = ['sgran', 'sslag', 'sash', 'sinc', 'sother', 'smac', 'smica']
+SL_USE = {'cement': ('sgran', 'sother'), 'metal': ('sash',)}
+
+
+def stage13(store):
+    # Slag and ash page: every stream by year with its value; the whole group by the receiver's income
+    # group; largest senders, receivers and routes for the whole group and for each use, every view.
+    # Hong Kong is counted with mainland China, as across the site by default.
+    cache = {s: json.load(open(D + f'flows_{s}.json')) for s in SL if os.path.exists(D + f'flows_{s}.json')}
+    if 'sgran' not in cache:
+        return
+    n = len(cache['sgran']['years'])
+    inc, names = {}, {}
+    for d in cache.values():
+        for c, ii, nm in zip(d['codes'], d['inc'], d['names']):
+            inc[c] = ii; names[c] = nm[1]
+    hk = lambda c: '156' if c == '344' else c
+    def view(d, v, i):
+        out = {}
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (hk(d['codes'][A[k]]), hk(d['codes'][A[k + 1]]))
+                if key[0] == key[1]:
+                    continue
+                t, u = out.get(key, (0, 0)); out[key] = (t + A[k + 2], u + A[k + 3])
+        return out
+    def routes(s, v, i):
+        if v != '2':
+            return view(cache[s], v, i)
+        x = view(cache[s], '0', i); m = view(cache[s], '1', i)
+        return {k: ((wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
+                    if k in x and k in m else x.get(k, m.get(k))) for k in set(x) | set(m)}
+    top = lambda dd, m=15: [[c, round(t)] for c, t in sorted(dd.items(), key=lambda kv: -kv[1])[:m] if t >= 500]
+    r = lambda a: [round(x) for x in a]
+    sl = {'streams': {}, 'usd': {}, 'toInc': {}, 'hm': {}, 'from': {}, 'to': {}, 'use': {}}
+    for v in '012':
+        st = {s: [0] * n for s in cache}; us = {s: [0] * n for s in cache}
+        ti = {g: [0] * n for g in 'HUML'}; hm = [0] * n
+        fr = [dict() for _ in range(n)]; to = [dict() for _ in range(n)]
+        uf = {u: [dict() for _ in range(n)] for u in SL_USE}; ut = {u: [dict() for _ in range(n)] for u in SL_USE}
+        ur = {u: [dict() for _ in range(n)] for u in SL_USE}
+        for i in range(n):
+            for s in cache:
+                for (a, b), (t, u) in routes(s, v, i).items():
+                    st[s][i] += t; us[s][i] += u
+                    g = (inc.get(b) or 'N' * n)[i]
+                    if g in ti: ti[g][i] += t
+                    if (inc.get(a) or 'N' * n)[i] == 'H' and g in 'UML': hm[i] += t
+                    fr[i][a] = fr[i].get(a, 0) + t; to[i][b] = to[i].get(b, 0) + t
+                    for use, ss in SL_USE.items():
+                        if s in ss:
+                            uf[use][i][a] = uf[use][i].get(a, 0) + t; ut[use][i][b] = ut[use][i].get(b, 0) + t
+                            ur[use][i][(a, b)] = ur[use][i].get((a, b), 0) + t
+        sl['streams'][v] = {s: r(a) for s, a in st.items()}
+        sl['usd'][v] = {s: r(a) for s, a in us.items()}  # thousand US$, as reported (exporters FOB, importers CIF)
+        sl['toInc'][v] = {g: r(a) for g, a in ti.items()}
+        sl['hm'][v] = r(hm)
+        sl['from'][v] = [top(dd) for dd in fr]; sl['to'][v] = [top(dd) for dd in to]
+        sl['use'][v] = {u: {'from': [top(dd, 12) for dd in uf[u]], 'to': [top(dd, 12) for dd in ut[u]],
+                            'routes': [[[a, b, round(t)] for (a, b), t in sorted(dd.items(), key=lambda kv: -kv[1])[:12]] for dd in ur[u]]}
+                        for u in SL_USE}
+    sl['names'] = {c: ('China' if c == '156' else nm) for c, nm in names.items() if c != '344'}
+    # every material group together, each stream counted once as whole shipments (as Home's By material)
+    hm_all = store.get('homeMat', {})
+    sl['allT'] = {v: [round(sum(g['t'][i] for g in hm_all[v].values())) for i in range(n)] for v in hm_all}
+    store['slag'] = sl
+
+
 # Plastic-bearing streams for the Monte Carlo band on the landing Home: whole-shipment tonnes per year, stream and
 # Resolve by method. The page draws a method and each stream's share of plastic in every run (landing.js).
 MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 'weeeo', 'rdf', 'paper',
@@ -817,7 +887,7 @@ def stage12(store):
 
 def build():
     store = {}
-    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12):
+    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13):
         stage(store)
     store["built"] = datetime.date.today().isoformat()
     return store

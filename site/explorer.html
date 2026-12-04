@@ -126,6 +126,7 @@ header.mast .wrap{max-width:1934px}
 .dd .ddm{position:absolute;left:0;top:calc(100% + 4px);z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 0;min-width:min(330px,calc(100vw - 32px))}
 .dd .ddm label{display:flex;gap:9px;align-items:center;padding:6px 14px;font-size:14px;cursor:pointer}
 .dd .ddm label:hover{background:var(--raise)}
+.dd .ddm label.idle,.chk label.idle{opacity:.45;cursor:default}
 .dd .ddm input{accent-color:var(--out);margin:0}
 button:focus-visible,select:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--out);outline-offset:2px}
 select,input[type=search],input[type=number]{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
@@ -251,7 +252,6 @@ aside.side > *{min-width:0}
 .trend .tl{fill:none;stroke-width:2}
 .trend .tl.dash{stroke-dasharray:4 3}
 .trend .ax{font-size:10px;fill:var(--muted)}
-.trend .grid{stroke:var(--border);stroke-width:.5}
 .trend .now{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
 .trend .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:4px}
 .trend .leg i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
@@ -467,8 +467,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .chart svg{display:block;width:100%;height:auto;overflow:visible}
 #timeseries .scroll{overflow-x:auto}
 #timeseries .ax text{fill:var(--muted);font-family:var(--mono);font-size:11px}
-#timeseries .ax line,#timeseries .ax path{stroke:var(--grid)}
-#timeseries .gl line{stroke:var(--grid)}
 #timeseries .note text{fill:var(--muted);font-size:11px;font-family:var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
 #timeseries .note line,#timeseries .note path{stroke:var(--muted);stroke-dasharray:3 3}
 #timeseries .legend .mhk{width:14px;height:12px;border:1px solid var(--border);background:repeating-linear-gradient(135deg,var(--muted) 0 1px,transparent 1px 5px);opacity:.7;flex:none}
@@ -503,7 +501,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .nrhd b{font-weight:600}#timeseries .nrhd>span{color:var(--muted)}
 #timeseries .nrhd input{margin-left:auto;width:auto;min-width:200px}
 #timeseries .seg.sm button{font-size:12.5px;padding:4px 10px}
-#timeseries .nrt{width:100%;border-collapse:collapse;font-size:13px}
+#timeseries .nrt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
 #timeseries .nrt th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-bottom:1px solid var(--border)}
 #timeseries .nrt td{padding:5px 8px;border-bottom:1px solid var(--border)}
 #timeseries .nrt .n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
@@ -578,6 +576,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 }
 </style>
 <link rel="stylesheet" href="share.css?v=6">
+<link rel="stylesheet" href="chart.css?v=1">
 <script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -823,6 +822,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <section class="card tsc" id="p-glance" hidden><div class="hd"><h2 id="hF">Exporters at a glance</h2><span class="count" id="fcount"></span></div><div class="small many" id="cF"></div><div class="sbar"><span class="save"><span class="lab">Save charts</span><button type="button" data-save="F" data-fmt="png">PNG</button><button type="button" data-save="F" data-fmt="svg">SVG</button><button type="button" data-save="F" data-fmt="csv">CSV</button><button type="button" data-save="F" data-fmt="xlsx">Excel</button><button type="button" data-save="F" data-fmt="json">JSON</button><button type="button" data-share="F">Share</button></span></div></section>
         <section class="card tsc" id="p-compare" hidden><div class="hd"><h2 id="hG">Compare two years</h2></div><div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-save="G" data-fmt="xlsx">Excel</button><button type="button" data-save="G" data-fmt="json">JSON</button><button type="button" data-share="G">Share</button></span></div></section>
         <div class="tsstack" id="p-coverage" hidden><section class="card tsc"><div class="hd"><h2 id="hW">Reporting coverage of plastic scrap trade</h2><div class="seg sm" id="wgrp" hidden></div></div><div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button><button type="button" data-save="W" data-fmt="xlsx">Excel</button><button type="button" data-save="W" data-fmt="json">JSON</button><button type="button" data-share="W">Share</button></span></div><div class="nrlist" id="wlist"></div></section>
+          <section class="card tsc" id="p-oneside"><div class="hd"><h2 id="hS">Trade reported by the importer only, as a share of all plastic scrap trade</h2></div><div class="chart" id="cS"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="S" data-fmt="png">PNG</button><button type="button" data-save="S" data-fmt="svg">SVG</button><button type="button" data-save="S" data-fmt="csv">CSV</button><button type="button" data-save="S" data-fmt="xlsx">Excel</button><button type="button" data-save="S" data-fmt="json">JSON</button><button type="button" data-share="S">Share</button></span></div></section>
           <section class="card tsc" id="p-built"><div class="hd"><h2 id="hV">Reported, modelled and imputed plastic scrap trade</h2></div><div class="chart" id="cV"></div><div class="legend" id="lV"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="V" data-fmt="png">PNG</button><button type="button" data-save="V" data-fmt="svg">SVG</button><button type="button" data-save="V" data-fmt="csv">CSV</button><button type="button" data-save="V" data-fmt="xlsx">Excel</button><button type="button" data-save="V" data-fmt="json">JSON</button><button type="button" data-share="V">Share</button></span></div><div class="nrlist" id="vmethods"></div></section>
           <section class="card tsc" id="p-sources"><div class="hd"><h2 id="hR">Where the records come from</h2></div><div class="srcwrap" id="recsrc"></div></section></div>
       </div>
@@ -884,15 +884,16 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/d3-7.8.5.min.js"></script>
+<script src="chart.js?v=1"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
-<script src="share.js?v=8"></script>
+<script src="share.js?v=9"></script>
 <script src="download.js?v=3"></script>
 <script src="glossary.js?v=2"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=3"></script>
+<script src="timeseries.js?v=5"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -911,7 +912,12 @@ let VERSION="UN Comtrade";
 const {MCFG,POLY,PKEYS,GORD,RMETH}=GWTC;
 const QS=new URLSearchParams(location.search);
 const INCS=["HIC","UMC","LMC","LIC"];
-const GROUPS=GORD.filter(g=>(QS.get("mat")||"plastic").split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
+// Every material is ticked when the Explorer opens (Ed, 4 Dec 2026). Links made before then carried no mat= when they
+// showed plastics alone, so a link with other settings but no mat= still opens on plastics. The choice goes into the
+// address straight away, so every link made from here on carries it.
+const MATQ=QS.get("mat")||(QS.toString()?"plastic":"all");
+const GROUPS=MATQ==="all"?GORD.slice():GORD.filter(g=>MATQ.split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
+if(!QS.has("mat")){const u=new URL(location.href);u.searchParams.set("mat",MATQ);history.replaceState(null,"",u)}
 $("#mgroups").innerHTML=GWTC.groupButtons(GROUPS);
 // Count (Ed, 28 Nov 2026): whole shipments, each product code at its full weight in its own group (the default), or
 // material content, where every stream is split into parts and each part sits in exactly one material's total.
@@ -1020,7 +1026,7 @@ function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},
   return o}
 // The map draws as soon as the year's routes and the world outline are in; the trend files (one per stream) follow.
 try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTData.fetch("world-110m.json").then(ok);getW.catch(()=>{});MAN=await GWTData.manifest();
-  if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.delete("mat");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
+  if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.set("mat","plastic");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
   getOE=GWTData.fetch("oecd.json").then(ok).then(d=>d.members||{}).catch(()=>({}));
@@ -1714,7 +1720,7 @@ function panelSVG(el,note){
   const col=c=>{if(!c)return "none";const m=/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/.exec(c);if(m)return `rgba(${Math.round(m[1]*255)},${Math.round(m[2]*255)},${Math.round(m[3]*255)},${m[4]??1})`;return c};
   const clear=c=>!c||c==="transparent"||/rgba\(.*,\s*0\)$/.test(c);
   const fam=f=>esc(f.replace(/"/g,"'"));
-  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline"];
+  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","shape-rendering"];
   const walk=(node,clipR)=>{
     if(node.nodeType===3){const t=node.textContent;if(!t.trim())return;const pe=node.parentElement,cs=getComputedStyle(pe);if(cs.visibility==="hidden")return;
       const up=cs.textTransform==="uppercase",fs=parseFloat(cs.fontSize),ls=parseFloat(cs.letterSpacing)||0,rg=document.createRange(),re=/[^\s-]+-?|-/g;let m,run=null,cut=false;
@@ -1757,8 +1763,10 @@ function drawTrend(){
   const x=d3.scaleLinear().domain(d3.extent(yrs)).range([L,W-Rm]);
   const ymax=d3.max(ser,s=>d3.max(s.ys,v=>v||0))||1,y=d3.scaleLinear().domain([0,ymax]).nice(3).range([H-Bm,T]);
   const svg=d3.create("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label",`${CODE} by year, ${yrs[0]} to ${yrs[yrs.length-1]}`);
-  for(const t of y.ticks(3)){svg.append("line").attr("class","grid").attr("x1",L).attr("x2",W-Rm).attr("y1",y(t)).attr("y2",y(t));
+  for(const t of y.ticks(3)){if(t)svg.append("line").attr("class","grid gc-gridline").attr("x1",L).attr("x2",W-Rm).attr("y1",y(t)).attr("y2",y(t));
     svg.append("text").attr("class","ax").attr("x",L-4).attr("y",y(t)+3).attr("text-anchor","end").text(t?f(t):"0")}
+  svg.append("line").attr("class","gc-axisline").attr("x1",L).attr("x2",W-Rm).attr("y1",H-Bm).attr("y2",H-Bm);
+  svg.append("line").attr("class","gc-axisline").attr("x1",L).attr("x2",L).attr("y1",T).attr("y2",H-Bm);
   const step=yrs.length>10?4:2;
   for(const yr of yrs)if((yr-yrs[0])%step===0||yr===yrs[yrs.length-1])svg.append("text").attr("class","ax").attr("x",x(yr)).attr("y",H-4).attr("text-anchor","middle").text(yr);
   svg.append("line").attr("class","now").attr("x1",x(YEAR)).attr("x2",x(YEAR)).attr("y1",T).attr("y2",H-Bm);
@@ -1785,7 +1793,7 @@ function setType(t){B.type=t;document.querySelectorAll("#btype button").forEach(
   document.querySelectorAll(".bopts [data-for]").forEach(d=>d.hidden=!d.dataset.for.split(" ").includes(t));
   document.querySelectorAll(".bopts [data-only]").forEach(b=>{const ok=b.dataset.only===t;b.disabled=!ok;if(!ok&&b.getAttribute("aria-pressed")==="true"){b.parentNode.querySelector("button").click()}});
   if(t==="bars"&&S.measure==="ppt"){B.measure="ppt";pressed("#bmeasure","v","ppt")}
-  drawChart()}
+  idleUI();drawChart()}
 let LKN=0;// a small sample route for the map legend: a dotted line from colour a to colour b, with an arrowhead
 function lk(a,b,l1,l2){const id="lkg"+(++LKN);
   return `<span class="lk">${l1?`<b>${esc(l1)}</b>`:""}<svg width="58" height="10" viewBox="0 0 58 10" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="3" y1="5" x2="48" y2="5"><stop offset=".15" style="stop-color:var(${a})"/><stop offset=".85" style="stop-color:var(${b})"/></linearGradient></defs><line x1="3" y1="5" x2="48" y2="5" ${a===b?`style="stroke:var(${a})"`:`stroke="url(#${id})"`} stroke-width="3.2" stroke-linecap="round" class="${D.anim?"mv":""}"/><path d="M48 1.2L55.5 5L48 8.8z" style="fill:var(${b})"/></svg>${l2?`<b>${esc(l2)}</b>`:""}</span>`}
@@ -1881,8 +1889,9 @@ function barChart(m,who,scope){
   const W=960,rowH=Math.round((FS()+12)*D.h),H=items.length*rowH+40,lw=Math.min(380,(B.side==="rt"?24:16)*FS()*.62+20);
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,d3.max(items,d=>d.v)]).nice().range([lw,W-110]);
-  chart.append("g").selectAll("line").data(x.ticks(6)).join("line").attr("x1",x).attr("x2",x).attr("y1",4).attr("y2",H-24).attr("stroke","var(--border)").attr("stroke-width",.5);
-  chart.append("g").attr("transform",`translate(0,${H-24})`).call(d3.axisBottom(x).ticks(6).tickFormat(v=>fmt(v,m).replace(/\.00 /," "))).call(g=>{g.selectAll("text").attr("fill","var(--muted)").attr("font-size",11);g.selectAll("line,path").attr("stroke","var(--border)")});
+  GWTChart.grid(chart,x,"x",H-24,6,{from:4});
+  GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11);
+  chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${8+i*rowH})`).style("cursor","pointer")
     .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.label)}</b><br>${fT(d.a.t)} · ${fU(d.a.usd)} · ${fP(mval(d.a,"ppt"))}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.link])select(d.link)});
   const maxc=Math.floor((lw-12)/(FS()*.58));
@@ -1943,8 +1952,9 @@ function stacked(m,who,scope){
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,pct?1:d3.max(items,d=>d.v)]).nice().range([lw,W-(pct?20:110)]);
   const tf=v=>pct?d3.format(".0%")(v):fmt(v,m).replace(/\.00 /," ");
-  chart.append("g").selectAll("line").data(x.ticks(6)).join("line").attr("x1",x).attr("x2",x).attr("y1",4).attr("y2",H-24).attr("stroke","var(--border)").attr("stroke-width",.5);
-  chart.append("g").attr("transform",`translate(0,${H-24})`).call(d3.axisBottom(x).ticks(6).tickFormat(tf)).call(g=>{g.selectAll("text").attr("fill","var(--muted)").attr("font-size",11);g.selectAll("line,path").attr("stroke","var(--border)")});
+  GWTChart.grid(chart,x,"x",H-24,6,{from:4});
+  GWTChart.x(chart,x,H-24,{ticks:6,fmt:tf}).attr("font-size",11);
+  chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${8+i*rowH})`);
   const maxc=Math.floor((lw-12)/(FS()*.58));
   row.append("text").attr("x",lw-8).attr("y",rowH/2-2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").style("cursor",d=>C[d.k]?"pointer":null).text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label).on("click",(e,d)=>{if(C[d.k])select(d.k)});
@@ -1969,10 +1979,11 @@ function scatter(m){
   const d0=x.domain();
   chart.append("path").attr("d",`M${x(d0[0])},${y(d0[0]*1.5)}L${x(d0[1]/1.5)},${y(d0[1])}L${x(d0[1])},${y(d0[1])}L${x(d0[1])},${y(d0[1]/1.5)}L${x(d0[0]*1.5)},${y(d0[0])}L${x(d0[0])},${y(d0[0])}Z`).attr("fill","var(--ok)").attr("opacity",.08);
   chart.append("line").attr("x1",x(d0[0])).attr("y1",y(d0[0])).attr("x2",x(d0[1])).attr("y2",y(d0[1])).attr("stroke","var(--muted)").attr("stroke-dasharray","4 4");
-  const ax=g=>{g.selectAll("text").attr("fill","var(--muted)").attr("font-size",11);g.selectAll("line,path").attr("stroke","var(--border)")};
-  const tf=v=>{const s=Math.log10(v);return Number.isInteger(Math.round(s*1e6)/1e6)?fmt(v,m).replace(/\.00 /," "):""};
-  chart.append("g").attr("transform",`translate(0,${H-mb})`).call(d3.axisBottom(x).ticks(8,tf)).call(ax);
-  chart.append("g").attr("transform",`translate(${ml},0)`).call(d3.axisLeft(y).ticks(8,tf)).call(ax);
+  const dec=v=>Number.isInteger(Math.round(Math.log10(v)*1e6)/1e6),tf=v=>dec(v)?fmt(v,m).replace(/\.00 /," "):"";
+  GWTChart.grid(chart,x,"x",H-mb,x.ticks(8).filter(dec),{from:14});
+  GWTChart.y(chart,y,W-20,{values:y.ticks(8),fmt:tf,at:ml,grid:false}).attr("font-size",11);
+  GWTChart.grid(chart,y,"y",W-20,y.ticks(8).filter(dec),{from:ml});
+  GWTChart.x(chart,x,H-mb,{values:x.ticks(8),fmt:tf}).attr("font-size",11).selectAll(".tick").filter(v=>!dec(v)).select("line").attr("y2",3);
   chart.append("text").attr("x",(ml+W-20)/2).attr("y",H-10).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by country (${k==="ex"?"exports":"imports"}, ${m==="usd"?"US$":"tonnes"} per year)`);
   chart.append("text").attr("transform",`translate(16,${(14+H-mb)/2}) rotate(-90)`).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by trading partner (${m==="usd"?"US$":"tonnes"} per year)`);
   chart.append("text").attr("x",x(d0[1])-8).attr("y",y(d0[1])+18).attr("text-anchor","end").attr("font-size",11).attr("fill","var(--ok)").text("Green band: within ±50%");
@@ -2106,7 +2117,7 @@ function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(l
 function standaloneSVG(svgEl,title,note){
   const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,top=44,cap=wrapTxt(note||"",150),bot=26+cap.length*15;
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
-  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin"];
+  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
   orig.forEach((el,i)=>{const cs=getComputedStyle(el),t=cl[i];for(const p of props){let v=cs.getPropertyValue(p);if(p==="stroke-dasharray"&&el.classList.contains("flow"))v="none";if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""});
   const ns="http://www.w3.org/2000/svg",out=document.createElementNS(ns,"svg");
   out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${H+top+bot}`);out.setAttribute("width",W);out.setAttribute("height",H+top+bot);
@@ -2182,15 +2193,34 @@ $("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
 $("#resmethod").onchange=async e=>{S.resolve=e.target.value;if(S.resolve==="high")await loadHigh();resolve();render();hpRefresh()};
 segment("#measure","m",v=>{S.measure=v;B.measure=v==="ppt"&&B.type!=="bars"?"t":v;pressed("#bmeasure","v",B.measure);render()});
-segment("#incf","f",v=>{S.incf=v;render()});
+segment("#incf","f",v=>{S.incf=v;if(TAB==="time")GWTTS.clearRoute();render()});
+// Routes as they apply to the tab showing: on Time series the From / To filters can already give the same routes.
+// Bar choices that cannot change what is showing are greyed: US$ per tonne draws only the map and the ranked bars,
+// the data download carries every measure, Exporter and importer reports compared uses both reports, and Reporting
+// coverage counts who reported, whatever the count, measure, method or routes.
+function covShowing(){return TAB==="time"&&!!window.GWTTS&&GWTTS.sub()==="coverage"}
+function idleUI(){const data=TAB==="data",cov=covShowing(),sc=TAB==="single"&&B.type==="scatter",T="Not used in this chart";
+  const set=(b,off,t)=>{b.disabled=off;b.title=off?t:""};
+  document.querySelectorAll("#measure button").forEach(b=>set(b,data||cov||b.dataset.m==="ppt"&&TAB==="single"&&B.type!=="bars",data?"The download has a column for each measure":b.dataset.m==="ppt"&&TAB==="single"?"Shown only in Ranked bars":T));
+  document.querySelectorAll("#mcount button").forEach(b=>set(b,cov,T));
+  document.querySelectorAll("#view button").forEach(b=>set(b,sc,T));
+  document.querySelectorAll("#incf button").forEach(b=>set(b,cov,T));
+  set($("#resmethod"),cov||sc,T)}
+function routeUI(){pressed("#incf","f",TAB==="time"&&window.GWTTS?GWTTS.route(S.incf):S.incf)}
 const LOS={r:"Within a region",i:"Within an income group",m:"Among middle- and low-income countries",e:"Among OECD countries"};
 const loBoxes=(sel="#lout input, #blout input")=>[...document.querySelectorAll(sel)];
-function loUI(){loBoxes().forEach(i=>i.checked=S.lo.includes(i.value));$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length)}
+// A Leave out choice that cannot change anything on the routes chosen is greyed out.
+function loIdle(){const LW=x=>"UML".includes(x);let F=null,T=null;if(S.incf==="hl"){F=["H"];T=["U","M","L"]}
+  if(TAB==="time"&&window.GWTTS){const s=GWTTS.incomeSets();if(s.F)F=F?F.filter(x=>s.F.includes(x)):s.F;if(s.T)T=T?T.filter(x=>s.T.includes(x)):s.T}
+  if(covShowing())return {r:true,i:true,m:true,e:true};
+  return {r:false,i:!!(F&&T&&!F.some(x=>T.includes(x))),m:!!(F&&!F.some(LW)||T&&!T.some(LW)),e:S.incf==="oe"}}
+function loUI(){const idle=loIdle();loBoxes().forEach(i=>{i.checked=S.lo.includes(i.value);i.disabled=idle[i.value];const l=i.closest("label");l.classList.toggle("idle",idle[i.value]);l.title=idle[i.value]?(covShowing()?"Not used in this chart":"No trade of this kind on the routes chosen"):""});$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length)}
 const loChange=box=>{S.lo=["r","i","m","e"].filter(k=>loBoxes(box+" input").some(i=>i.checked&&i.value===k));loUI();const u=new URL(location.href);if(S.lo.length)u.searchParams.set("lo",S.lo.join(","));else u.searchParams.delete("lo");history.replaceState(null,"",u);render();hpRefresh()};
 $("#lout").addEventListener("change",()=>loChange("#lout"));$("#blout").addEventListener("change",()=>loChange("#blout"));
 document.addEventListener("click",e=>{const d=$("#lout");if(d.open&&!d.contains(e.target))d.open=false});
 $("#lout").addEventListener("toggle",()=>{const d=$("#lout"),m=d.querySelector(".ddm");if(!d.open)return;m.classList.remove("flip");const r=m.getBoundingClientRect();if(r.right>innerWidth-8)m.classList.add("flip")});
 loUI();
+if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();loUI();idleUI()};
 segment("#mapmode","v",v=>{S.mapMode=v;S.sel=null;partnerVals=new Map();$("#hlbox").hidden=v==="regions";$("#rcolbox").hidden=v!=="regions";render()});
 segment("#hl","v",v=>{S.hl=v;render()});
 segment("#nrep","v",v=>{S.hatch=v==="on";render()});
@@ -2299,7 +2329,7 @@ let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=
 $("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[k].on=OWNSV?!!OWNSV[k]:!HS[k].off;OWNSV=null}else{OWNSV=Object.fromEntries(ks.map(k=>[k,HON[k].on]));for(const k of ks)HON[k].on=false}hpUI();hpApply()};
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.
 const matURL=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash=TAB==="map"?"":location.hash;
-  if(list.length===1&&list[0]==="plastic")u.searchParams.delete("mat");else u.searchParams.set("mat",list.join(","));
+  u.searchParams.set("mat",list.length===GORD.length?"all":list.join(","));
   u.searchParams.delete("part");u.searchParams.delete("ov");
   if(content)u.searchParams.set("count","content");else u.searchParams.delete("count");
   if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");
@@ -2417,7 +2447,7 @@ $("#find").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCa
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
-function render(){hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();if(TAB==="time")GWTTS.set(tsState())}
+function render(){hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
@@ -2442,6 +2472,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   const ppt=$('#measure [data-m="ppt"]');ppt.hidden=time;if(time&&S.measure==="ppt")$('#measure [data-m="t"]').click();
   hideTip();
   if(time){GWTTS.start(tsState());GWTTS.show(sub||GWTTS.sub())}else if(window.GWTTS)GWTTS.hide();
+  routeUI();loUI();idleUI();
   if(t==="map")requestAnimationFrame(()=>{fitMap();if(was!=="map")drawMap()});
   if(t==="single")drawChart();
   if(t==="data")buildDL();
@@ -2461,7 +2492,7 @@ moreSet(moreN()>0);
 const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["inc","#incf","f"],["hl","#hl","v"],["fd","#fdir","v"],["fg","#fgrp","v"],["nr","#nrep","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
   ["bt","#btype","t"],["bs","#bside","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
-const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}
+const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;
   for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.lv=B.lv.join(".");return o};
 const VDEF=viewState();
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();

@@ -7,13 +7,13 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 BASE = "https://globalwastetrade.org/"
-PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "textiles.html": "textiles.html", "explorer.html": "explorer.html",
+PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "textiles.html": "textiles.html", "slag.html": "slag.html", "explorer.html": "explorer.html",
          "validation.html": "validation.html", "about.html": "about.html",
          "terms.html": "terms.html"}
 # Old pages that only forward readers to where their content now lives, and are kept out of search engines.
 FORWARDS = {"trends.html": "explorer.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
-DRAFTS = {"textiles.html"}
+DRAFTS = {"textiles.html", "slag.html"}
 
 
 def head(page):
