@@ -129,6 +129,18 @@
       "meaning": "Per cent of the total shown in the chart."
     },
     {
+      "name": "Stream",
+      "meaning": "Material stream, as named in the Data Explorer: one or more Harmonized System (HS) codes."
+    },
+    {
+      "name": "Share of the weight (%)",
+      "meaning": "Per cent of the net weight of all the types in the chart."
+    },
+    {
+      "name": "Share of the value (%)",
+      "meaning": "Per cent of the value, in US$, of all the types in the chart."
+    },
+    {
       "name": "Non-plastic in plastic scrap: paper, metal and other non-plastic (tonnes)",
       "meaning": "Estimated paper, metal and other non-plastic (glass, dirt and moisture) inside the route's plastic scrap, from fixed shares by polymer and year (an assumption). With material content counted, paper and metal sit with Paper and card and Metals when those are selected, and other non-plastic sits in no material's total unless ticked back into Plastics."
     },

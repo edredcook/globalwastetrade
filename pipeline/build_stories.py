@@ -26,6 +26,7 @@ ONLY = {
     "countries": ("plastics", "tyres"),
     "csel": ("plastics",), "hicX": ("plastics",), "rcTot": ("plastics",), "hicCN": ("plastics",),
     "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",), "textiles": ("textiles",), "slag": ("slag",),
+    "valPl": ("plastics",), "valTy": ("tyres",), "valEw": ("ewaste",),
     "routes": (), "routesAll": (), "hic": (), "hicNoHK": (), "hicAll": (), "recv": (), "indiaFrom": (),
     "materials": (), "world_trade_2023": (),
 }
@@ -735,6 +736,62 @@ def stage13(store):
     store['slag'] = sl
 
 
+# Weight and value by stream, for the 'Share of the weight and of the value' chart on each story page (site/valuebars.js).
+# Slag and ash and Textiles already carry their streams' tonnes and values (stage11, stage13).
+VALUE = {
+    'valPl': ['pe', 'ps', 'pvc', 'pother', 'tyres', 'rubber', 'hardrubber'],
+    'valTy': ['tyres', 'rubber', 'hardrubber'],
+    'valEw': ['epcb', 'eprec', 'weee', 'weeeo', 'ball', 'bpba', 'bpbo', 'bsort', 'bunsort', 'both'],
+}
+
+
+def stream_totals(streams):
+    """{'streams': {view: {stream: tonnes by year}}, 'usd': {view: {stream: thousand US$ by year}}}.
+
+    Every route between two countries once (Hong Kong counted with mainland China, so trade between
+    them is left out); imputed reports included; resolved is the reliability-weighted mean of the two
+    reports on a route, tonnes and value each, where both exist. Values in thousand US$, free on board
+    (importers' values put on that basis by build_site_data.py)."""
+    cache = {s: L(s) for s in streams if os.path.exists(D + f'flows_{s}.json')}
+    if not cache:
+        return None
+    n = len(next(iter(cache.values()))['years'])
+    hk = lambda c: '156' if c == '344' else c
+    def view(d, v, i):
+        out = {}
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (hk(d['codes'][A[k]]), hk(d['codes'][A[k + 1]]))
+                if key[0] == key[1]:
+                    continue
+                t, u = out.get(key, (0, 0)); out[key] = (t + A[k + 2], u + A[k + 3])
+        return out
+    out = {'streams': {}, 'usd': {}}
+    for v in '012':
+        st = {s: [0] * n for s in cache}; us = {s: [0] * n for s in cache}
+        for s, d in cache.items():
+            for i in range(n):
+                if v == '2':
+                    x = view(d, '0', i); m = view(d, '1', i)
+                    rs = {k: ((wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
+                              if k in x and k in m else x.get(k, m.get(k))) for k in set(x) | set(m)}
+                else:
+                    rs = view(d, v, i)
+                for t, u in rs.values():
+                    st[s][i] += t; us[s][i] += u
+        out['streams'][v] = {s: [round(x) for x in a] for s, a in st.items()}
+        out['usd'][v] = {s: [round(x) for x in a] for s, a in us.items()}
+    return out
+
+
+def stage14(store):
+    for key, ss in VALUE.items():
+        r = stream_totals(ss)
+        if r:
+            store[key] = r
+
+
 # Plastic-bearing streams for the Monte Carlo band on the landing Home: whole-shipment tonnes per year, stream and
 # Resolve by method. The page draws a method and each stream's share of plastic in every run (landing.js).
 MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 'weeeo', 'rdf', 'paper',
@@ -885,7 +942,7 @@ def stage12(store):
 
 def build():
     store = {}
-    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13):
+    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14):
         stage(store)
     store["built"] = datetime.date.today().isoformat()
     return store
