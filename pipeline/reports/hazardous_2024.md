@@ -1,13 +1,26 @@
 # Hazardous, 2024: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (154,265 raw records). Built 2026-11-28.
+Downloaded 2026-12-04 from the UN Comtrade API (154,265 raw records). Built 2026-12-04.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,695,660 |  |
-| Importers' reports | 1,734,013 |  |
+| Exporters' reports | 1,695,660 | +0.0% |
+| Importers' reports | 1,734,013 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2022 | 115 | 128 |
+| HS 2017 | 4 | 9 |
+| HS 2012 | 3 | 3 |
+| HS 2007 | 2 | 2 |
+
+On an older edition: Algeria, Antigua and Barbuda, Cabo Verde, Cayman Islands, French Polynesia, Grenada, Guyana, Iraq, Lebanon, Montserrat, Samoa, Suriname, Togo, Trinidad and Tobago.
+
+Imports valued FOB, not CIF: Bermuda, Canada, Mexico, Paraguay, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,20 +46,20 @@ Downloaded 2026-11-28 from the UN Comtrade API (154,265 raw records). Built 2026
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| zoil | Mexico | United States | 236,279 | 66,734,971 |
-| zoil | Malaysia | Singapore | 174,258 | 193,755 |
-| zoil | South Korea | Malaysia | 89,772 | 45,169,299 |
-| zoil | United Kingdom | Denmark | 86,058 | 25,369,806 |
+| zoil | Mexico | United States | 236,279 | 62,549,568 |
+| zoil | Malaysia | Singapore | 174,258 | 184,461 |
+| zoil | South Korea | Malaysia | 89,772 | 43,002,738 |
+| zoil | United Kingdom | Denmark | 86,058 | 24,152,934 |
 | zoil | United States | Canada | 75,663 | 22,460,262 |
-| zoil | Canada | United States | 65,784 | 14,876,283 |
-| zoil | Belgium | Germany | 62,911 | 20,124,149 |
-| zoil | Netherlands | Germany | 46,818 | 16,711,704 |
-| zchem | United Kingdom | Ireland | 37,635 | 2,303,100 |
-| zchem | Canada | United States | 29,407 | 7,355,721 |
-| zoil | Poland | Germany | 26,683 | 14,444,016 |
-| zoil | France | Germany | 21,418 | 5,492,105 |
-| zsludge | Germany | Netherlands | 20,575 | 1,737,054 |
-| zoil | Austria | Germany | 20,388 | 6,562,888 |
+| zoil | Canada | United States | 65,784 | 14,269,521 |
+| zoil | Belgium | Germany | 62,911 | 19,158,887 |
+| zoil | Netherlands | Germany | 46,818 | 15,910,122 |
+| zchem | United Kingdom | Ireland | 37,635 | 2,170,381 |
+| zchem | Canada | United States | 29,407 | 7,063,662 |
+| zoil | Poland | Germany | 26,683 | 13,751,204 |
+| zoil | France | Germany | 21,418 | 5,228,675 |
+| zsludge | Germany | Netherlands | 20,575 | 1,678,760 |
+| zoil | Austria | Germany | 20,388 | 6,248,097 |
 | zsolv | United States | Canada | 19,152 | 2,404,849 |
 
 ## Hazardous: streams
@@ -61,5 +74,7 @@ Whole stream tonnes, code by code.
 | zsolv | 382541, 382549 | 68,684 | 120,973 | 42 / 9 / 21 / 65 |
 | zfluid | 382550 | 10,259 | 7,703 | 8 / 17 / 10 / 43 |
 | zchem | 382561, 382569 | 322,806 | 257,225 | 23 / 46 / 62 / 128 |
-| zpharm | 300692 | 64 | 422 | 56 / 21 / 25 / 149 |
+| zpharm | 300692, 300680 | 64 | 422 | 56 / 21 / 25 / 149 |
 | zrad | 284444, 284450 | 147 | 136 | 66 / 12 / 19 / 44 |
+
+Importers' values, records: 526 own FOB value, 2,484 CIF divided by each code's median CIF/FOB ratio, 161 already FOB, 0 left CIF.

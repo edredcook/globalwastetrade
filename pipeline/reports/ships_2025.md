@@ -1,53 +1,64 @@
 # Ships for breaking, 2025: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (165,719 raw records). Built 2026-11-28.
+Downloaded 2026-12-04 from the UN Comtrade API (165,522 raw records). Built 2026-12-04.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 94,600 |  |
-| Importers' reports | 772,784 |  |
+| Exporters' reports | 141,976 | +0.0% |
+| Importers' reports | 3,039,258 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2022 | 40 | 63 |
+| HS 2017 | 0 | 1 |
+
+On an older edition: Faroe Islands.
+
+Imports valued FOB, not CIF: Bermuda, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| vship | Italy | Turkey | 64,091 | 14,097,256 |
-| vship | United Kingdom | Turkey | 21,820 | 3,046,620 |
-| vship | Germany | Turkey | 7,522 | 1,015,024 |
-| vship | Nigeria | Cameroon | 658 | 20,574,803 |
-| vship | Saudi Arabia | United Arab Emirates | 174 | 152,501 |
-| vship | Saudi Arabia | Italy | 49 | 32,317 |
-| vship | Turkey | Gambia | 48 | 31,869 |
-| vship | Oman | United Arab Emirates | 35 | 24,109 |
-| vship | Netherlands | Saudi Arabia | 35 | 3,615 |
-| vship | Thailand | Egypt | 21 | 88,525 |
-| vship | Italy | Slovakia | 18 | 495,704 |
-| vship | Dominican Republic | United States | 14 | 422,500 |
-| vship | Australia | Pakistan | 13 | 402,707 |
-| vship | Switzerland | Poland | 10 | 83,649 |
-| vship | Ireland | Netherlands | 10 | 301,210 |
+| vship | Nigeria | Cameroon | 70,602 | 20,574,803 |
+| vship | Italy | Turkey | 20,692 | 14,097,256 |
+| vship | Nigeria | Angola | 14,575 | 4,247,479 |
+| vship | Nigeria | Equatorial Guinea | 14,575 | 4,247,479 |
+| vship | United Kingdom | Turkey | 8,384 | 3,046,620 |
+| vship | Germany | Turkey | 2,282 | 1,015,024 |
+| vship | Dominican Republic | United States | 1,450 | 422,500 |
+| vship | Australia | Pakistan | 1,382 | 402,707 |
+| vship | Ireland | Netherlands | 1,034 | 301,210 |
+| vship | United Kingdom | Denmark | 912 | 269,992 |
+| vship | Australia | Denmark | 675 | 196,817 |
+| vship | Spain | France | 656 | 191,292 |
+| vship | Ireland | Germany | 614 | 179,065 |
+| vship | Malaysia | Singapore | 466 | 135,696 |
+| vship | Iceland | Faroe Islands | 322 | 30,549 |
 
 ## Largest 15 routes, importers' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| vship | South Korea | Turkey | 129,868 | 52,581,230 |
-| vship | Japan | India | 90,099 | 253,151,481 |
-| vship | South Korea | India | 78,107 | 219,457,121 |
-| vship | Singapore | Turkey | 68,826 | 31,769,212 |
-| vship | Italy | Turkey | 64,091 | 21,615,929 |
-| vship | Japan | Turkey | 40,735 | 13,133,051 |
-| vship | Norway | Turkey | 36,461 | 16,255,910 |
-| vship | Malta | Turkey | 32,062 | 10,014,294 |
-| vship | United Kingdom | Turkey | 21,820 | 9,658,072 |
-| vship | Togo | Turkey | 16,015 | 5,574,775 |
-| vship | Cook Islands | Turkey | 15,364 | 4,668,274 |
-| vship | Japan | Pakistan | 14,912 | 41,897,393 |
-| vship | Norway | India | 14,290 | 40,150,359 |
-| vship | Greece | Turkey | 12,576 | 4,016,619 |
-| vship | China | India | 11,415 | 32,071,990 |
+| vship | Japan | India | 868,684 | 242,550,670 |
+| vship | South Korea | India | 753,062 | 210,267,273 |
+| vship | Japan | Pakistan | 143,770 | 40,142,924 |
+| vship | Norway | India | 137,775 | 38,469,048 |
+| vship | Singapore | Indonesia | 130,543 | 1,130,162 |
+| vship | South Korea | Turkey | 129,868 | 46,596,928 |
+| vship | China | India | 110,054 | 30,728,964 |
+| vship | Singapore | Turkey | 68,826 | 28,153,537 |
+| vship | Croatia | India | 68,643 | 19,166,328 |
+| vship | Italy | Turkey | 64,091 | 19,137,922 |
+| vship | Finland | India | 51,379 | 14,345,855 |
+| vship | Poland | India | 43,663 | 12,191,502 |
+| vship | Japan | Turkey | 40,735 | 11,638,372 |
+| vship | Norway | Turkey | 36,461 | 14,405,815 |
+| vship | Malta | Turkey | 32,062 | 8,867,537 |
 
 ## Ships for breaking: streams
 
@@ -55,4 +66,8 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| vship | 890800 | 94,600 | 772,784 | 138 / 7 / 15 / 44 |
+| vship | 890800 | 141,976 | 3,039,258 | 138 / 6 / 72 / 74 |
+
+vship: weights from value at a scrap price of US$291 per tonne (observed this year); 6 Comtrade estimates replaced.
+
+Importers' values, records: 47 own FOB value, 164 CIF divided by each code's median CIF/FOB ratio, 7 already FOB, 0 left CIF.
