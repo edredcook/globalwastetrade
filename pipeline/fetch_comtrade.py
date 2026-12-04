@@ -57,7 +57,7 @@ def get_json(url, key=None, tries=5):
             raise
 
 
-def call(key, year, cmd, flow, reporters=None, api=API):
+def call(key, year, cmd, flow, reporters=None, api=API, tries=5):
     params = {
         "period": str(year), "cmdCode": cmd, "flowCode": flow,
         "breakdownMode": "plus", "includeDesc": "true",
@@ -65,7 +65,7 @@ def call(key, year, cmd, flow, reporters=None, api=API):
     }
     if reporters:
         params["reporterCode"] = ",".join(str(r) for r in reporters)
-    res = get_json(api + "?" + urllib.parse.urlencode(params), key)
+    res = get_json(api + "?" + urllib.parse.urlencode(params), key, tries)
     if res.get("error"):
         raise SystemExit(f"Comtrade error: {res['error']}")
     time.sleep(1.5)  # stay well inside the free tier's rate limit
@@ -82,12 +82,18 @@ def fetch(key, year, cmd, api=API, both=False):
     """Exports and imports of one period. With both=True, both flows come in one call
     (half the calls against Comtrade's daily quota) unless that hits the record cap."""
     if both:
-        rows = call(key, year, cmd, "X,M", api=api)
-        if len(rows) < MAX_RECORDS:
+        try:
+            rows = call(key, year, cmd, "X,M", api=api, tries=2)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
+            # A large group can take Comtrade longer than the timeout; each flow alone is smaller.
+            print("Exports and imports together timed out, fetching each flow", file=sys.stderr)
+            rows = None
+        if rows is not None and len(rows) < MAX_RECORDS:
             for flow in ("X", "M"):
                 print(f"{flow}: {sum(r.get('flowCode') == flow for r in rows):,} records", file=sys.stderr)
             return [{k: r.get(k) for k in KEEP} for r in rows]
-        print("Exports and imports together hit the record cap, fetching each flow", file=sys.stderr)
+        if rows is not None:
+            print("Exports and imports together hit the record cap, fetching each flow", file=sys.stderr)
     out = []
     for flow in ("X", "M"):
         rows = call(key, year, cmd, flow, api=api)
