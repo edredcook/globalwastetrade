@@ -259,6 +259,36 @@
       "key": "basel17",
       "reference": "Secretariat of the Basel Convention (2025) Used textiles and textile waste: overview. Decision BC-17/21 on the work programme of the Open-ended Working Group for 2026 to 2027.",
       "link": "https://www.basel.int/Implementation/Usedtextilesandtextilewaste/Overview/tabid/10413/Default.aspx"
+    },
+    {
+      "key": "usgs_slag",
+      "reference": "Hatfield, A.K. (2026) 'Iron and steel slag', in U.S. Geological Survey, Mineral Commodity Summaries 2026. Reston, VA: U.S. Geological Survey.",
+      "link": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-iron-steel-slag.pdf"
+    },
+    {
+      "key": "usgs_zinc",
+      "reference": "Tolcin, A.C. (2026) 'Zinc', in U.S. Geological Survey, Mineral Commodity Summaries 2026. Reston, VA: U.S. Geological Survey.",
+      "link": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-zinc.pdf"
+    },
+    {
+      "key": "scrivener2018",
+      "reference": "Scrivener, K.L., John, V.M. and Gartner, E.M. (2018) 'Eco-efficient cements: potential economically viable solutions for a low-CO2 cement-based materials industry', Cement and Concrete Research, 114, pp. 2–26.",
+      "link": "https://doi.org/10.1016/j.cemconres.2018.03.015"
+    },
+    {
+      "key": "juenger2019",
+      "reference": "Juenger, M.C.G., Snellings, R. and Bernal, S.A. (2019) 'Supplementary cementitious materials: new sources, characterization, and performance insights', Cement and Concrete Research, 122, pp. 257–273.",
+      "link": "https://doi.org/10.1016/j.cemconres.2019.05.008"
+    },
+    {
+      "key": "cea2026",
+      "reference": "Central Electricity Authority (2026) Report on Ash Generation and Utilization for Grid-Connected Thermal Power Stations for the Year 2024–25. New Delhi: Ministry of Power, Government of India.",
+      "link": "https://cea.nic.in/api/dashboardReports/view-pdf/en/f94efc4e-e667-4ac8-9145-bbbc0d606990"
+    },
+    {
+      "key": "ficci2025",
+      "reference": "Foreign Investors' Chamber of Commerce and Industry (2025) 'Bangladesh cement industry: import dependency, port infrastructure and trade dynamics', FICCI Monthly Bulletin, March. Dhaka: FICCI.",
+      "link": "https://www.ficci.org.bd/ficci-stories/bangladesh-cement-industry-import-dependency-port-infrastructure-and-trade-dynamics"
     }
   ]
 }

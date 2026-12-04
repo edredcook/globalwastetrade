@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 CONTENT = SITE / "content"
 PAGES = {"index.html": "landing", "overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
-         "textiles.html": "textiles", "about.html": "about"}
+         "textiles.html": "textiles", "slag.html": "slag", "about.html": "about"}
 
 
 def load(name):
@@ -60,7 +60,7 @@ class Content(unittest.TestCase):
             self.assertRegex(s["key"], r"^\w+$")
             self.assertTrue(s["reference"].strip(), s["key"])
         used = set()
-        for name in ("home", "plastics", "tyres", "ewaste", "textiles"):
+        for name in ("home", "plastics", "tyres", "ewaste", "textiles", "slag"):
             for txt in strings(load(name)):
                 used |= set(re.findall(r"\[\[(\w+)", txt))
         # commentary written in stories.js, such as [[china2017]]
@@ -101,7 +101,7 @@ class Content(unittest.TestCase):
         self.assertEqual(dict(zip(cases, got)), cases)
 
     def test_author_year_citations_in_page_text_match_a_source(self):
-        texts = [t for name in ("home", "plastics", "tyres", "ewaste", "textiles") for t in strings(load(name))]
+        texts = [t for name in ("home", "plastics", "tyres", "ewaste", "textiles", "slag") for t in strings(load(name))]
         res = self.harvard(texts)
         # anything still shaped like "(Name, 2022)" after matching names no source, or more than one
         left = [m for t in res["out"] for m in re.findall(r"\((?:[^()]*;\s*)?[A-Z][^()\d;]*,\s*(?:19|20)\d\d\b[^()]*\)", t)]

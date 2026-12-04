@@ -251,7 +251,6 @@ aside.side > *{min-width:0}
 .trend .tl{fill:none;stroke-width:2}
 .trend .tl.dash{stroke-dasharray:4 3}
 .trend .ax{font-size:10px;fill:var(--muted)}
-.trend .grid{stroke:var(--border);stroke-width:.5}
 .trend .now{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
 .trend .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:4px}
 .trend .leg i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
@@ -467,8 +466,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .chart svg{display:block;width:100%;height:auto;overflow:visible}
 #timeseries .scroll{overflow-x:auto}
 #timeseries .ax text{fill:var(--muted);font-family:var(--mono);font-size:11px}
-#timeseries .ax line,#timeseries .ax path{stroke:var(--grid)}
-#timeseries .gl line{stroke:var(--grid)}
 #timeseries .note text{fill:var(--muted);font-size:11px;font-family:var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
 #timeseries .note line,#timeseries .note path{stroke:var(--muted);stroke-dasharray:3 3}
 #timeseries .legend .mhk{width:14px;height:12px;border:1px solid var(--border);background:repeating-linear-gradient(135deg,var(--muted) 0 1px,transparent 1px 5px);opacity:.7;flex:none}
@@ -578,6 +575,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 }
 </style>
 <link rel="stylesheet" href="share.css?v=6">
+<link rel="stylesheet" href="chart.css?v=1">
 <script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -884,15 +882,16 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/d3-7.8.5.min.js"></script>
+<script src="chart.js?v=1"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
-<script src="share.js?v=8"></script>
+<script src="share.js?v=9"></script>
 <script src="download.js?v=3"></script>
 <script src="glossary.js?v=2"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=3"></script>
+<script src="timeseries.js?v=4"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -1714,7 +1713,7 @@ function panelSVG(el,note){
   const col=c=>{if(!c)return "none";const m=/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/.exec(c);if(m)return `rgba(${Math.round(m[1]*255)},${Math.round(m[2]*255)},${Math.round(m[3]*255)},${m[4]??1})`;return c};
   const clear=c=>!c||c==="transparent"||/rgba\(.*,\s*0\)$/.test(c);
   const fam=f=>esc(f.replace(/"/g,"'"));
-  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline"];
+  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","shape-rendering"];
   const walk=(node,clipR)=>{
     if(node.nodeType===3){const t=node.textContent;if(!t.trim())return;const pe=node.parentElement,cs=getComputedStyle(pe);if(cs.visibility==="hidden")return;
       const up=cs.textTransform==="uppercase",fs=parseFloat(cs.fontSize),ls=parseFloat(cs.letterSpacing)||0,rg=document.createRange(),re=/[^\s-]+-?|-/g;let m,run=null,cut=false;
@@ -1757,8 +1756,10 @@ function drawTrend(){
   const x=d3.scaleLinear().domain(d3.extent(yrs)).range([L,W-Rm]);
   const ymax=d3.max(ser,s=>d3.max(s.ys,v=>v||0))||1,y=d3.scaleLinear().domain([0,ymax]).nice(3).range([H-Bm,T]);
   const svg=d3.create("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label",`${CODE} by year, ${yrs[0]} to ${yrs[yrs.length-1]}`);
-  for(const t of y.ticks(3)){svg.append("line").attr("class","grid").attr("x1",L).attr("x2",W-Rm).attr("y1",y(t)).attr("y2",y(t));
+  for(const t of y.ticks(3)){if(t)svg.append("line").attr("class","grid gc-gridline").attr("x1",L).attr("x2",W-Rm).attr("y1",y(t)).attr("y2",y(t));
     svg.append("text").attr("class","ax").attr("x",L-4).attr("y",y(t)+3).attr("text-anchor","end").text(t?f(t):"0")}
+  svg.append("line").attr("class","gc-axisline").attr("x1",L).attr("x2",W-Rm).attr("y1",H-Bm).attr("y2",H-Bm);
+  svg.append("line").attr("class","gc-axisline").attr("x1",L).attr("x2",L).attr("y1",T).attr("y2",H-Bm);
   const step=yrs.length>10?4:2;
   for(const yr of yrs)if((yr-yrs[0])%step===0||yr===yrs[yrs.length-1])svg.append("text").attr("class","ax").attr("x",x(yr)).attr("y",H-4).attr("text-anchor","middle").text(yr);
   svg.append("line").attr("class","now").attr("x1",x(YEAR)).attr("x2",x(YEAR)).attr("y1",T).attr("y2",H-Bm);
@@ -1881,8 +1882,9 @@ function barChart(m,who,scope){
   const W=960,rowH=Math.round((FS()+12)*D.h),H=items.length*rowH+40,lw=Math.min(380,(B.side==="rt"?24:16)*FS()*.62+20);
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,d3.max(items,d=>d.v)]).nice().range([lw,W-110]);
-  chart.append("g").selectAll("line").data(x.ticks(6)).join("line").attr("x1",x).attr("x2",x).attr("y1",4).attr("y2",H-24).attr("stroke","var(--border)").attr("stroke-width",.5);
-  chart.append("g").attr("transform",`translate(0,${H-24})`).call(d3.axisBottom(x).ticks(6).tickFormat(v=>fmt(v,m).replace(/\.00 /," "))).call(g=>{g.selectAll("text").attr("fill","var(--muted)").attr("font-size",11);g.selectAll("line,path").attr("stroke","var(--border)")});
+  GWTChart.grid(chart,x,"x",H-24,6,{from:4});
+  GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11);
+  chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${8+i*rowH})`).style("cursor","pointer")
     .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.label)}</b><br>${fT(d.a.t)} · ${fU(d.a.usd)} · ${fP(mval(d.a,"ppt"))}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.link])select(d.link)});
   const maxc=Math.floor((lw-12)/(FS()*.58));
@@ -1943,8 +1945,9 @@ function stacked(m,who,scope){
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,pct?1:d3.max(items,d=>d.v)]).nice().range([lw,W-(pct?20:110)]);
   const tf=v=>pct?d3.format(".0%")(v):fmt(v,m).replace(/\.00 /," ");
-  chart.append("g").selectAll("line").data(x.ticks(6)).join("line").attr("x1",x).attr("x2",x).attr("y1",4).attr("y2",H-24).attr("stroke","var(--border)").attr("stroke-width",.5);
-  chart.append("g").attr("transform",`translate(0,${H-24})`).call(d3.axisBottom(x).ticks(6).tickFormat(tf)).call(g=>{g.selectAll("text").attr("fill","var(--muted)").attr("font-size",11);g.selectAll("line,path").attr("stroke","var(--border)")});
+  GWTChart.grid(chart,x,"x",H-24,6,{from:4});
+  GWTChart.x(chart,x,H-24,{ticks:6,fmt:tf}).attr("font-size",11);
+  chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${8+i*rowH})`);
   const maxc=Math.floor((lw-12)/(FS()*.58));
   row.append("text").attr("x",lw-8).attr("y",rowH/2-2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").style("cursor",d=>C[d.k]?"pointer":null).text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label).on("click",(e,d)=>{if(C[d.k])select(d.k)});
@@ -1969,10 +1972,11 @@ function scatter(m){
   const d0=x.domain();
   chart.append("path").attr("d",`M${x(d0[0])},${y(d0[0]*1.5)}L${x(d0[1]/1.5)},${y(d0[1])}L${x(d0[1])},${y(d0[1])}L${x(d0[1])},${y(d0[1]/1.5)}L${x(d0[0]*1.5)},${y(d0[0])}L${x(d0[0])},${y(d0[0])}Z`).attr("fill","var(--ok)").attr("opacity",.08);
   chart.append("line").attr("x1",x(d0[0])).attr("y1",y(d0[0])).attr("x2",x(d0[1])).attr("y2",y(d0[1])).attr("stroke","var(--muted)").attr("stroke-dasharray","4 4");
-  const ax=g=>{g.selectAll("text").attr("fill","var(--muted)").attr("font-size",11);g.selectAll("line,path").attr("stroke","var(--border)")};
-  const tf=v=>{const s=Math.log10(v);return Number.isInteger(Math.round(s*1e6)/1e6)?fmt(v,m).replace(/\.00 /," "):""};
-  chart.append("g").attr("transform",`translate(0,${H-mb})`).call(d3.axisBottom(x).ticks(8,tf)).call(ax);
-  chart.append("g").attr("transform",`translate(${ml},0)`).call(d3.axisLeft(y).ticks(8,tf)).call(ax);
+  const dec=v=>Number.isInteger(Math.round(Math.log10(v)*1e6)/1e6),tf=v=>dec(v)?fmt(v,m).replace(/\.00 /," "):"";
+  GWTChart.grid(chart,x,"x",H-mb,x.ticks(8).filter(dec),{from:14});
+  GWTChart.y(chart,y,W-20,{values:y.ticks(8),fmt:tf,at:ml,grid:false}).attr("font-size",11);
+  GWTChart.grid(chart,y,"y",W-20,y.ticks(8).filter(dec),{from:ml});
+  GWTChart.x(chart,x,H-mb,{values:x.ticks(8),fmt:tf}).attr("font-size",11).selectAll(".tick").filter(v=>!dec(v)).select("line").attr("y2",3);
   chart.append("text").attr("x",(ml+W-20)/2).attr("y",H-10).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by country (${k==="ex"?"exports":"imports"}, ${m==="usd"?"US$":"tonnes"} per year)`);
   chart.append("text").attr("transform",`translate(16,${(14+H-mb)/2}) rotate(-90)`).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by trading partner (${m==="usd"?"US$":"tonnes"} per year)`);
   chart.append("text").attr("x",x(d0[1])-8).attr("y",y(d0[1])+18).attr("text-anchor","end").attr("font-size",11).attr("fill","var(--ok)").text("Green band: within ±50%");
@@ -2106,7 +2110,7 @@ function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(l
 function standaloneSVG(svgEl,title,note){
   const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,top=44,cap=wrapTxt(note||"",150),bot=26+cap.length*15;
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
-  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin"];
+  const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
   orig.forEach((el,i)=>{const cs=getComputedStyle(el),t=cl[i];for(const p of props){let v=cs.getPropertyValue(p);if(p==="stroke-dasharray"&&el.classList.contains("flow"))v="none";if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""});
   const ns="http://www.w3.org/2000/svg",out=document.createElementNS(ns,"svg");
   out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${H+top+bot}`);out.setAttribute("width",W);out.setAttribute("height",H+top+bot);

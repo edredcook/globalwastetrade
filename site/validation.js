@@ -115,14 +115,13 @@ function drawWorld(v){
   var y=d3.scaleLinear().domain([0,ymax*1.05]).nice().range([h,0]);
   var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's reports and published studies");
   var g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
-  g.append("g").attr("class","grid").call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat("")).call(function(s){s.select(".domain").remove()});
-  g.append("g").attr("class","axis").attr("transform","translate(0,"+h+")").call(d3.axisBottom(x).ticks(Math.min(yrs.length,Math.floor(w/48))).tickFormat(d3.format("d")));
-  g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickFormat(function(d){return d/1e6+" Mt"}));
-  var line=d3.line().x(function(d,i){return x(yrs[i])}).y(function(d){return y(d)});
+  GWTChart.y(g,y,w,{ticks:5,fmt:function(d){return d/1e6+" Mt"},cls:"axis"});
+  GWTChart.x(g,x,h,{ticks:Math.min(yrs.length,Math.floor(w/48)),fmt:d3.format("d"),cls:"axis",minor:yrs});
+  var line=d3.line().x(function(d,i){return x(yrs[i])}).y(function(d){return y(d)}).curve(GWTChart.curve);
   [["x",out,"Exporters' reports"],["m",inn,"Importers' reports"]].forEach(function(s){
-    g.append("path").attr("d",line(v.world[s[0]])).attr("fill","none").attr("stroke",s[1]).attr("stroke-width",2.5);
+    g.append("path").attr("d",line(v.world[s[0]])).attr("fill","none").attr("stroke",s[1]).attr("stroke-width",2.5).attr("stroke-linejoin","round");
     g.selectAll(null).data(v.world[s[0]]).enter().append("circle").attr("cx",function(d,i){return x(yrs[i])}).attr("cy",function(d){return y(d)})
-      .attr("r",3).attr("fill",s[1]).on("mousemove",function(e,d){var i=v.world[s[0]].indexOf(d);showTip(e,"<b>"+yrs[i]+"</b><br>"+s[2]+": "+fmt(d,"t"))}).on("mouseleave",hideTip);
+      .attr("r",3).attr("fill",s[1]).attr("stroke",css("--panel")).attr("stroke-width",1.5).on("mousemove",function(e,d){var i=v.world[s[0]].indexOf(d);showTip(e,"<b>"+yrs[i]+"</b><br>"+s[2]+": "+fmt(d,"t"))}).on("mouseleave",hideTip);
   });
   var srcs=[];pts.forEach(function(c){if(srcs.indexOf(c.source)<0)srcs.push(c.source)});
   var shapes=[d3.symbolDiamond,d3.symbolSquare,d3.symbolTriangle,d3.symbolCross,d3.symbolStar,d3.symbolWye];
