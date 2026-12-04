@@ -38,6 +38,7 @@ SOURCE_NAMES = {"comext": "Eurostat Comext", "hmrc": "UK HMRC", "census": "US Ce
                 "hkcsd": "Hong Kong Census and Statistics Department",
                 "moc": "Thailand Ministry of Commerce",
                 "psa": "Philippine Statistics Authority", "singstat": "Singapore Department of Statistics",
+                "sars": "South African Revenue Service",
                 "tuik": "TurkStat"}
 
 

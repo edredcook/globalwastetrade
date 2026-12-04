@@ -121,6 +121,53 @@ class ThaiCommerce(unittest.TestCase):
         self.assertEqual(acc, {})
 
 
+class SouthAfricanRevenue(unittest.TestCase):
+    ITEMS = [
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
+         "CountryOfDestinationName": "Mozambique", "Tariff": "39151010", "StatisticalUnit": "KG",
+         "YearMonth": "202605", "StatisticalQuantity": "39772.8", "CustomsValue": "239581"},
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
+         "CountryOfDestinationName": "Mozambique", "Tariff": "39151090", "StatisticalUnit": "KG",
+         "YearMonth": "202605", "StatisticalQuantity": "100", "CustomsValue": "419"},
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "BW",
+         "CountryOfDestinationName": "Botswana", "Tariff": "40122000", "StatisticalUnit": "U",
+         "YearMonth": "202605", "StatisticalQuantity": "50", "CustomsValue": "9000"},
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
+         "CountryOfDestinationName": "Mozambique", "Tariff": "39011000", "StatisticalUnit": "KG",
+         "YearMonth": "202605", "StatisticalQuantity": "500", "CustomsValue": "9000"},
+    ]
+
+    def test_rows(self):
+        acc = {}
+        n.sars_rows(acc, self.ITEMS, "X", "202605")
+        rows = {(r["partnerISO"], r["cmd"]): r for r in n.rows_from(acc)}
+        self.assertEqual(set(rows), {("MOZ", "391510"), ("BWA", "401220")})   # 3901 is not a waste code
+        r = rows[("MOZ", "391510")]
+        self.assertEqual((r["reporterISO"], r["flow"], r["source"], r["currency"]), ("ZAF", "X", "sars", "ZAR"))
+        self.assertEqual((r["kg"], r["value"]), (39872.8, 240000))
+        self.assertEqual(rows[("BWA", "401220")]["kg"], 0)   # counted in units, not kilograms
+
+    def test_imports_by_origin(self):
+        acc = {}
+        item = dict(self.ITEMS[0], TradeType="Imports", CountryOfOrigin="CN", CountryOfOriginName="China")
+        n.sars_rows(acc, [item], "M", "202605")
+        self.assertEqual(n.rows_from(acc)[0]["partnerISO"], "CHN")
+
+    def test_xlsx_rows(self):
+        import io
+        import zipfile
+        ns = 'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("xl/sharedStrings.xml", f'<x:sst {ns}><x:si><x:t>Tariff</x:t></x:si>'
+                       f'<x:si><x:t>CustomsValue</x:t></x:si><x:si><x:t>39151010</x:t></x:si></x:sst>')
+            z.writestr("xl/worksheets/sheet.xml", f'<x:worksheet {ns}><x:sheetData>'
+                       '<x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c><x:c r="B1" t="s"><x:v>1</x:v></x:c></x:row>'
+                       '<x:row r="2"><x:c r="A2" t="s"><x:v>2</x:v></x:c><x:c r="B2"><x:v>419</x:v></x:c></x:row>'
+                       '</x:sheetData></x:worksheet>')
+        self.assertEqual(n.xlsx_rows(buf.getvalue()), [{"Tariff": "39151010", "CustomsValue": "419"}])
+
+
 class SingaporeStatistics(unittest.TestCase):
     VALUE = [
         {"hs2Products": "39 - PLASTICS & ARTICLES THEREOF", "hs4Products": "", "hs6Products": "", "hs8Products": "",
