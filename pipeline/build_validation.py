@@ -55,8 +55,9 @@ def member(spec, d):
 
 
 def routes_of(d, stream=None):
+    """Routes of HS 3915, of one carried stream, or of a list of them ("3915" in a list is HS 3915)."""
     if isinstance(stream, list):
-        rs = [r for k in stream for r in d["hidden"].get(k, [])]
+        rs = [r for k in stream for r in (d["routes"] if k == "3915" else d["hidden"].get(k, []))]
     else:
         rs = d["hidden"].get(stream, []) if stream else d["routes"]
     return [r for r in rs if r[1] != r[2]]

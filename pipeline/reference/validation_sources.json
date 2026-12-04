@@ -133,6 +133,13 @@
    "cite": "Forti, V. et al. (2026) <i>The Global Batteries Monitor 2026: Quantities, Flows, Legislation, and Resources</i>. Bonn: UNITAR SCYCLE Programme.",
    "url": "https://www.scycle.info/wp-content/uploads/2026/12/Global_Batteries_Monitor_2026_UNITAR_Final.pdf",
    "data": "Waste batteries moved across borders in 2024, pp. 11 and 27; Basel Convention reports, UN Comtrade and Eurostat, p. 22"
+  },
+  "unctad2026": {
+   "short": "UNCTAD (2026)",
+   "kind": "International organisation",
+   "cite": "UNCTAD (2026) <i>Plastics trade by partner, annual (analytical)</i>. UNCTAD Data Hub, last updated 4 September 2026. Geneva: UN Trade and Development.",
+   "url": "https://unctadstat.unctad.org/datacentre/dataviewer/US.PlasticsTradebyPartner",
+   "data": "UN Comtrade as reported; 'Plastic waste' is HS 3915 and synthetic fibre waste (HS 5505.10); metric tons; downloaded 4 December 2026"
   }
  },
  "checks": [
@@ -303,6 +310,166 @@
     "to": "*"
    },
    "why": "The OECD used Comtrade as of October 2023. Late and revised reports since then add about 0.5 Mt."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's world total",
+   "year": 2023,
+   "published": 5563679,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "UNCTAD adds up each country's own world total. The United Kingdom, Spain, Belgium, France and the United States give part or none of the weight in theirs, though their reports by partner carry it. Added up route by route, UNCTAD's exporters' reports are within 1% of this site's."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's world total",
+   "year": 2023,
+   "published": 5610855,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Belgium, Spain, France, Italy, Germany and the United Kingdom give part or none of the weight in their own world totals. Added up route by route, UNCTAD's importers' reports are within 1% of this site's."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2016,
+   "published": 14950851,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "UNCTAD is 3% below this site's exporters' reports. Thailand reported no weight for its exports to China (US$117 million); this site uses China's report of 0.55 Mt for those routes."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2016,
+   "published": 17069070,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "UNCTAD is 5% above this site's importers' reports. It keeps Comtrade's own estimate of China's import weight (8.8 Mt); this site uses partners' weights (8.0 Mt)."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2020,
+   "published": 7235722,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 2%. Same Comtrade reports; the gap is this site's cleaning of weights out of line with value."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2020,
+   "published": 7015470,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2023,
+   "published": 7026199,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%. The 25 largest routes match within 1% in both views, apart from Mexico and the United States, where this site replaces weights out of line with value."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2023,
+   "published": 6888480,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2024,
+   "published": 7317616,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2024,
+   "published": 6805825,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 2%."
   },
   {
    "group": "China and Hong Kong",

@@ -22,6 +22,11 @@ class Measure(unittest.TestCase):
         self.assertEqual((x, m), (150, 340))
         self.assertEqual(lg, 350)  # larger report per route: 300 + 50
 
+    def test_hs3915_with_a_carried_stream(self):
+        year = dict(YEAR, hidden={"fibre": [[0, 826, 458, 7, 1, 0], [1, 826, 458, 9, 1, 0]]})
+        self.assertEqual(v.measure(year, {"from": "*", "to": "*"}, ["3915", "fibre"])[:2], (157, 349))
+        self.assertEqual(v.measure(year, {"from": "*", "to": "*"}, ["fibre"])[:2], (7, 9))
+
     def test_sets(self):
         self.assertEqual(v.measure(YEAR, {"from": "OECD", "to": "!OECD"})[:2], (100, 300))
         self.assertEqual(v.measure(YEAR, {"from": "*", "to": "MLIC"})[:2], (150, 340))
