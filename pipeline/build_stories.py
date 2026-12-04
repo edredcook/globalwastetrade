@@ -783,7 +783,7 @@ NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan C
             "Korea Customs Service": 1, "Hong Kong Census and Statistics Department": 1,
             "Thailand Ministry of Commerce": 1, "Philippine Statistics Authority": 1,
             "Singapore Department of Statistics": 1,
-            "South African Revenue Service": 1, "TurkStat": 1}
+            "South African Revenue Service": 1, "SUNAT (Peru customs)": 1, "TurkStat": 1}
 MAP_ROUTES = 70
 
 

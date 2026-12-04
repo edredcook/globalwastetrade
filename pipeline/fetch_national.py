@@ -22,6 +22,9 @@ Sources and what they need:
     hkcsd   Hong Kong Census and Statistics Department trade data API, HS6 by country. No key.
     moc     Thailand Ministry of Commerce trade report open data API, HS6 by country. No key.
     psa     Philippine Statistics Authority OpenSTAT (PXWeb), tariff line by country. No key.
+    sunat   Peru (SUNAT customs statistics on aduanet.gob.pe), 10-digit subpartida by country.
+            The public form gives only the year so far, so the year so far is spread evenly over
+            the complete months it covers (the part-year model uses only their sum). No key; http only.
     sars    South African Revenue Service trade statistics data download, tariff line by country,
             kg and rand. No key: the same form the public download page posts.
     singstat  Singapore (Enterprise Singapore data via SingStat Table Builder API), AHTN 8-digit
@@ -534,6 +537,106 @@ def moc_rows(acc, items, flow, hs, period, in_kg):
                 kg if in_kg else 0, usd, "USD")
 
 
+# ---------- Peru, SUNAT customs statistics (aduanet.gob.pe, year so far by subpartida and country) ----------
+ADUANET = "http://www.aduanet.gob.pe/"        # the server answers on http only
+SUNAT_QUERY = ADUANET + "cl-ad-itestadispartida/resumenPPaisS01Alias"
+SUNAT_TARIFF = ADUANET + "itarancel/arancelS01Alias"
+_SUNAT = {}
+
+
+def sunat_session(url):
+    """The forms answer an error page unless the session cookie from a GET comes with the POST."""
+    jar = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    op.addheaders = [("User-Agent", "globalwastetrade-pipeline")]
+    op.open(url, timeout=120).read()
+    return op
+
+
+def sunat_post(op, url, fields):
+    for i in range(4):
+        try:
+            with op.open(url, data=urllib.parse.urlencode(fields).encode(), timeout=180) as r:
+                return r.read().decode("iso-8859-1")
+        except (urllib.error.URLError, ConnectionError, http.client.HTTPException, socket.timeout):
+            if i == 3:
+                raise
+            time.sleep(15 * (i + 1))
+
+
+def sunat_codes(op, prefix):
+    """Ten-digit subpartidas under an HS prefix, from SUNAT's tariff search."""
+    page = sunat_post(op, SUNAT_TARIFF + "?accion=buscarPartida&esframe=1",
+                      {"cod_partida": prefix, "desc_partida": "", "desc_partida_label": ""})
+    return sorted({c for c in re.findall(r"goPartida\('(\d{10})'\)", page) if c.startswith(prefix)})
+
+
+def sunat_table(page, flow, year):
+    """(partner ISO2, partner name, value US$, net kg) from one result page; value is CIF for
+    imports and FOB for exports, as in UN Comtrade. 'Los demas' and the total are left out."""
+    title = "Importaciones" if flow == "M" else "Exportaciones"
+    if not re.search(r"Reporte de %s\s+por Subpartida Nacional.*?%d" % (title, year), page, re.S):
+        raise RuntimeError(f"SUNAT answered something other than the {title} {year} report")
+    out = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).replace("\xa0", " ").strip()
+                 for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        if len(cells) < 5 or " - " not in cells[0]:
+            continue
+        iso2, _, name = cells[0].partition(" - ")
+        if iso2 in ("TOTAL", "LOS DEMAS"):
+            continue
+        nums = [_num(c) for c in cells[1:]]
+        value, kg = (nums[1], nums[2]) if flow == "M" else (nums[0], nums[1])
+        out.append((iso2.strip(), name.strip().title(), value, kg))
+    return out
+
+
+def sunat_year(year):
+    """Year so far for every waste subpartida, both flows: (flow, code, iso2, name) -> [kg, US$].
+    A failure is kept too, so the other months of the year do not wait for the server again."""
+    if year not in _SUNAT:
+        try:
+            _SUNAT[year] = _sunat_fetch(year)
+        except Exception as e:
+            _SUNAT[year] = e
+    if isinstance(_SUNAT[year], Exception):
+        raise _SUNAT[year]
+    return _SUNAT[year]
+
+
+def _sunat_fetch(year):
+    tariff = sunat_session(SUNAT_TARIFF)
+    codes = sorted({c for h in HS4 for c in sunat_codes(tariff, h)})
+    op = sunat_session(SUNAT_QUERY)
+    acc = {}
+    for flow, regime in (("M", "01"), ("X", "02")):
+        for code in codes:
+            page = sunat_post(op, SUNAT_QUERY, {"ano_prese": year, "tipo_regimen": regime,
+                                                "part_nandi": code, "accion": "consultarResumenPPais"})
+            for iso2, name, value, kg in sunat_table(page, flow, year):
+                acc[(flow, code, iso2, name)] = [kg, value]
+            time.sleep(0.3)
+    return acc
+
+
+def sunat(month, today=None):
+    """SUNAT gives totals for the year so far, not months, so each total is shared evenly over
+    the complete months: those before today in the current year, all twelve in the year before.
+    Only the sum over the year carries information; the part-year model uses nothing else."""
+    today = today or dt.date.today()
+    y, m = (int(x) for x in month.split("-"))
+    done = {today.year: today.month - 1, today.year - 1: 12}.get(y, 0)
+    if not 1 <= m <= done:
+        return []
+    acc = {}
+    for (flow, code, iso2, name), (kg, value) in sunat_year(y).items():
+        if kg or value:
+            add(acc, "sunat", "PER", iso3_from_iso2(iso2), name, flow, code, f"{y}{m:02d}",
+                kg / done, value / done, "USD")
+    return rows_from(acc)
+
+
 # ---------- South Africa, SARS trade statistics data download (ASP.NET form) ----------
 SARS = "https://tools.sars.gov.za/tradestatsportal/"
 SARS_P = "ctl00$ContentPlaceHolder1$"
@@ -1021,6 +1124,7 @@ SOURCES = {
     "psa": psa,
     "singstat": singstat,
     "sars": sars,
+    "sunat": sunat,
     "tuik": tuik,
 }
 

@@ -121,6 +121,88 @@ class ThaiCommerce(unittest.TestCase):
         self.assertEqual(acc, {})
 
 
+SUNAT_ROW = """
+         <tr align="left" class="bg">
+          <td>%s&nbsp;%s%s</td>
+          %s
+         </tr>"""
+
+
+def sunat_page(flow, year, rows):
+    """A SUNAT result page as aduanet returns it: nested tables, title with a line break."""
+    title = ("Reporte de Importaciones\n por Subpartida Nacional/Pa&iacute;s Origen %d" if flow == "M"
+             else "Reporte de Exportaciones\n por Subpartida Nacional/Pa&iacute;s Destino %d") % year
+    body = "".join(SUNAT_ROW % ("<b>" if c.endswith("TOTAL") or "DEMAS" in c else "", c,
+                                "</b>" if c.endswith("TOTAL") or "DEMAS" in c else "",
+                                "".join('<td align="right">%s</td>' % v for v in vals))
+                   for c, vals in rows)
+    return ("<html><div class='titulo'>%s</div><table><tr><td><table cellpadding='3'><tr><td class='beta'>"
+            "<table cellpadding='3' cellspacing='1'><tr><th>Pa&iacute;s</th><th>Valor FOB</th></tr>%s"
+            "</table></td></tr></table></td></tr></table></html>") % (title, body)
+
+
+class PeruSunat(unittest.TestCase):
+    IMPORTS = sunat_page("M", 2026, [
+        ("GT - GUATEMALA", ["2,866,664.72", "3,045,326.10", "5,476,797.230", "5,514,360.040", "36.52"]),
+        ("UY - URUGUAY", ["611.69", "6,652.34", "62,663.000", "63,030.000", "0.08"]),
+        ("LOS DEMAS - LOS DEMAS", ["0.00", "0.00", "0.000", "0.000", "0.00"]),
+        ("TOTAL - TOTAL", ["7,409,960.39", "8,339,654.30", "16,855,404.830", "17,010,070.540", "100.00"])])
+    EXPORTS = sunat_page("X", 2025, [
+        ("EC - ECUADOR", ["171,434.90", "169,290.000", "169,290.000", "100.00"]),
+        ("LOS DEMAS - LOS DEMAS", ["0.00", "0.000", "0.000", "0.00"]),
+        ("TOTAL - TOTAL", ["171,434.90", "169,290.000", "169,290.000", "100.00"])])
+
+    def test_imports_cif_and_net_weight(self):
+        self.assertEqual(n.sunat_table(self.IMPORTS, "M", 2026),
+                         [("GT", "Guatemala", 3045326.10, 5476797.23), ("UY", "Uruguay", 6652.34, 62663.0)])
+
+    def test_exports_fob_and_net_weight(self):
+        self.assertEqual(n.sunat_table(self.EXPORTS, "X", 2025), [("EC", "Ecuador", 171434.90, 169290.0)])
+
+    def test_no_records(self):
+        page = sunat_page("X", 2026, []).replace(
+            "</table></td>", '<tr><td colspan="6" class="bg">No se encontraron registros</td></tr></table></td>', 1)
+        self.assertEqual(n.sunat_table(page, "X", 2026), [])
+
+    def test_wrong_report_refused(self):
+        with self.assertRaises(RuntimeError):
+            n.sunat_table(self.EXPORTS, "M", 2025)
+        with self.assertRaises(RuntimeError):
+            n.sunat_table(self.EXPORTS, "X", 2026)
+
+    def test_year_so_far_shared_over_complete_months(self):
+        saved = dict(n._SUNAT)
+        try:
+            n._SUNAT.clear()
+            n._SUNAT[2026] = {("M", "3915900000", "GT", "Guatemala"): [5500.0, 3300.0]}
+            n._SUNAT[2025] = {("X", "3915900000", "EC", "Ecuador"): [1200.0, 2400.0]}
+            today = dt.date(2026, 12, 1)
+            rows = n.sunat("2026-03", today)
+            self.assertEqual(len(rows), 1)
+            r = rows[0]
+            self.assertEqual((r["reporterISO"], r["partnerISO"], r["flow"], r["cmd"], r["period"], r["currency"]),
+                             ("PER", "GTM", "M", "391590", "202603", "USD"))
+            self.assertAlmostEqual(r["kg"], 500.0)
+            self.assertAlmostEqual(r["value"], 300.0)
+            self.assertEqual(n.sunat("2026-12", today), [])            # December is not complete
+            self.assertAlmostEqual(n.sunat("2025-12", today)[0]["kg"], 100.0)   # last year in full
+            self.assertEqual(n.sunat("2024-05", today), [])
+        finally:
+            n._SUNAT.clear()
+            n._SUNAT.update(saved)
+
+    def test_failure_not_retried_for_each_month(self):
+        saved = dict(n._SUNAT)
+        try:
+            n._SUNAT.clear()
+            n._SUNAT[2026] = ConnectionError("unreachable")
+            with self.assertRaises(ConnectionError):
+                n.sunat("2026-01", dt.date(2026, 12, 1))
+        finally:
+            n._SUNAT.clear()
+            n._SUNAT.update(saved)
+
+
 class SouthAfricanRevenue(unittest.TestCase):
     ITEMS = [
         {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
