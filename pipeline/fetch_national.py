@@ -22,6 +22,8 @@ Sources and what they need:
     hkcsd   Hong Kong Census and Statistics Department trade data API, HS6 by country. No key.
     moc     Thailand Ministry of Commerce trade report open data API, HS6 by country. No key.
     psa     Philippine Statistics Authority OpenSTAT (PXWeb), tariff line by country. No key.
+    singstat  Singapore (Enterprise Singapore data via SingStat Table Builder API), AHTN 8-digit
+            by country, value in S$ thousand and quantity in tonnes. No key.
     tuik    Türkiye (TurkStat), special trade system, by HS 12-digit and country. No key:
             read from the public Qlik Sense app behind TurkStat's foreign trade query pages.
 """
@@ -528,6 +530,70 @@ def moc_rows(acc, items, flow, hs, period, in_kg):
                 kg if in_kg else 0, usd, "USD")
 
 
+# ---------- Singapore, SingStat Table Builder (Enterprise Singapore detailed trade) ----------
+SINGSTAT = "https://tablebuilder.singstat.gov.sg/api/table/tabledata/"
+SINGSTAT_TABLES = (("T010001", "value"), ("T010002", "quantity"))   # S$ thousand; tonnes
+SINGSTAT_FLOWS = {"EXPORTS": "X", "IMPORTS": "M"}   # EXPORTS = domestic exports plus re-exports
+# Groups of markets, not countries. Other markets with no ISO code are kept by name.
+SINGSTAT_GROUPS = {"WORLD", "APEC", "ASEAN", "CARRIBBEAN", "CENTRAL ASIA", "CLMV", "EAST ASIA + TAIWAN",
+                   "EUROPEAN UNION", "GCC", "LATIN AMERICA", "MIDDLE EAST", "NAFTA", "SOUTH ASIA"}
+SINGSTAT_ISO = CODES.get("singstat_iso", {})
+SINGSTAT_KG = {"TNE": 1000.0, "KGM": 1.0}
+MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def singstat_rows_for(table, period, search):
+    out, cursor = [], None
+    while True:
+        q = {"timeFilter": period, "search": search, "limit": 5000}
+        if cursor:
+            q["cursor"] = cursor
+        res = get(SINGSTAT + table + "?" + urllib.parse.urlencode(q, quote_via=urllib.parse.quote),
+                  headers={"Accept": "*/*"})
+        data = res.get("Data") or {}
+        if res.get("StatusCode") not in (None, 200):
+            raise RuntimeError(f"SingStat {table}: {res.get('Message') or data.get('error')}")
+        out += data.get("rows") or []
+        if not data.get("isMore"):
+            return out
+        cursor = data["nextCursor"]
+
+
+def singstat(month):
+    y, m = month.split("-")
+    period = f"{y} {MONTH_ABBR[int(m) - 1]}"
+    acc = {}
+    for hs in HS4:
+        for table, measure in SINGSTAT_TABLES:
+            singstat_rows(acc, singstat_rows_for(table, period, hs), measure, hs, f"{y}{m}")
+            time.sleep(0.3)
+    return rows_from(acc)
+
+
+def singstat_rows(acc, items, measure, hs, period):
+    """Eight-digit lines only, so subtotals are not counted twice. Quantity counts only for
+    lines measured in tonnes or kilograms."""
+    for it in items:
+        line = it.get("hs8Products") or ""
+        code, _, desc = line.partition(" - ")
+        flow = SINGSTAT_FLOWS.get(it.get("tradeType"))
+        market = (it.get("market") or "").strip()
+        if not code.startswith(hs) or not flow or market in SINGSTAT_GROUPS:
+            continue
+        num = _num(it.get(measure))
+        if not num:
+            continue
+        unit = desc.rstrip(")").rsplit("(", 1)[-1] if desc.endswith(")") else ""
+        if measure == "quantity":
+            if unit not in SINGSTAT_KG:
+                continue
+            kg, value = num * SINGSTAT_KG[unit], 0
+        else:
+            kg, value = 0, num * 1000
+        add(acc, "singstat", "SGP", SINGSTAT_ISO.get(market) or iso3_from_name(market), market.title(),
+            flow, code, period, kg, value, "SGD")
+
+
 # ---------- Philippines, Philippine Statistics Authority (OpenSTAT PXWeb API) ----------
 PSA = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2L/IMT/"
 # One table a year for each measure. Values are US$ (FOB for exports, CIF for imports);
@@ -815,6 +881,7 @@ SOURCES = {
     "hkcsd": hkcsd,
     "moc": moc,
     "psa": psa,
+    "singstat": singstat,
     "tuik": tuik,
 }
 

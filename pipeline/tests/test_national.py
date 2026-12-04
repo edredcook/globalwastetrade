@@ -121,6 +121,44 @@ class ThaiCommerce(unittest.TestCase):
         self.assertEqual(acc, {})
 
 
+class SingaporeStatistics(unittest.TestCase):
+    VALUE = [
+        {"hs2Products": "39 - PLASTICS & ARTICLES THEREOF", "hs4Products": "", "hs6Products": "", "hs8Products": "",
+         "market": "WORLD", "tradeType": "EXPORTS", "period": "2026 Mar", "value": "835053"},
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "MALAYSIA", "tradeType": "EXPORTS", "period": "2026 Mar", "value": "90"},
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "MALAYSIA", "tradeType": "DOMESTIC EXPORTS", "period": "2026 Mar", "value": "90"},
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "ASEAN", "tradeType": "EXPORTS", "period": "2026 Mar", "value": "90"},
+        {"hs8Products": "39159010 - WASTE PARINGS & SCRAPS OF OTHER PLASTICS OF POLY(ETHYLENE TEREPHTHALATE) (TNE)",
+         "market": "MAINLAND CHINA", "tradeType": "IMPORTS", "period": "2026 Mar", "value": "6"},
+    ]
+    QTY = [
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "MALAYSIA", "tradeType": "EXPORTS", "period": "2026 Mar", "quantity": "186"},
+        {"hs8Products": "40122000 - USED PNEUMATIC TYRES OF RUBBER (NMB)",
+         "market": "MALAYSIA", "tradeType": "EXPORTS", "period": "2026 Mar", "quantity": "500"},
+    ]
+
+    def test_rows(self):
+        acc = {}
+        n.singstat_rows(acc, self.VALUE, "value", "3915", "202603")
+        n.singstat_rows(acc, self.QTY, "quantity", "3915", "202603")
+        rows = {(r["partnerISO"], r["flow"]): r for r in n.rows_from(acc)}
+        # groups of markets, domestic exports (part of EXPORTS) and chapter subtotals are left out
+        self.assertEqual(set(rows), {("MYS", "X"), ("CHN", "M")})
+        r = rows[("MYS", "X")]
+        self.assertEqual((r["reporterISO"], r["cmd"], r["source"], r["currency"]), ("SGP", "391510", "singstat", "SGD"))
+        self.assertEqual((r["kg"], r["value"]), (186000, 90000))
+        self.assertEqual(rows[("CHN", "M")]["cmd"], "391590")
+
+    def test_counts_not_in_weight_skipped(self):
+        acc = {}
+        n.singstat_rows(acc, self.QTY, "quantity", "401220", "202603")
+        self.assertEqual(acc, {})
+
+
 class PhilippineStatistics(unittest.TestCase):
     COUNTRY = {"892": "Vietnam", "856": "Uk Of Great Britain And N. Ireland"}
     HS6 = {"1435": "391590"}
