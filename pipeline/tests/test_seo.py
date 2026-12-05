@@ -32,8 +32,12 @@ class Heads(unittest.TestCase):
                 self.assertTrue(50 <= len(desc) <= 230, len(desc))
                 self.assertIn(f'<link rel="canonical" href="{BASE}{path}">', h)
                 self.assertIn(f'<meta property="og:url" content="{BASE}{path}">', h)
-                self.assertIn('property="og:image"', h)
                 self.assertIn('name="twitter:card"', h)
+                # the preview picture is on the site, with a versioned name (networks keep pictures for weeks)
+                img = re.search(r'<meta property="og:image" content="([^"]+)"', h).group(1)
+                self.assertRegex(img, r"^https://globalwastetrade\.org/img/preview/[a-z]+-[0-9a-f]{10}\.png$")
+                self.assertTrue((SITE / img[len(BASE):]).exists(), img)
+                self.assertIn(f'<meta name="twitter:image" content="{img}">', h)
                 self.assertEqual(h.count("<title>"), 1)
 
     def test_structured_data_parses(self):
@@ -50,7 +54,7 @@ class Heads(unittest.TestCase):
         self.assertIn("WebSite", found)
 
     def test_linked_files_exist(self):
-        for f in ["robots.txt", "sitemap.xml", "favicon.svg", "favicon-48.png", "apple-touch-icon.png", "img/social-card.jpg"]:
+        for f in ["robots.txt", "sitemap.xml", "favicon.svg", "favicon-48.png", "apple-touch-icon.png"]:
             self.assertTrue((SITE / f).exists(), f)
 
 

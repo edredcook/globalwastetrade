@@ -197,6 +197,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0 \
             && npx playwright install --with-deps chromium \
             && node pipeline/social_cards.js \
+            && node pipeline/page_previews.js \
             || echo "::warning::Link preview pictures not redrawn; the old ones stay."
       - name: Open a pull request with the new data
         env:
@@ -212,7 +213,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          git add site/data pipeline/reports site/img/share site/s
+          git add -A site/data pipeline/reports site/img/share site/img/preview site/s site/*.html
           git commit -m "Refresh waste trade data from UN Comtrade (${YEARS})"
           git push -u origin "$BR"
           gh pr create --draft --base main --head "$BR" \
