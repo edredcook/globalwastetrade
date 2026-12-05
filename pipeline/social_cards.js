@@ -6,7 +6,7 @@
 // The monthly data refresh (.github/workflows/refresh-data.yml) runs it too.
 // Needs Node and Playwright with Chromium. The site is read from disk; nothing is served.
 "use strict";
-const fs=require("fs"),path=require("path");
+const fs=require("fs"),path=require("path"),crypto=require("crypto");
 const {chromium}=require("playwright");
 
 const ROOT=path.join(__dirname,"..","site");
@@ -53,7 +53,8 @@ async function main(){
       return c.toDataURL("image/png").split(",")[1]},[k,W,H]);
     return Buffer.from(b64,"base64")};
 
-  const first=await open("index.html");cards=await first.evaluate(()=>GWTShare.cards);await first.close();
+  // the list of cards is the same on every page; the Home page has no chart of its own, so it is read from the Overview
+  const first=await open("overview.html");cards=await first.evaluate(()=>GWTShare.cards);await first.close();
   for(const [name,list] of Object.entries(cards)){
     const pg=await open(name);
     if(PREP[name]){await pg.evaluate(PREP[name]);await pg.waitForTimeout(1500)}
@@ -62,8 +63,8 @@ async function main(){
       if(TAB[name]&&TAB[name][k]){await pg.evaluate(h=>{location.hash=h},TAB[name][k]);await pg.waitForTimeout(5000)}
       const [title,link]=await pg.evaluate(k=>[GWTShare.page.title(k),GWTShare.page.link(k)],k);
       const hash=new URL(link).hash.slice(1);
-      fs.writeFileSync(path.join(out,card+".png"),await picture(pg,k));
-      fs.writeFileSync(path.join(pages,card+".html"),cardPage({card,title:((TITLE[name]||{})[k]||title).replace(/\s+/g," ").trim(),desc,target:"/"+(name==="index.html"?"":name),hash}));
+      const png=await picture(pg,k);fs.writeFileSync(path.join(out,card+".png"),png);
+      fs.writeFileSync(path.join(pages,card+".html"),cardPage({card,v:version(png),title:((TITLE[name]||{})[k]||title).replace(/\s+/g," ").trim(),desc,target:"/"+(name==="index.html"?"":name),hash}));
       made.push(card)}
     await pg.close()}
 
@@ -72,10 +73,14 @@ async function main(){
   await browser.close();
   console.log(`Wrote ${made.length} pictures to site/img/share and ${made.length-1} card pages to site/s`)}
 
+// LinkedIn, Facebook, WhatsApp and the rest keep a picture for weeks under its address, so the address carries the
+// picture's own short hash: a redrawn picture gets a new address and is fetched afresh.
+const version=buf=>crypto.createHash("sha256").update(buf).digest("hex").slice(0,10);
+
 // A card page carries the chart's preview tags and forwards people to the chart, with any view settings in the query.
 // It has no og:url or canonical link, so each shared link keeps its own settings when the network opens it.
-function cardPage({card,title,desc,target,hash}){
-  const img=`${SITE}/img/share/${card}.png`,href=`${target}#${hash}`;
+function cardPage({card,v,title,desc,target,hash}){
+  const img=`${SITE}/img/share/${card}.png?v=${v}`,href=`${target}#${hash}`;
   return `<!doctype html>
 <html lang="en">
 <head>
