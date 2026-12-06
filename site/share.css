@@ -61,6 +61,12 @@ footer.gf .gf-cite p i{font-style:italic}
 footer.gf .gf-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px}
 footer.gf .gf-btn{font:500 13px/1 var(--body,system-ui,sans-serif);border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer}
 footer.gf .gf-btn:hover{border-color:var(--fm)}
+footer.gf .gc-sel{font:500 13px/1 var(--body,system-ui,sans-serif);border:1px solid var(--border);background:var(--sea);color:var(--ink);border-radius:6px;padding:5px 8px;cursor:pointer}
+footer.gf .gc-sel:hover,footer.gf .gc-sel:focus-visible{border-color:var(--fm)}
+footer.gf .gc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+footer.gf .gc-lab{font:700 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--fm);margin-right:4px}
+footer.gf .gc-dl button{font:600 12px/1.4 var(--mono,ui-monospace,monospace);border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+footer.gf .gc-dl button:hover,footer.gf .gc-dl button:focus-visible{border-color:var(--out)}
 footer.gf .gf-upd{color:var(--fm);font-size:13.5px}
 footer.gf .gf-more>button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ul);display:inline-flex;align-items:center;gap:6px}
 footer.gf .gf-more>button::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}

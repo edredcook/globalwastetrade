@@ -71,6 +71,12 @@ class Footer(unittest.TestCase):
                 self.assertIn('href="terms.html#privacy"', html)
                 self.assertIn('share.css', html)
 
+    def test_citations_download_in_reference_manager_formats(self):
+        js = (SITE / "footer.js").read_text(encoding="utf-8")
+        for bit in ['"TY  - ELEC"', '"ER  - "', "@misc{", '"%0 Web Page"', '"webpage"', 'ext:"ris"', 'ext:"bib"', 'ext:"enw"']:
+            self.assertIn(bit, js)
+        self.assertIn("GWTCite.mount(", (SITE / "about.html").read_text(encoding="utf-8"))
+
     def test_no_page_loads_anything_from_another_site(self):
         for page in PAGES:
             html = (SITE / page).read_text(encoding="utf-8")

@@ -89,8 +89,13 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .sec p{margin:8px 0}
 .sec a{color:var(--in);text-underline-offset:2px;overflow-wrap:anywhere}
 .sec ul{margin:8px 0;padding-left:20px}
-.cite{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:var(--raise);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
-.cite p{margin:0;flex:1 1 240px;overflow-wrap:anywhere}
+.cite{background:var(--raise);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.cite p{margin:0;overflow-wrap:anywhere}
+.gc-row,.gc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.gc-sel{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 8px;border-radius:6px;cursor:pointer}
+.gc-lab{font:700 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.gc-dl button{font:600 12px/1.4 var(--mono,ui-monospace,monospace);border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+.gc-sel:hover,.gc-dl button:hover,.gc-dl button:focus-visible{border-color:var(--out)}
 .copy{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:6px;cursor:pointer}
 .lic{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .badge{display:inline-flex;border-radius:4px;overflow:hidden;font-family:var(--mono);font-size:12px;font-weight:600;border:1px solid var(--ink)}
@@ -125,7 +130,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .why+.bio{margin-top:20px}
 
 </style>
-<link rel="stylesheet" href="share.css?v=6">
+<link rel="stylesheet" href="share.css?v=7">
 <script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -153,7 +158,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   </section>
   <section class="card sec" id="cite">
     <h2>Please cite as</h2>
-    <div class="cite"><p id="citetext">Cook, E. (2026) <i>Global Waste Trade Data Observatory</i>. Available at: https://globalwastetrade.org (Accessed: <span id="today">25 November 2026</span>).</p><button class="copy" id="copy">Copy</button></div>
+    <div class="cite"><p id="citetext">Cook, E. (2026) <i>Global Waste Trade Data Observatory</i>. Available at: https://globalwastetrade.org/</p><div class="gc-row"><button type="button" class="copy gf-copy">Copy citation</button></div></div>
   </section>
 
   <section class="card sec" id="licence">
@@ -224,18 +229,10 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   </div>
   <nav class="gf-nav" aria-label="Site"><a href="about.html">About</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></nav>
 </div></footer>
-<script src="footer.js?v=1"></script>
+<script src="footer.js?v=2"></script>
 <script src="share.js?v=9"></script>
 <script src="text.js?v=2"></script>
 <script src="about.js?v=1"></script>
-<script>
-(function(){
-  try{var t=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});document.getElementById("today").textContent=t}catch(e){}
-  var b=document.getElementById("copy");
-  b.addEventListener("click",function(){var txt=document.getElementById("citetext").textContent;
-    var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){});});
-})();
-</script>
+<script>GWTCite.mount(document.querySelector("#cite .cite"),{url:"https://globalwastetrade.org/",updated:document.querySelector("footer.gf").dataset.updated});</script>
 </body>
 </html>
