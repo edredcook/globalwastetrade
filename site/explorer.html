@@ -1825,6 +1825,9 @@ const FS=()=>D.font;
 const LVOPT=[["ex:c","From countries"],["ex:r","From regions"],["ex:g","From income groups"],["s","Material"],["rc:g","To income groups"],["rc:r","To regions"],["rc:c","To countries"]];
 const LVNAME=Object.fromEntries(LVOPT),LVRANK=Object.fromEntries(LVOPT.map((o,i)=>[o[0],i])),LVMAX=5;
 const lvSide=l=>l==="s"?"s":l.slice(0,2),lvGrp=l=>l==="s"?"s":l.slice(3);
+// Node order in each column: income groups always High, Upper-middle, Lower-middle, Low top to bottom; anything else biggest first; "other" last
+const skInc=id=>{const k=id.slice(id.indexOf("|")+1);return k.startsWith("g:")?GORDER.indexOf(k.slice(2)):-1};
+const skSort=(a,b)=>(a.id.endsWith("other")?1:0)-(b.id.endsWith("other")?1:0)||(skInc(a.id)>=0&&skInc(b.id)>=0?skInc(a.id)-skInc(b.id):b.value-a.value);
 function sankey(m,who,scope){
   if(m==="ppt")m="t";
   const LV=B.lv,NL=LV.length,N=B.top;
@@ -1842,7 +1845,7 @@ function sankey(m,who,scope){
   const H=Math.round(Math.max(380,Math.min(2400,perSide*(D.gap+FS()+6)+60))*D.h),lw=Math.min(NL>2?190:260,60+FS()*14);
   chart.attr("viewBox",`0 0 ${W} ${H}`);
   if(!lk.length){emptyChart(W,H);return}
-  const sk=d3.sankey().nodeId(d=>d.id).nodeAlign(d=>+d.id.split("|")[0]).nodeWidth(D.nodew).nodePadding(Math.max(1,Math.min(D.gap,(H-40)/perSide*.6))).nodeSort((a,b)=>(a.id.endsWith("other")?1:0)-(b.id.endsWith("other")?1:0)||b.value-a.value).extent([[lw,10],[W-lw,H-10]]);
+  const sk=d3.sankey().nodeId(d=>d.id).nodeAlign(d=>+d.id.split("|")[0]).nodeWidth(D.nodew).nodePadding(Math.max(1,Math.min(D.gap,(H-40)/perSide*.6))).nodeSort(skSort).extent([[lw,10],[W-lw,H-10]]);
   const g=sk({nodes:[...nodes.values()].map(d=>({...d})),links:lk.map(d=>({...d}))});
   const lvl=id=>+id.split("|")[0],nodeKey=id=>id.slice(id.indexOf("|")+1),sideOf=id=>lvSide(LV[lvl(id)]);
   const ncol=d=>kcolor(nodeKey(d.id),sideOf(d.id)==="ex"?css("--out"):css("--in"));
