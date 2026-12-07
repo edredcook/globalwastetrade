@@ -21,7 +21,7 @@ MIXED_HOME = {
     "fibre": "textiles", "clothing": "textiles", "rags": "textiles",
     "weee": "ewaste", "weeeo": "ewaste",
     "rdf": "rdf", "paper": "paper",
-    "tyres": "plastic", "rubber": "plastic", "hardrubber": "plastic",
+    "tyres": "plastic", "rubber": "plastic",
 }
 
 

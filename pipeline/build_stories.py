@@ -39,10 +39,10 @@ def pages(store):
 # Plastic share of each stream, as the Explorer's defaults (each one's source is named in the
 # Explorer's Plastics pop-outs and on the About page, #embedded-plastic).
 F = {'flows': 1, 'clothing': .65, 'rags': .65, 'fibre': 1, 'weee': .247, 'weeeo': .247, 'rdf': .3325,
-     'tyres': 1, 'rubber': 1, 'hardrubber': 1, 'paper': .02}
+     'tyres': 1, 'rubber': 1, 'paper': .02}
 GROUP = {'flows': 'Plastic scrap', 'clothing': 'Textiles', 'rags': 'Textiles', 'fibre': 'Textiles',
          'weee': 'E-waste', 'weeeo': 'E-waste', 'rdf': 'Refuse-derived fuel', 'tyres': 'Rubber and tyres',
-         'rubber': 'Rubber and tyres', 'hardrubber': 'Rubber and tyres', 'paper': 'Paper and card'}
+         'rubber': 'Rubber and tyres', 'paper': 'Paper and card'}
 
 
 # Reliability-weighted mean (see build_reliability.py): weights from each country's agreement score.
@@ -95,7 +95,7 @@ def stage1(store):
         hic[v]=[[round(x) for x in r] for r in hh]; routes[v]=rr
     out['dest']=dest; out['hic']=hic; out['routes']=routes
     G={'Metals':['fe','ss','al','cu','pb','zn','ni','sn','pm','om'],'Paper and card':['pkraft','pbleach','pmech','pmixed'],
-    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber','hardrubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
+    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
     mat={'0':{},'1':{}}
     paper={}
     cache={}
@@ -169,7 +169,7 @@ def stage2(store):
                             hh[g][i][gi]+=p
                             if ex!='344': hx[g][i][gi]+=p
                     cs.setdefault(rc,{}).setdefault(g,[0]*n)[i]+=p
-                    if s in('tyres','rubber','hardrubber'):
+                    if s in('tyres','rubber'):
                         tworld[i]+=t
                         if rc=='699': ti[i]+=t; ifrom[i][ex]=ifrom[i].get(ex,0)+t
             top=sorted(agg.items(),key=lambda x:-x[1])[:220]
@@ -216,7 +216,7 @@ def stage3(store):
             u=wmean(r[2],r[3],key[0],key[1],i)
             yield key[0],key[1],t,u
     G={'Metals':['fe','ss','al','cu','pb','zn','ni','sn','pm','om'],'Paper and card':['pkraft','pbleach','pmech','pmixed'],
-    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber','hardrubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
+    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
     mat={}
     for g,ss in G.items():
         T=[0]*n;U=[0]*n
@@ -272,7 +272,7 @@ def stage4(store):
                         hh[g][i][gi]+=p
                         if ex!='344': hx[g][i][gi]+=p
                 cs.setdefault(rc,{}).setdefault(g,[0]*n)[i]+=p
-                if s in('tyres','rubber','hardrubber'):
+                if s in('tyres','rubber'):
                     tworld[i]+=t
                     if rc=='699': ti[i]+=t; ifrom[i][ex]=ifrom[i].get(ex,0)+t
         rr.append([[a,b,round(t)] for (a,b),t in sorted(agg.items(),key=lambda x:-x[1])[:220]])
@@ -414,8 +414,8 @@ def stage7(store):
 
 
 def stage8(store):
-    # Tyre and rubber routes (HS 4012.20, 4004, 4017) for the tyres map: every view, every year, top routes worldwide.
-    S=['tyres','rubber','hardrubber']
+    # Tyre and rubber routes (HS 4012.20, 4004) for the tyres map: every view, every year, top routes worldwide.
+    S=['tyres','rubber']
     cache={s:json.load(open(D+f'flows_{s}.json')) for s in S}
     ys=cache['tyres']['years']; n=len(ys)
     inc={}; names={}
@@ -468,7 +468,7 @@ HOME_GROUPS = [
     ('Textiles', ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']),
     ('Plastic scrap', ['flows']),
     ('Glass', ['gcullet']),
-    ('Rubber and tyres', ['tyres', 'rubber', 'hardrubber']),
+    ('Rubber and tyres', ['tyres', 'rubber']),
     ('Animal and organic', ['ohair', 'ofeath', 'obone', 'oanim', 'odegras', 'oleather']),
     ('Refuse-derived fuel', ['rdf']),
     ('E-waste', ['weee', 'weeeo', 'eprec', 'epcb']),
@@ -739,8 +739,8 @@ def stage13(store):
 # Weight and value by stream, for the 'Share of the weight and of the value' chart on each story page (site/valuebars.js).
 # Slag and ash and Textiles already carry their streams' tonnes and values (stage11, stage13).
 VALUE = {
-    'valPl': ['pe', 'ps', 'pvc', 'pother', 'tyres', 'rubber', 'hardrubber'],
-    'valTy': ['tyres', 'rubber', 'hardrubber'],
+    'valPl': ['pe', 'ps', 'pvc', 'pother', 'tyres', 'rubber'],
+    'valTy': ['tyres', 'rubber'],
     'valEw': ['epcb', 'eprec', 'weee', 'weeeo', 'ball', 'bpba', 'bpbo', 'bsort', 'bunsort', 'both'],
 }
 
@@ -795,7 +795,7 @@ def stage14(store):
 # Plastic-bearing streams for the Monte Carlo band on the landing Home: whole-shipment tonnes per year, stream and
 # Resolve by method. The page draws a method and each stream's share of plastic in every run (landing.js).
 MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 'weeeo', 'rdf', 'paper',
-              'tyres', 'rubber', 'hardrubber', 'fe', 'al', 'cu', 'gcullet', 'wsaw', 'bpba', 'vship']
+              'tyres', 'rubber', 'fe', 'al', 'cu', 'gcullet', 'wsaw', 'bpba', 'vship']
 MC_METHODS = ['rel', 'mean', 'exp', 'imp', 'high', 'max']
 
 
@@ -850,7 +850,7 @@ def stage12(store):
            'modelled': man.get('modelled', []), 'part': man.get('part_modelled', [])}
     # Streams, groups and HS codes as the pipeline selects them (Plastics counts its polymers, tyres and rubber)
     from polymers import KEYS
-    streams = {'plastic': list(KEYS) + ['tyres', 'rubber', 'hardrubber']}
+    streams = {'plastic': list(KEYS) + ['tyres', 'rubber']}
     for g, m in bsd.MATERIALS.items():
         streams[g] = list(m['streams'])
     for k, g in (('clothing', 'textiles'), ('rags', 'textiles'), ('fibre', 'textiles'), ('weee', 'ewaste'),
