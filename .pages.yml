@@ -268,6 +268,17 @@ content:
       label: Text
       type: text
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: evidence
+    label: What the evidence supports
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: where
     label: Where it goes
     type: object
