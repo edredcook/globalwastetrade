@@ -50,7 +50,7 @@ jobs:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-          MIXED: 550510,6309,6310,854931,854939,854991,854999,382510,4707,401220,4004,401700
+          MIXED: 550510,6309,6310,854931,854939,854991,854999,382510,4707,401220,4004
           MATERIALS: paper metals textiles ewaste batteries glass wood slag hazardous organic ships rdf
           POLY: 391510,391520,391530,391590
         run: |

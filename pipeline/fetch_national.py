@@ -53,7 +53,7 @@ TUIK_ISO = CODES.get("tuik_iso", {})
 # Plastic waste plus every waste stream the site shows, and tyres, then the main codes
 # of the other material groups (metals, textiles, e-waste; paper is HS 4707). HS4 or HS6 prefixes.
 WASTE_CODES = ["3915", "550510", "6309", "6310", "854931", "854939", "854991", "854999",
-               "382510", "4707", "401220", "400400", "401700",
+               "382510", "4707", "401220", "400400",
                "7204", "7404", "7602", "7503", "7802", "7902", "8002", "7112",
                "550520", "5202", "5103", "5104", "5003", "530130",
                "854911", "854912", "854913", "854914", "854919", "854921", "854929"]
