@@ -111,8 +111,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2008,textiles,tartif,world,26322.0,18737.8,28301.2,31575.0,29098.0
 2008,textiles,tcotton,hic_to_mlic,78222.8,62749.6,77784.9,113494.3,82984.7
 2008,textiles,tcotton,world,479249.1,474620.2,537070.7,688835.5,593074.1
-2008,textiles,tplant,hic_to_mlic,3393.7,1910.5,3927.9,4783.5,4427.1
-2008,textiles,tplant,world,404127.3,450686.7,507514.1,601716.3,552769.6
 2008,textiles,tsilk,hic_to_mlic,19302.9,23884.9,22007.7,28279.7,22464.0
 2008,textiles,tsilk,world,185634.2,199271.4,199671.8,244787.6,210494.3
 2008,textiles,twool,hic_to_mlic,6855.8,6760.2,7619.1,9095.1,8193.8
@@ -235,8 +233,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2009,textiles,tartif,world,25274.9,17687.1,29247.6,34801.4,31055.3
 2009,textiles,tcotton,hic_to_mlic,70170.1,51520.6,66921.6,93531.6,70405.7
 2009,textiles,tcotton,world,412797.6,398556.2,455863.2,581251.9,501365.2
-2009,textiles,tplant,hic_to_mlic,1431.8,3847.9,4693.3,5153.0,4791.4
-2009,textiles,tplant,world,691609.3,547074.1,664012.4,807439.5,710126.0
 2009,textiles,tsilk,hic_to_mlic,12645.3,24581.6,18992.2,27303.6,19035.1
 2009,textiles,tsilk,world,193242.1,189978.0,200858.0,246996.9,205142.8
 2009,textiles,twool,hic_to_mlic,4484.3,4917.3,5443.9,6510.1,5931.2
@@ -359,8 +355,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2010,textiles,tartif,world,29607.0,19766.9,35188.8,41855.9,37508.3
 2010,textiles,tcotton,hic_to_mlic,79857.8,46031.3,66212.6,99453.6,69373.2
 2010,textiles,tcotton,world,469704.7,457407.4,515702.0,649733.1,553321.8
-2010,textiles,tplant,hic_to_mlic,2144.9,3114.3,4830.6,5130.8,5029.4
-2010,textiles,tplant,world,680884.8,703160.9,735629.0,912205.9,812760.6
 2010,textiles,tsilk,hic_to_mlic,21296.1,20495.1,21537.0,24280.5,21636.6
 2010,textiles,tsilk,world,196957.9,180024.9,203392.6,237023.7,207147.2
 2010,textiles,twool,hic_to_mlic,5822.1,5185.6,6447.3,8159.9,6841.3
@@ -483,8 +477,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2011,textiles,tartif,world,30814.5,22312.3,36625.4,42047.2,37609.4
 2011,textiles,tcotton,hic_to_mlic,63074.7,47871.9,59551.5,92080.9,63404.5
 2011,textiles,tcotton,world,457469.6,414498.3,485909.9,625616.1,542637.7
-2011,textiles,tplant,hic_to_mlic,2022.6,4835.7,5752.7,6363.5,6241.0
-2011,textiles,tplant,world,1050181.2,806557.1,982052.6,1184279.8,1140582.5
 2011,textiles,tsilk,hic_to_mlic,14709.8,25355.7,20462.1,26938.3,20876.7
 2011,textiles,tsilk,world,177363.8,167059.8,181038.5,214779.0,184181.7
 2011,textiles,twool,hic_to_mlic,4368.1,3680.7,4496.0,5613.0,4735.4
@@ -607,8 +599,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2012,textiles,tartif,world,28757.4,21396.4,32741.1,38899.8,34832.4
 2012,textiles,tcotton,hic_to_mlic,74204.9,33165.5,59651.2,92573.7,64146.9
 2012,textiles,tcotton,world,481501.5,461268.8,521750.8,657874.4,568371.9
-2012,textiles,tplant,hic_to_mlic,3696.5,4726.7,7092.5,7529.0,7348.5
-2012,textiles,tplant,world,1120735.3,863529.7,1049575.9,1228794.6,1178529.4
 2012,textiles,tsilk,hic_to_mlic,10046.0,20845.2,15677.4,21312.5,15693.9
 2012,textiles,tsilk,world,163918.7,152763.6,166206.4,196229.0,168228.1
 2012,textiles,twool,hic_to_mlic,5853.3,4761.5,5854.6,7238.5,6170.3
@@ -735,8 +725,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2013,textiles,tartif,world,25169.0,17179.0,29485.5,33355.1,29815.2
 2013,textiles,tcotton,hic_to_mlic,71025.2,50560.1,74345.7,106675.1,76399.4
 2013,textiles,tcotton,world,517051.0,554287.3,610275.2,747527.2,646990.3
-2013,textiles,tplant,hic_to_mlic,3458.5,2917.6,4496.0,5454.6,4986.9
-2013,textiles,tplant,world,1032917.0,820641.9,963818.8,1197213.7,1070127.5
 2013,textiles,tsilk,hic_to_mlic,15500.1,22675.7,20154.0,25003.2,20184.1
 2013,textiles,tsilk,world,204792.4,182870.5,202111.6,231245.2,204481.7
 2013,textiles,twool,hic_to_mlic,6245.0,5918.0,6784.4,7853.5,7070.2
@@ -863,8 +851,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2014,textiles,tartif,world,20434.6,15317.3,25782.8,28703.6,26280.0
 2014,textiles,tcotton,hic_to_mlic,51621.3,26483.8,43645.5,61663.0,45907.1
 2014,textiles,tcotton,world,420435.5,440885.1,486990.9,585783.6,523826.7
-2014,textiles,tplant,hic_to_mlic,3720.6,2533.7,4434.1,5412.7,5048.3
-2014,textiles,tplant,world,1234781.8,942442.6,1144069.6,1348807.5,1312232.9
 2014,textiles,tsilk,hic_to_mlic,10228.5,25178.4,19129.0,26141.9,19140.8
 2014,textiles,tsilk,world,206659.7,150132.2,187587.6,240668.9,190163.3
 2014,textiles,twool,hic_to_mlic,7027.2,5753.7,7214.6,8362.6,7538.1
@@ -991,8 +977,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2015,textiles,tartif,world,17668.9,15503.9,23180.7,25977.6,23692.7
 2015,textiles,tcotton,hic_to_mlic,42906.1,27270.9,38125.6,52429.9,40180.3
 2015,textiles,tcotton,world,426658.5,420643.4,466144.4,565045.9,505460.7
-2015,textiles,tplant,hic_to_mlic,5303.2,4100.9,6619.8,7719.3,7304.8
-2015,textiles,tplant,world,1260523.9,975231.6,1150268.1,1432987.9,1355151.8
 2015,textiles,tsilk,hic_to_mlic,10482.0,43601.1,28278.9,45328.1,28370.6
 2015,textiles,tsilk,world,214627.1,158893.8,208662.9,284625.7,211098.0
 2015,textiles,twool,hic_to_mlic,4247.5,3921.1,4697.9,5440.4,4971.9
@@ -1119,8 +1103,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2016,textiles,tartif,world,16833.1,16782.6,21746.0,25269.6,22233.0
 2016,textiles,tcotton,hic_to_mlic,43103.5,19886.5,44397.6,48326.7,45581.8
 2016,textiles,tcotton,world,484479.3,436491.2,516706.5,599978.5,559455.8
-2016,textiles,tplant,hic_to_mlic,7032.3,4770.1,7945.3,9009.5,8340.6
-2016,textiles,tplant,world,1546063.7,710668.0,1160145.9,1655322.4,1389566.6
 2016,textiles,tsilk,hic_to_mlic,4569.0,43209.9,24653.8,44376.1,24790.3
 2016,textiles,tsilk,world,206666.2,167285.8,195977.7,268910.5,198392.1
 2016,textiles,twool,hic_to_mlic,3571.3,3412.5,4152.9,4641.9,4351.0
@@ -1247,8 +1229,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2017,textiles,tartif,world,18079.1,17839.1,24332.3,28339.4,25411.6
 2017,textiles,tcotton,hic_to_mlic,42738.7,49893.3,58658.2,72209.8,61212.9
 2017,textiles,tcotton,world,560876.6,510787.4,601323.1,720292.1,663223.7
-2017,textiles,tplant,hic_to_mlic,6888.0,4619.2,8205.9,9067.5,8843.9
-2017,textiles,tplant,world,1556380.4,1109008.1,1391648.1,1701697.0,1573357.8
 2017,textiles,tsilk,hic_to_mlic,13140.1,42282.2,28242.6,43172.2,28389.3
 2017,textiles,tsilk,world,205296.3,165121.6,190389.0,256269.4,192678.9
 2017,textiles,twool,hic_to_mlic,5910.6,4744.4,6149.6,7018.8,6380.8
@@ -1375,8 +1355,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2018,textiles,tartif,world,17529.2,15674.6,22626.6,25370.9,23053.0
 2018,textiles,tcotton,hic_to_mlic,24963.4,25640.5,28345.6,33428.8,31937.8
 2018,textiles,tcotton,world,459267.4,348456.3,467270.4,569640.6,518977.5
-2018,textiles,tplant,hic_to_mlic,7679.3,3128.7,7606.2,8929.2,8732.6
-2018,textiles,tplant,world,1199711.5,1086588.1,1256860.8,1540438.5,1409705.9
 2018,textiles,tsilk,hic_to_mlic,19005.6,58998.7,41362.5,60312.1,41635.9
 2018,textiles,tsilk,world,134497.9,197112.8,173468.2,233092.9,174416.1
 2018,textiles,twool,hic_to_mlic,6845.3,8086.9,8404.8,9266.2,8778.6
@@ -1503,8 +1481,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2019,textiles,tartif,world,16011.5,18619.1,22443.5,26739.1,24805.5
 2019,textiles,tcotton,hic_to_mlic,23383.3,23851.4,26089.5,30085.6,29280.7
 2019,textiles,tcotton,world,349254.2,338836.4,421404.9,494478.3,464047.9
-2019,textiles,tplant,hic_to_mlic,8627.9,4354.0,9788.0,11142.5,10711.8
-2019,textiles,tplant,world,1641119.7,1184243.8,1449241.3,1837574.2,1676206.6
 2019,textiles,tsilk,hic_to_mlic,9926.0,42211.8,27827.0,43135.0,28162.6
 2019,textiles,tsilk,world,200603.0,197690.9,204762.5,262202.2,206612.4
 2019,textiles,twool,hic_to_mlic,2913.0,3827.4,4373.3,4619.7,4448.3
@@ -1631,8 +1607,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2020,textiles,tartif,world,13455.5,12979.7,17943.8,20352.5,18085.9
 2020,textiles,tcotton,hic_to_mlic,18555.8,18343.5,20437.7,24007.6,22873.5
 2020,textiles,tcotton,world,363549.2,330880.4,432884.3,501681.8,469952.5
-2020,textiles,tplant,hic_to_mlic,7316.5,6728.3,10316.0,11458.7,10854.5
-2020,textiles,tplant,world,1811052.5,1200747.7,1541540.8,1972612.3,1811262.4
 2020,textiles,tsilk,hic_to_mlic,4351.7,31894.8,18929.2,32130.3,19110.7
 2020,textiles,tsilk,world,204970.4,198939.2,212117.1,262053.3,213877.5
 2020,textiles,twool,hic_to_mlic,1575.6,1545.4,1768.8,1953.9,1831.1
@@ -1760,8 +1734,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2021,textiles,tartif,world,6284.1,6758.0,10188.6,10875.8,10272.9
 2021,textiles,tcotton,hic_to_mlic,25320.7,18942.5,27995.6,30619.7,29266.6
 2021,textiles,tcotton,world,380374.2,378573.1,462141.2,533464.2,498091.9
-2021,textiles,tplant,hic_to_mlic,9823.9,6851.2,10786.7,13910.8,12893.5
-2021,textiles,tplant,world,1934548.2,1296024.3,1655717.5,2112239.6,1978415.9
 2021,textiles,tsilk,hic_to_mlic,10179.7,38918.1,24917.7,39540.5,25117.2
 2021,textiles,tsilk,world,241382.1,194140.8,228346.5,308456.4,230963.1
 2021,textiles,twool,hic_to_mlic,1791.4,1871.0,2231.9,2371.0,2327.6
@@ -1912,8 +1884,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2022,textiles,tartif,world,8590.9,7950.6,12242.8,13281.2,12381.6
 2022,textiles,tcotton,hic_to_mlic,22802.0,22817.4,25604.5,28657.4,27304.6
 2022,textiles,tcotton,world,358014.9,333121.2,432976.4,502539.3,468226.4
-2022,textiles,tplant,hic_to_mlic,11412.3,5936.3,11343.3,14847.3,13471.9
-2022,textiles,tplant,world,1735330.1,1091028.2,1474703.8,1842534.3,1724153.7
 2022,textiles,tsilk,hic_to_mlic,10402.9,54463.3,52768.5,55051.5,52777.5
 2022,textiles,tsilk,world,120429.1,258673.7,269273.4,291803.3,270449.4
 2022,textiles,twool,hic_to_mlic,2220.0,1688.9,2339.1,2547.3,2416.6
@@ -2064,8 +2034,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2023,textiles,tartif,world,6236.1,6030.5,9008.8,9728.4,9168.9
 2023,textiles,tcotton,hic_to_mlic,15448.9,16466.9,17745.9,19370.8,18967.4
 2023,textiles,tcotton,world,383497.3,289307.0,421816.8,495486.7,468977.4
-2023,textiles,tplant,hic_to_mlic,27285.0,7100.7,22259.7,28632.5,28082.7
-2023,textiles,tplant,world,1797559.8,1243216.1,1576242.2,1876863.1,1817799.4
 2023,textiles,tsilk,hic_to_mlic,25809.1,72198.0,52111.6,74526.4,52504.8
 2023,textiles,tsilk,world,272073.4,283498.0,293446.7,353016.3,294278.5
 2023,textiles,twool,hic_to_mlic,1728.0,1711.5,2067.0,2454.3,2271.9
@@ -2216,8 +2184,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2024,textiles,tartif,world,5337.7,7030.0,8741.7,9632.4,9051.7
 2024,textiles,tcotton,hic_to_mlic,14573.6,15642.5,17688.0,19263.8,18705.6
 2024,textiles,tcotton,world,378433.6,287324.6,432511.8,483869.6,458314.8
-2024,textiles,tplant,hic_to_mlic,15230.0,11125.4,16170.9,18336.6,17466.5
-2024,textiles,tplant,world,1923796.9,1364823.6,1776274.2,2112542.7,2064399.7
 2024,textiles,tsilk,hic_to_mlic,26121.8,77328.0,56075.1,82077.2,56558.8
 2024,textiles,tsilk,world,241276.6,269236.9,272014.1,334999.6,272806.6
 2024,textiles,twool,hic_to_mlic,3081.4,2300.2,3081.6,3600.8,3146.9
@@ -2367,8 +2333,6 @@ year,group,stream,scope,exporters_t,importers_t,mean_t,larger_t,high_case_t
 2025,textiles,tartif,world,4806.1,6622.7,8395.6,9029.8,8497.3
 2025,textiles,tcotton,hic_to_mlic,12001.0,15595.6,16614.3,18255.6,17513.2
 2025,textiles,tcotton,world,321098.6,301517.5,409805.4,458984.6,428994.9
-2025,textiles,tplant,hic_to_mlic,10865.8,4657.7,10778.6,12308.7,11718.8
-2025,textiles,tplant,world,2208741.1,1272795.0,1955719.0,2394503.3,2185952.4
 2025,textiles,tsilk,hic_to_mlic,31665.3,61924.0,51770.0,67586.4,52326.4
 2025,textiles,tsilk,world,265264.8,293682.8,298413.9,341802.7,299438.9
 2025,textiles,twool,hic_to_mlic,3508.2,3718.7,4000.7,4553.9,4046.7

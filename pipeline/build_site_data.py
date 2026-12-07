@@ -374,11 +374,7 @@ MATERIALS = {
         "name": "Textiles", "code": "HS 6309, 6310 and textile fibre waste",
         "desc": "Used clothing, rags and textile fibre waste",
         "streams": {"tartif": ["550520"], "tcotton": ["5202"], "twool": ["5103", "5104"],
-                    "tsilk": ["5003", "530130"],
-                    # Processed plant fibres with their tow and waste, in one code each
-                    "tplant": ["530290", "530390", "530500",
-                               # HS 2002 and earlier: sisal (5304) and 5305 by fibre, merged into 5305.00 in HS 2007
-                               "530410", "530490", "530511", "530519", "530521", "530529", "530590", "530591", "530599"]},
+                    "tsilk": ["5003", "530130"]},
         "borrow": ["clothing", "rags", "fibre", "rdf"],
     },
     "ewaste": {
