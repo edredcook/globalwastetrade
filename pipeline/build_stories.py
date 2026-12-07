@@ -465,7 +465,7 @@ HOME_GROUPS = [
     ('Slag and ash', ['sgran', 'sslag', 'sash', 'sinc', 'sother', 'smac', 'smica']),
     ('Paper and card', ['pkraft', 'pbleach', 'pmech', 'pmixed']),
     ('Wood', ['wsaw', 'wpellet', 'wagglo', 'wcork']),
-    ('Textiles', ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']),
+    ('Textiles', ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk']),
     ('Plastic scrap', ['flows']),
     ('Glass', ['gcullet']),
     ('Rubber and tyres', ['tyres', 'rubber']),
@@ -599,7 +599,7 @@ def stage10(store):
 
 
 # Textiles page streams: used clothing, rags, and textile fibre waste (the Textiles group's own streams).
-TX = ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']
+TX = ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk']
 
 
 def stage11(store):
