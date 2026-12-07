@@ -219,42 +219,57 @@ function axes(f,y,fmt){const {svg,W,H,m,x}=f;
 function axisLabels(f,yl,xl){const {svg,H,m}=f;
   svg.append("text").attr("class","axl").attr("transform",`translate(16,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text(yl);
   if(xl)svg.append("text").attr("class","axl").attr("x",(m.l+f.W-m.r)/2).attr("y",H-6).attr("text-anchor","middle").text(xl)}
-// The modelled years, hatched, and the chosen events. Labels sit in rows above the plot: as few rows as possible,
-// no two labels touching and no event line crossing another label; "Modelled" joins them, over its band. When the
-// labels cannot fit, each event gets a numbered marker (spread apart, with a short leader to its line) and the key
-// names the events and the modelled years.
+// The modelled years, hatched (named in the key), and the chosen events. Each event's line rises above the plot to
+// its own row and ends in a dot, with its label beside the dot. Labels sit in as few rows as possible: none touching,
+// none crossed by another event's line. A label goes right of its line if there is room, else left, else slides
+// along its row with a short leader back to the dot. Rows are counted up from the plot. When even that cannot
+// fit, each event gets a numbered marker (spread apart, with a short leader to its line) and the key names them.
+const EV_RH=18,EV_GAP=14;
+function evPlace(it,W){// it: [{x,w}] in order of year; returns [{L,R,r}] or null
+  const n=it.length;if(!n)return [];if(it.some(o=>o.w>W-8))return null;
+  const cands=(o,slide)=>{const c=[],lo=2,hi=W-2-o.w;
+    if(o.x+6<=hi)c.push([o.x+6,0]);if(o.x-6-o.w>=lo)c.push([o.x-6-o.w,1]);
+    if(slide)for(let s=16;s<W;s+=16){const r=o.x+6+s,l=o.x-6-o.w-s;if(r<=hi)c.push([r,2+s/24]);if(l>=lo)c.push([l,2+s/24]);if(r>hi&&l<lo)break}
+    return c.sort((a,b)=>a[1]-b[1])};
+  // First beside the line only, in as few rows as possible; sliding along a row only when that cannot fit.
+  for(const slide of [false,true]){const C=it.map(o=>cands(o,slide));
+  for(let R=1;R<=n;R++){let best=null,bc=Infinity,nodes=0;const cur=[];
+    const ok=(k,L,r)=>{const o=it[k],a=Math.min(o.x,L),b=Math.max(o.x,L+o.w);
+      return cur.every((p,j)=>{const q=it[j];
+        if(p.r===r&&a<p.b+EV_GAP&&p.a<b+EV_GAP)return false;// same row: apart
+        if(r<p.r&&q.x>a-4&&q.x<b+4)return false;// this label under a higher event's line
+        if(p.r<r&&o.x>p.a-4&&o.x<p.b+4)return false;// this event's line through a lower label
+        return true})};
+    const go=(k,cost)=>{if(cost>=bc||++nodes>60000)return;if(k===n){bc=cost;best=cur.map((p,j)=>({L:p.L,R:p.L+it[j].w,r:p.r}));return}
+      for(const [L,c] of C[k])for(let r=0;r<R;r++){if(!ok(k,L,r))continue;const o=it[k];
+        cur.push({L,r,a:Math.min(o.x,L),b:Math.max(o.x,L+o.w)});go(k+1,cost+c+r*.3);cur.pop()}};
+    go(0,0);if(best)return best}}
+  return null}
 function evLayout(f,evs){const {svg,W,m,x}=f;
   const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST),band=md.length?[Math.max(m.l,x(md[0])-Math.max(f.st/2,x(md[0])-x(md[0]-.5))),Math.min(W-m.r,x(LAST)+f.st/2)]:null;
   const ev=(evs||[]).filter(e=>e[1]>=Y[0]&&e[1]<=LAST);
   const t=svg.append("g").attr("class","note"),wOf=s=>{const n=t.append("text").text(s),w=n.node().getComputedTextLength()||s.length*6.4;n.remove();return w};
-  const it=ev.map(([,yr,l],n)=>({x:x(yr),w:wOf(`${l}, ${yr}`),line:true,anc:["start","end"],n})).concat(band?[{x:band[1],w:wOf("Modelled"),line:false,anc:["end"]}]:[]);
-  t.remove();
-  const box=(o,a)=>a==="start"?[o.x+4,o.x+4+o.w]:[o.x-4-o.w,o.x-4];
-  const R=it.length,cur=[];let lay=null,bc=Infinity;
-  const ok=(o,b,r)=>b[0]>=2&&b[1]<=W-2&&cur.every(p=>{
-    if(p.r===r&&b[0]<p.b[1]+10&&p.b[0]<b[1]+10)return false;
-    if(o.line&&r<p.r&&o.x>p.b[0]-3&&o.x<p.b[1]+3)return false;
-    if(p.o.line&&p.r<r&&p.o.x>b[0]-3&&p.o.x<b[1]+3)return false;return true});
-  const go=(k,cost,rows)=>{if(cost>=bc)return;if(k===R){bc=cost;lay=cur.map(p=>({...p}));return}
-    const o=it[k];for(let r=0;r<R;r++)o.anc.forEach((a,ai)=>{const b=box(o,a);if(!ok(o,b,r))return;
-      cur.push({o,b,r,a});go(k+1,cost+Math.max(0,r+1-rows)*100+ai+r,Math.max(rows,r+1));cur.pop()})};
-  go(0,0,0);
-  const num=!lay;let mk=[];
+  const it=ev.map(([,yr,l])=>({x:x(yr),w:wOf(`${l}, ${yr}`)}));t.remove();
+  const lay=evPlace(it,W),num=!lay;let mk=[];
   if(num){mk=ev.map(([,yr],n)=>({x:x(yr),cx:x(yr),n}));const gap=19;
     for(let k=1;k<mk.length;k++)mk[k].cx=Math.max(mk[k].cx,mk[k-1].cx+gap);
     const over=mk.length?mk[mk.length-1].cx-(W-10):0;if(over>0)mk.forEach(o=>o.cx-=over);
     for(let k=mk.length-2;k>=0;k--)mk[k].cx=Math.min(mk[k].cx,mk[k+1].cx-gap)}
-  const rows=num?(mk.length?1:0):lay.length?d3.max(lay,p=>p.r)+1:0;
-  return {rows,num,draw(){const {H}=f,g=svg.append("g").attr("class","note"),ly=r=>14+14*r;
+  const rows=num?(mk.length?1:0):lay.length?d3.max(lay,p=>p.r)+1:0,top=rows?(num?40:24+EV_RH*rows):22;
+  return {rows,num,top,draw(){const {H}=f,g=svg.append("g").attr("class","note"),yb=r=>m.t-12-EV_RH*r,ly0=18;
     if(band){ensureHatch(svg);g.append("rect").attr("x",band[0]).attr("y",m.t).attr("width",Math.max(0,band[1]-band[0])).attr("height",H-m.t-m.b).attr("fill","url(#mhatch)").attr("stroke","none")}
+    const dot=(cx,cy)=>g.append("circle").attr("cx",cx).attr("cy",cy).attr("r",2.6).style("fill",css("--muted")).style("stroke","none");
     if(num)for(const o of mk){
-      g.append("path").attr("fill","none").attr("d",`M${o.cx},${ly(0)+4}L${o.x},${m.t-4}L${o.x},${H-m.b}`).style("stroke",css("--muted"));
-      g.append("circle").attr("cx",o.cx).attr("cy",ly(0)-4).attr("r",8).attr("fill",css("--muted")).attr("stroke","none");
-      g.append("text").attr("x",o.cx).attr("y",ly(0)).attr("text-anchor","middle").style("fill",css("--panel")).style("stroke","none").attr("font-weight",700).text(o.n+1)}
-    else for(const p of lay){const o=p.o,y=ly(p.r);
-      if(o.line)g.append("line").attr("x1",o.x).attr("x2",o.x).attr("y1",y+4).attr("y2",H-m.b);
-      g.append("text").attr("x",p.a==="start"?o.x+4:o.x-4).attr("y",y).attr("text-anchor",p.a).text(o.line?`${ev[o.n][2]}, ${ev[o.n][1]}`:"Modelled")}},
-    key(){return num?ev.map(([,yr,l],n)=>`<span><b class="evn">${n+1}</b>${esc(l)}, ${yr}</span>`).join("")+(band?`<span><i class="mhk"></i>Modelled</span>`:""):""}}}
+      g.append("path").attr("fill","none").attr("d",`M${o.cx},${ly0+4}L${o.x},${m.t-4}L${o.x},${H-m.b}`).style("stroke",css("--muted"));
+      g.append("circle").attr("cx",o.cx).attr("cy",ly0-4).attr("r",8).style("fill",css("--muted")).style("stroke","none");
+      g.append("text").attr("x",o.cx).attr("y",ly0).attr("text-anchor","middle").style("fill",css("--panel")).style("stroke","none").attr("font-weight",700).text(o.n+1)}
+    else lay.forEach((p,k)=>{const o=it[k],y=yb(p.r),cy=y-4;
+      g.append("line").attr("x1",o.x).attr("x2",o.x).attr("y1",cy).attr("y2",H-m.b);
+      const side=p.L>o.x?1:-1,edge=side>0?p.L-3:p.R+3;
+      if(Math.abs(edge-o.x)>4)g.append("line").attr("x1",o.x).attr("x2",edge).attr("y1",cy).attr("y2",cy);
+      dot(o.x,cy);
+      g.append("text").attr("x",side>0?p.L:p.R).attr("y",y).attr("text-anchor",side>0?"start":"end").text(`${ev[k][2]}, ${ev[k][1]}`)})},
+    key(){return (num?ev.map(([,yr,l],n)=>`<span><b class="evn">${n+1}</b>${esc(l)}, ${yr}</span>`).join(""):"")+(band?`<span><i class="mhk"></i>Modelled</span>`:"")}}}
 function hover(f,fn){const {svg,W,H,m,x}=f;const guide=svg.append("line").attr("stroke",css("--muted")).attr("y1",m.t).attr("y2",H-m.b).attr("opacity",0);
   svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",Math.max(0,W-m.l-m.r)).attr("height",H-m.t-m.b).attr("fill","transparent")
    .on("mousemove",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px)),i=Y.indexOf(yr);if(i<0)return;guide.attr("x1",x(yr)).attr("x2",x(yr)).attr("opacity",.6);showTip(e,fn(i))})
@@ -266,6 +281,14 @@ const empty=(el,lg)=>{el.innerHTML=`<div class="empty">No trade for this selecti
 function yUnit(mx){if(S.m==="usd")return mx>=1e9?[1e9,"US$ billion"]:mx>=1e6?[1e6,"US$ million"]:mx>=1e3?[1e3,"US$ thousand"]:[1,"US$"];
   return mx>=1e6?[1e6,"Million tonnes"]:mx>=1e3?[1e3,"Thousand tonnes"]:[1,"Tonnes"]}
 
+// The key's series in aligned columns, read down then across: as many columns as fit the width.
+const LG_SW=15,LG_GAP=22;
+function lgFit(texts,avail,px){const n=texts.length,w=texts.map(t=>LG_SW+tw(t,px)+4);
+  for(let c=Math.min(n,8);c>1;c--){const rows=Math.ceil(n/c),cols=Math.ceil(n/rows),cw=d3.range(cols).map(k=>d3.max(w.slice(k*rows,(k+1)*rows)));
+    if(d3.sum(cw)+LG_GAP*(cols-1)<=avail)return {rows,cols,cw}}
+  return {rows:n,cols:1,cw:[d3.max(w)||0]}}
+function lgGrid(ser,avail){if(!ser.length)return "";const {rows,cols}=lgFit(ser.map(s=>s.n),avail,12);
+  return `<div class="lgc" style="grid-template-rows:repeat(${rows},auto);grid-template-columns:repeat(${cols},max-content)">`+ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join("")+`</div>`}
 // ---------- totals ----------
 // One flexible chart: the total split by reporter type, material, income group or region, as lines, stacked area,
 // stacked bars or shares, with the high-income to middle- and low-income share on the right axis and dated events.
@@ -310,7 +333,7 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   const evs=evOn(),narrow=(el.clientWidth||600)<600,H=narrow?380:520;
   const endLab=kind==="lines"&&ser.length<=8;
   const m={l:narrow?58:74,r:(endLab?(narrow?96:150):14)+(hon?(narrow?44:64):0),t:22,b:48};
-  const f=frame(el,H,m,kind==="bars"?1:0),{svg,x,W}=f,EL=evLayout(f,evs);m.t=22+14*EL.rows;
+  const f=frame(el,H,m,kind==="bars"?1:0),{svg,x,W}=f,EL=evLayout(f,evs);m.t=EL.top;
   // values on the axis in one unit
   let stacked=null,mx;
   if(kind==="lines")mx=d3.max(ser,s=>d3.max(s.d));
@@ -356,7 +379,7 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
       +(!rep&&ser.length>1?`<br>Total: ${fV(tot)}`:"")+(rep&&S.imp==="1"&&S.v!==2&&[t0,t1][S.v][i]?`<br>of which imputed ${fV([t0,t1][S.v][i])}`:"")
       +(gr?`<br>E-waste shipped as used goods, estimate: ${fV(gr[i].low_t)} to ${fV(gr[i].high_t)}`:"")
       +(hon&&hsh[i]!=null?`<br>High → middle- and low-income share: ${fs(hsh[i])}`:"")});
-  lg.innerHTML=(endLab?"":ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join(""))
+  lg.innerHTML=(endLab?"":lgGrid(ser,lg.clientWidth||el.clientWidth||600))
     +(gr?`<span><i style="background:var(--res);opacity:.3"></i>With e-waste shipped as used goods (estimate)</span>`:"")
     +(hon?`<span><i style="background:var(--ink);height:3px"></i>Share of high-income countries' exports going to middle- and low-income countries (right axis)</span>`:"")+EL.key()}
 // The Global E-waste Monitor's estimate of e-waste shipped as used goods, added as a band to the
@@ -655,16 +678,22 @@ const mctx=document.createElement("canvas").getContext("2d");
 const tw=(t,px,w)=>{mctx.font=`${w||400} ${px}px "IBM Plex Sans", Arial, sans-serif`;return mctx.measureText(t).width};
 function wrapTxt(t,max,px,w){const out=[];let line="";for(const wd of t.split(" ")){const nx=line?line+" "+wd:wd;if(line&&tw(nx,px,w)>max){out.push(line);line=wd}else line=nx}if(line)out.push(line);return out}
 // Legend chips (HTML) redrawn as SVG rows.
-function legendItems(el){if(!el)return [];return [...el.children].map(sp=>{
+function legendItems(el){if(!el)return [];return [...el.children].map(function one(sp){
+  if(sp.classList.contains("lgc"))return {grid:[...sp.children].map(one)};
   if(sp.classList.contains("ramp"))return {ramp:(sp.getAttribute("style").match(/#[0-9a-f]{6}/gi)||[])};
-  const i=sp.querySelector("i"),o={text:sp.textContent.trim()};
-  if(i){const cs=getComputedStyle(i);o.sw={fill:cs.backgroundColor,op:cs.opacity,h:Math.min(10,parseFloat(cs.height)||10),stroke:parseFloat(cs.borderTopWidth)?cs.borderTopColor:null,round:cs.borderTopLeftRadius==="50%"||parseFloat(cs.borderTopLeftRadius)>=5}}
+  const i=sp.querySelector("i"),nb=sp.querySelector(".evn"),o={text:(nb?sp.textContent.slice(nb.textContent.length):sp.textContent).trim()};
+  if(nb)o.num=nb.textContent;
+  else if(i){const cs=getComputedStyle(i);o.sw={fill:cs.backgroundColor,op:cs.opacity,h:Math.min(10,parseFloat(cs.height)||10),stroke:parseFloat(cs.borderTopWidth)?cs.borderTopColor:null,round:cs.borderTopLeftRadius==="50%"||parseFloat(cs.borderTopLeftRadius)>=5,hatch:i.classList.contains("mhk")}}
   return o})}
 function standalone(svgEl,title,note,lgEl,raw){
   const ns="http://www.w3.org/2000/svg",vb=svgEl.viewBox.baseVal,VW=vb.width,H=vb.height,W=Math.max(VW+48,520);
   const tl=wrapTxt(title,W-32,20,700),top=22+tl.length*25;
-  const items=legendItems(lgEl),pos=[];let lx=16,ly=0,lrows=items.length?1:0;
-  for(const it of items){const w=it.ramp?126:(it.sw?16:0)+tw(it.text,12)+16;if(lx+w>W-16&&lx>16){lx=16;ly+=20;lrows++}pos.push([lx,ly]);lx+=w}
+  const all=legendItems(lgEl),items=[],pos=[];let lx=16,ly=0,lrows=0;
+  for(const it of all){if(!it.grid)continue;const g=it.grid,fit=lgFit(g.map(o=>o.text),W-32,12);
+    g.forEach((o,k)=>{const c=Math.floor(k/fit.rows),r=k%fit.rows;items.push(o);pos.push([16+d3.sum(fit.cw.slice(0,c))+LG_GAP*c,ly+r*20])});
+    ly+=fit.rows*20;lrows+=fit.rows}
+  const rest=all.filter(it=>!it.grid);if(rest.length)lrows++;
+  for(const it of rest){const w=it.ramp?126:(it.sw||it.num?LG_SW+1:0)+tw(it.text,12)+16;if(lx+w>W-16&&lx>16){lx=16;ly+=20;lrows++}items.push(it);pos.push([lx,ly]);lx+=w}
   const lgH=lrows?lrows*20+6:0,cap=wrapTxt(note||"",W-32,11),bot=lgH+18+cap.length*15,TH=H+top+bot;
   const out=document.createElementNS(ns,"svg");out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${TH}`);out.setAttribute("width",W);out.setAttribute("height",TH);
   const el=(tag,at,parent)=>{const e=document.createElementNS(ns,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||out).appendChild(e);return e};
@@ -673,14 +702,18 @@ function standalone(svgEl,title,note,lgEl,raw){
   tl.forEach((l,i)=>tx(l,16,30+i*25,20,css("--ink"),700,"Archivo, Arial Narrow, Arial, sans-serif"));
   const clone=svgEl.cloneNode(true);
   if(!raw){const orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
-    const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","text-anchor","shape-rendering"];
+    const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility","shape-rendering"];
     orig.forEach((o,i)=>{const cs=getComputedStyle(o),t=cl[i];for(const p of props){const v=cs.getPropertyValue(p);if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""})}
   const inner=el("svg",{x:(W-VW)/2,y:top,width:VW,height:H,viewBox:`${vb.x} ${vb.y} ${VW} ${H}`,overflow:"visible"});
   while(clone.firstChild)inner.appendChild(clone.firstChild);
   const ly0=H+top+12;
   items.forEach((it,k)=>{const [x,y]=pos[k],yy=ly0+y;
     if(it.ramp){const id="lgr"+k,g=el("linearGradient",{id},el("defs",{}));it.ramp.forEach((c,n)=>el("stop",{offset:n/Math.max(1,it.ramp.length-1),"stop-color":c},g));el("rect",{x,y:yy,width:110,height:10,rx:2,fill:`url(#${id})`});return}
-    let tx0=x;if(it.sw){const s=it.sw,h=s.h;const r=el("rect",{x,y:yy+5-h/2,width:10,height:h,rx:s.round?5:2,fill:s.fill,opacity:s.op});if(s.stroke){r.setAttribute("stroke",s.stroke);r.setAttribute("stroke-width",1.5)}tx0+=16}
+    let tx0=x;if(it.num){el("circle",{cx:x+7,cy:yy+5,r:7.5,fill:css("--muted")});const nt=tx(it.num,x+7,yy+8.5,10,css("--panel"),700);nt.setAttribute("text-anchor","middle");tx0+=LG_SW+3}
+    else if(it.sw){const s=it.sw,h=s.h;
+      if(s.hatch){const pid="lgh"+k,pt=el("pattern",{id:pid,width:5,height:5,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},el("defs",{}));el("line",{x1:0,y1:0,x2:0,y2:5,stroke:css("--muted"),"stroke-width":1},pt);
+        el("rect",{x,y:yy,width:12,height:10,fill:`url(#${pid})`,stroke:css("--border"),"stroke-width":1})}
+      else{const r=el("rect",{x,y:yy+5-h/2,width:10,height:h,rx:s.round?5:2,fill:s.fill,opacity:s.op});if(s.stroke){r.setAttribute("stroke",s.stroke);r.setAttribute("stroke-width",1.5)}}tx0+=LG_SW+1}
     tx(it.text,tx0,yy+9.5,12,css("--muted"))});
   cap.forEach((l,i)=>tx(l,16,H+top+lgH+20+i*15,11,css("--muted")));
   return new XMLSerializer().serializeToString(out)}
