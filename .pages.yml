@@ -157,6 +157,10 @@ content:
       label: Text
       type: text
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: history_more
+    label: Text after the destination chart
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: hic
     label: From high-income countries
     type: object
