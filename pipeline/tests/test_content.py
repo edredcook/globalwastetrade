@@ -174,6 +174,18 @@ class Content(unittest.TestCase):
             check(entry["fields"], data, entry["path"])
         self.assertEqual(names, {p.name for p in CONTENT.glob("*.json")})
 
+    def test_text_editor_field_list_is_current(self):
+        """site/admin/fields.json (read by /admin/text.html) is built from .pages.yml and the pages."""
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML not installed")
+        import sys
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        import build_admin_fields
+        self.assertEqual((SITE / "admin" / "fields.json").read_text(encoding="utf-8"), build_admin_fields.text(),
+                         "run python pipeline/build_admin_fields.py")
+
 
 if __name__ == "__main__":
     unittest.main()
