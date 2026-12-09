@@ -212,9 +212,16 @@
     if(token()){if(pending()&&!confirm("Sign out and lose unsaved changes?"))return;localStorage.removeItem(TOKEN_KEY);for(const k in files)delete files[k];open(cur.meta.name);return}
     $("#loginmsg").textContent="";$("#token").value="";$("#login").showModal();
   });
+  function signinError(err){
+    if(err.status===401)return "GitHub didn't accept this token. Copy it again from GitHub and paste the whole of it.";
+    if(err.status===404)return "This token can't see "+CFG.repo+". Make a new token with Only select repositories and pick globalwastetrade.";
+    if(err.status===403)return "GitHub refused this token ("+err.message+"). Give it Contents: Read and write.";
+    if(err.status)return "GitHub said: "+err.message+" ("+err.status+").";
+    return "Couldn't reach GitHub ("+err.message+"). Check the connection and try again.";
+  }
   $("#tokenok").addEventListener("click",async e=>{
     e.preventDefault();
-    const t=$("#token").value.trim();if(!t)return;
+    const t=$("#token").value.replace(/\s+/g,"");if(!t)return;
     localStorage.setItem(TOKEN_KEY,t);
     try{
       const r=await gh(`/repos/${CFG.repo}`);
@@ -224,7 +231,7 @@
       await loadSources();await open(cur.meta.name);
       for(const k in keep){if(!files[k])files[k]=await readFile(CFG.files.find(f=>f.name===k).path);files[k].edits=keep[k]}
       await open(cur.meta.name);
-    }catch(err){localStorage.removeItem(TOKEN_KEY);$("#loginmsg").textContent=err.status===401?"GitHub didn't accept this token.":err.message}
+    }catch(err){localStorage.removeItem(TOKEN_KEY);$("#loginmsg").textContent=signinError(err)}
   });
   $("#save").addEventListener("click",async()=>{
     closePop();$("#save").disabled=true;status("Saving…");
