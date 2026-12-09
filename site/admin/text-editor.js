@@ -84,11 +84,29 @@
       let t=serialise(b); if(HARVARD)t=HARVARD(t);
       for(const m of t.matchAll(CITE))if(!seen.includes(m[1]))seen.push(m[1]);
     });
-    cur.boxes.forEach(b=>b.querySelectorAll(".chip.cite").forEach(c=>{
-      const n=seen.indexOf(c.dataset.key)+1;c.textContent=n||"?";
-      c.title=short(c.dataset.key)+(c.dataset.note?" · "+c.dataset.note:"");
-      c.classList.toggle("bad",!REF[c.dataset.key]);
-    }));
+    cur.boxes.forEach(b=>{
+      b.querySelectorAll(".chip.cite").forEach(c=>{
+        const n=seen.indexOf(c.dataset.key)+1;c.textContent=n||"?";
+        c.title=short(c.dataset.key)+(c.dataset.note?" · "+c.dataset.note:"");
+        c.classList.toggle("bad",!REF[c.dataset.key]);
+      });
+      sortRuns(b);
+    });
+  }
+  // side-by-side citations go in number order, as on the site, and are saved that way
+  function sortRuns(box){
+    const num=c=>+c.textContent||1e9, isCite=n=>n&&n.nodeType===1&&n.classList.contains("cite");
+    let moved=false;
+    box.querySelectorAll(".chip.cite").forEach(c=>{
+      if(isCite(c.previousSibling))return; // start of a run only
+      const run=[c];let n=c.nextSibling;
+      while(isCite(n)){run.push(n);n=n.nextSibling}
+      if(run.length<2)return;
+      const sorted=run.slice().sort((a,b)=>num(a)-num(b));
+      if(sorted.every((x,i)=>x===run[i]))return;
+      sorted.forEach(x=>c.parentNode.insertBefore(x,n));moved=true;
+    });
+    if(moved&&box.classList.contains("dirty"))changed(box); // an untouched box keeps its stored text until edited
   }
 
   // ---------- page ----------

@@ -16,11 +16,12 @@ function cited(page,txt){
   txt=txt.replace(/((?:\[\[[^\]]+\]\])+)([,;:])/g,"$2$1");
   return txt.replace(/((?:\[\[[^\]]+\]\])+)/g,run=>'<span class="cites">'+citeRun(page,run)+'</span>');
 }
+// side-by-side citations are shown in number order, whatever order they were typed in
 function citeRun(page,txt){
-  return txt.replace(/\[\[(\w+)(?:\|([^\]]+))?\]\]/g,(m,k,note)=>{
+  return [...txt.matchAll(/\[\[(\w+)(?:\|([^\]]+))?\]\]/g)].map(([m,k,note])=>{
     let n=CITES[page].indexOf(k); if(n<0){CITES[page].push(k);n=CITES[page].length-1}
-    return `<a href="#${page}-ref-${k}" role="button" class="cite" data-page="${page}" data-ref="${k}"${note?` data-note="${note.replace(/"/g,"&quot;")}"`:""} aria-label="Source ${n+1}">${n+1}</a>`;
-  }).replace(/<\/a><a /g,"</a>,<a ");
+    return {n,html:`<a href="#${page}-ref-${k}" role="button" class="cite" data-page="${page}" data-ref="${k}"${note?` data-note="${note.replace(/"/g,"&quot;")}"`:""} aria-label="Source ${n+1}">${n+1}</a>`};
+  }).sort((a,b)=>a.n-b.n).map(c=>c.html).join(",");
 }
 function renderText(C){
   const page=document.body.dataset.page;
