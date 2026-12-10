@@ -34,13 +34,13 @@ const SUBHASH={totals:"time-series",years:"year-by-year",glance:"at-a-glance",co
 const q=new URLSearchParams(location.search);
 const toks=s=>(s||"").split(",").filter(t=>/^(c|g|r):/.test(t));
 const pick=(v,ok,d)=>ok.includes(v)?v:d;
-const DEF={sch:"wb",ts:0,tr:0,from:["g:H"],to:["g:U","g:M","g:L"],split:"sx",ctype:"area",hshare:"off",ev:["china","bplas"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
+const DEF={sch:"wb",ts:0,tr:0,from:["g:H"],to:["g:U","g:M","g:L"],split:"sx",ctype:"area",smooth:"off",hshare:"off",ev:["china","bplas"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
 const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",lo:[],imp:"1",hk:"cn",focus:null,tab:"totals",gq:"",
   sch:pick(q.get("tsch"),Object.keys(SCHEMES),"wb"),
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))),tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
   from:q.has("from")?toks(q.get("from")):DEF.from.slice(),to:q.has("to")?toks(q.get("to")):DEF.to.slice(),
   y0:+q.get("y0")||0,y1:+q.get("y1")||0,ya:+q.get("ya")||0,yb:+q.get("yb")||0,
-  split:pick(q.get("split"),Object.keys(SPLITN),DEF.split),ctype:pick(q.get("ct"),["lines","area","bars","pct"],DEF.ctype),hshare:q.get("hs")==="on"?"on":"off",
+  split:pick(q.get("split"),Object.keys(SPLITN),DEF.split),ctype:pick(q.get("ct"),["lines","area","bars","pct"],DEF.ctype),smooth:q.get("sm")==="on"?"on":"off",hshare:q.get("hs")==="on"?"on":"off",
   ev:q.has("ev")?q.get("ev").split(",").filter(k=>EVENTS.some(e=>e[0]===k)):DEF.ev.slice(),
   fdir:pick(q.get("tfd"),["out","in","both"],"both"),
   hdir:pick(q.get("hdir"),["in","out"],"in"),gdir:pick(q.get("gdir"),["in","out"],"out"),cdir:pick(q.get("cdir"),["in","out"],"in"),cgrp:pick(q.get("cgrp"),["c","r","g"],"c")};
@@ -346,7 +346,7 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
         if(impc){o["imputed_in_exporters_reports_"+u]=rnd(t0[i]);o["imputed_in_importers_reports_"+u]=rnd(t1[i])}
         if(hon){o["to_middle_and_low_income_"+u]=rnd(hl[i]);o["all_high_income_exports_"+u]=rnd(ha[i]);o.share=hsh[i]==null?"":+hsh[i].toFixed(4)}return o})]}
   const evs=evOn(),narrow=(el.clientWidth||600)<600,H=narrow?380:520;
-  const endLab=kind==="lines"&&ser.length<=8;
+  const endLab=kind==="lines"&&ser.length<=8,cv=S.smooth==="on"&&kind!=="bars"?d3.curveMonotoneX:GWTChart.curve;
   const m={l:narrow?58:74,r:(endLab?(narrow?96:150):14)+(hon?(narrow?44:64):0),t:22,b:48};
   const f=frame(el,H,m,kind==="bars"?1:0),{svg,x,W}=f,EL=evLayout(f,evs);m.t=EL.top;
   // values on the axis in one unit
@@ -362,12 +362,12 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   EL.draw();
   if(gr){const c=css("--res"),at=k=>Y.map((yy,i)=>gs[i]+gr[i][k]),lo=at("low_t"),mid=at("central_t");
     const g=svg.append("g").attr("data-k","grey");g.append("title").text("Estimate, not customs records: the Global E-waste Monitor's method (Baldé et al. 2022). Exports of electrical goods from high-income countries priced far below normal, scaled so that 2019 matches its 3.3 Mt, of which 33 to 70% is e-waste. The band is that range, added to the customs records.");
-    g.append("path").attr("fill",c).attr("opacity",.16).attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo[i])).y1((d,i)=>y(ghi[i])).curve(GWTChart.curve)(Y));
-    g.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.4).attr("stroke-dasharray","2 4").attr("d",d3.line().x((d,i)=>x(Y[i])).y((d,i)=>y(mid[i])).curve(GWTChart.curve)(Y));
+    g.append("path").attr("fill",c).attr("opacity",.16).attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo[i])).y1((d,i)=>y(ghi[i])).curve(cv)(Y));
+    g.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.4).attr("stroke-dasharray","2 4").attr("d",d3.line().x((d,i)=>x(Y[i])).y((d,i)=>y(mid[i])).curve(cv)(Y));
     const R0=ROWS.T;ROWS.T=()=>{const [h,r]=R0();return [h.concat(["ewaste_as_used_goods_low_t","ewaste_as_used_goods_central_t","ewaste_as_used_goods_high_t"]),r.map((o,i)=>({...o,ewaste_as_used_goods_low_t:gr[i].low_t,ewaste_as_used_goods_central_t:gr[i].central_t,ewaste_as_used_goods_high_t:gr[i].high_t}))]}}
   if(kind==="lines"){
     if(rep&&S.imp==="1"&&S.v!==2&&!P){const s=ser[S.v].d,ti=sl(A[S.v].ti);ensureHatch(svg);
-      svg.append("path").attr("fill","url(#mhatch)").attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(s[i]-ti[i])).y1(d=>y(d)).curve(GWTChart.curve)(s))}
+      svg.append("path").attr("fill","url(#mhatch)").attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(s[i]-ti[i])).y1(d=>y(d)).curve(cv)(s))}
     const DASH=["","5 4","1.5 3.5"],em=s=>!rep||s.v===S.v;
     // each line ends at its last year with a value (a price can stop short of the last year)
     const li=s=>{let i=N-1;while(i>0&&s.d[i]==null)i--;return i};
@@ -375,7 +375,7 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
     const ly=Object.fromEntries(ends.map(e=>[e.j,e.y]));
     ser.map((s,j)=>[s,j]).sort((a,b)=>em(a[0])-em(b[0])).forEach(([s,j])=>{
       svg.append("path").attr("fill","none").attr("stroke",s.c).attr("stroke-width",em(s)?(rep?3:2.4):1.6).attr("opacity",em(s)?1:.6).attr("stroke-dasharray",em(s)?null:DASH[s.v]).attr("stroke-linecap","round")
-        .attr("stroke-linejoin","round").attr("d",d3.line().defined(d=>d!=null).x((d,i)=>x(Y[i])).y(d=>y(d)).curve(GWTChart.curve)(s.d));
+        .attr("stroke-linejoin","round").attr("d",d3.line().defined(d=>d!=null).x((d,i)=>x(Y[i])).y(d=>y(d)).curve(cv)(s.d));
       if(em(s)&&N>1)GWTChart.dots(svg,s.d.map((v,i)=>[Y[i],v]),x,y,s.c,{r:(rep?3:2.4)/2+(N>24?2:2.6)});
       const e=li(s);if(s.d[e]==null)return;
       svg.append("circle").attr("cx",x(Y[e])).attr("cy",y(s.d[e])).attr("r",3.5).attr("fill",s.c);
@@ -385,11 +385,11 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   else if(kind==="bars"){const bw=Math.max(2,Math.min(40,f.st*.72));
     stacked.forEach((L,j)=>svg.append("g").selectAll("rect").data(L).join("rect").attr("x",(d,i)=>x(Y[i])-bw/2).attr("width",bw).attr("y",d=>y(d[1])).attr("height",d=>Math.max(0,y(d[0])-y(d[1]))).attr("fill",ser[j].c))}
   else stacked.forEach((L,j)=>svg.append("path").attr("fill",ser[j].c).attr("opacity",.9).attr("stroke",css("--panel")).attr("stroke-width",.5)
-    .attr("d",d3.area().x((d,i)=>x(Y[i])).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)(L)));
+    .attr("d",d3.area().x((d,i)=>x(Y[i])).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(cv)(L)));
   if(hon){const y2=d3.scaleLinear().domain([0,Math.max(.1,d3.max(hsh)||0)]).nice().range([H-m.b,m.t]),xr=W-(narrow?44:64);
     GWTChart.y(svg,y2,0,{right:true,at:xr,ticks:5,fmt:d3.format(".0%"),grid:false});
     svg.append("text").attr("class","axl").attr("transform",`translate(${W-8},${(m.t+H-m.b)/2}) rotate(90)`).attr("text-anchor","middle").text(narrow?"High → MLIC share":"High → middle- and low-income share");
-    const ink=css("--ink");svg.append("path").attr("fill","none").attr("stroke",ink).attr("stroke-width",2).attr("d",d3.line().defined(d=>d!=null).x((d,i)=>x(Y[i])).y(d=>y2(d)).curve(GWTChart.curve)(hsh));
+    const ink=css("--ink");svg.append("path").attr("fill","none").attr("stroke",ink).attr("stroke-width",2).attr("d",d3.line().defined(d=>d!=null).x((d,i)=>x(Y[i])).y(d=>y2(d)).curve(cv)(hsh));
     svg.append("g").selectAll("circle").data(hsh.map((d,i)=>[d,i]).filter(d=>d[0]!=null)).join("circle").attr("cx",d=>x(Y[d[1]])).attr("cy",d=>y2(d[0])).attr("r",2.5).attr("fill",ink)}
   const t0=A[0]&&sl(A[0].ti),t1=A[1]&&sl(A[1].ti);
   const all=P?sl(cur().tot):null;
@@ -460,7 +460,7 @@ function chartW(){const el=$("#cW"),g=wGroup();wPick();
   const mu=d3.max(yrs,up)||1,md=d3.max(yrs,dn)||1,yc=d3.scaleLinear().domain([-md,mu]).range([H-m.b,m.t]),z=yc(0),k=(H-m.t-m.b)/(mu+md);
   GWTChart.y(svg,yc,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:H<400?5:7,fmt:d=>d3.format("d")(Math.abs(d))});
   svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Number of economies");
-  const muted=css("--muted"),out=css("--out"),labs=[];
+  const muted=css("--muted"),out=css("--out"),labs=[],ins=[];
   const every=Math.max(1,Math.ceil(26/x.step()));// year labels thinned so they never run together on a phone
   yrs.forEach((y,yi)=>{const i=ix(y),b=W0.both[i],one=W0.x_only[i]+W0.m_only[i],n=W0.none[i],xx=x(y),sel=y===WY;
     const g=svg.append("g").style("cursor","pointer").on("click",()=>{WY=y;chartW()})
@@ -470,13 +470,21 @@ function chartW(){const el=$("#cW"),g=wGroup();wPick();
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-(b+one)*k).attr("height",one*k).attr("fill",muted).attr("opacity",.25);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z).attr("height",n*k).attr("fill",out).attr("opacity",.85);
     if(bw>=16)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,b+one,sel],[xx+bw/2,z+n*k+12,css("--ink"),600,n,sel]);
+    const bg=sel?css("--raise"):css("--panel");
+    [[b,z-b*k,.6],[one,z-(b+one)*k,.25]].forEach(([v,top,op])=>{if(v&&v*k>=13&&bw>=String(v).length*6.5+4)ins.push([xx+bw/2,top+v*k/2,inkOn(muted,op,bg),v])});
     if(sel||(yrs.length-1-yi)%every===0&&Math.abs(yrs.indexOf(WY)-yi)>=every)g.append("text").attr("x",xx+bw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill",sel?css("--ink"):muted).style("font-family","var(--mono)").style("font-size","11px").style("font-weight",sel?600:400).text(bw<24?"’"+String(y).slice(2):y)});
   svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",z).attr("y2",z).attr("stroke",css("--ink")).attr("stroke-width",1);
   // counts on top, each on a box in the card colour so gridlines never run through them
   const lg=svg.append("g").attr("pointer-events","none");
+  ins.forEach(([lx,ly,c,t])=>lg.append("text").attr("x",lx).attr("y",ly).attr("dy",".35em").attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",600).text(t));
   labs.forEach(([lx,ly,c,w,t,sel])=>GWTShare.labelBg(lg.append("text").attr("x",lx).attr("y",ly).attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",w).text(t),sel&&ly-9<H-m.b?"var(--raise)":"var(--panel)",2,0));
   $("#lW").innerHTML=tChip("both","background:var(--muted);opacity:.6")+tChip("one","background:var(--muted);opacity:.25")+tChip("none","background:var(--out)");
   nrList();chartS();chartV();recTable()}
+
+// White or dark text, whichever reads better on a segment of colour c at opacity op over the background bg.
+function inkOn(c,op,bg){const a=d3.rgb(c),b=d3.rgb(bg),L=r=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(r.r)+.7152*f(r.g)+.0722*f(r.b)};
+  const m=d3.rgb(a.r*op+b.r*(1-op),a.g*op+b.g*(1-op),a.b*op+b.b*(1-op)),lm=L(m),dark="#13212a",cr=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  return cr(lm,1)>=cr(lm,L(d3.rgb(dark)))?"#ffffff":dark}
 
 // ---------- trade only one side reported ----------
 // The share of all tonnes known only from the partner's report: importers' reports with no matching export report (or
@@ -868,6 +876,7 @@ function syncUI(){
   $$('[data-k="ctype"] button').forEach(b=>{b.disabled=lineOnly&&b.dataset.v!=="lines";b.title=b.disabled?noT:""});
   if(lineOnly)$$('[data-k="ctype"] button').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v==="lines")));
   $$('[data-k="hshare"] button').forEach(b=>{b.disabled=PPT()&&b.dataset.v==="on";b.title=b.disabled?noT:"";if(PPT())b.setAttribute("aria-pressed",String(b.dataset.v==="off"))});
+  {const bars=!lineOnly&&S.ctype==="bars";$$('[data-k="smooth"] button').forEach(b=>{b.disabled=bars;b.title=bars?"Lines and stacked areas only":""})}
   $("#tstop").value=S.ts;$("#trtop").value=S.tr;$("#tsv").textContent=S.ts?TOPS[S.ts]:"All";$("#trv").textContent=S.tr?TOPS[S.tr]:"All";
   $("#tssch").value=S.sch;$("#hrows").value=S.hrows;$("#gsort").value=S.gsort;$("#gshow").value=S.gshow;$("#gmin").value=S.gmin;$("#gq").value=S.gq||"";
   $("#csort").value=S.csort;$("#cn").value=S.cn;
@@ -880,7 +889,7 @@ function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,
   for(const k of ["tab","sub","w","xr","xi","xm","xe"])p.delete(k);
   set("tsch",S.sch,"wb");set("ts",S.ts?TOPS[S.ts]:"","");set("tr",S.tr?TOPS[S.tr]:"","");const lst=(k,a)=>{if(a.join()===DEF[k].join())p.delete(k);else p.set(k,a.join(",")||"-")};lst("from",S.from);lst("to",S.to);
   set("y0",I0!==D.span[0]?Y[0]:"","");set("y1",I1!==D.span[1]?LAST:"","");
-  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("hs",S.hshare,"off");set("tfd",S.fdir,"both");
+  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("hs",S.hshare,"off");set("tfd",S.fdir,"both");
   if(S.ev.join(",")===DEF.ev.join(","))p.delete("ev");else p.set("ev",S.ev.join(","));
   set("hdir",S.hdir,"in");set("cgrp",S.cgrp,"c");set("cdir",S.cdir,"in");set("gdir",S.gdir,"out");
   set("ya",S.tab==="compare"?S.ya:"","");set("yb",S.tab==="compare"?S.yb:"","");
@@ -911,7 +920,7 @@ $("#tstop").oninput=e=>{S.ts=+e.target.value;update()};$("#trtop").oninput=e=>{S
 const yr=()=>{let a=+$("#y0").value,b=+$("#y1").value;if(a>b)[a,b]=[b,a];S.y0=a;S.y1=b;update()};
 $("#y0").addEventListener("input",yr);$("#y1").addEventListener("input",yr);
 for(const [s,r] of [["#y0s","#y0"],["#y1s","#y1"]])$(s).addEventListener("change",e=>{$(r).value=e.target.value;yr()});
-$("#tsreset").onclick=()=>{Object.assign(S,{sch:"wb",ts:0,tr:0,from:DEF.from.slice(),to:DEF.to.slice(),y0:0,y1:0});update()};
+$("#tsreset").onclick=()=>{Object.assign(S,{sch:"wb",ts:0,tr:0,from:DEF.from.slice(),to:DEF.to.slice(),y0:0,y1:0,smooth:"off"});update()};
 $$(".tstabs button").forEach(b=>b.onclick=()=>GWTTS.show(b.dataset.tab));
 $("#hrows").oninput=e=>{S.hrows=+e.target.value;chartE()};
 $("#gsort").onchange=e=>{S.gsort=e.target.value;chartF()};$("#gshow").oninput=e=>{S.gshow=+e.target.value;chartF()};

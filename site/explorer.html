@@ -789,6 +789,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="tsp" data-for="totals">
           <div class="ctl"><span>Split by</span><div class="seg" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
           <div class="ctl"><span>Chart</span><div class="seg" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
+          <div class="ctl"><span>Smoothing</span><div class="seg" data-k="smooth"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
           <div class="ctl"><span class="hint" tabindex="0" data-tip="Share of high-income countries' exports that went to middle- and low-income countries, on the right-hand axis.">High → middle- and low-income share</span><div class="seg" data-k="hshare"><button data-v="off">Off</button><button data-v="on">Line, right axis</button></div></div>
           <div class="ctl"><span>Events</span><div class="seg" id="tsev"><button data-ev="china">China import ban, 2018</button><button data-ev="bplas">Basel plastic amendments, 2021</button><button data-ev="bew">Basel e-waste amendments, 2025</button><button data-ev="eu">EU waste shipment rules, 2026</button></div></div>
         </div>
@@ -2047,6 +2048,12 @@ function emptyChart(W,H){chart.attr("viewBox",`0 0 ${W} ${H}`).append("text").at
 
 // ---------- RANKINGS ----------
 let rankRows=[];
+// Pop-outs on the Countries table's column headings (glossary.js): content/explorer.json, edited at /admin.
+const COLDEF={};
+const colDef=c=>`<b>${esc(c.name)}</b><p>${esc(c.what||"")}</p>`;
+fetch("content/explorer.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{
+  for(const c of j.columns||[]){COLDEF[c.key]=c;if(window.GWTDef)GWTDef.add("col-"+c.key,()=>colDef(COLDEF[c.key]))}
+  if($("#rank thead").innerHTML)rank()}).catch(()=>{});
 function rank(){
   const k=S.rank==="exp",side=k?"ex":"rc",own=k?0:1,rows=[];
   const by=d3.group(R.filter(r=>!r.imp&&pass(r)),r=>r[side]);
@@ -2059,7 +2066,8 @@ function rank(){
   rows.sort((x,y)=>{const a=x[sort.k],b=y[sort.k];if(a==null)return 1;if(b==null)return -1;return(a>b?1:a<b?-1:0)*sort.d});
   rankRows=rows;
   const cols=[["name","Country"],["inc","Income"],["region",SCHEMES[S.scheme].replace(/s$/,"")],["own",k?"Exports, own report":"Imports, own report",1],["mir","Partners' reports",1],["ratio","Mirror ratio",1],["res","Resolved",1],...((PLAS?hidOn():embOn()).length?[["hid",PLAS?"of which hidden or embedded plastic":"of which "+MC.emb.toLowerCase(),1]]:[]),["usd","Value (resolved)",1],["ppt","US$ per tonne",1],["np",k?"Destinations":"Origins",1],["est","Estimated weight",1]];
-  $("#rank thead").innerHTML="<tr>"+cols.map(([key,l,n])=>`<th class="${n?"n":""}" data-k="${key}"${key==="res"?' data-def="res"':""} ${sort.k===key?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${esc(l)}</th>`).join("")+"</tr>";
+  const dk={inc:"inc",own:k?"own_ex":"own_im",mir:k?"mir_ex":"mir_im",ratio:"ratio",hid:"hid",usd:"usd",ppt:"ppt",np:k?"np_ex":"np_im",est:"est"},defOf=key=>key==="res"?' data-def="res"':COLDEF[dk[key]]?` data-def="col-${dk[key]}"`:"";
+  $("#rank thead").innerHTML="<tr>"+cols.map(([key,l,n])=>`<th class="${n?"n":""}" data-k="${key}"${defOf(key)} ${sort.k===key?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${esc(l)}</th>`).join("")+"</tr>";
   const m=d3.max(rows,r=>r.res)||1;
   $("#rank tbody").innerHTML=rows.map(r=>`<tr data-c="${esc(r.code)}"><td>${esc(r.name)}</td><td><span class="inc" style="background:var(--g-${r.inc.toLowerCase()})">${r.inc}</span></td><td>${esc(r.region)}</td><td class="n">${r.own?fT(r.own):"—"}</td><td class="n">${r.mir?fT(r.mir):"—"}</td><td class="n"><span class="ratio ${r.ratio!=null&&(r.ratio<0.67||r.ratio>1.5)?"warn":""}">${r.ratio==null?"—":r.ratio.toFixed(2)}</span></td><td class="n res">${fT(r.res)}<span class="spark" style="width:${r.res/m*50}px;background:var(--res)"></span></td>${(PLAS?hidOn():embOn()).length?`<td class="n">${r.hid?fT(r.hid):"—"}</td>`:""}<td class="n">${r.usd?fU(r.usd):"—"}</td><td class="n">${fP(r.ppt)}</td><td class="n">${r.np||"—"}</td><td class="n">${r.est>0.005?d3.format(".0%")(r.est):"—"}</td></tr>`).join("");
   $("#rank thead").querySelectorAll("th").forEach(th=>th.onclick=()=>{const kk=th.dataset.k;S.rankSort={k:kk,d:(S.rankSort&&S.rankSort.k===kk)?-S.rankSort.d:(["name","inc","region"].includes(kk)?1:-1)};rank()});
