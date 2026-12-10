@@ -1014,6 +1014,41 @@
    ]
   },
   {
+   "name": "explorer",
+   "label": "Data Explorer: Countries table pop-outs",
+   "path": "site/content/explorer.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "columns",
+     "label": "Column pop-outs",
+     "type": "object",
+     "description": "The pop-out on each column heading of the Countries table (Single year tab). Code = the column; do not change it.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "what",
+       "label": "Pop-out text",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "records",
    "label": "Data Explorer: reporting coverage and sources",
    "path": "site/content/records.json",
