@@ -1,0 +1,64 @@
+{
+  "columns": [
+    {
+      "key": "inc",
+      "name": "Income",
+      "what": "The country's World Bank income group in the year shown: HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income. NS: not classified, such as areas that UN Comtrade does not assign to one country."
+    },
+    {
+      "key": "own_ex",
+      "name": "Exports, own report",
+      "what": "The tonnes the country reported exporting, in its own trade statistics. A dash means it reported none. Where an 'of which' column is shown, this covers the material's own shipments only, without the part found in other shipments."
+    },
+    {
+      "key": "own_im",
+      "name": "Imports, own report",
+      "what": "The tonnes the country reported importing, in its own trade statistics. A dash means it reported none. Where an 'of which' column is shown, this covers the material's own shipments only, without the part found in other shipments."
+    },
+    {
+      "key": "mir_ex",
+      "name": "Partners' reports",
+      "what": "The tonnes that the country's trading partners reported importing from it: the same trade as the country's own export report, as recorded by the other side. A dash means no partner reported any. Where an 'of which' column is shown, this covers the material's own shipments only, without the part found in other shipments."
+    },
+    {
+      "key": "mir_im",
+      "name": "Partners' reports",
+      "what": "The tonnes that the country's trading partners reported exporting to it: the same trade as the country's own import report, as recorded by the other side. A dash means no partner reported any. Where an 'of which' column is shown, this covers the material's own shipments only, without the part found in other shipments."
+    },
+    {
+      "key": "ratio",
+      "name": "Mirror ratio",
+      "what": "Partners' reports divided by the country's own report. At 1.00 the two sides report the same tonnes. Above 1, partners report more than the country does; below 1, they report less. Orange marks a ratio below 0.67 or above 1.5, where one side reports at least half as much again as the other. Reports can differ when shipments are recorded in different years, under different codes or as trade with a different country. A dash means one side reported nothing."
+    },
+    {
+      "key": "hid",
+      "name": "Of which found in other shipments",
+      "what": "The part of Resolved carried inside shipments of other materials, such as plastic in used clothing or e-waste. Each stream's tonnes are multiplied by its share of this material, shown with its source in the material's group."
+    },
+    {
+      "key": "usd",
+      "name": "Value (resolved)",
+      "what": "The value of the resolved trade in US dollars at current prices, free on board: the value at the exporter's border, without freight and insurance. Importers report values that include freight and insurance; these are converted to free on board before the two reports are resolved."
+    },
+    {
+      "key": "ppt",
+      "name": "US$ per tonne",
+      "what": "Value (resolved) divided by Resolved. Shown where the country's resolved trade is at least 50 tonnes."
+    },
+    {
+      "key": "np_ex",
+      "name": "Destinations",
+      "what": "The number of countries and territories the country exported to, in the resolved trade."
+    },
+    {
+      "key": "np_im",
+      "name": "Origins",
+      "what": "The number of countries and territories the country imported from, in the resolved trade."
+    },
+    {
+      "key": "est",
+      "name": "Estimated weight",
+      "what": "The share of the tonnes in the country's own report whose weight was estimated from the value, by the reporter, by UN Comtrade or in the site's cleaning, because no weight was reported."
+    }
+  ]
+}
