@@ -441,7 +441,7 @@ function chartW(){const el=$("#cW"),g=wGroup();wPick();
   const mu=d3.max(yrs,up)||1,md=d3.max(yrs,dn)||1,yc=d3.scaleLinear().domain([-md,mu]).range([H-m.b,m.t]),z=yc(0),k=(H-m.t-m.b)/(mu+md);
   GWTChart.y(svg,yc,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:H<400?5:7,fmt:d=>d3.format("d")(Math.abs(d))});
   svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Number of economies");
-  const muted=css("--muted"),out=css("--out"),labs=[];
+  const muted=css("--muted"),out=css("--out"),labs=[],ins=[];
   const every=Math.max(1,Math.ceil(26/x.step()));// year labels thinned so they never run together on a phone
   yrs.forEach((y,yi)=>{const i=ix(y),b=W0.both[i],one=W0.x_only[i]+W0.m_only[i],n=W0.none[i],xx=x(y),sel=y===WY;
     const g=svg.append("g").style("cursor","pointer").on("click",()=>{WY=y;chartW()})
@@ -451,13 +451,21 @@ function chartW(){const el=$("#cW"),g=wGroup();wPick();
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-(b+one)*k).attr("height",one*k).attr("fill",muted).attr("opacity",.25);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z).attr("height",n*k).attr("fill",out).attr("opacity",.85);
     if(bw>=16)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,b+one,sel],[xx+bw/2,z+n*k+12,css("--ink"),600,n,sel]);
+    const bg=sel?css("--raise"):css("--panel");
+    [[b,z-b*k,.6],[one,z-(b+one)*k,.25]].forEach(([v,top,op])=>{if(v&&v*k>=13&&bw>=String(v).length*6.5+4)ins.push([xx+bw/2,top+v*k/2,inkOn(muted,op,bg),v])});
     if(sel||(yrs.length-1-yi)%every===0&&Math.abs(yrs.indexOf(WY)-yi)>=every)g.append("text").attr("x",xx+bw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill",sel?css("--ink"):muted).style("font-family","var(--mono)").style("font-size","11px").style("font-weight",sel?600:400).text(bw<24?"’"+String(y).slice(2):y)});
   svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",z).attr("y2",z).attr("stroke",css("--ink")).attr("stroke-width",1);
   // counts on top, each on a box in the card colour so gridlines never run through them
   const lg=svg.append("g").attr("pointer-events","none");
+  ins.forEach(([lx,ly,c,t])=>lg.append("text").attr("x",lx).attr("y",ly).attr("dy",".35em").attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",600).text(t));
   labs.forEach(([lx,ly,c,w,t,sel])=>GWTShare.labelBg(lg.append("text").attr("x",lx).attr("y",ly).attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",w).text(t),sel&&ly-9<H-m.b?"var(--raise)":"var(--panel)",2,0));
   $("#lW").innerHTML=tChip("both","background:var(--muted);opacity:.6")+tChip("one","background:var(--muted);opacity:.25")+tChip("none","background:var(--out)");
   nrList();chartS();chartV();recTable()}
+
+// White or dark text, whichever reads better on a segment of colour c at opacity op over the background bg.
+function inkOn(c,op,bg){const a=d3.rgb(c),b=d3.rgb(bg),L=r=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(r.r)+.7152*f(r.g)+.0722*f(r.b)};
+  const m=d3.rgb(a.r*op+b.r*(1-op),a.g*op+b.g*(1-op),a.b*op+b.b*(1-op)),lm=L(m),dark="#13212a",cr=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  return cr(lm,1)>=cr(lm,L(d3.rgb(dark)))?"#ffffff":dark}
 
 // ---------- trade only one side reported ----------
 // The share of all tonnes known only from the partner's report: importers' reports with no matching export report (or
