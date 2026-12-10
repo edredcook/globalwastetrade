@@ -78,3 +78,8 @@ footer.gf .gf-nav{grid-area:nav;display:flex;flex-wrap:wrap;gap:4px 18px;font-si
 @media (max-width:1100px){footer.gf .gf-mid{grid-template-columns:repeat(4,minmax(0,1fr))}footer.gf .gf-cite{grid-column:1/-1}footer.gf .gf-nav{justify-content:flex-end;margin-top:14px}}
 @media (max-width:700px){footer.gf .gf-mid{grid-template-columns:repeat(2,minmax(0,1fr))}footer.gf .gf-nav{justify-content:flex-start;padding-top:14px;margin-top:18px;border-top:1px solid var(--fl)}}
 @media print{footer.gf{display:none}}
+
+/* Masthead: Data Explorer in orange on every page, like the Explorer button on Home */
+header.mast nav.top a.navx{opacity:1;background:#ff7a3d;color:#1a0d05;font-weight:650;border-radius:6px}
+header.mast nav.top a.navx:hover,header.mast nav.top a.navx:focus-visible{background:#ff9a66;color:#1a0d05}
+header.mast nav.top a.navx[aria-current]{background:#ff7a3d;box-shadow:0 0 0 2px #13212a,0 0 0 4px #ffc4a3}
