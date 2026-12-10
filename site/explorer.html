@@ -904,7 +904,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=2"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=6"></script>
+<script src="timeseries.js?v=7"></script>
 <script src="valuebars.js?v=1"></script>
 <script>
 (async function(){
@@ -2236,7 +2236,7 @@ $("#resmethod").onchange=async e=>{S.resolve=e.target.value;if(S.resolve==="high
 segment("#measure","m",v=>{S.measure=v;B.measure=v==="ppt"&&B.type!=="bars"?"t":v;pressed("#bmeasure","v",B.measure);render()});
 segment("#incf","f",v=>{S.incf=v;if(TAB==="time")GWTTS.clearRoute();render()});
 // Routes as they apply to the tab showing: on Time series the From / To filters can already give the same routes.
-// Bar choices that cannot change what is showing are greyed: US$ per tonne draws only the map and the ranked bars,
+// Bar choices that cannot change what is showing are greyed: on Single year US$ per tonne draws only the ranked bars,
 // the data download carries every measure, Exporter and importer reports compared uses both reports, and Reporting
 // coverage counts who reported, whatever the count, measure, method or routes.
 function covShowing(){return TAB==="time"&&!!window.GWTTS&&GWTTS.sub()==="coverage"}
@@ -2527,7 +2527,6 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   document.querySelectorAll(".xtabs [data-tab]").forEach(a=>a.setAttribute("aria-selected",String(a.dataset.tab===t)));
   document.querySelectorAll("[data-panel]").forEach(el=>el.hidden=el.dataset.panel!==t);
   const time=t==="time";$("#yearbox").hidden=time;$("#yearsbox").hidden=!time;$("#srcline").textContent=time?`UN Comtrade ${MYEARS[0]}–${MYEARS[MYEARS.length-1]}`:SRCL;
-  const ppt=$('#measure [data-m="ppt"]');ppt.hidden=time;if(time&&S.measure==="ppt")$('#measure [data-m="t"]').click();
   hideTip();
   if(time){GWTTS.start(tsState());GWTTS.show(sub||GWTTS.sub())}else if(window.GWTTS)GWTTS.hide();
   routeUI();loUI();idleUI();
