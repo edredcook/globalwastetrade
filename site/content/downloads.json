@@ -145,6 +145,18 @@
       "meaning": "Estimated paper, metal and other non-plastic (glass, dirt and moisture) inside the route's plastic scrap, from fixed shares by polymer and year (an assumption). With material content counted, paper and metal sit with Paper and card and Metals when those are selected, and other non-plastic sits in no material's total unless ticked back into Plastics."
     },
     {
+      "name": "Embedded material (tonnes)",
+      "meaning": "Estimated weight of material traded inside wastes of other materials, such as embedded plastic in used clothing or metal in e-waste. It was estimated by multiplying the weight of each waste by the percentage of the material in that waste (for example, 24.7% plastic in electronic waste, HS 8549.31 and 8549.39). Only with Material content counted."
+    },
+    {
+      "name": "Of which embedded material (tonnes)",
+      "meaning": "The part of the resolved weight that is embedded material: material traded inside wastes of other materials, such as embedded plastic in used clothing or metal in e-waste. It was estimated by multiplying the resolved weight of each waste by the percentage of the material in that waste."
+    },
+    {
+      "name": "Of which embedded plastic (tonnes)",
+      "meaning": "The part of the resolved weight that is embedded plastic: plastic traded inside wastes of other materials, such as used clothing, e-waste and refuse-derived fuel. It was estimated by multiplying the resolved weight of each waste by the percentage of plastic in that waste (for example, 24.7% for electronic waste, HS 8549.31 and 8549.39). Plastic scrap (HS 3915), used tyres and rubber waste are not embedded plastic."
+    },
+    {
       "name": "Commodity codes",
       "meaning": "Harmonized System (HS) codes counted in the row."
     },

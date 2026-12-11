@@ -652,7 +652,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="ctl mcnt"><span class="lab hint" tabindex="0" data-tip="How each tonne is counted. Applies to the map, summary, charts and downloads.">Count</span>
       <div class="seg" id="mcount">
         <button data-count="whole" aria-pressed="true" class="hint" data-tip="Trade as reported by customs: each product code at its full weight, counted once in its own group.">Whole shipments</button>
-        <button data-count="content" aria-pressed="false" class="hint" data-tip="What the shipments contain: each material in its own total, including material found inside other shipments, such as plastic in paper bales. Shares are estimated.">Material content</button>
+        <button data-count="content" aria-pressed="false" class="hint" data-tip="What the shipments contain: each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Material content</button>
       </div></div>
       <div class="ctl mmat"><div class="mmh"><span class="lab">Material</span><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span></div>
       <div class="seg" id="mgroups"></div>
@@ -918,7 +918,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
             <label><input type="radio" name="dlc" id="dlc-map" value="map"> <span>Map filters: <b id="dlmapdesc"></b></span></label>
             <label><input type="radio" name="dlc" id="dlc-sel" value="sel"> One country</label>
             <select id="dlcountry" aria-label="Country to download"></select></div></div>
-          <div class="ctl dlmatbox"><span class="hint" tabindex="0" data-tip="The count and the materials chosen at the top of the page. With Material content, each row splits into own shipments and material found in other shipments.">Materials</span><div class="dlmat" id="dlmat"></div><button class="ctlbtn" id="dlmatedit" type="button">Change materials</button></div>
+          <div class="ctl dlmatbox"><span class="hint" tabindex="0" data-tip="The count and the materials chosen at the top of the page. With Material content, each row splits into own shipments and embedded material.">Materials</span><div class="dlmat" id="dlmat"></div><button class="ctlbtn" id="dlmatedit" type="button">Change materials</button></div>
           <div class="ctl"><span>Format</span><div class="seg" id="dlfmt"><button data-f="csv" aria-pressed="true">CSV</button><button data-f="xlsx" aria-pressed="false">Excel</button><button data-f="json" aria-pressed="false">JSON</button></div></div>
         </div>
         <div class="ctl dlcolbox"><span>Columns</span><div class="dlcols" id="dlcols"></div></div>
@@ -958,9 +958,9 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="share.js?v=9"></script>
 <script src="download.js?v=3"></script>
 <script src="text.js?v=2"></script>
-<script src="glossary.js?v=3"></script>
+<script src="glossary.js?v=4"></script>
 <script src="matcol.js?v=1"></script>
-<script src="controls.js?v=1"></script>
+<script src="controls.js?v=2"></script>
 <script src="timeseries.js?v=7"></script>
 <script src="valuebars.js?v=1"></script>
 <script>
@@ -1043,9 +1043,11 @@ const CNT={};
 function recount(){ATC.clear();for(const vk in HS){const u=i=>Math.round(cntSh(vk,i)*1e6)/1e4;CNT[vk]={f:u(null),inc:Object.fromEntries(INCS.map(i=>[i,u(i)]))}}}
 const pct=f=>d3.format(".3~r")(f*100)+"%";
 const MAT=GROUPS.join("-and-"),PLAS=false;
-const MC={n:GROUPS.map(g=>MCFG[g].n).join(" + "),noun:"material",word:andList(GROUPS.map(g=>MCFG[g].word)),core:"Own shipments",emb:"Found in other shipments",embHead:"Found in other shipments",only:"Own shipments only",embTip:"",hs:HS,col:HSCOL,
-  dlk:{plastic_scrap_t:"own_shipments_t",hidden_plastic_t:"found_in_other_shipments_t",hidden_detail:"by_stream"}};
+const MC={n:GROUPS.map(g=>MCFG[g].n).join(" + "),noun:"material",word:andList(GROUPS.map(g=>MCFG[g].word)),core:"Own shipments",emb:"Embedded material",embHead:"Embedded material",only:"Own shipments only",embTip:"",hs:HS,col:HSCOL,
+  dlk:{plastic_scrap_t:"own_shipments_t",hidden_plastic_t:"embedded_material_t",hidden_detail:"by_stream"}};
 const EMB=Object.keys(HS).some(k=>!HS[k].core);
+// The material that is embedded, for labels: "plastic", "paper" and so on, or "material" when several groups are chosen.
+const embNoun=()=>GROUPS.length===1&&MCFG[GROUPS[0]].emb?MCFG[GROUPS[0]].noun:"material";
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const HDEF=k=>({on:!HS[k].off,f:HS[k].f,w:100,byInc:false,inc:{HIC:HS[k].f,UMC:HS[k].f,LMC:HS[k].f,LIC:HS[k].f}});
 const isDef=k=>!HON[k].byInc&&+HON[k].f===+HS[k].f;
@@ -1270,7 +1272,7 @@ function resolve(){
     const idx=new Map();for(const r of rows)idx.set(r.v+"|"+r.ex+"|"+r.rc,r);
     for(const k of on){
       for(const h of hViews(k)){const {v,ex,rc}=h,f=shareOf(k,ex),key=v+"|"+ex+"|"+rc;let r=idx.get(key);
-        if(!r){r={v,ex,rc,t:0,usd:0,est:false,basis:"hidden or embedded plastic only",hid:0,hu:0,hs:null,hsu:null};rows.push(r);idx.set(key,r)}
+        if(!r){r={v,ex,rc,t:0,usd:0,est:false,basis:"embedded plastic only",hid:0,hu:0,hs:null,hsu:null};rows.push(r);idx.set(key,r)}
         const tt=h.t*f,uu=h.usd*f;r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;if(!HS[k].core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt;(r.hsu||(r.hsu={}))[k]=(r.hsu[k]||0)+uu}}
   }
   R=rows;
@@ -1286,7 +1288,7 @@ function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].l
   const a=[`Count: ${CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
   if(GROUPS.includes("plastic")&&!S.scrap)off.unshift("Plastic scrap");
   if(off.length)a.push("Excluded: "+off.join(", "));if(io.length)a.push("Contents excluded: "+io.join(", "));
-  if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Found in other shipments: "+cl.map(hDesc).join(", "));
+  if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Embedded material: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
   return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+` Source: ${VERSION}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
@@ -1890,7 +1892,7 @@ function side(){
       <div class="bar2"><span>${esc(me[0])} says</span><span class="track"><i style="width:${sv/mx*100}%;background:var(--out)"></i></span><span>${fmt(sv,mm)}</span></div>
       <div class="bar2"><span>Partners say</span><span class="track"><i style="width:${mv/mx*100}%;background:var(--in)"></i></span><span>${fmt(mv,mm)}</span></div>
       <div class="bar2"><span data-def="res">Resolved</span><span class="track"><i style="width:${rv/mx*100}%;background:var(--res)"></i></span><span>${fmt(rv,mm)}</span></div>
-      ${(PLAS?hidOn():embOn()).length?`<div class="note" style="margin-top:6px">These three bars compare ${MC.core.toLowerCase()} only. ${PLAS?"Hidden or embedded plastic":MC.emb} adds ${fT(d3.sum(rs.filter(r=>r.ex===c),r=>(PLAS?r.hid:r.emb)||0))} to exports in this view.</div>`:""}
+      ${(PLAS?hidOn():embOn()).length?`<div class="note" style="margin-top:6px">These three bars compare ${MC.core.toLowerCase()} only. ${PLAS?"Embedded plastic":MC.emb} adds ${fT(d3.sum(rs.filter(r=>r.ex===c),r=>(PLAS?r.hid:r.emb)||0))} to exports in this view.</div>`:""}
       ${self.t>0&&self.est/self.t>0.005?`<div class="note" style="margin-top:6px">${d3.format(".0%")(self.est/self.t)} of ${esc(me[0])}'s reported export weight is estimated.</div>`:""}</div></div>
     <div><h4>Where it goes${byReg?" (by region)":""}</h4><div class="bars">${outP.length?bars(outP.slice(0,10),byReg?k=>rcol(k):css("--out"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No exports recorded in this view.</div>'}</div></div>
     <div><h4>Where it comes from${byReg?" (by region)":""}</h4><div class="bars">${inP.length?bars(inP.slice(0,10),byReg?k=>rcol(k):css("--in"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No imports recorded in this view.</div>'}</div>
@@ -2047,7 +2049,7 @@ function sankey(m,who,scope){
   const colGap=NL>1?(W-2*lw-D.nodew)/(NL-1):W,room=i=>i===0||i===NL-1?lw-8:colGap-D.nodew-14;
   const maxc=i=>Math.max(4,Math.floor(room(i)/(FS()*.6))-(D.vals&&(i===0||i===NL-1)?8:1));
   ng.filter(d=>d.y1-d.y0>=FS()*.55||g.nodes.length<60).append("text").attr("class",d=>lvl(d.id)>0&&lvl(d.id)<NL-1?"snl":null).attr("x",d=>lvl(d.id)===0?d.x0-6:d.x1+6).attr("y",d=>(d.y0+d.y1)/2).attr("dy","0.35em").attr("text-anchor",d=>lvl(d.id)===0?"end":"start")
-    .attr("font-size",FS()).attr("font-family","IBM Plex Sans, system-ui, sans-serif").attr("fill","var(--ink)").each(function(d){// a bracketed qualifier such as "(plastic fraction)" goes on a second line, or is left to the legend when the node is short
+    .attr("font-size",FS()).attr("font-family","IBM Plex Sans, system-ui, sans-serif").attr("fill","var(--ink)").each(function(d){// a bracketed qualifier such as "(embedded plastic)" goes on a second line, or is left to the legend when the node is short
       const i=lvl(d.id),mc=maxc(i),mid=i>0&&i<NL-1,full=nlab(d.id),q=full.match(/^(.*?) (\(.*\))$/),l=q?q[1]:full,t=d3.select(this),two=q&&d.y1-d.y0>=FS()*2.4;
       const val=D.vals?(mid?" ":"  ")+fmt(d.value,m):"",cut=l.length>mc?l.slice(0,mc-1)+"…":l,lt=mid&&(l+val).length>mc?cut:cut+val;
       t.append("tspan").attr("dy",two?"-0.25em":null).text(lt);
@@ -2249,9 +2251,9 @@ function rank(){
   const sort=S.rankSort||{k:"res",d:-1};
   rows.sort((x,y)=>{const a=x[sort.k],b=y[sort.k];if(a==null)return 1;if(b==null)return -1;return(a>b?1:a<b?-1:0)*sort.d});
   rankRows=rows;
-  const cols=[["name","Country"],["inc","Income"],["region",SCHEMES[S.scheme].replace(/s$/,"")],["own",k?"Exports, own report":"Imports, own report",1],["mir","Partners' reports",1],["ratio","Mirror ratio",1],["res","Resolved",1],...((PLAS?hidOn():embOn()).length?[["hid",PLAS?"of which hidden or embedded plastic":"of which "+MC.emb.toLowerCase(),1]]:[]),["usd","Value (resolved)",1],["ppt","US$ per tonne",1],["np",k?"Destinations":"Origins",1],["est","Estimated weight",1]];
+  const cols=[["name","Country"],["inc","Income"],["region",SCHEMES[S.scheme].replace(/s$/,"")],["own",k?"Exports, own report":"Imports, own report",1],["mir","Partners' reports",1],["ratio","Mirror ratio",1],["res","Resolved",1],...((PLAS?hidOn():embOn()).length?[["hid","Of which embedded "+embNoun(),1]]:[]),["usd","Value (resolved)",1],["ppt","US$ per tonne",1],["np",k?"Destinations":"Origins",1],["est","Estimated weight",1]];
   const dk={inc:"inc",own:k?"own_ex":"own_im",mir:k?"mir_ex":"mir_im",ratio:"ratio",hid:"hid",usd:"usd",ppt:"ppt",np:k?"np_ex":"np_im",est:"est"},defOf=key=>key==="res"?' data-def="res"':COLDEF[dk[key]]?` data-def="col-${dk[key]}"`:"";
-  $("#rank thead").innerHTML="<tr>"+cols.map(([key,l,n])=>(l=COLDEF[dk[key]]?.name||l,`<th class="${n?"n":""}" data-k="${key}"${defOf(key)} ${sort.k===key?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${esc(l)}</th>`)).join("")+"</tr>";
+  $("#rank thead").innerHTML="<tr>"+cols.map(([key,l,n])=>(l=key==="hid"?(COLDEF.hid?.name||"Of which embedded")+" "+embNoun():COLDEF[dk[key]]?.name||l,`<th class="${n?"n":""}" data-k="${key}"${defOf(key)} ${sort.k===key?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${esc(l)}</th>`)).join("")+"</tr>";
   const m=d3.max(rows,r=>r.res)||1;
   $("#rank tbody").innerHTML=rows.map(r=>`<tr data-c="${esc(r.code)}"><td>${esc(r.name)}</td><td><span class="inc" style="background:var(--g-${r.inc.toLowerCase()})">${r.inc}</span></td><td>${esc(r.region)}</td><td class="n">${r.own?fT(r.own):"—"}</td><td class="n">${r.mir?fT(r.mir):"—"}</td><td class="n"><span class="ratio ${r.ratio!=null&&(r.ratio<0.67||r.ratio>1.5)?"warn":""}">${r.ratio==null?"—":r.ratio.toFixed(2)}</span></td><td class="n res">${fT(r.res)}<span class="spark" style="width:${r.res/m*50}px;background:var(--res)"></span></td>${(PLAS?hidOn():embOn()).length?`<td class="n">${r.hid?fT(r.hid):"—"}</td>`:""}<td class="n">${r.usd?fU(r.usd):"—"}</td><td class="n">${fP(r.ppt)}</td><td class="n">${r.np||"—"}</td><td class="n">${r.est>0.005?d3.format(".0%")(r.est):"—"}</td></tr>`).join("");
   $("#rank thead").querySelectorAll("th").forEach(th=>th.onclick=()=>{const kk=th.dataset.k;S.rankSort={k:kk,d:(S.rankSort&&S.rankSort.k===kk)?-S.rankSort.d:(["name","inc","region"].includes(kk)?1:-1)};rank()});
@@ -2259,7 +2261,7 @@ function rank(){
 }
 
 // ---------- DATA BUILDER ----------
-const DLCOLS=[["year","Year",1,"year"],["view","Reporter type",1,"reporter_type"],["basis","Resolved basis",0,"resolved_basis"],["exporter_iso","Exporter ISO3 code",1,"exporter_iso3"],["exporter","Exporter",1,"exporter"],["exporter_income","Exporter income group",0,"exporter_income_group"],["exporter_region","Exporter region",0,"exporter_region"],["recipient_iso","Importer ISO3 code",1,"importer_iso3"],["recipient","Importer",1,"importer"],["recipient_income","Importer income group",0,"importer_income_group"],["recipient_region","Importer region",0,"importer_region"],["net_weight_t","Net weight (tonnes)",1,"net_weight_t"],["value_usd","Value (US$)",1,"value_usd"],["usd_per_tonne","Price (US$ per tonne)",0,"usd_per_t"],["weight_estimated","Weight estimated",0,"weight_estimated"],["imputed","Imputed",1,"imputed"],["plastic_scrap_t",MC.core+" (tonnes)",0,"plastic_scrap_t"],["hidden_plastic_t",(MC.emb||"Other")+" (tonnes)",0,"hidden_plastic_t"],["hidden_detail",PLAS?"Plastic in other materials, by stream (tonnes)":"By stream (tonnes)",0,"hidden_detail"],["plastic_scrap_by_polymer","Plastic scrap, by polymer (tonnes)",0,"plastic_scrap_by_polymer"],["plastic_scrap_non_plastic","Non-plastic in plastic scrap: paper, metal and other non-plastic (tonnes)",0,"plastic_scrap_non_plastic"],["code","Commodity codes",0,"hs_codes"],["source","Source and version",0,"source"]];
+const DLCOLS=[["year","Year",1,"year"],["view","Reporter type",1,"reporter_type"],["basis","Resolved basis",0,"resolved_basis"],["exporter_iso","Exporter ISO3 code",1,"exporter_iso3"],["exporter","Exporter",1,"exporter"],["exporter_income","Exporter income group",0,"exporter_income_group"],["exporter_region","Exporter region",0,"exporter_region"],["recipient_iso","Importer ISO3 code",1,"importer_iso3"],["recipient","Importer",1,"importer"],["recipient_income","Importer income group",0,"importer_income_group"],["recipient_region","Importer region",0,"importer_region"],["net_weight_t","Net weight (tonnes)",1,"net_weight_t"],["value_usd","Value (US$)",1,"value_usd"],["usd_per_tonne","Price (US$ per tonne)",0,"usd_per_t"],["weight_estimated","Weight estimated",0,"weight_estimated"],["imputed","Imputed",1,"imputed"],["plastic_scrap_t",MC.core+" (tonnes)",0,"plastic_scrap_t"],["hidden_plastic_t",(MC.emb||"Other")+" (tonnes)",0,"embedded_plastic_t"],["hidden_detail",PLAS?"Embedded plastic, by stream (tonnes)":"By stream (tonnes)",0,"hidden_detail"],["plastic_scrap_by_polymer","Plastic scrap, by polymer (tonnes)",0,"plastic_scrap_by_polymer"],["plastic_scrap_non_plastic","Non-plastic in plastic scrap: paper, metal and other non-plastic (tonnes)",0,"plastic_scrap_non_plastic"],["code","Commodity codes",0,"hs_codes"],["source","Source and version",0,"source"]];
 const DLGRP=[["Record",["year","view","basis","code","source"]],["Exporter",["exporter","exporter_iso","exporter_income","exporter_region"]],["Importer",["recipient","recipient_iso","recipient_income","recipient_region"]],["Amounts",["net_weight_t","value_usd","usd_per_tonne","weight_estimated","imputed"]],[MC.n,(PLAS||EMB?["plastic_scrap_t","hidden_plastic_t","hidden_detail"]:["hidden_detail"]).concat(HASP?["plastic_scrap_by_polymer"]:[],CONTENT&&HASP?["plastic_scrap_non_plastic"]:[])]];
 {const L=Object.fromEntries(DLCOLS.map(c=>[c[0],c])),short=(g,l)=>g==="Exporter"||g==="Importer"?(l.replace(g,"").trim()||"Name").replace(/^./,c=>c.toUpperCase()):l;
 $("#dlcols").innerHTML=DLGRP.map(([g,ks])=>`<fieldset><legend>${g}</legend>${ks.map(k=>{const [,l,on]=L[k];return `<label><input type="checkbox" id="col-${k}" ${on?"checked":""}> ${short(g,l)}</label>`}).join("")}</fieldset>`).join("")}
@@ -2394,7 +2396,7 @@ async function makeFile(what,f){
       const ex=S.rank==="exp",who=ex?"Exporter":"Importer",hc=PLAS?hidOn().length:embOn().length;
       const cols=[["name",who,"text",ex?"exporter":"importer"],["iso","ISO3 code","text","iso3"],["inc","Income group","text","income_group"],["region","Region","text","region"],
         ["own",(ex?"Exports":"Imports")+", own report (tonnes)","t","own_report_t"],["mir","Partners' reports (tonnes)","t","partners_reports_t"],["ratio","Mirror ratio","ratio","mirror_ratio"],["res","Resolved (tonnes)","t","resolved_t"],
-        ...(hc?[["hid",(PLAS?"Of which hidden or embedded plastic":"Of which "+MC.emb.toLowerCase())+" (tonnes)","t","of_which_found_in_other_shipments_t"]]:[]),
+        ...(hc?[["hid","Of which embedded "+embNoun()+" (tonnes)","t","of_which_embedded_"+embNoun().replace(/\W+/g,"_")+"_t"]]:[]),
         ["usd","Value, resolved (US$)","usd","resolved_usd"],["ppt","Price (US$ per tonne)","usd","usd_per_t"],["np",ex?"Number of destinations":"Number of origins","int",ex?"destinations":"origins"],["est","Weight estimated (%)","share","weight_estimated_pct"]];
       const rows=rankRows.map(r=>({...r,inc:INC[r.inc]||r.inc,ratio:r.ratio==null?"":r.ratio,ppt:r.ppt==null?"":r.ppt}));
       return GWTDown.make(dlSpec({v:"all",reporter:`Own report, partners' reports and resolved side by side; resolved by ${RMETH[S.resolve]}`+(S.imp?"; gaps imputed":""),
@@ -2488,7 +2490,7 @@ function hpUI(){
     return `<div class="mbox mgbox" data-g="${g}" style="--gc:${GWTC.gcol(g)}"><div class="mgh"><b>${esc(MCFG[g].n)}</b><span id="hg-${g}"></span></div>`
       +(ship?`<span class="msub">Shipments</span>${ship}`:"")
       +(kinds.length>1?`<span class="msub">Inside these shipments${g==="plastic"&&BASE.length?`<button type="button" class="gear" data-pop="np" aria-expanded="false" aria-haspopup="dialog" aria-label="Non-plastic in plastic scrap: shares and sources" title="Shares and sources">${GEAR}</button>`:GWTC.inRows(g,hs).length?`<button type="button" class="gear" data-pop="in-${g}" aria-expanded="false" aria-haspopup="dialog" aria-label="Inside ${esc(MCFG[g].n.toLowerCase())} shipments: shares and sources" title="Shares and sources">${GEAR}</button>`:""}</span>${kinds.map(n=>`<span class="mc" data-in="${g}|${esc(n)}"><label><input type="checkbox" data-in="${g}|${esc(n)}" ${INOFF.has(g+"|"+n)?"":"checked"}><span class="nm">${esc(ALAB(n,g))}<small></small></span><span class="q"></span></label></span>`).join("")}`:"")
-      +(cl.length?`<span class="msub"><span class="hint" tabindex="0" data-tip="${esc(cap1(MCFG[g].noun))} inside other traded wastes, counted here and not with those wastes. Shares are estimated.">Found in other shipments</span></span>${cl.map(chip).join("")}`:"")+`</div>`};
+      +(cl.length?`<span class="msub"><span class="gdef" tabindex="0" data-def="emb" data-noun="${esc(MCFG[g].noun)}">Embedded ${esc(MCFG[g].noun)}</span></span>${cl.map(chip).join("")}`:"")+`</div>`};
   $("#hpgrid").innerHTML=`<div class="mboxes">${GROUPS.map(box).join("")}</div>`;
   $(".macts").hidden=!HAS_HID;
   $("#hpoff").hidden=!EMB;
@@ -2550,7 +2552,7 @@ addEventListener("resize",()=>{if(POP){const b=$(`.gear[data-pop="${POP}"]`);if(
 const polyAllOn=o=>{for(const k of PKEYS)PON[k]=o;applyPoly();polyTR()};
 $("#hpshape").onclick=()=>{for(const k in HS)HON[k].on=HROWS[k].length>0;INOFF.clear();INOFF0.forEach(x=>INOFF.add(x));S.scrap=GROUPS.includes("plastic");if(S.scrap)polyAllOn(true);hpUI();hpApply()};
 $("#hpclear").onclick=()=>{for(const k in HS)HON[k].on=false;S.scrap=false;if(HASP)polyAllOn(false);hpUI();hpApply()};
-// Own shipments only is a toggle: on turns off every share found in other shipments, off puts back the ticks it replaced.
+// Own shipments only is a toggle: on turns off every embedded-material share, off puts back the ticks it replaced.
 let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=()=>{const ks=claimKs();return ks.length>0&&ks.every(k=>!HON[k].on)};
 $("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[k].on=OWNSV?!!OWNSV[k]:!HS[k].off;OWNSV=null}else{OWNSV=Object.fromEntries(ks.map(k=>[k,HON[k].on]));for(const k of ks)HON[k].on=false}hpUI();hpApply()};
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.

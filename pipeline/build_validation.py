@@ -190,7 +190,7 @@ def build():
                 row[k] = round(row[k], 3)
         checks.append(row)
 
-    # Wastes that carry plastic amongst other materials, against BACI.
+    # Wastes with embedded plastic (plastic inside other materials), against BACI.
     bs = ref["baci_streams"]
     with open(REFERENCE / "baci_mixed_streams_2023.json", encoding="utf-8") as f:
         baci = json.load(f)
