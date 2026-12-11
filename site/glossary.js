@@ -34,7 +34,10 @@ button[data-def],label[data-def],th[data-def]{cursor:pointer}
 #gdef{position:fixed;z-index:1000;width:max-content;max-width:min(320px,calc(100vw - 24px));background:var(--panel,#fff);color:var(--ink,#1a1a1a);border:1px solid var(--border,var(--line,#ccc));border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;font:400 14px/1.45 var(--body,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-align:left;white-space:normal}
 #gdef[hidden]{display:none}
 #gdef b{display:block;font-weight:600;margin-bottom:4px}
-#gdef p{margin:0 0 8px}
+#gdef p,#gdef ul{margin:0 0 8px}
+#gdef ul{padding-left:18px}
+#gdef li{margin:2px 0}
+#gdef>:last-child{margin-bottom:0}
 #gdef a{font-weight:600;color:var(--res,#6b4fb3)}`;
   {const st=document.createElement("style");st.textContent=css;document.head.appendChild(st)}
   let pop=null,on=null,timer=null,touch=false;
