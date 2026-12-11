@@ -121,6 +121,173 @@ class ThaiCommerce(unittest.TestCase):
         self.assertEqual(acc, {})
 
 
+SUNAT_ROW = """
+         <tr align="left" class="bg">
+          <td>%s&nbsp;%s%s</td>
+          %s
+         </tr>"""
+
+
+def sunat_page(flow, year, rows):
+    """A SUNAT result page as aduanet returns it: nested tables, title with a line break."""
+    title = ("Reporte de Importaciones\n por Subpartida Nacional/Pa&iacute;s Origen %d" if flow == "M"
+             else "Reporte de Exportaciones\n por Subpartida Nacional/Pa&iacute;s Destino %d") % year
+    body = "".join(SUNAT_ROW % ("<b>" if c.endswith("TOTAL") or "DEMAS" in c else "", c,
+                                "</b>" if c.endswith("TOTAL") or "DEMAS" in c else "",
+                                "".join('<td align="right">%s</td>' % v for v in vals))
+                   for c, vals in rows)
+    return ("<html><div class='titulo'>%s</div><table><tr><td><table cellpadding='3'><tr><td class='beta'>"
+            "<table cellpadding='3' cellspacing='1'><tr><th>Pa&iacute;s</th><th>Valor FOB</th></tr>%s"
+            "</table></td></tr></table></td></tr></table></html>") % (title, body)
+
+
+class PeruSunat(unittest.TestCase):
+    IMPORTS = sunat_page("M", 2026, [
+        ("GT - GUATEMALA", ["2,866,664.72", "3,045,326.10", "5,476,797.230", "5,514,360.040", "36.52"]),
+        ("UY - URUGUAY", ["611.69", "6,652.34", "62,663.000", "63,030.000", "0.08"]),
+        ("LOS DEMAS - LOS DEMAS", ["0.00", "0.00", "0.000", "0.000", "0.00"]),
+        ("TOTAL - TOTAL", ["7,409,960.39", "8,339,654.30", "16,855,404.830", "17,010,070.540", "100.00"])])
+    EXPORTS = sunat_page("X", 2025, [
+        ("EC - ECUADOR", ["171,434.90", "169,290.000", "169,290.000", "100.00"]),
+        ("LOS DEMAS - LOS DEMAS", ["0.00", "0.000", "0.000", "0.00"]),
+        ("TOTAL - TOTAL", ["171,434.90", "169,290.000", "169,290.000", "100.00"])])
+
+    def test_imports_cif_and_net_weight(self):
+        self.assertEqual(n.sunat_table(self.IMPORTS, "M", 2026),
+                         [("GT", "Guatemala", 3045326.10, 5476797.23), ("UY", "Uruguay", 6652.34, 62663.0)])
+
+    def test_exports_fob_and_net_weight(self):
+        self.assertEqual(n.sunat_table(self.EXPORTS, "X", 2025), [("EC", "Ecuador", 171434.90, 169290.0)])
+
+    def test_no_records(self):
+        page = sunat_page("X", 2026, []).replace(
+            "</table></td>", '<tr><td colspan="6" class="bg">No se encontraron registros</td></tr></table></td>', 1)
+        self.assertEqual(n.sunat_table(page, "X", 2026), [])
+
+    def test_wrong_report_refused(self):
+        with self.assertRaises(RuntimeError):
+            n.sunat_table(self.EXPORTS, "M", 2025)
+        with self.assertRaises(RuntimeError):
+            n.sunat_table(self.EXPORTS, "X", 2026)
+
+    def test_year_so_far_shared_over_complete_months(self):
+        saved = dict(n._SUNAT)
+        try:
+            n._SUNAT.clear()
+            n._SUNAT[2026] = {("M", "3915900000", "GT", "Guatemala"): [5500.0, 3300.0]}
+            n._SUNAT[2025] = {("X", "3915900000", "EC", "Ecuador"): [1200.0, 2400.0]}
+            today = dt.date(2026, 12, 1)
+            rows = n.sunat("2026-03", today)
+            self.assertEqual(len(rows), 1)
+            r = rows[0]
+            self.assertEqual((r["reporterISO"], r["partnerISO"], r["flow"], r["cmd"], r["period"], r["currency"]),
+                             ("PER", "GTM", "M", "391590", "202603", "USD"))
+            self.assertAlmostEqual(r["kg"], 500.0)
+            self.assertAlmostEqual(r["value"], 300.0)
+            self.assertEqual(n.sunat("2026-12", today), [])            # December is not complete
+            self.assertAlmostEqual(n.sunat("2025-12", today)[0]["kg"], 100.0)   # last year in full
+            self.assertEqual(n.sunat("2024-05", today), [])
+        finally:
+            n._SUNAT.clear()
+            n._SUNAT.update(saved)
+
+    def test_failure_not_retried_for_each_month(self):
+        saved = dict(n._SUNAT)
+        try:
+            n._SUNAT.clear()
+            n._SUNAT[2026] = ConnectionError("unreachable")
+            with self.assertRaises(ConnectionError):
+                n.sunat("2026-01", dt.date(2026, 12, 1))
+        finally:
+            n._SUNAT.clear()
+            n._SUNAT.update(saved)
+
+
+class SouthAfricanRevenue(unittest.TestCase):
+    ITEMS = [
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
+         "CountryOfDestinationName": "Mozambique", "Tariff": "39151010", "StatisticalUnit": "KG",
+         "YearMonth": "202605", "StatisticalQuantity": "39772.8", "CustomsValue": "239581"},
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
+         "CountryOfDestinationName": "Mozambique", "Tariff": "39151090", "StatisticalUnit": "KG",
+         "YearMonth": "202605", "StatisticalQuantity": "100", "CustomsValue": "419"},
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "BW",
+         "CountryOfDestinationName": "Botswana", "Tariff": "40122000", "StatisticalUnit": "U",
+         "YearMonth": "202605", "StatisticalQuantity": "50", "CustomsValue": "9000"},
+        {"TradeType": "Exports", "CountryOfOrigin": "ZA", "CountryOfDestination": "MZ",
+         "CountryOfDestinationName": "Mozambique", "Tariff": "39011000", "StatisticalUnit": "KG",
+         "YearMonth": "202605", "StatisticalQuantity": "500", "CustomsValue": "9000"},
+    ]
+
+    def test_rows(self):
+        acc = {}
+        n.sars_rows(acc, self.ITEMS, "X", "202605")
+        rows = {(r["partnerISO"], r["cmd"]): r for r in n.rows_from(acc)}
+        self.assertEqual(set(rows), {("MOZ", "391510"), ("BWA", "401220")})   # 3901 is not a waste code
+        r = rows[("MOZ", "391510")]
+        self.assertEqual((r["reporterISO"], r["flow"], r["source"], r["currency"]), ("ZAF", "X", "sars", "ZAR"))
+        self.assertEqual((r["kg"], r["value"]), (39872.8, 240000))
+        self.assertEqual(rows[("BWA", "401220")]["kg"], 0)   # counted in units, not kilograms
+
+    def test_imports_by_origin(self):
+        acc = {}
+        item = dict(self.ITEMS[0], TradeType="Imports", CountryOfOrigin="CN", CountryOfOriginName="China")
+        n.sars_rows(acc, [item], "M", "202605")
+        self.assertEqual(n.rows_from(acc)[0]["partnerISO"], "CHN")
+
+    def test_xlsx_rows(self):
+        import io
+        import zipfile
+        ns = 'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("xl/sharedStrings.xml", f'<x:sst {ns}><x:si><x:t>Tariff</x:t></x:si>'
+                       f'<x:si><x:t>CustomsValue</x:t></x:si><x:si><x:t>39151010</x:t></x:si></x:sst>')
+            z.writestr("xl/worksheets/sheet.xml", f'<x:worksheet {ns}><x:sheetData>'
+                       '<x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c><x:c r="B1" t="s"><x:v>1</x:v></x:c></x:row>'
+                       '<x:row r="2"><x:c r="A2" t="s"><x:v>2</x:v></x:c><x:c r="B2"><x:v>419</x:v></x:c></x:row>'
+                       '</x:sheetData></x:worksheet>')
+        self.assertEqual(n.xlsx_rows(buf.getvalue()), [{"Tariff": "39151010", "CustomsValue": "419"}])
+
+
+class SingaporeStatistics(unittest.TestCase):
+    VALUE = [
+        {"hs2Products": "39 - PLASTICS & ARTICLES THEREOF", "hs4Products": "", "hs6Products": "", "hs8Products": "",
+         "market": "WORLD", "tradeType": "EXPORTS", "period": "2026 Mar", "value": "835053"},
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "MALAYSIA", "tradeType": "EXPORTS", "period": "2026 Mar", "value": "90"},
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "MALAYSIA", "tradeType": "DOMESTIC EXPORTS", "period": "2026 Mar", "value": "90"},
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "ASEAN", "tradeType": "EXPORTS", "period": "2026 Mar", "value": "90"},
+        {"hs8Products": "39159010 - WASTE PARINGS & SCRAPS OF OTHER PLASTICS OF POLY(ETHYLENE TEREPHTHALATE) (TNE)",
+         "market": "MAINLAND CHINA", "tradeType": "IMPORTS", "period": "2026 Mar", "value": "6"},
+    ]
+    QTY = [
+        {"hs8Products": "39151090 - OTHER WASTE PARINGS & SCRAP OF ETHYLENE POLYMERS (TNE)",
+         "market": "MALAYSIA", "tradeType": "EXPORTS", "period": "2026 Mar", "quantity": "186"},
+        {"hs8Products": "40122000 - USED PNEUMATIC TYRES OF RUBBER (NMB)",
+         "market": "MALAYSIA", "tradeType": "EXPORTS", "period": "2026 Mar", "quantity": "500"},
+    ]
+
+    def test_rows(self):
+        acc = {}
+        n.singstat_rows(acc, self.VALUE, "value", "3915", "202603")
+        n.singstat_rows(acc, self.QTY, "quantity", "3915", "202603")
+        rows = {(r["partnerISO"], r["flow"]): r for r in n.rows_from(acc)}
+        # groups of markets, domestic exports (part of EXPORTS) and chapter subtotals are left out
+        self.assertEqual(set(rows), {("MYS", "X"), ("CHN", "M")})
+        r = rows[("MYS", "X")]
+        self.assertEqual((r["reporterISO"], r["cmd"], r["source"], r["currency"]), ("SGP", "391510", "singstat", "SGD"))
+        self.assertEqual((r["kg"], r["value"]), (186000, 90000))
+        self.assertEqual(rows[("CHN", "M")]["cmd"], "391590")
+
+    def test_counts_not_in_weight_skipped(self):
+        acc = {}
+        n.singstat_rows(acc, self.QTY, "quantity", "401220", "202603")
+        self.assertEqual(acc, {})
+
+
 class PhilippineStatistics(unittest.TestCase):
     COUNTRY = {"892": "Vietnam", "856": "Uk Of Great Britain And N. Ireland"}
     HS6 = {"1435": "391590"}
