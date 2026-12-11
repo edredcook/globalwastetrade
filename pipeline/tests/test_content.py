@@ -115,7 +115,7 @@ class Content(unittest.TestCase):
         for s in A["sources"]:
             self.assertTrue(s["reference"].strip())
         anchors = {s["anchor"] for s in A["sources"] if s.get("anchor")}
-        anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"]))
+        anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"] + A.get("definitions", "")))
         # anchors other pages link to
         for a in ("src-comtrade", "src-wb-income", "embedded-plastic", "resolved"):
             self.assertIn(a, anchors)
@@ -130,6 +130,19 @@ class Content(unittest.TestCase):
                 if "data-def=" in html or 'src="stories.js' in html:
                     self.assertIn('src="glossary.js', html)
         self.assertIn("about.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
+
+    def test_embedded_plastic_is_one_term(self):
+        # Ed (2026-12-11): plastic inside other materials' shipments is 'embedded plastic' everywhere,
+        # with the shared pop-out (glossary.js, data-def="emb") linking to its definition on About
+        old = r"carry plastic|carrying plastic|hidden or embedded|Found in other shipments|plastic in other materials|plastic fraction|plastic contamination|Other and embedded"
+        files = [p for p in SITE.glob("*.html")] + [p for p in SITE.glob("*.js")] + [p for p in (SITE / "content").glob("*.json")]
+        files += [SITE / "llms.txt", SITE / "api" / "v1" / "shares.csv"]
+        for p in files:
+            with self.subTest(file=p.name):
+                self.assertNotRegex(p.read_text(encoding="utf-8"), re.compile(old, re.I))
+        g = (SITE / "glossary.js").read_text(encoding="utf-8")
+        self.assertIn("about.html#embedded-plastic", g)
+        self.assertIn("{#embedded-plastic}", load("about").get("definitions", ""))
 
     def test_landing_words_are_filled_from_the_data(self):
         # every {word} in the Home text is one landing.js fills, from data it finds in stories_landing.json
