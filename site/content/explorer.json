@@ -38,7 +38,7 @@
     {
       "key": "usd",
       "name": "Value (resolved)",
-      "what": "The value of the resolved trade in US dollars, not adjusted for inflation. Values are 'free on board': the value of the goods as they leave the exporting country, without shipping and insurance.\n\nImporters usually report values that include shipping and insurance. These are reduced by the typical difference before the two reports are resolved."
+      "what": "The value of the resolved trade in US dollars, not adjusted for inflation. Values are 'free on board': the value of the goods as they leave the exporting country, without shipping and insurance.\n\nImporters usually report values that include shipping and insurance. These values were divided by the median ratio between the two kinds of value, among importers that reported both for the same code that year, before the two reports were resolved."
     },
     {
       "key": "ppt",
@@ -58,7 +58,7 @@
     {
       "key": "est",
       "name": "Proportion of weight estimated",
-      "what": "The share of the quantity in the country's own report that was estimated. The quantity was estimated where none was reported, or where the reported quantity was far out of line with its US dollar value. Estimates were:\n\n- made by the country or by UN Comtrade\n- taken from the partner's report\n- worked out from the US dollar value in the country's own report, divided by the median US dollars per tonne reported for the same code that year"
+      "what": "The share of the quantity in the country's own report that was estimated. The quantity was estimated where none was reported, or where the reported quantity gave a US dollars per tonne more than ten times above or below the median for the same code that year. Estimates were:\n\n- made by the country or by UN Comtrade\n- taken from the partner's report\n- worked out from the US dollar value in the country's own report, divided by the median US dollars per tonne reported for the same code that year"
     }
   ]
 }
