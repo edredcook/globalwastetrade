@@ -27,7 +27,7 @@ jobs:
             { echo "The data pull request \"$title\" has been open for more than a day, so its data is not on the site."
               echo; echo "Pull request: $url"
               echo; echo "Merge it if its checks passed, or close it if a newer refresh replaces it."; } > alert.md
-            .github/scripts/alert.sh "data PR #$n not merged" alert.md
+            .github/scripts/alert.sh "data PR #$n unmerged for over a day" alert.md
           done < stale.tsv
       - name: Refresh and national runs that failed or were cancelled
         run: |

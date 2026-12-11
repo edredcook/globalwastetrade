@@ -4,7 +4,8 @@
 #   .github/scripts/alert.sh "<title>" <file with the body>
 # Needs GH_TOKEN with issues: write, and GITHUB_REPOSITORY (set in every Actions run).
 set -u
-TITLE="Data alert: $1"
+# Titles start "DATA NOT LIVE:" so they stand apart from routine GitHub run emails.
+TITLE="DATA NOT LIVE: $1"
 BODY_FILE="$2"
 OWNER="edredcook"
 { cat "$BODY_FILE"; echo; echo "@$OWNER"; } > alert-body.md

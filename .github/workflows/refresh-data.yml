@@ -225,7 +225,7 @@ jobs:
             { echo "The refresh built new data on branch \`$BR\` but could not open a pull request, so the site still shows the old data."
               echo; echo "Open one from the branch and merge it, or allow Actions to create pull requests in Settings > Actions > General."
               echo; echo "Run: $RUN"; } > alert.md
-            .github/scripts/alert.sh "data refresh $(date -u +%Y-%m-%d) not live" alert.md
+            .github/scripts/alert.sh "data refresh of $(date -u +%Y-%m-%d)" alert.md
             exit 0
           fi
           PR=$(gh pr view "$BR" --json url --jq .url)
@@ -236,14 +236,14 @@ jobs:
               echo "::warning::The data PR could not be merged automatically; merge it by hand."
               { echo "The refresh finished and its tests passed, but its pull request could not be merged automatically, so the site still shows the old data."
                 echo; echo "Pull request: $PR"; echo "Run: $RUN"; } > alert.md
-              .github/scripts/alert.sh "data refresh $(date -u +%Y-%m-%d) not live" alert.md
+              .github/scripts/alert.sh "data refresh of $(date -u +%Y-%m-%d)" alert.md
             fi
           else
             { echo "The refresh finished, but these parts were not updated, so its pull request was left unmerged and the site still shows the old data:"
               echo; sed 's/^/- /' failed.txt
               echo; echo "Pull request: $PR"; echo "Run: $RUN"
               echo; echo "Merge the pull request if the rest should go live now, or run the refresh again (Actions > Refresh Comtrade data > Run workflow)."; } > alert.md
-            .github/scripts/alert.sh "data refresh $(date -u +%Y-%m-%d) not live" alert.md
+            .github/scripts/alert.sh "data refresh of $(date -u +%Y-%m-%d)" alert.md
           fi
       - name: Tell Ed the refresh failed
         if: failure() || cancelled()
