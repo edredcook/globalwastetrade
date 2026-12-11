@@ -1,0 +1,62 @@
+name: Data watch
+# Every day: tell Ed (an issue assigned to him, which GitHub emails) when a data update
+# has not gone live. Catches what the refresh itself cannot report: a data PR left
+# unmerged for a day, a scheduled run that never started or was cancelled, a failed
+# national download, and site data that has not changed for too long.
+on:
+  schedule:
+    - cron: "41 7 * * *" # 07:41 UTC daily
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Data pull requests left unmerged for more than a day
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.ref | startswith("data/")) | select((now - (.created_at | fromdateiso8601)) > 86400) | "\(.number)\t\(.html_url)\t\(.title)"' > stale.tsv
+          while IFS=$'\t' read -r n url title; do
+            { echo "The data pull request \"$title\" has been open for more than a day, so its data is not on the site."
+              echo; echo "Pull request: $url"
+              echo; echo "Merge it if its checks passed, or close it if a newer refresh replaces it."; } > alert.md
+            .github/scripts/alert.sh "data PR #$n not merged" alert.md
+          done < stale.tsv
+      - name: Refresh and national runs that failed or were cancelled
+        run: |
+          for wf in refresh-data.yml national-data.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?per_page=20" \
+              --jq '.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch") | select(.status == "completed") | select(.conclusion != "success" and .conclusion != "skipped") | select((now - (.updated_at | fromdateiso8601)) < 90000) | "\(.name)\t\(.conclusion)\t\(.html_url)\t\(.id)"'
+          done > failed.tsv
+          while IFS=$'\t' read -r name concl url id; do
+            { echo "\"$name\" ended as $concl, so its data may not be on the site."
+              echo; echo "Run: $url"; } > alert.md
+            .github/scripts/alert.sh "$name run $id $concl" alert.md
+          done < failed.tsv
+      - name: No successful refresh for over five weeks
+        run: |
+          LAST=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/refresh-data.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].updated_at // ""')
+          AGE=$(( ( $(date -u +%s) - $(date -u -d "${LAST:-1970-01-01T00:00:00Z}" +%s) ) / 86400 ))
+          if [ "$AGE" -gt 35 ]; then
+            { echo "The last successful data refresh was $AGE days ago (${LAST:-never}). The monthly refresh on the 1st may not have run."
+              echo; echo "Run it by hand: ${{ github.server_url }}/$GITHUB_REPOSITORY/actions/workflows/refresh-data.yml"; } > alert.md
+            .github/scripts/alert.sh "no data refresh for $AGE days" alert.md
+          fi
+      - name: Site data older than the last month's refresh
+        run: |
+          # The newest plastic file is rebuilt by every refresh, so its build date shows when data last went live.
+          F=$(ls site/data/plastic_20[0-9][0-9].json | sort | tail -1)
+          BUILT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['meta'].get('built',''))" "$F")
+          AGE=$(( ( $(date -u +%s) - $(date -u -d "${BUILT:-1970-01-01}" +%s) ) / 86400 ))
+          if [ "$AGE" -gt 40 ]; then
+            { echo "The data on the site was last built on ${BUILT:-an unknown date} ($AGE days ago, from $(basename "$F")). A refresh has not gone live since."
+              echo; echo "Open data pull requests: ${{ github.server_url }}/$GITHUB_REPOSITORY/pulls?q=is%3Aopen+head%3Adata%2F"; } > alert.md
+            .github/scripts/alert.sh "site data last built $BUILT" alert.md
+          fi
