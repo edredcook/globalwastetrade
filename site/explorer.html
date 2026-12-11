@@ -246,8 +246,18 @@ body.nomat .controls,body.nomat [data-panel],body.nomat #moreset,body.nomat #grp
 .stage{margin-top:16px}
 aside.side{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;align-items:start;min-width:0}
 aside.side > *{min-width:0}
-.sidesave{position:absolute;top:12px;right:12px;z-index:2}
-@media (max-width:640px){.sidesave{position:static;justify-self:end}}
+.sidesave{position:absolute;top:12px;right:16px;z-index:2}
+aside.side:has(.sidesave){padding-top:50px}
+@media (max-width:640px){.sidesave{position:static;justify-self:end}aside.side:has(.sidesave){padding-top:16px}}
+aside.side.exporting{padding-top:16px}
+.exporting .codes{display:none}
+.codes{margin-top:8px}
+.codes summary{list-style:none;width:max-content}
+.codes summary::-webkit-details-marker{display:none}
+.codes[open] summary svg{transform:rotate(180deg)}
+.codes dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:8px 0 0;font-size:12px;line-height:1.35}
+.codes dt{color:var(--ink)}
+.codes dd{margin:0;color:var(--muted)}
 .side .col{display:flex;flex-direction:column;gap:14px}
 .side h3{margin:0;font-family:var(--display);font-stretch:85%;font-size:26px;line-height:1.1;font-weight:800}
 .side .sub{color:var(--muted);font-size:13px;margin-top:2px}
@@ -1059,7 +1069,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTDat
         if(!need.has(src))need.set(src,new Set());need.get(src).add(s.sk)}
       XD.push(...await Promise.all([...need].map(([g,ks])=>Promise.all([get(g==="plastic"?`plastic_${yr}.json`:`${g}_${yr}.json`),get(g==="plastic"?`imputed_${yr}.json`:`imputed_${g}_${yr}.json`).catch(()=>null)]).then(([d,m])=>({g,ks,d,m})).catch(()=>null))).then(a=>a.filter(Boolean)))}
     const pi=GROUPS.indexOf("plastic"),d0=ds[Math.max(0,pi)];
-    data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
+    data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),codes:GROUPS.map((g,j)=>[MCFG[g].n,g==="plastic"?"HS "+["3915",...Object.values(MCFG.plastic.hs).filter(h=>h.core).map(h=>h.codes.replace(/^HS /,""))].sort().join(", "):ds[j].meta.code]),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
       routes:pi>=0?ds[pi].routes:[],hidden:{},countries:Object.assign({},scr?scr[0].countries:{},...ds.map(d=>d.countries)),aliases:Object.assign({},...ds.map(d=>d.aliases||{})),schemes:{}};
     if(scr){data.scrap=scr[0].routes;data.scrapImp=scr[1]&&scr[1].plastic||[]}
     for(const d of scr?[scr[0]].concat(ds):ds)for(const sc in d.schemes)Object.assign(data.schemes[sc]||(data.schemes[sc]={}),d.schemes[sc]);
@@ -1088,7 +1098,7 @@ if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;
   TR=hkTR(TR);TRCORE=hkTR(TRCORE)}
 
 const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (modelled)":PMODY.has(y)?" (part modelled)":"");
-const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,MOD=!!data.meta.modelled,YL=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (modelled)"):String(YEAR);
+const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,CODES=data.meta.codes||[[MC.n,CODE]],MOD=!!data.meta.modelled,YL=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (modelled)"):String(YEAR);
 $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y===YEAR?"selected":""}>${ylab(y)}</option>`).join("");
 const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash.replace(/^#?/,"#");u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");go(u)};
 $("#year").onchange=e=>goYear(e.target.value);
@@ -1701,6 +1711,9 @@ function hidBars(rs,lab="By stream"){let out="";if(GROUPS.length>1){const A=new 
     out=`<div><h4>By material</h4><div class="bars">${bars([...A].sort((a,b)=>b[1]-a[1]),g=>GWTC.gcol(g),"t",g=>MCFG[g].n)}</div></div>`}
   if(!hidOn().length&&!(HASP&&S.scrap&&polyOn().length>1))return out;const sums=[];if(S.scrap){const m=new Map();for(const r of rs)for(const [k,t] of scrapParts(r))m.set(k,(m.get(k)||0)+t);sums.push(...m)}for(const k of hidOn())sums.push([k,d3.sum(rs,r=>r.hs&&r.hs[k]||0)]);sums.sort((a,b)=>b[1]-a[1]);
   return out+`<div><h4>${lab}</h4><div class="bars">${bars(sums,k=>HSCOL[k],"t",k=>klabel("s:"+k))}</div></div>`}
+// The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
+// in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
+function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn">HS codes included<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><dl>${CODES.map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
 function side(){
   const el=$("#side"),m=S.measure;
   if(S.mapMode==="regions"){
@@ -1716,7 +1729,7 @@ function side(){
   }
   if(!S.sel){
     const rs=routes(),tot=agg(rs);
-    el.innerHTML=`<div class="col"><div><span class="pill">${esc(S.region||"World")} · ${YL} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div></div>
+    el.innerHTML=`<div class="col"><div><span class="pill">${esc(S.region||"World")} · ${YL} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div>${codesBox()}</div>
     <div class="kpis"><div class="kpi"><span>Weight</span><b>${fT(tot.t)}</b></div><div class="kpi"><span>Value</span><b>${fU(tot.usd)}</b><em>${fP(mval(tot,"ppt"))} average</em></div>${greyKpi()}</div>
     <div class="trend" id="trend"></div>
     <div class="mirror">${ledger()} ${tot.t?d3.format(".0%")(tot.est/tot.t)+" of the tonnage here is an estimated weight.":""}</div>${hidBars(rs)}</div>
@@ -1736,7 +1749,7 @@ function side(){
     const self=ag(0),mir=ag(1),res=ag(2),sv=mval(self,mm),mv=mval(mir,mm),rv=mval(res,mm),ratio=sv>0?mv/sv:null;
     const flag=ratio==null?`<span class="flag warn">No export report from ${esc(me[1])}</span>`:(ratio>0.67&&ratio<1.5)?`<span class="flag ok">Reports broadly agree</span>`:`<span class="flag warn">Reports disagree, check before use</span>`;
     const mx=Math.max(sv,mv,rv)||1;
-    el.innerHTML=`<div class="col"><div><span class="pill">${INC[me[2]]||me[2]} · ${esc(regOf(c)||"")}</span><h3 style="margin-top:8px">${esc(me[1])}</h3><div class="sub">${esc(me[0])} · ${PW()} · ${YL} · ${viewHTML(S.view)}</div></div>
+    el.innerHTML=`<div class="col"><div><span class="pill">${INC[me[2]]||me[2]} · ${esc(regOf(c)||"")}</span><h3 style="margin-top:8px">${esc(me[1])}</h3><div class="sub">${esc(me[0])} · ${PW()} · ${YL} · ${viewHTML(S.view)}</div>${codesBox()}</div>
     <div class="kpis"><div class="kpi out"><span>Sent abroad</span><b>${fT(out.t)}</b><em>${fU(out.usd)} · ${fP(mval(out,"ppt"))}</em></div>
       <div class="kpi in"><span>Received</span><b>${fT(inn.t)}</b><em>${fU(inn.usd)} · ${fP(mval(inn,"ppt"))}</em></div></div>
     <div class="trend" id="trend"></div>
@@ -1777,7 +1790,7 @@ function panelSVG(el,note){
         if(run&&Math.abs(r.top-run.top)<2){run.t+=(run.t.endsWith("-")||r.left-run.r<1?"":" ")+m[0];run.r=r.right}else{if(run)emit(run);run={t:m[0],x:r.left,r:r.right,top:r.top,h:r.height}}}
       if(run)emit(run);return}
     if(node.nodeType!==1)return;
-    const cs=getComputedStyle(node);if(cs.display==="none"||cs.visibility==="hidden"||node.matches(".sidesave,button,.actions"))return;
+    const cs=getComputedStyle(node);if(cs.display==="none"||cs.visibility==="hidden"||node.matches(".sidesave,button,.actions,.codes"))return;
     const r=node.getBoundingClientRect();if(!r.width&&!r.height)return;
     if(node.tagName.toLowerCase()==="svg"){const cl=node.cloneNode(true),o=node.querySelectorAll("*"),c=cl.querySelectorAll("*");
       o.forEach((e,i)=>{const s2=getComputedStyle(e);for(const p of props){const v=s2.getPropertyValue(p);if(v)c[i].setAttribute(p,p==="fill"||p==="stroke"?col(v):p==="font-family"?v.replace(/"/g,"'"):v)}c[i].removeAttribute("class");c[i].removeAttribute("style")});
@@ -1823,7 +1836,7 @@ function drawTrend(){
   svg.on("click",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px));if(yrs.includes(yr)&&yr!==YEAR)goYear(yr)})
      .on("mousemove",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px)),i=yrs.indexOf(yr);if(i<0)return;
        showTip(e,`<b>${yr}</b>`+ser.map(s=>`<br>${esc(s.k)}: ${s.ys[i]==null?"—":f(s.ys[i])}`).join(""))}).on("mouseleave",hideTip);
-  el.innerHTML=`<h4>${esc(CODE)}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
+  el.innerHTML=`<h4>${({t:"Weight",usd:"Value",ppt:"Price"})[m]}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
   el.insertAdjacentHTML("beforeend",`<div class="leg">${ser.map(s=>`<span><i class="${s.dash?"dash":""}" style="border-color:${s.col}"></i>${esc(s.k)}</span>`).join("")}</div>`);
 }
 
@@ -2227,7 +2240,7 @@ async function makeFile(what,f){
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="side"){
-      const base="gwt-summary-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=panelSVG($("#side"),mapCaption());
+      const base="gwt-summary-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=(()=>{const el=$("#side");el.classList.add("exporting");try{return panelSVG(el,mapCaption())}finally{el.classList.remove("exporting")}})();
       return f==="svg"?[base+".svg",sv]:[base+".png",await svgToPNG(sv)];
     }
     if(what==="chart"){
