@@ -24,7 +24,7 @@
   const METHODS=["Reliability-weighted mean","Mean of export and import reports","Most reliable reporter used","Exporter report preferred","Importer report preferred","High case","Larger report (ceiling)"];
   // Live Monte Carlo band: the reels show what each run drew (montecarlo.js)
   const MCN=10000,MCPER=25,MSHORT={rel:"Reliability-weighted",mean:"Mean of reports",exp:"Exporter preferred",imp:"Importer preferred"};
-  const pc=v=>(v<1?num(v,2):v<10?num(v,1):num(v,0))+"%";
+  const pc=v=>(v<9.95?num(v,1):num(v,0))+"%";
   const MCREELS=[["Resolve by",r=>MSHORT[r.m]],["Non-plastic in plastic scrap",r=>pc(r.d.np)],["Footwear in used clothing",r=>pc(r.d.foot)],["Plastic in paper and card",r=>pc(r.d.paper)]];
   const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
   // AI-ready data: the three ways in, each with its address and a copy button

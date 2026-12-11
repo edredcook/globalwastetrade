@@ -961,8 +961,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=3"></script>
 <script src="matcol.js?v=1"></script>
 <script src="controls.js?v=1"></script>
-<script src="timeseries.js?v=7"></script>
-<script src="valuebars.js?v=1"></script>
+<script src="timeseries.js?v=8"></script>
+<script src="valuebars.js?v=2"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -1041,7 +1041,7 @@ const cntSh=(vk,i)=>{const s=HS[vk];if(s.np){const a=SATOM.find(a=>a.n===s.np);r
 // Counted share of each stream on the page (per cent), overall and by exporter income group.
 const CNT={};
 function recount(){ATC.clear();for(const vk in HS){const u=i=>Math.round(cntSh(vk,i)*1e6)/1e4;CNT[vk]={f:u(null),inc:Object.fromEntries(INCS.map(i=>[i,u(i)]))}}}
-const pct=f=>d3.format(".3~r")(f*100)+"%";
+const pct=f=>(f*100<9.95?(f*100).toFixed(1):Math.round(f*100))+"%"; // site rounding rule: whole from 10, one decimal place below
 const MAT=GROUPS.join("-and-"),PLAS=false;
 const MC={n:GROUPS.map(g=>MCFG[g].n).join(" + "),noun:"material",word:andList(GROUPS.map(g=>MCFG[g].word)),core:"Own shipments",emb:"Found in other shipments",embHead:"Found in other shipments",only:"Own shipments only",embTip:"",hs:HS,col:HSCOL,
   dlk:{plastic_scrap_t:"own_shipments_t",hidden_plastic_t:"found_in_other_shipments_t",hidden_detail:"by_stream"}};
@@ -1777,7 +1777,7 @@ function drawFocusRegions(rs,w){
   const mx=mxAll,sw=d3.scaleSqrt().domain([0,mx]).range([1*D.line,18*D.line]);
   gA.selectAll("path").data(flows,f=>f.dir+f.reg).join(en=>en.append("path")).attr("class","arc"+(D.anim?" flow":"")).each(f=>f.sw=sw(f[w])).attr("vector-effect","non-scaling-stroke")
     .attr("d",f=>f.dir==="in"?arcD(f,f.a,P):arcD(f,P,f.a)).attr("stroke",f=>rcol(f.reg,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
-    .on("mousemove",(e,f)=>showTip(e,`<b>${f.dir==="in"?esc(f.reg)+" → "+esc(name(c0)):esc(name(c0))+" → "+esc(f.reg)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(priceOf(f))} · ${f.n} partner countr${f.n>1?"ies":"y"}<br>${d3.format(".1%")(f[w]/tot[f.dir])} of ${f.dir==="in"?"imports":"exports"}`)).on("mouseleave",hideTip);
+    .on("mousemove",(e,f)=>showTip(e,`<b>${f.dir==="in"?esc(f.reg)+" → "+esc(name(c0)):esc(name(c0))+" → "+esc(f.reg)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(priceOf(f))} · ${f.n} partner countr${f.n>1?"ies":"y"}<br>${pct(f[w]/tot[f.dir])} of ${f.dir==="in"?"imports":"exports"}`)).on("mouseleave",hideTip);
   const nd=[...flows.map(f=>({k:f.dir+f.reg,x:f.a[0],y:f.a[1],r:3+Math.sqrt(f[w]/mx)*7,col:rcol(f.reg,sch)})),{k:"sel",x:P[0],y:P[1],r:9,col:css("--ink")}];
   gN.selectAll("circle").data(nd,d=>d.k).join("circle").attr("class","node").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("fill",d=>d.col);
   const both=S.fdir==="both",pp=S.measure==="ppt";
@@ -2132,7 +2132,7 @@ function treemap(m,who,scope){
   d3.treemap().size([W,H]).paddingInner(2).round(true)(root);
   const sideCol=B.side==="rc"?css("--in"):css("--out");
   const cell=chart.append("g").selectAll("g").data(root.leaves()).join("g").attr("transform",d=>`translate(${d.x0},${d.y0})`).style("cursor","pointer")
-    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(klabel(d.data.k))}</b><br>${fmt(d.value,m)} · ${d3.format(".1%")(d.value/total)}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.data.k])select(d.data.k)});
+    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(klabel(d.data.k))}</b><br>${fmt(d.value,m)} · ${pct(d.value/total)}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.data.k])select(d.data.k)});
   const shade=d3.scaleLinear().domain([0,top[0][1]]).range([.45,1]);
   const grouped=k=>k.startsWith("g:")||k.startsWith("r:")||k==="other";
   const MIX=["#4e79a7","#f28e2b","#e15759","#76b7b2","#59a14f","#c9a227","#b07aa1","#ff9da7","#9c755f","#6b6ecf","#2a9d8f","#d1495b"];

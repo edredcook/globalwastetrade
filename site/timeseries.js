@@ -51,8 +51,11 @@ let X=null,STARTED=false,READY=false,VISIBLE=false,DIRTY=true,SIG="";
 // ---------- helpers ----------
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-const fTn=v=>v>=1e6?(v/1e6).toFixed(2)+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+" kt":d3.format(",.0f")(v)+" t";
-const fUs=v=>v>=1e9?"US$"+(v/1e9).toFixed(2)+" bn":v>=1e6?"US$"+d3.format(",.1f")(v/1e6)+" m":v>=1e3?"US$"+d3.format(",.0f")(v/1e3)+" k":"US$"+d3.format(",.0f")(v);
+// Site rounding rule: whole numbers from 10 up, one decimal place below 10
+const r10=n=>Math.abs(n)<9.95?n.toFixed(1):d3.format(",.0f")(n);
+const pc10=f=>r10(f*100)+"%";
+const fTn=v=>v>=1e6?r10(v/1e6)+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+" kt":d3.format(",.0f")(v)+" t";
+const fUs=v=>v>=1e9?"US$"+r10(v/1e9)+" bn":v>=1e6?"US$"+r10(v/1e6)+" m":v>=1e3?"US$"+d3.format(",.0f")(v/1e3)+" k":"US$"+d3.format(",.0f")(v);
 // US$ per tonne: value ÷ net weight of the same routes (both reported), shown where at least MINT tonnes were traded;
 // elsewhere a gap. A ratio never stacks or adds: lines only, and groups (Other, regions) are their summed value ÷ summed tonnes.
 const PPT=()=>S.m==="ppt",MINT=50;
@@ -507,7 +510,7 @@ function chartS(){const el=$("#cS");if(!el)return;$("#hS").textContent=sTitle();
   GWTChart.dots(g,pts,x,y,c,{r:3});
   g.append("g").selectAll("rect").data(pts).join("rect").attr("x",(d,i)=>i?(x(pts[i-1][0])+x(d[0]))/2:m.l).attr("width",(d,i)=>((i<pts.length-1?(x(d[0])+x(pts[i+1][0]))/2:Wd-m.r)-(i?(x(pts[i-1][0])+x(d[0]))/2:m.l)))
     .attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent")
-    .on("mousemove",(e,d)=>showTip(e,`<b>${d[0]}</b><br>${esc(tName(oneSide()))}: ${p1(d[1])} of all tonnes`)).on("mouseleave",hideTip)}
+    .on("mousemove",(e,d)=>showTip(e,`<b>${d[0]}</b><br>${esc(tName(oneSide()))}: ${pc10(d[1])} of all tonnes`)).on("mouseleave",hideTip)}
 
 // ---------- reported, modelled and imputed (HS 3915) ----------
 // Each year's tonnes in one reporter type, by how they were put together (completeness.json "built_t").
@@ -541,7 +544,7 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   const vc=css(VCOL[WV()]),muted=css("--muted");
   svg.append("text").attr("x",m.l).attr("y",b0+12).attr("fill",css("--ink")).style("font-size","12px").style("font-weight",600).text("Imputed share of the year's tonnes");
   const FILL={annual:[muted,.6],monthly:[muted,.25],partner:[vc,1],line:[vc,.6],trend:[vc,.35]};
-  const fp=d3.format(".1%"),lg=svg.append("g").attr("pointer-events","none");
+  const fp=pc10,lg=svg.append("g").attr("pointer-events","none");
   rows.forEach(d=>{let acc=0,sa=0;const g=svg.append("g")
       .on("mousemove",e=>showTip(e,vTip(d))).on("mouseleave",hideTip);
     g.append("rect").attr("x",x(d.year)-2).attr("width",bw+4).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent");
@@ -555,7 +558,7 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   const chip=k=>`<span><i style="background:${FILL[k][0]};opacity:${FILL[k][1]}"></i><span${REC&&REC.method[k]?` data-def="rec-m-${k}" tabindex="0"`:""}>${esc(bName(k))}</span></span>`;
   $("#lV").innerHTML=BK.map(chip).join("");
   methodsTable()}
-function vTip(d){const p=d3.format(".1%"),s=d.src,line=k=>d[k]?`<br>${esc(bName(k))}: ${fTn(d[k])} (${p(d[k]/d.tot)})`:"";
+function vTip(d){const p=pc10,s=d.src,line=k=>d[k]?`<br>${esc(bName(k))}: ${fTn(d[k])} (${p(d[k]/d.tot)})`:"";
   let h=`<b>${d.year}</b> · ${fTn(d.tot)}`+BK.map(line).join("")+`<br><b>Imputed: ${p(d.imp/d.tot)}</b>`;
   if(s.modelled){const ms=(s.months||[]).map(x=>MON[x-1]).filter(Boolean);
     if(ms.length)h+=`<br>Months filed: ${ms.length===12?"all twelve":ms[0]+"–"+ms.at(-1)}`;

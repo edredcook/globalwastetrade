@@ -483,7 +483,7 @@
      156
     ]
    },
-   "why": "Comtrade had replaced China's reported 2016 weight with its own estimate of 8.80 Mt. The site now uses partners' weights for those routes instead."
+   "why": "Comtrade had replaced China's reported 2016 weight with its own estimate of 8.8 Mt. The site now uses partners' weights for those routes instead."
   },
   {
    "group": "China and Hong Kong",
@@ -1135,7 +1135,7 @@
     "from": "EU28",
     "to": "!EU28"
    },
-   "why": "The EU as it was in 2019, with the UK. For the EU-27 alone the site has 1.32 Mt from exporters' reports. The EEA also used UN Comtrade (HS 6309 and 6310)."
+   "why": "The EU as it was in 2019, with the UK. For the EU-27 alone the site has 1.3 Mt from exporters' reports. The EEA also used UN Comtrade (HS 6309 and 6310)."
   },
   {
    "group": "E-waste",
@@ -1202,17 +1202,17 @@
   {
    "title": "China's 2016 imports",
    "status": "Fixed: partners' weights used.",
-   "text": "Comtrade had replaced China's 2016 import weight with its own estimate (8.80 Mt at US$420 a tonne), against the 7.35 Mt China reported. The site now takes each partner's reported weight for those routes, which gives 7.95 Mt. China's own reports for 2008 to 2015 are used as filed."
+   "text": "Comtrade had replaced China's 2016 import weight with its own estimate (8.8 Mt at US$420 a tonne), against the 7.4 Mt China reported. The site now takes each partner's reported weight for those routes, which gives 8.0 Mt. China's own reports for 2008 to 2015 are used as filed."
   },
   {
    "title": "Hong Kong's 2013 exports",
    "status": "Fixed: Hong Kong's usual price used.",
-   "text": "Comtrade's estimated weight for Hong Kong's 2013 exports was 1.49 Mt, against about 3 Mt in 2012 and 2014 at similar values. Partners' reports cannot stand in, because China books most of these shipments to the country of origin, so the site divides each value by Hong Kong's own US$ per tonne in 2012 and 2014. This gives 2.42 Mt."
+   "text": "Comtrade's estimated weight for Hong Kong's 2013 exports was 1.5 Mt, against about 3 Mt in 2012 and 2014 at similar values. Partners' reports cannot stand in, because China books most of these shipments to the country of origin, so the site divides each value by Hong Kong's own US$ per tonne in 2012 and 2014. This gives 2.4 Mt."
   },
   {
    "title": "Hong Kong re-exports",
    "status": "Same as the published studies. Part of China removes it.",
-   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way. With Hong Kong counted as part of China, the resolved world total for 2014 is 14.0 Mt instead of 16.2 Mt."
+   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way. With Hong Kong counted as part of China, the resolved world total for 2014 is 14 Mt instead of 16 Mt."
   },
   {
    "title": "Larger of the two reports",
@@ -1232,7 +1232,7 @@
   {
    "title": "Basel Convention data",
    "status": "Not usable as a volume check.",
-   "text": "OECD countries reported 17,193 t of plastic waste exports under the Basel prior informed consent procedure in 2021, against 5.21 Mt reported to Comtrade (OECD, 2024). Most plastic waste trade falls outside that procedure."
+   "text": "OECD countries reported 17,193 t of plastic waste exports under the Basel prior informed consent procedure in 2021, against 5.2 Mt reported to Comtrade (OECD, 2024). Most plastic waste trade falls outside that procedure."
   }
  ]
 }
