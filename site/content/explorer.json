@@ -58,7 +58,7 @@
     {
       "key": "est",
       "name": "Proportion of weight estimated",
-      "what": "The share of the quantity in the country's own report that is estimated. A weight is estimated when none was reported, or when the reported weight is far out of line with the value. Estimates are:\n\n- made by the country or by UN Comtrade\n- taken from the partner's report\n- worked out from the value, using the typical price per tonne"
+      "what": "The share of the quantity in the country's own report that was estimated. The quantity was estimated where none was reported, or where the reported quantity was far out of line with the value. Estimates were:\n\n- made by the country or by UN Comtrade\n- taken from the partner's report\n- worked out from the value, using the typical price per tonne"
     }
   ]
 }
