@@ -1,53 +1,55 @@
 # Paper and card, 2026: data check
 
-Downloaded 2026-11-26 from the UN Comtrade API (4,434 raw records). Built 2026-11-26.
+Downloaded 2026-12-11 from the UN Comtrade API (5,041 raw records). Built 2026-12-11.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 39,098,569 |  |
-| Importers' reports | 34,859,289 |  |
+| Exporters' reports | 41,206,250 | +5.4% |
+| Importers' reports | 37,999,083 | +9.0% |
+
+Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| pkraft | United States | Thailand | 2,009,981 | 323,196,509 |
-| pkraft | United States | Vietnam | 1,795,917 | 275,297,424 |
-| pkraft | United States | India | 1,407,513 | 234,666,579 |
-| pkraft | United States | Malaysia | 1,259,176 | 228,212,727 |
-| pmixed | Ireland | India | 866,846 | 119,657,790 |
-| pbleach | United States | Mexico | 839,755 | 214,835,207 |
+| pkraft | United States | Thailand | 1,941,642 | 317,570,301 |
+| pkraft | United States | Vietnam | 1,695,382 | 263,755,448 |
+| pkraft | United States | India | 1,454,232 | 253,772,930 |
+| pkraft | United States | Malaysia | 1,330,829 | 244,419,753 |
 | pmixed | United Kingdom | India | 837,443 | 132,344,271 |
-| pkraft | Poland | Germany | 761,719 | 104,247,742 |
-| pkraft | Australia | Indonesia | 689,067 | 110,166,665 |
-| pkraft | Japan | Vietnam | 619,642 | 89,749,424 |
+| pbleach | United States | Mexico | 819,219 | 211,052,477 |
+| pmixed | Ireland | India | 803,865 | 110,927,892 |
+| pkraft | Poland | Germany | 778,072 | 108,484,841 |
+| pkraft | France | Spain | 733,956 | 74,953,915 |
+| pkraft | Australia | Indonesia | 675,409 | 108,838,049 |
+| pkraft | Japan | Vietnam | 601,806 | 88,389,910 |
 | pkraft | United Kingdom | India | 594,176 | 95,707,306 |
+| pkraft | United States | Mexico | 578,023 | 113,805,320 |
 | pkraft | United Kingdom | Malaysia | 554,027 | 81,717,104 |
-| pkraft | United States | Mexico | 521,932 | 98,965,620 |
-| pkraft | Netherlands | Germany | 518,587 | 96,514,485 |
-| pmixed | United States | India | 515,794 | 73,970,093 |
+| pmixed | United States | India | 536,991 | 77,447,554 |
 
 ## Largest 15 routes, importers' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| pkraft | United States | Malaysia | 1,222,700 | 233,826,602 |
-| pkraft | United States | India | 1,219,187 | 235,452,511 |
-| pmixed | France | Spain | 1,088,659 | 101,648,133 |
-| pmixed | United Kingdom | India | 940,192 | 141,198,613 |
-| pkraft | United Kingdom | India | 873,356 | 108,207,914 |
-| pkraft | United States | Mexico | 774,696 | 127,440,292 |
-| pmixed | United States | India | 703,391 | 122,532,335 |
-| pkraft | Australia | Indonesia | 629,533 | 100,448,174 |
-| pbleach | United States | Mexico | 549,626 | 185,593,556 |
-| pmixed | Poland | Germany | 547,687 | 81,650,290 |
-| pkraft | United States | Thailand | 538,499 | 90,710,817 |
-| pkraft | United Kingdom | Malaysia | 514,403 | 92,702,202 |
-| pmixed | United States | Thailand | 501,563 | 84,864,158 |
-| pmixed | Italy | India | 499,159 | 78,702,052 |
-| pkraft | Poland | Germany | 467,605 | 62,139,441 |
+| pkraft | United States | Malaysia | 1,391,455 | 230,424,929 |
+| pkraft | United States | India | 1,219,187 | 199,170,136 |
+| pkraft | United States | Thailand | 1,181,017 | 183,505,219 |
+| pmixed | France | Spain | 1,129,758 | 88,379,301 |
+| pmixed | United Kingdom | India | 940,192 | 121,278,193 |
+| pkraft | United Kingdom | India | 873,356 | 91,533,468 |
+| pkraft | United States | Mexico | 773,134 | 130,989,095 |
+| pmixed | United States | India | 703,391 | 105,245,369 |
+| pkraft | Australia | Indonesia | 637,792 | 86,714,828 |
+| pmixed | Poland | Germany | 556,594 | 71,920,694 |
+| pbleach | United States | Mexico | 548,962 | 187,093,591 |
+| pmixed | United States | Thailand | 528,809 | 83,802,796 |
+| pkraft | United Kingdom | Malaysia | 527,403 | 80,576,631 |
+| pmixed | Italy | India | 499,159 | 67,598,700 |
+| pkraft | Canada | United States | 495,073 | 56,035,943 |
 
 ## Paper and card: streams
 
@@ -55,7 +57,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 25,151,104 | 17,786,011 | 14 / 33 / 21 / 99 |
-| pbleach | 470720 | 2,542,154 | 2,384,908 | 5 / 16 / 14 / 56 |
-| pmech | 470730 | 3,542,026 | 3,506,084 | 24 / 34 / 30 / 137 |
-| pmixed | 470790 | 7,863,285 | 11,182,286 | 5 / 15 / 14 / 73 |
+| pkraft | 470710 | 26,787,481 | 19,758,573 | 26 / 42 / 32 / 104 |
+| pbleach | 470720 | 2,572,694 | 2,554,078 | 8 / 21 / 15 / 57 |
+| pmech | 470730 | 3,691,166 | 3,611,504 | 32 / 37 / 49 / 173 |
+| pmixed | 470790 | 8,154,907 | 12,074,928 | 10 / 23 / 16 / 87 |
+
+Importers' values, records: 389 own FOB value, 2,115 CIF divided by each code's median CIF/FOB ratio, 46 already FOB, 0 left CIF.

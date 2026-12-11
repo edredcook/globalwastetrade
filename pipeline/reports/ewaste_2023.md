@@ -1,13 +1,26 @@
 # E-waste, 2023: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (12,951 raw records). Built 2026-11-28.
+Downloaded 2026-12-11 from the UN Comtrade API (12,951 raw records). Built 2026-12-11.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 257,037 |  |
-| Importers' reports | 439,588 |  |
+| Exporters' reports | 257,037 | +0.0% |
+| Importers' reports | 439,588 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2022 | 104 | 100 |
+| HS 2017 | 5 | 7 |
+| HS 2012 | 3 | 2 |
+| HS 2007 | 0 | 1 |
+
+On an older edition: Angola, Aruba, Cabo Verde, Cayman Islands, DR Congo, Ghana, Guyana, Lebanon, Montserrat, Samoa, Suriname, Timor-Leste, Tonga, Trinidad and Tobago.
+
+Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +46,21 @@ Downloaded 2026-11-28 from the UN Comtrade API (12,951 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| eprec | Netherlands | Japan | 43,505 | 185,414,883 |
-| epcb | Netherlands | Germany | 34,167 | 96,924,800 |
-| eprec | United States | Japan | 25,511 | 173,598,393 |
-| eprec | Taiwan | Japan | 17,206 | 91,924,239 |
-| eprec | United States | South Korea | 16,834 | 46,762,829 |
+| eprec | Netherlands | Japan | 43,505 | 177,361,366 |
+| epcb | Netherlands | Germany | 34,167 | 96,057,608 |
+| eprec | United States | Japan | 25,511 | 165,912,481 |
+| eprec | Taiwan | Japan | 17,206 | 87,935,160 |
+| eprec | United States | South Korea | 16,834 | 44,209,115 |
 | eprec | United States | Canada | 16,184 | 71,248,052 |
-| epcb | Spain | Belgium | 11,509 | 28,137,351 |
-| epcb | Germany | Belgium | 10,943 | 55,510,539 |
-| eprec | Netherlands | Belgium | 9,559 | 12,148,609 |
-| eprec | Germany | Belgium | 8,950 | 8,659,442 |
+| epcb | Spain | Belgium | 11,509 | 27,885,605 |
+| epcb | Germany | Belgium | 10,943 | 55,013,882 |
+| eprec | Netherlands | Belgium | 9,559 | 11,478,222 |
+| eprec | Germany | Belgium | 8,950 | 8,178,700 |
 | eprec | Germany | Canada | 8,737 | 15,271,364 |
-| eprec | United Kingdom | Japan | 8,702 | 28,246,532 |
-| eprec | United Kingdom | Belgium | 7,397 | 12,562,022 |
-| eprec | Canada | Japan | 6,990 | 16,652,588 |
-| eprec | Poland | Japan | 6,725 | 29,462,551 |
+| eprec | United Kingdom | Japan | 8,702 | 27,020,765 |
+| eprec | United Kingdom | Belgium | 7,397 | 11,863,232 |
+| eprec | Canada | Japan | 6,990 | 15,920,012 |
+| eprec | Poland | Japan | 6,725 | 28,184,015 |
 
 ## E-waste: streams
 
@@ -57,3 +70,5 @@ Whole stream tonnes, code by code.
 |---|---|---:|---:|---|
 | eprec | 854921, 854929 | 139,734 | 336,517 | 11 / 37 / 54 / 161 |
 | epcb | 711299@1-15 | 117,303 | 103,071 | 7 / 50 / 0 / 179 |
+
+Importers' values, records: 78 own FOB value, 783 CIF divided by each code's median CIF/FOB ratio, 24 already FOB, 0 left CIF.
