@@ -1276,6 +1276,8 @@ function resolve(){
   R=rows;
 }
 const PW=()=>(GROUPS.length>3?GROUPS.length+" materials":CONTENT?andList(GROUPS.map(g=>MCFG[g].noun)):andList(GROUPS.map(g=>MCFG[g].word+(g==="plastic"?polyTag():""))))+(CONTENT?" (material content)":" (whole shipments)");
+// the verb that follows PW(): plural for several groups or a plural noun ("used textiles flow", "plastic waste flows")
+const PWS=(one,many)=>GROUPS.length>1||/textiles|batteries|ships|slag and ash/.test(MCFG[GROUPS[0]][CONTENT?"noun":"word"])?many:one;
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
 const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
@@ -1733,7 +1735,7 @@ function drawMap(){
   rescale();
   const tot=agg(rs);
   const lm=S.hl!=="none"?(()=>{const a=agg(rs.filter(r=>hlOn(r.ex))),b=agg(rs.filter(r=>hlOn(r.rc)));return{a,b}})():null;
-  $("#maptitle").textContent=S.sel?(S.fdir==="in"?`Where ${name(S.sel)}'s ${PW()} comes from, ${YL}`:S.fdir==="out"?`Where ${name(S.sel)}'s ${PW()} goes, ${YL}`:`${name(S.sel)}: its ${list.length} largest ${PW()} routes, ${YL}`)
+  $("#maptitle").textContent=S.sel?(S.fdir==="in"?`Where ${name(S.sel)}'s ${PW()} ${PWS("comes","come")} from, ${YL}`:S.fdir==="out"?`Where ${name(S.sel)}'s ${PW()} ${PWS("goes","go")}, ${YL}`:`${name(S.sel)}: its ${list.length} largest ${PW()} routes, ${YL}`)
     :lm?(m==="ppt"?`${PW()[0].toUpperCase()+PW().slice(1)} exported by ${S.hl==="lmic"?"low & middle income":"high income"} countries sold for ${fP(mval(lm.a,"ppt"))} on average and imported for ${fP(mval(lm.b,"ppt"))}, ${YL}`
       :`${S.hl==="lmic"?"Low & middle income":"High income"} countries exported ${fmt(mval(lm.a,w),w)} and imported ${fmt(mval(lm.b,w),w)} of ${PW()} in ${YL}`)
     :m==="ppt"?pptTitle(fP(mval(tot,"ppt")))
@@ -1783,7 +1785,7 @@ function drawFocusRegions(rs,w){
   setLabels([{id:"sel",force:true,x:P[0],y:P[1],r:9,pri:1e18,l1:name(c0),l2:S.fdir==="in"?`receives ${tv("in")}`:S.fdir==="out"?`sends ${tv("out")}`:`in ${tv("in")} · out ${tv("out")}`,c2:S.fdir==="out"?css("--out"):css("--in")},
     ...flows.map(f=>{const m=f.dir==="in"?arcMid(f.a,P):arcMid(P,f.a);return{id:f.dir+f.reg,kind:"mid",x:m[0],y:m[1],pri:f[w],l1:(both?(f.dir==="in"?"from ":"to "):"")+f.reg,l2:pp?`${fP(priceOf(f))} · ${fT(f.t)}`:`${fmt(f[w],w)} · ${d3.format(".0%")(f[w]/tot[f.dir])}`,c2:rcol(f.reg,sch)}})]);
   rescale();
-  $("#maptitle").textContent=S.fdir==="in"?`Where ${name(c0)}'s ${PW()} comes from, by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`:S.fdir==="out"?`Where ${name(c0)}'s ${PW()} goes, by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`:`${name(c0)}'s ${PW()} trade by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`;
+  $("#maptitle").textContent=S.fdir==="in"?`Where ${name(c0)}'s ${PW()} ${PWS("comes","come")} from, by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`:S.fdir==="out"?`Where ${name(c0)}'s ${PW()} ${PWS("goes","go")}, by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`:`${name(c0)}'s ${PW()} trade by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`;
   $("#legend").innerHTML=[...new Set(flows.map(f=>f.reg))].sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join("");
   $("#mapnote").textContent=`Each line joins ${name(c0)} to the weighted centre of its partners in one region. Labels give the amount and share. Change the region definition above.`;
 }
@@ -2003,9 +2005,12 @@ const FS=()=>D.font;
 const LVOPT=[["ex:c","From countries"],["ex:r","From regions"],["ex:g","From income groups"],["s","Material"],["rc:g","To income groups"],["rc:r","To regions"],["rc:c","To countries"]];
 const LVNAME=Object.fromEntries(LVOPT),LVRANK=Object.fromEntries(LVOPT.map((o,i)=>[o[0],i])),LVMAX=5;
 const lvSide=l=>l==="s"?"s":l.slice(0,2),lvGrp=l=>l==="s"?"s":l.slice(3);
+// the catch-all node in each level: "Everyone else" for countries, "Other streams" for materials
+const SKREST={c:"Everyone else",r:"Other regions",g:"Other income groups",s:"Other streams"};
 // Node order in each column: income groups always High, Upper-middle, Lower-middle, Low top to bottom; anything else biggest first; "other" last
 const skInc=id=>{const k=id.slice(id.indexOf("|")+1);return k.startsWith("g:")?GORDER.indexOf(k.slice(2)):-1};
-const skSort=(a,b)=>(a.id.endsWith("other")?1:0)-(b.id.endsWith("other")?1:0)||(skInc(a.id)>=0&&skInc(b.id)>=0?skInc(a.id)-skInc(b.id):b.value-a.value);
+const skOther=id=>id.endsWith("|other")?1:0;
+const skSort=(a,b)=>skOther(a.id)-skOther(b.id)||(skInc(a.id)>=0&&skInc(b.id)>=0?skInc(a.id)-skInc(b.id):b.value-a.value);
 function sankey(m,who,scope){
   if(m==="ppt")m="t";
   const LV=B.lv,NL=LV.length,N=B.top;
@@ -2026,23 +2031,24 @@ function sankey(m,who,scope){
   const sk=d3.sankey().nodeId(d=>d.id).nodeAlign(d=>+d.id.split("|")[0]).nodeWidth(D.nodew).nodePadding(Math.max(1,Math.min(D.gap,(H-40)/perSide*.6))).nodeSort(skSort).extent([[lw,10],[W-lw,H-10]]);
   const g=sk({nodes:[...nodes.values()].map(d=>({...d})),links:lk.map(d=>({...d}))});
   const lvl=id=>+id.split("|")[0],nodeKey=id=>id.slice(id.indexOf("|")+1),sideOf=id=>lvSide(LV[lvl(id)]);
+  const nlab=id=>nodeKey(id)==="other"?SKREST[lvGrp(LV[lvl(id)])]:klabel(nodeKey(id));
   const ncol=d=>kcolor(nodeKey(d.id),sideOf(d.id)==="ex"?css("--out"):css("--in"));
   const lc=d=>D.lcol==="grey"?css("--muted"):ncol(D.lcol==="target"?d.target:d.source);
   chart.append("g").selectAll("path").data(g.links).join("path").attr("class","lnk").attr("d",d3.sankeyLinkHorizontal())
     .attr("stroke",lc).attr("stroke-opacity",D.op).attr("stroke-width",d=>Math.max(1,d.width))
     .on("mouseenter",function(){d3.select(this).attr("stroke-opacity",Math.min(1,D.op+.35))}).on("mouseleave",function(){d3.select(this).attr("stroke-opacity",D.op);hideTip()})
-    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(klabel(nodeKey(d.source.id)))} → ${esc(klabel(nodeKey(d.target.id)))}</b><br>${fmt(d.value,m)}`));
+    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(nlab(d.source.id))} → ${esc(nlab(d.target.id))}</b><br>${fmt(d.value,m)}`));
   const ng=chart.append("g").selectAll("g").data(g.nodes).join("g");
   const verb=id=>({ex:"Sent",rc:"Received",s:"Traded"})[sideOf(id)];
   ng.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>d.x1-d.x0).attr("height",d=>Math.max(1,d.y1-d.y0)).attr("fill",ncol).style("cursor","pointer")
-    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(klabel(nodeKey(d.id)))}</b><br>${verb(d.id)} ${fmt(d.value,m)}`)).on("mouseleave",hideTip)
+    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(nlab(d.id))}</b><br>${verb(d.id)} ${fmt(d.value,m)}`)).on("mouseleave",hideTip)
     .on("click",(e,d)=>{const k=nodeKey(d.id);if(C[k])select(k)});
   // the first level is labelled on its left; the others on their right, inside the gap before the next level
   const colGap=NL>1?(W-2*lw-D.nodew)/(NL-1):W,room=i=>i===0||i===NL-1?lw-8:colGap-D.nodew-14;
   const maxc=i=>Math.max(4,Math.floor(room(i)/(FS()*.6))-(D.vals&&(i===0||i===NL-1)?8:1));
   ng.filter(d=>d.y1-d.y0>=FS()*.55||g.nodes.length<60).append("text").attr("class",d=>lvl(d.id)>0&&lvl(d.id)<NL-1?"snl":null).attr("x",d=>lvl(d.id)===0?d.x0-6:d.x1+6).attr("y",d=>(d.y0+d.y1)/2).attr("dy","0.35em").attr("text-anchor",d=>lvl(d.id)===0?"end":"start")
     .attr("font-size",FS()).attr("font-family","IBM Plex Sans, system-ui, sans-serif").attr("fill","var(--ink)").each(function(d){// a bracketed qualifier such as "(plastic fraction)" goes on a second line, or is left to the legend when the node is short
-      const i=lvl(d.id),mc=maxc(i),mid=i>0&&i<NL-1,full=klabel(nodeKey(d.id)),q=full.match(/^(.*?) (\(.*\))$/),l=q?q[1]:full,t=d3.select(this),two=q&&d.y1-d.y0>=FS()*2.4;
+      const i=lvl(d.id),mc=maxc(i),mid=i>0&&i<NL-1,full=nlab(d.id),q=full.match(/^(.*?) (\(.*\))$/),l=q?q[1]:full,t=d3.select(this),two=q&&d.y1-d.y0>=FS()*2.4;
       const val=D.vals?(mid?" ":"  ")+fmt(d.value,m):"",cut=l.length>mc?l.slice(0,mc-1)+"…":l,lt=mid&&(l+val).length>mc?cut:cut+val;
       t.append("tspan").attr("dy",two?"-0.25em":null).text(lt);
       if(two)t.append("tspan").attr("x",t.attr("x")).attr("dy","1.2em").attr("font-size",FS()-1).attr("fill","var(--muted)").text(q[2])});
@@ -2051,9 +2057,10 @@ function sankey(m,who,scope){
     const i=lvl(d.id),y=(d.y0+d.y1)/2,h=n.childNodes.length>1?FS()*2.4:FS()*1.15,arr=kept.get(i)||[];
     if(arr.some(o=>Math.abs(o.y-y)<(o.h+h)/2)){n.remove();return}arr.push({y,h});kept.set(i,arr)})}
   const LN=i=>({"ex:c":"Exporter country","ex:r":"Exporter region","ex:g":"Exporter income group",s:"Material stream","rc:g":"Importer income group","rc:r":"Importer region","rc:c":"Importer country"})[LV[i]];
-  chartRows=g.links.filter(d=>d.value>=0.5).map(d=>({from_level:LN(lvl(d.source.id)),from:klabel(nodeKey(d.source.id)),to_level:LN(lvl(d.target.id)),to:klabel(nodeKey(d.target.id)),[mlabel(m)]:Math.round(d.value)}));chartCols=["from_level","from","to_level","to",mlabel(m)];
-  $("#ctitle").textContent=`Where ${PW()} flows, ${mlabel(m)}, ${YL}${scope}`;
-  $("#cnote").textContent=`${LV.map(l=>LVNAME[l]).join(" → ")}. Top ${N} in each level; the rest are grouped as "Everyone else". Based on ${who}.${S.lo.length?" "+loNote(B.scheme):""}${hpNote()}`;
+  chartRows=g.links.filter(d=>d.value>=0.5).map(d=>({from_level:LN(lvl(d.source.id)),from:nlab(d.source.id),to_level:LN(lvl(d.target.id)),to:nlab(d.target.id),[mlabel(m)]:Math.round(d.value)}));chartCols=["from_level","from","to_level","to",mlabel(m)];
+  $("#ctitle").textContent=`Where ${PW()} ${PWS("flows","flow")}, ${mlabel(m)}, ${YL}${scope}`;
+  const rest=[...new Set(g.nodes.filter(d=>nodeKey(d.id)==="other").map(d=>`"${nlab(d.id)}"`))];
+  $("#cnote").textContent=`${LV.map(l=>LVNAME[l]).join(" → ")}. Top ${N} in each level${rest.length?`; the rest are grouped as ${andList(rest)}`:""}. Based on ${who}.${S.lo.length?" "+loNote(B.scheme):""}${hpNote()}`;
   $("#cleg").innerHTML=[...new Set(LV.map(lvGrp))].map(legendFor).join("");
 }
 let SKW=0;
