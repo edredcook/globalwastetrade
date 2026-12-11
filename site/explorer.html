@@ -26,9 +26,9 @@
 <style>
 [hidden]{display:none!important}
 body{margin:0}
-/* Layout: one long chart-room page. Masthead with sticky page links, material card, full-width map with a side panel of map controls (map design at the top), summary panel, chart builder (chart design at the foot of its options), country table, data builder. */
+/* Layout: one long chart-room page. Masthead with sticky page links, material card, full-width map with a side panel of map controls and a Layers menu in the map tools stack, summary panel, chart builder (chart design at the foot of its options), country table, data builder. */
 :root{
-  --sea:#dfe8ec; --land:#f7f9f9; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
+  --water:#8db9d3; --sea:#dfe8ec; --land:#f7f9f9; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
   --panel:#ffffff; --raise:#eef3f5;
   --out:#e0531f;  /* sent / exports: container orange */
   --in:#0f7f86;   /* received / imports: harbour teal */
@@ -41,11 +41,11 @@ body{margin:0}
   --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
   --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --net:#e3b84f; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
   --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
   --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --net:#e3b84f; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
   --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}
 *{box-sizing:border-box}
@@ -155,8 +155,6 @@ html.fslock,html.fslock body{overflow:hidden}
 .fsbtn svg .fs-out{display:none}
 .mapbox.fs .fsbtn svg .fs-in{display:none}
 .mapbox.fs .fsbtn svg .fs-out{display:inline}
-#fullbtn{display:inline-flex;align-items:center;gap:6px;margin-right:8px;white-space:nowrap;font:600 12px/1 var(--body);padding:5px 10px}
-.zoomctl #zfull{display:flex;align-items:center;justify-content:center}
 .mapbox.noside .mapside{display:none}
 .mapmain{min-width:0;display:flex;flex-direction:column}
 .mapside{position:relative;order:-1;border-right:1px solid var(--border);background:var(--raise);min-width:0}
@@ -216,9 +214,47 @@ html.fslock,html.fslock body{overflow:hidden}
 .legend .lk line.mv{stroke-dasharray:2 6;animation:lkflow 1.2s linear infinite}
 @keyframes lkflow{to{stroke-dashoffset:-16}}
 @media (prefers-reduced-motion:reduce){.legend .lk line.mv{animation:none}}
-.zoomctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:4px;z-index:2}
-.zoomctl button{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--ink);font:600 18px/1 var(--body);cursor:pointer;display:grid;place-items:center}
-.zoomctl button:hover{border-color:var(--out);color:var(--out)}
+/* Map tools, one stack at the bottom right: Layers, zoom, whole map, full screen. The Layers menu opens beside it
+   (a sheet from the bottom of the screen on phones). */
+.zoomctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:2px;padding:3px;z-index:3;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.zoomctl button{width:34px;height:34px;border-radius:7px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.mapbox .zoomctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:none;display:block;cursor:pointer}
+.zoomctl button:hover{background:var(--raise);color:var(--out)}
+.zoomctl button[aria-expanded="true"]{background:var(--ink);color:var(--panel)}
+.zoomctl .zgap{height:1px;background:var(--border);margin:2px 4px}
+.mapbox .fsbtn svg .fs-out{display:none}
+.mapbox.fs .fsbtn svg .fs-in{display:none}
+.mapbox.fs .fsbtn svg .fs-out{display:inline}
+.layers{position:absolute;right:62px;bottom:14px;z-index:4;width:320px;max-width:calc(100% - 80px);max-height:calc(100% - 28px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.layers[hidden]{display:none}
+.lyhd{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-10px;margin:-10px -14px 0;padding:10px 14px 6px;background:var(--panel);z-index:1}
+.lyhd b{font-family:var(--head);font-size:17px}
+.lysec{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.lysec h3{margin:0;font-size:12px;font-weight:700;color:var(--ink)}
+.lysec.off{opacity:.5}
+.layers .seg button{font-size:13px;padding:5px 11px}
+.layers .mini{min-width:0}.layers .mini input[type=range]{width:100%}
+.lyr{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 6px;margin-inline:-6px;border-radius:8px;cursor:pointer}
+.lyr:hover{background:var(--raise)}
+.mapbox svg.lyic{width:28px;height:28px;display:block;background:none;cursor:pointer}
+.lyname{font-size:14px;line-height:1.25;color:var(--ink)}
+.lyr input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.lysw{width:36px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .2s;flex:none}
+.lysw:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.lyr input:checked~.lysw{background:var(--ink)}
+.lyr input:checked~.lysw:after{transform:translateX(16px)}
+.lyr input:focus-visible~.lysw{outline:3px solid var(--out);outline-offset:2px}
+.lyr input:disabled~.lysw,.lyr:has(input:disabled){opacity:.5;cursor:not-allowed}
+.noborders .country{stroke:none}
+.noborders .country:hover{stroke:var(--ink);stroke-width:1}
+.noborders .country.sel{stroke:var(--ink);stroke-width:1.6}
+@media (max-width:640px){
+  .zoomctl{flex-direction:row;right:8px;bottom:8px}
+  .zoomctl button{width:30px;height:30px}
+  .mapbox .zoomctl svg{width:18px;height:18px}
+  .zoomctl .zgap{width:1px;height:auto;margin:4px 2px}
+  .layers{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:72vh;max-height:72dvh;border-radius:14px 14px 0 0;z-index:80;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
 .zhint{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 8px;border-radius:6px;pointer-events:none}
 @media (max-width:640px){.zhint{display:none}}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35;z-index:40}
@@ -688,29 +724,40 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="maphead"><h2 id="maptitle">Loading the plastic waste trade…</h2><div class="legend" id="legend"></div></div>
         <svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of plastic waste trade flows"></svg>
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
-        <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset zoom" title="Reset zoom" style="font-size:13px">⤢</button><button class="fsbtn" id="zfull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="fs-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg></button></div>
+        <div class="zoomctl" role="toolbar" aria-label="Map tools"><button id="zlayers" type="button" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zin" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zreset" type="button" aria-label="Whole map" title="Whole map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button><button class="fsbtn" id="zfull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
+        <div class="layers" id="layers" role="dialog" aria-label="Layers" hidden>
+          <div class="lyhd"><b>Layers</b><button class="ctlbtn" type="button" id="lyclose" aria-label="Close layers">Close</button></div>
+          <section class="lysec"><h3>Map look</h3>
+            <div class="seg" id="look"><button data-v="plain" aria-pressed="true">Plain</button><button data-v="relief" aria-pressed="false">Relief</button></div>
+            <label class="mini" id="reliefbox" hidden><span>Relief strength <output id="mo-relief"></output></span><input type="range" id="m-relief" min="0.2" max="1" step="0.05"></label>
+            <div class="ctl"><span>Map area</span><div class="seg" id="globe"><button data-v="trade" aria-pressed="true">Trading world</button><button data-v="full" aria-pressed="false">Whole globe</button></div></div></section>
+          <section class="lysec" id="shadebox"><h3>Shade countries</h3>
+            <div class="seg" id="shade"><button data-v="off" aria-pressed="true">Off</button><button data-v="size" aria-pressed="false">By trade</button><button data-v="inc" aria-pressed="false">Income group</button><button data-v="reg" aria-pressed="false">Region</button><button data-v="oecd" aria-pressed="false">OECD</button></div></section>
+          <section class="lysec"><h3>On the map</h3>
+            <label class="lyr" id="ly-anim"><svg class="lyic" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 22C10 8 20 8 26 16" fill="none" stroke="var(--out)" stroke-width="2.4" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="4" cy="22" r="2.6" fill="var(--net)"/><circle cx="26" cy="16" r="2.6" fill="var(--net)"/></svg><span class="lyname">Moving flow lines</span><input type="checkbox" role="switch"><span class="lysw" aria-hidden="true"></span></label>
+            <label class="lyr" id="ly-nrep"><svg class="lyic" viewBox="0 0 30 30" aria-hidden="true"><defs><pattern id="lyh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="var(--muted)" stroke-width="1.2"/></pattern></defs><path d="M5 8l9-3 11 4-2 14-10 3-8-6z" fill="url(#lyh)" stroke="var(--border)"/></svg><span class="lyname">No trade reported</span><input type="checkbox" role="switch"><span class="lysw" aria-hidden="true"></span></label>
+            <label class="lyr" id="ly-water"><svg class="lyic" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 23c3-1 4-4 7-4s4 3 7 3 4-2 6-3" fill="none" stroke="var(--water)" stroke-width="2.4" stroke-linecap="round"/><path d="M9 6c4 0 8 2 9 5 1 4-3 5-6 4S6 12 6 9c0-2 1-3 3-3Z" fill="var(--water)"/></svg><span class="lyname">Lakes and rivers</span><input type="checkbox" role="switch"><span class="lysw" aria-hidden="true"></span></label>
+            <label class="lyr" id="ly-borders"><svg class="lyic" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 9l8-4 6 5 8-2-1 11-9 6-9-3z" fill="var(--land)" stroke="var(--muted)" stroke-width="1.4"/><path d="M12 5l1 8 5-3M13 13l-2 11M13 13l12 4" fill="none" stroke="var(--muted)" stroke-width="1.4"/></svg><span class="lyname">Country borders</span><input type="checkbox" role="switch"><span class="lysw" aria-hidden="true"></span></label>
+            <label class="lyr" id="ly-grid"><svg class="lyic" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="11" ry="10" fill="none" stroke="var(--muted)" stroke-width="1.4"/><path d="M4 15h22M6 9.5h18M6 20.5h18M15 5v20M15 5c-6 4-6 16 0 20M15 5c6 4 6 16 0 20" fill="none" stroke="var(--muted)" stroke-width="1"/></svg><span class="lyname">Grid lines</span><input type="checkbox" role="switch"><span class="lysw" aria-hidden="true"></span></label></section>
+          <section class="lysec"><h3>Colours</h3>
+            <div class="ctl" id="rcolbox" hidden><span>Lines</span><div class="seg" id="rcolmode"><button data-v="io" aria-pressed="true">In and out</button><button data-v="reg" aria-pressed="false">By region</button></div></div>
+            <div class="presets" id="presets"></div>
+            <div class="ccols"><label><input type="color" id="c-out">Exports</label><label><input type="color" id="c-in">Imports</label><label data-def="res"><input type="color" id="c-res">Resolved</label></div></section>
+        </div>
       </div>
-      <div class="bar"><span id="mapnote" hidden></span><span id="mapsrc"></span>
-        <span class="save"><button class="btn ghost sm fsbtn" id="fullbtn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="fs-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg><span>Full screen</span></button>          <span class="lab" style="margin-left:8px">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button><button data-save="map" data-fmt="xlsx">Excel</button><button data-save="map" data-fmt="json">JSON</button><button type="button" data-share="map">Share</button></span></div>
+      <div class="bar"><span id="mapnote" hidden></span><span id="mapsrc"><span id="datsrc"></span><span id="laysrc"></span></span>
+        <span class="save"><span class="lab">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button><button data-save="map" data-fmt="xlsx">Excel</button><button data-save="map" data-fmt="json">JSON</button><button type="button" data-share="map">Share</button></span></div>
     </div>
     <aside class="mapside" id="mapside" aria-label="Map controls"><div class="msin">
       <div class="mshd"><b>Map controls</b><button class="ctlbtn" type="button" id="mapreset"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" type="button" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
-      <details class="tbox mdes" id="mdes"><summary class="tbt">Map design</summary>
-        <div class="ctl"><span>Colour presets</span><div class="presets" id="presets"></div></div>
-        <div class="ccols"><label><input type="color" id="c-out">Exports</label><label><input type="color" id="c-in">Imports</label><label data-def="res"><input type="color" id="c-res">Resolved</label></div>
-      </details>
     <div class="maptools">
-      <div class="tbox"><div class="ctl" id="rcolbox" hidden><span>Colours</span><div class="seg" id="rcolmode"><button data-v="io" aria-pressed="true">In and out</button><button data-v="reg" aria-pressed="false">By region</button></div></div></div>
       <div class="tbox"><div class="ctl"><span>Region type</span><select id="scheme" aria-label="Region type">
         <option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
         <div class="ctl"><span>Region</span><select id="region" aria-label="Focus on a region"><option value="">Whole world</option></select></div></div>
       <div class="tbox"><div class="ctl" id="rdirbox"><span>Trade</span><div class="seg" id="rdir"><button data-d="both" aria-pressed="true">Exports and imports</button><button data-d="out" aria-pressed="false">Exports</button><button data-d="in" aria-pressed="false">Imports</button><button data-d="between" aria-pressed="false" hidden>Between regions</button><button data-d="within" aria-pressed="false">Within</button></div></div></div>
-      <div class="tbox"><div class="ctl" id="hlbox"><span>Highlight</span><div class="seg" id="hl"><button data-v="none" aria-pressed="true">Nothing</button><button data-v="lmic" aria-pressed="false">Low &amp; middle income</button><button data-v="hic" aria-pressed="false">High income</button></div></div>
-        <div class="ctl" id="chorobox"><span>Shade countries by size</span><div class="seg" id="choro"><button data-v="on" aria-pressed="false">On</button><button data-v="off" aria-pressed="true">Off</button></div></div></div>
-      <div class="tbox"><div class="ctl" id="nrbox"><span>Non-reporters</span><div class="seg" id="nrep"><button data-v="on" aria-pressed="true">Hatched</button><button data-v="off" aria-pressed="false">Off</button></div></div></div>
+      <div class="tbox" id="hlbox"><div class="ctl"><span>Highlight</span><div class="seg" id="hl"><button data-v="none" aria-pressed="true">Nothing</button><button data-v="lmic" aria-pressed="false">Low &amp; middle income</button><button data-v="hic" aria-pressed="false">High income</button></div></div></div>
       <div class="tbox"><div class="ctl" id="focusbox" hidden><span>Selected country</span><div class="seg" id="fdir"><button data-v="out" aria-pressed="false">Exports</button><button data-v="in" aria-pressed="false">Imports</button><button data-v="both" aria-pressed="true">Both</button></div></div>
         <div class="ctl" id="fgrpbox" hidden><span>Group partners</span><div class="seg" id="fgrp"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">By region</button></div></div></div>
-      <div class="tbox"><div class="ctl"><span>Map area</span><div class="seg" id="globe"><button data-v="trade" aria-pressed="true">Trading world</button><button data-v="full" aria-pressed="false">Whole globe</button></div></div></div>
     </div>
     <div class="maptools row2">
       <div class="tbox"><b class="tbt">Labels</b>
@@ -724,7 +771,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="tbox"><b class="tbt">Routes</b>
         <label class="mini"><span>Routes shown <output id="mo-maxr"></output></span><input type="range" id="m-maxr" min="0" max="24" step="1"></label>
         <label class="mini"><span>Line width <output id="mo-line"></output></span><input type="range" id="m-line" min="0.3" max="3" step="0.1"></label>
-        <div class="ctl"><span>Moving flow lines</span><div class="seg" id="anim"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div></div></div>
+</div>
     </div>
     </div></aside>
     <button class="sidetab" id="sideopen" type="button" aria-controls="mapside" aria-expanded="false" title="Show map controls"><span class="st-arr" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span><span class="st-txt">Map controls</span></button>
@@ -1020,9 +1067,9 @@ let TAB="map";// the tab showing: map, single, time or data
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
 const rIdx=v=>{let b=0;for(let i=0;i<RSTEPS.length;i++)if(Math.abs(RSTEPS[i]-v)<Math.abs(RSTEPS[b]-v))b=i;return b},rLab=v=>v>=ALLR?"All":d3.format(",")(v);
-const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,choro:false,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
+const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",look:"plain",relief:.7,water:false,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
 // v7: 60 routes by default (Ed, 26 Nov 2026); other saved design choices carry over from v6.
-let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v6")||"null");if(s)s.maxr=DDEF.maxr}if(s)D={...DDEF,...s}}catch(e){}
+let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v6")||"null");if(s)s.maxr=DDEF.maxr}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;D={...DDEF,...s}}}catch(e){}
 
 let GREY=null;GWTData.fetch("grey_ewaste.json").then(r=>r.ok?r.json():null).then(d=>{GREY=d}).catch(()=>{});
 let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),TRWAIT=null;
@@ -1127,7 +1174,7 @@ function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
 VERSION=`UN Comtrade ${YL}${NATL}, ${CODE}`+(HKCN?", Hong Kong trade counted with mainland China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
 if(window.GWTFoot)GWTFoot.data(data.meta.built);
-$("#mapsrc").textContent=`Source: UN Comtrade ${YL}${NATL}. ${CODE}.`+(HKCN?" Hong Kong trade counted with mainland China.":"");
+$("#datsrc").textContent=`Source: UN Comtrade ${YL}${NATL}. ${CODE}.`+(HKCN?" Hong Kong trade counted with mainland China.":"");
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],basis:r[0]===0?"exporter report":"importer report"}));
 const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5]})).filter(r=>C[r.ex]&&C[r.rc]);
 const IMPHOW={1:"from partner reports",2:"straight line between reported years",3:"trend from nearest reported year"};
@@ -1240,7 +1287,9 @@ function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].l
   if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Found in other shipments: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
-  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+` Source: ${VERSION}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
+  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+` Source: ${VERSION}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
+// Sources of the base layers in the Layers menu, when they are showing.
+const layerSrc=()=>(D.look==="relief"?" Relief: Terrain Tiles on AWS (Mapzen; USGS, NOAA, Copernicus and other elevation data).":"")+(D.water?" Lakes and rivers: Natural Earth.":"");
 function hpNote(){const p=polyAll()||!S.scrap?"":" · plastic scrap: "+listAnd(polyOn().map(k=>POLY[k].s))+" only";return matNote(false)+p}
 applyPoly();resolve();
 const name=c=>C[c]?C[c][1]:c, iso=c=>C[c]?C[c][0]:c, inc=c=>C[c]?C[c][2]:"NS";
@@ -1281,7 +1330,11 @@ function applyDesign(){
   for(const [id,f] of [["line",v=>v+"×"],["lsize",v=>v+" px"],["ldens",v=>["","Few","Fewer","Normal","More","Lots"][v]]]){$("#m-"+id).value=D[id];$("#mo-"+id).textContent=f(D[id])}
   pressed("#lval","v",D.lab==="none"?"none":D.lval);pressed("#globe","v",D.globe);
   $("#d-lab").value=D.lab;$("#d-lpos").value=D.lpos;$("#d-lcol").value=D.lcol;
-  for(const k of ["anim","choro","vals","linc"])pressed("#"+k,"v",D[k]?"on":"off");
+  for(const k of ["vals","linc"])pressed("#"+k,"v",D[k]?"on":"off");
+  pressed("#look","v",D.look);pressed("#shade","v",D.shade);$("#reliefbox").hidden=D.look!=="relief";$("#m-relief").value=D.relief;$("#mo-relief").textContent=Math.round(D.relief*100)+"%";
+  for(const k of ["anim","water","borders","grid"])$("#ly-"+k+" input").checked=!!D[k];
+  document.querySelector("#map")?.classList.toggle("noborders",!D.borders);
+  {const ls=document.querySelector("#laysrc");if(ls)ls.textContent=layerSrc()}
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===D.preset));
   try{localStorage.setItem("gwt-design-v7",JSON.stringify(D))}catch(e){}
 }
@@ -1294,12 +1347,11 @@ $("#m-maxr").addEventListener("input",e=>{D.maxr=RSTEPS[+e.target.value];applyDe
 for(const [id,k] of [["font","font"],["nodew","nodew"],["gap","gap"],["op","op"],["h","h"]])$("#d-"+id).addEventListener("input",e=>{D[k]=+e.target.value;applyDesign();if(["maxr","line"].includes(k))drawMap();else drawChart()});
 for(const id of ["line","lsize","ldens"])$("#m-"+id).addEventListener("input",e=>{D[id]=+e.target.value;applyDesign();if(id==="line")drawMap();else rescale()});
 for(const k of ["lab","lpos"])$("#d-"+k).onchange=e=>{D[k]=e.target.value;applyDesign();rescale()};
-segment("#anim","v",v=>{D.anim=v==="on";applyDesign();drawMap()});
-segment("#choro","v",v=>{D.choro=v==="on";applyDesign();drawMap()});
+segment("#shade","v",v=>{D.shade=v;applyDesign();drawMap()});
 segment("#linc","v",v=>{D.linc=v==="on";applyDesign();drawMap()});
 segment("#vals","v",v=>{D.vals=v==="on";applyDesign();drawChart()});
 $("#d-lcol").onchange=e=>{D.lcol=e.target.value;applyDesign();drawChart()};
-for(const [id,key] of [["mdes","gwt-mdes"],["cdes","gwt-cdes"]]){const el=$("#"+id);try{el.open=localStorage.getItem(key)==="1"}catch(e){}el.addEventListener("toggle",()=>{try{localStorage.setItem(key,el.open?"1":"0")}catch(e){}})}
+for(const [id,key] of [["cdes","gwt-cdes"]]){const el=$("#"+id);try{el.open=localStorage.getItem(key)==="1"}catch(e){}el.addEventListener("toggle",()=>{try{localStorage.setItem(key,el.open?"1":"0")}catch(e){}})}
 applyDesign();
 
 // ---------- geometry ----------
@@ -1369,19 +1421,19 @@ svg.append("defs").html(`<pattern id="hatch" width="6" height="6" patternUnits="
    const vh=Math.min(500,Math.max(340,960*h/w));
    let y0=0;if(vh<500){const cy=D.globe==="full"?250:(proj([26,64])[1]+proj([26,-40])[1])/2;y0=Math.max(0,Math.min(500-vh,cy-vh/2))}
    el.setAttribute("viewBox",`0 ${Math.round(y0)} 960 ${Math.round(vh)}`);
-   el.style.height=h<natural-1?Math.round(h)+"px":""};
+   el.style.height=h<natural-1?Math.round(h)+"px":"";if(window.reliefSoon&&D.look==="relief")reliefSoon()};
  window.fitMap=fitMap;
  // Full screen: the Fullscreen API on the map box where the browser has it (desktop, iPad), a fixed overlay otherwise.
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const setFS=on=>{box.classList.toggle("fs",on);document.documentElement.classList.toggle("fslock",on);
-   for(const b of [$("#fullbtn"),$("#zfull")]){b.setAttribute("aria-pressed",String(on));b.title=on?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
-   $("#fullbtn span").textContent=on?"Exit full screen":"Full screen";requestAnimationFrame(()=>{fitMap();requestAnimationFrame(fitMap)})};
+   {const b=$("#zfull");b.setAttribute("aria-pressed",String(on));b.title=on?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+   requestAnimationFrame(()=>{fitMap();requestAnimationFrame(fitMap)})};
  const toggleFS=async()=>{const on=!box.classList.contains("fs");
    if(on){setFS(true);try{const rq=box.requestFullscreen||box.webkitRequestFullscreen;if(rq)await rq.call(box)}catch(e){}}
    else{setFS(false);try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}};
- $("#fullbtn").onclick=toggleFS;$("#zfull").onclick=toggleFS;
+ $("#zfull").onclick=toggleFS;
  for(const ev of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(ev,()=>{if(!fsEl()&&box.classList.contains("fs"))setFS(false)});
- addEventListener("keydown",e=>{if(e.key==="Escape"&&box.classList.contains("fs")&&!fsEl())setFS(false)});
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#layers").hidden)return;if(e.key==="Escape"&&box.classList.contains("fs")&&!fsEl())setFS(false)});
  addEventListener("resize",fitMap);
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fitMap));[main,...box.querySelectorAll(".bar")].forEach(n=>ro.observe(n))}
  const setSide=(open,save=true)=>{box.classList.toggle("noside",!open);$("#sideclose").setAttribute("aria-expanded",String(open));if(save)try{localStorage.setItem("gwt-side2",open?"1":"0")}catch(e){}requestAnimationFrame(fitMap)};
@@ -1392,7 +1444,7 @@ svg.append("defs").html(`<pattern id="hatch" width="6" height="6" patternUnits="
 const zg=svg.append("g");
 const sphereP=zg.append("path").attr("d",path({type:"Sphere"})).attr("fill","var(--sea)");
 const gratP=zg.append("path").attr("d",path(d3.geoGraticule10())).attr("vector-effect","non-scaling-stroke").attr("fill","none").attr("stroke","var(--border)").attr("stroke-width",.3).attr("opacity",.6);
-const gC=zg.append("g"),gH=zg.append("g").attr("pointer-events","none"),gA=zg.append("g"),gN=zg.append("g"),gP=zg.append("g").attr("pointer-events","none"),gLL=zg.append("g"),gL=zg.append("g"),gR=zg.append("g");
+const gC=zg.append("g"),gRel=zg.append("g").attr("pointer-events","none"),gW=zg.append("g").attr("pointer-events","none"),gH=zg.append("g").attr("pointer-events","none"),gA=zg.append("g"),gN=zg.append("g"),gP=zg.append("g").attr("pointer-events","none"),gLL=zg.append("g"),gL=zg.append("g"),gR=zg.append("g");
 const gradDefs=svg.append("defs");
 const countries=gC.selectAll("path").data(feats).join("path").attr("class","country").attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null).attr("vector-effect","non-scaling-stroke")
   .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c)return;if(S.mapMode==="regions"){const r=regOf(c);if(r){setRegion(r)}}else select(c)})
@@ -1413,8 +1465,80 @@ function tipLine(c){const rs=routes();const o=agg(rs.filter(r=>r.ex===c)),i=agg(
 let K=1;
 const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[960,500]])
   .filter(e=>e.type==="wheel"?(e.ctrlKey||e.metaKey):!e.button)
-  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;rescale()});
+  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;rescale();waterScale()}).on("end",()=>{if(D.look==="relief")reliefSoon()});
 svg.call(zoom).on("dblclick.zoom",null);
+// ---------- LAYERS ----------
+// The Layers menu (stacked squares on the map): map look (Plain or Relief), map area, country shading, layers on the
+// map and colours. Relief: site/data/relief.webp (pipeline/build_basemap.py), a grey shaded-relief picture in plate
+// carree, drawn as see-through black (shade) and white (light) over the map, so country colours keep their meaning.
+// It is reprojected here for the part of the map in view, sharper as you zoom in. Lakes and rivers: site/data/water.json.
+let RELIEF=null,reliefWait=null,reliefCanvas=null,reliefT=0,reliefURL=null;
+function reliefLoad(){return reliefWait||(reliefWait=GWTData.fetch("relief.webp").then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>createImageBitmap(b)).then(bmp=>{
+  const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0);
+  const d=x.getImageData(0,0,c.width,c.height).data,g=new Uint8Array(c.width*c.height);for(let i=0;i<g.length;i++)g[i]=d[i*4];
+  return RELIEF={w:c.width,h:c.height,g}}).catch(e=>{reliefWait=null;throw e}))}
+function reliefSoon(){clearTimeout(reliefT);reliefT=setTimeout(reliefDraw,120)}
+window.reliefSoon=reliefSoon;
+async function reliefDraw(){
+  if(D.look!=="relief"){gRel.selectAll("*").remove();reliefCanvas=null;return}
+  try{await reliefLoad()}catch(e){toast("Couldn't load the relief.");return}
+  if(D.look!=="relief")return;
+  const R=RELIEF,el=svg.node(),vb=el.viewBox.baseVal,t=d3.zoomTransform(el),rect=el.getBoundingClientRect();if(!rect.width)return;
+  // the part of the map in view, plus a margin for panning, clipped to the map
+  let x0=t.invertX(vb.x),x1=t.invertX(vb.x+vb.width),y0=t.invertY(vb.y),y1=t.invertY(vb.y+vb.height);
+  const mx=(x1-x0)*.15,my=(y1-y0)*.15;x0=Math.max(0,x0-mx);x1=Math.min(960,x1+mx);y0=Math.max(0,y0-my);y1=Math.min(500,y1+my);
+  const ppu=rect.width/vb.width*t.k*Math.min(2,devicePixelRatio||1),W=Math.min(4096,Math.round((x1-x0)*ppu)),H=Math.min(4096,Math.round((y1-y0)*ppu));if(W<2||H<2)return;
+  const c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d"),img=ctx.createImageData(W,H),o=img.data;
+  const rot=proj.rotate()[0],cx=proj([-rot,0])[0],str=D.relief,RW=R.w,RH=R.h,G=R.g;
+  for(let j=0;j<H;j++){
+    const y=y0+(j+.5)*(y1-y0)/H,p=proj.invert([cx,y]),q=proj.invert([cx+50,y]);
+    if(!p||!q||!isFinite(p[1])||Math.abs(p[1])>90)continue;
+    let dl=q[0]-p[0];if(dl<0)dl+=360;dl/=50;if(!(dl>0))continue;
+    // the projection inverts beyond the poles loosely: keep rows whose own centre maps back to them
+    const back=proj([-rot,p[1]]);if(!back||Math.abs(back[1]-y)>.5)continue;
+    const fy=(90-p[1])/180*RH-.5,ya=Math.max(0,Math.min(RH-2,Math.floor(fy))),wy=Math.min(1,Math.max(0,fy-ya)),r0=ya*RW,r1=r0+RW;
+    for(let i=0;i<W;i++){
+      const x=x0+(i+.5)*(x1-x0)/W,lr=(x-cx)*dl;if(lr<-180||lr>180)continue;
+      let lon=lr-rot;lon=((lon+180)%360+360)%360;
+      const fx=lon/360*RW-.5,xa=Math.floor(fx),wx=fx-xa,xA=(xa+RW)%RW,xB=(xa+1)%RW;
+      const v=(G[r0+xA]*(1-wx)+G[r0+xB]*wx)*(1-wy)+(G[r1+xA]*(1-wx)+G[r1+xB]*wx)*wy,d=(v-128)/128,k=(j*W+i)*4;
+      if(d<0){o[k+3]=Math.min(255,-d*str*330)}else{o[k]=o[k+1]=o[k+2]=255;o[k+3]=Math.min(255,d*str*140)}}}
+  ctx.putImageData(img,0,0);reliefCanvas=c;
+  c.toBlob(b=>{if(!b||reliefCanvas!==c)return;if(reliefURL)URL.revokeObjectURL(reliefURL);reliefURL=URL.createObjectURL(b);
+    gRel.selectAll("image").data([0]).join("image").attr("class","relief").attr("preserveAspectRatio","none")
+      .attr("x",x0).attr("y",y0).attr("width",x1-x0).attr("height",y1-y0).attr("href",reliefURL)})}
+// Lakes and rivers (Natural Earth 1:50m); smaller rivers appear as you zoom in.
+let WATER=null,waterWait=null;
+async function waterDraw(){
+  if(!D.water){gW.selectAll("*").remove();return}
+  if(!WATER){try{WATER=await(waterWait||(waterWait=GWTData.fetch("water.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})))}catch(e){waterWait=null;toast("Couldn't load lakes and rivers.");return}}
+  if(!D.water)return;
+  const lakes=WATER.features.filter(f=>f.properties.k==="lake"),rivers=WATER.features.filter(f=>f.properties.k==="river");
+  gW.selectAll("path.river").data(rivers).join("path").attr("class","river").attr("d",path).attr("fill","none").attr("stroke","var(--water)").attr("stroke-linecap","round").attr("stroke-linejoin","round").attr("vector-effect","non-scaling-stroke");
+  gW.selectAll("path.lake").data(lakes).join("path").attr("class","lake").attr("d",path).attr("fill","var(--water)").attr("fill-opacity",.75).attr("stroke","none");
+  waterScale()}
+function waterScale(){gW.selectAll("path.river").attr("display",f=>f.properties.r<=Math.min(6,3+K*1.5)?null:"none").attr("stroke-width",f=>Math.max(.4,(1.6-f.properties.r*.18))*Math.pow(K,.3))}
+function gridShow(){gratP.attr("display",D.grid?null:"none")}
+// Layers that can't change the map showing are greyed: country shading only on the country map with no country
+// selected and no highlight; No trade reported only on the country map.
+function layersUI(){
+  const rm=S.mapMode==="regions",sh=rm||!!S.sel||S.hl!=="none";
+  $("#shadebox").classList.toggle("off",sh);$("#shade").querySelectorAll("button").forEach(b=>{b.disabled=sh;b.title=sh?(rm?"Region to region shades the regions":S.sel?"The map shades the selected country's partners":"Highlight shades countries by income group"):""});
+  const ni=$("#ly-nrep input");ni.disabled=rm;$("#ly-nrep").title=rm?"Shown on Country to country":"";
+  $("#rcolbox").hidden=!rm}
+{const L=$("#layers"),Bt=$("#zlayers");
+ const show=on=>{L.hidden=!on;Bt.setAttribute("aria-expanded",String(on));if(on)L.querySelector("button:not(:disabled),input")?.focus({preventScroll:true})};
+ Bt.onclick=e=>{e.stopPropagation();show(L.hidden)};$("#lyclose").onclick=()=>{show(false);Bt.focus({preventScroll:true})};
+ document.addEventListener("pointerdown",e=>{if(!L.hidden&&!L.contains(e.target)&&!Bt.contains(e.target))show(false)});
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&!L.hidden){show(false);Bt.focus({preventScroll:true});e.stopImmediatePropagation()}},true);
+ segment("#look","v",v=>{D.look=v;applyDesign();reliefDraw()});
+ $("#m-relief").addEventListener("input",e=>{D.relief=+e.target.value;applyDesign();reliefSoon()});
+ $("#ly-anim input").addEventListener("change",e=>{D.anim=e.target.checked;applyDesign();drawMap()});
+ $("#ly-water input").addEventListener("change",e=>{D.water=e.target.checked;applyDesign();waterDraw()});
+ $("#ly-borders input").addEventListener("change",e=>{D.borders=e.target.checked;applyDesign()});
+ $("#ly-grid input").addEventListener("change",e=>{D.grid=e.target.checked;applyDesign();gridShow()});
+ applyDesign();gridShow();waterDraw();reliefDraw()}
+
 let hintT=0;svg.on("wheel.hint",e=>{if(!(e.ctrlKey||e.metaKey)&&Date.now()-hintT>8000){hintT=Date.now();toast("Hold Ctrl (⌘ on a Mac) and scroll to zoom the map.")}});
 $("#zin").onclick=()=>svg.transition().duration(350).call(zoom.scaleBy,1.8);
 $("#zout").onclick=()=>svg.transition().duration(350).call(zoom.scaleBy,1/1.8);
@@ -1537,7 +1661,8 @@ function drawMap(){
   $("#focusbox").hidden=$("#fgrpbox").hidden=!S.sel;
   const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m;
   let ramp=null,metric=new Map();
-  if(!S.sel&&S.hl==="none"&&D.choro){
+  const SH=!S.sel&&S.hl==="none"?D.shade:"off";
+  if(SH==="size"){
     const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const x=mval(agg(v),m);if(x!=null&&x>0)metric.set(k,x)}
     const vals=[...metric.values()].sort(d3.ascending);
     if(m==="ppt"){ramp=d3.scaleSequential(t=>d3.interpolateRgb(css("--land"),c)(.15+.85*t)).domain([d3.quantile(vals,.05),d3.quantile(vals,.95)]).clamp(true)}
@@ -1546,6 +1671,9 @@ function drawMap(){
   countries.classed("sel",f=>S.sel&&mapToCode[f.id]===S.sel).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id])!==S.region).style("fill",f=>{const code=mapToCode[f.id];
     if(S.sel){if(code===S.sel)return d3.interpolateRgb(css("--land"),css("--ink"))(.18);const p=partnerVals.get(code);if(p)return d3.interpolateRgb(css("--land"),p.dir==="out"?css("--out"):css("--in"))(.25+.6*Math.sqrt(p.v/partnerMax));return null}
     if(S.hl!=="none"){if(!code)return null;return hlOn(code)?d3.interpolateRgb(css("--land"),gcol(inc(code)))(.75):null}
+    if(SH==="inc"){const g=code&&inc(code);return g&&INC[g]&&g!=="NS"?d3.interpolateRgb(css("--land"),gcol(g))(.4):null}
+    if(SH==="reg"){const r=code&&regOf(code);return r?d3.interpolateRgb(css("--land"),rcol(r))(.42):null}
+    if(SH==="oecd")return code&&isOECD(code)?d3.interpolateRgb(css("--land"),css("--ink"))(.2):null;
     const v=metric.get(code);return v&&ramp?ramp(v):null});
   if(S.sel&&S.fgrp==="r")return drawFocusRegions(rs,w);
   let list=S.sel?rs.filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):rs.slice();
@@ -1618,11 +1746,14 @@ function drawMap(){
   if(S.imp&&S.view!==2&&m!=="ppt"){const it=agg(rs.filter(r=>r.imp));if(it.t)$("#maptitle").textContent+=`, ${fmt(mval(it,w),w)} of it imputed`}
   $("#legend").innerHTML=S.sel?lk("--out","--out",name(S.sel),"partner")+lk("--in","--in","partner",name(S.sel))+(S.fdir==="both"?pk("exports","imports"):"")
     :S.hl!=="none"?(S.hl==="lmic"?["UMC","LMC","LIC"]:["HIC"]).map(g=>`<span><span class="dot" style="background:var(--g-${g.toLowerCase()})"></span>${INC[g]}</span>`).join("")+lk("--out","--out","","exports")+lk("--in","--in","","imports")
-    :D.choro?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span><span>${m==="ppt"?"Export price":"Exports"}, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>${m==="ppt"?"dearer":"more"}</span>`:(GRAD?lk("--out","--in","exporter","importer"):S.rdir==="in"?lk("--in","--in","","imports"):lk("--out","--out","","exports"))+`<span>${VIEWS[S.view]}</span>`+(D.lab!=="none"&&LV()==="both"?pk("exports","imports"):"")+(D.lab!=="none"&&LV()==="net"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span>`:"");
-  if(PPT)$("#legend").innerHTML=PR.leg+(D.choro?`<span>Export price, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>dearer</span>`:`<span>${viewHTML(S.view)}</span>`)+(D.lab!=="none"&&LV()!=="in"&&LV()!=="out"?pk("exports","imports"):"");
+    :SH==="size"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span><span>${m==="ppt"?"Export price":"Exports"}, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>${m==="ppt"?"dearer":"more"}</span>`:(GRAD?lk("--out","--in","exporter","importer"):S.rdir==="in"?lk("--in","--in","","imports"):lk("--out","--out","","exports"))+`<span>${VIEWS[S.view]}</span>`+(D.lab!=="none"&&LV()==="both"?pk("exports","imports"):"")+(D.lab!=="none"&&LV()==="net"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span>`:"");
+  if(PPT)$("#legend").innerHTML=PR.leg+(SH==="size"?`<span>Export price, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>dearer</span>`:`<span>${viewHTML(S.view)}</span>`)+(D.lab!=="none"&&LV()!=="in"&&LV()!=="out"?pk("exports","imports"):"");
+  if(SH==="inc")$("#legend").insertAdjacentHTML("beforeend",["HIC","UMC","LMC","LIC"].map(g=>`<span><span class="dot" style="background:${d3.interpolateRgb(css("--land"),gcol(g))(.4)}"></span>${INC[g]}</span>`).join(""));
+  if(SH==="reg"){const used=new Set(Object.values(mapToCode).map(c=>regOf(c)).filter(Boolean));$("#legend").insertAdjacentHTML("beforeend",regionNames(S.scheme).filter(r=>used.has(r)).map(r=>`<span><span class="dot" style="background:${d3.interpolateRgb(css("--land"),rcol(r))(.42)}"></span>${esc(r)}</span>`).join(""))}
+  if(SH==="oecd")$("#legend").insertAdjacentHTML("beforeend",`<span><span class="dot" style="background:${d3.interpolateRgb(css("--land"),css("--ink"))(.2)}"></span>OECD member, ${YEAR}</span>`);
   if(RP()&&S.hatch)$("#legend").insertAdjacentHTML("beforeend",`<span><span class="dot hatchdot"></span>${noRepText()}</span>`);
   if(D.linc&&D.lab!=="none")$("#legend").insertAdjacentHTML("beforeend",["HIC","UMC","LMC","LIC"].map(g=>`<span><b style="color:var(--g-${g.toLowerCase()});font-family:var(--mono);font-size:11px;min-width:26px">${g}</b>${INC[g]}</span>`).join(""));
-  $("#mapnote").textContent=S.sel?"Line width shows the amount. Labels give each partner's share. Try Group partners: By region.":`Lines show the ${list.length} largest routes by ${w==="t"?"tonnes":"value"}. Change the number in Map design. Click any country to see all of its trade.`;
+  $("#mapnote").textContent=S.sel?"Line width shows the amount. Labels give each partner's share. Try Group partners: By region.":`Lines show the ${list.length} largest routes by ${w==="t"?"tonnes":"value"}. Change the number under Routes. Click any country to see all of its trade.`;
 }
 // Map title for US$ per tonne: the same scope as the tonnes and US$ titles
 function pptTitle(p){const P=PW()[0].toUpperCase()+PW().slice(1),sch=SCHEMES[S.scheme],one=sch.replace(/s$/,"");
@@ -2204,6 +2335,7 @@ function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(l
 function standaloneSVG(svgEl,title,note){
   const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,top=44,cap=wrapTxt(note||"",150),bot=26+cap.length*15;
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
+  clone.querySelectorAll("image.relief").forEach(im=>{if(reliefCanvas)im.setAttribute("href",reliefCanvas.toDataURL("image/png"));else im.remove()});
   const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
   orig.forEach((el,i)=>{const cs=getComputedStyle(el),t=cl[i];for(const p of props){let v=cs.getPropertyValue(p);if(p==="stroke-dasharray"&&el.classList.contains("flow"))v="none";if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""});
   const ns="http://www.w3.org/2000/svg",out=document.createElementNS(ns,"svg");
@@ -2308,11 +2440,11 @@ document.addEventListener("click",e=>{const d=$("#lout");if(d.open&&!d.contains(
 $("#lout").addEventListener("toggle",()=>{const d=$("#lout"),m=d.querySelector(".ddm");if(!d.open)return;m.classList.remove("flip");const r=m.getBoundingClientRect();if(r.right>innerWidth-8)m.classList.add("flip")});
 loUI();
 if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();loUI();idleUI()};
-segment("#mapmode","v",v=>{S.mapMode=v;S.sel=null;partnerVals=new Map();$("#hlbox").hidden=v==="regions";$("#rcolbox").hidden=v!=="regions";render()});
+segment("#mapmode","v",v=>{S.mapMode=v;S.sel=null;partnerVals=new Map();$("#hlbox").hidden=v==="regions";render()});
 segment("#hl","v",v=>{S.hl=v;render()});
-segment("#nrep","v",v=>{S.hatch=v==="on";render()});
+$("#ly-nrep input").checked=S.hatch;$("#ly-nrep input").addEventListener("change",e=>{S.hatch=e.target.checked;render()});
 const fitFocus=()=>{if(S.sel&&S.fgrp==="r"&&mapRows.length)zoomToPts(mapRows.map(f=>f.a).concat([pos[S.sel]]),4)};
-segment("#globe","v",v=>{D.globe=v;applyDesign();setProj();fitMap();placeCountries();anchorCache={};sphereP.attr("d",path({type:"Sphere"}));gratP.attr("d",path(d3.geoGraticule10()));
+segment("#globe","v",v=>{D.globe=v;applyDesign();setProj();fitMap();placeCountries();anchorCache={};sphereP.attr("d",path({type:"Sphere"}));gratP.attr("d",path(d3.geoGraticule10()));waterDraw();
   countries.attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null);svg.call(zoom.transform,d3.zoomIdentity);render()});
 segment("#dec","v",v=>{D.dec=+v;applyDesign();render()});
 segment("#rcolmode","v",v=>{D.rcol=v;applyDesign();render()});
@@ -2543,7 +2675,7 @@ $("#bfocus").onchange=e=>{B.focus=e.target.checked;drawChart()};
 $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};
 $("#clist").innerHTML=Object.values(C).filter(c=>c[3]||c[4]!=null).sort((a,b)=>a[1].localeCompare(b[1])).map(c=>`<option value="${esc(c[1])}">`).join("");
 $("#find").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const E=Object.entries(C);const hit=E.find(([k,c])=>c[1].toLowerCase()===q)||E.find(([k,c])=>c[0].toLowerCase()===q)||E.find(([k,c])=>(ALIAS[k]||"").toLowerCase().includes(q))||E.find(([k,c])=>c[1].toLowerCase().includes(q));
-  if(hit){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes");$("#hlbox").hidden=false;$("#rcolbox").hidden=true}select(hit[0]);zoomToPts([pos[hit[0]]],3)}else toast(`No country matches "${e.target.value}".`)});
+  if(hit){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes");$("#hlbox").hidden=false}select(hit[0]);zoomToPts([pos[hit[0]]],3)}else toast(`No country matches "${e.target.value}".`)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
 function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=false;$("#bfocus").checked=false}render()}
@@ -2551,7 +2683,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){par
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();if(TAB==="time")GWTTS.set(tsState())}
+  hideTip();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
@@ -2592,11 +2724,11 @@ moreSet(moreN()>0);
 // ---------- SHARING ----------
 // A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.
 // Opening it replays those choices through the page's own controls.
-const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["inc","#incf","f"],["hl","#hl","v"],["fd","#fdir","v"],["fg","#fgrp","v"],["nr","#nrep","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
+const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["inc","#incf","f"],["hl","#hl","v"],["fd","#fdir","v"],["fg","#fgrp","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
   ["bt","#btype","t"],["bs","#bside","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
 const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;
-  for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.lv=B.lv.join(".");return o};
+  for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.nr=S.hatch?"on":"off";o.lv=B.lv.join(".");return o};
 const VDEF=viewState();
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
   for(const k in V){if(V[k]!==VDEF[k])p.set(k,V[k]);else p.delete(k)}
@@ -2607,6 +2739,7 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   for(const [k,sel,a] of VQ){const v=q.get(k);if(v==null)continue;const b=[...document.querySelectorAll(sel+" button")].find(x=>x.dataset[a]===v);if(b&&b.getAttribute("aria-pressed")!=="true"&&!b.disabled)b.click()}
   for(const [k,sel] of VS){const v=q.get(k),el=$(sel);if(v==null||!el||String(el.value)===v)continue;
     if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===v))continue;el.value=v;el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"change"))}
+  if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
 // the address bar follows the view, so a copied address works too
 {let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest(".mapfull,#build,#rankings,#side"))sync()});document.addEventListener("change",sync)}
