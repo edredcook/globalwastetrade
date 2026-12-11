@@ -7808,7 +7808,7 @@ year,reporter,reporter_code,flow,partner,partner_code,tonnes_reported,tonnes_use
 2024,Qatar,634,X,Taiwan,490,0.0,248.8,231718,,464,248.8,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
 2024,Qatar,634,X,Italy,380,0.0,241.5,209994,,464,241.5,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
 2024,Thailand,764,X,Singapore,702,0.0,233.9,108429,,464,,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
-2024,United Kingdom,826,M,Japan,392,0.0,217.9,120294,,552,,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
+2024,United Kingdom,826,M,Japan,392,0.0,218.0,120294,,552,,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
 2024,United Kingdom,826,M,Canada,124,0.0,129.9,47266,,552,129.9,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
 2024,Mexico,484,X,Malaysia,458,0.0,129.2,5769889,,464,129.2,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
 2024,United Kingdom,826,X,Egypt,818,0.0,123.1,10170,,464,123.1,A,No weight given,"Partner's weight, or value at the median US$ per tonne",Automatic cleaning rule,
@@ -7969,8 +7969,8 @@ year,reporter,reporter_code,flow,partner,partner_code,tonnes_reported,tonnes_use
 2024,South Africa,710,X,Tanzania,834,0.0,0.0,164,32736,464,0.0,B,"Price out of range, partner's report in range",Partner's weight,Automatic cleaning rule,
 2024,Austria,40,M,Turkey,792,0.0,0.0,172,86049,552,0.0,B,"Price out of range, partner's report in range",Partner's weight,Automatic cleaning rule,
 2024,Japan,392,X,Australia,36,5140.2,5140.2,208930,41,464,,C,"Other cheap records, no partner report",Left as reported,"Ed Cook, 27 November 2026","Mostly small cross-border trade in Africa, the Middle East and Central America."
+2024,Benin,204,M,Togo,768,1347.7,1347.7,17864,13,552,,C,"Other cheap records, no partner report",Left as reported,"Ed Cook, 27 November 2026","Mostly small cross-border trade in Africa, the Middle East and Central America."
 2024,Ghana,288,M,Burkina Faso,854,1208.2,1208.2,63229,52,552,705.0,C,Both sides agree,Left as reported,"Ed Cook, 27 November 2026",The partner reports between half and double the tonnage at a similarly low price.
-2024,Benin,204,M,Togo,768,1182.0,1182.0,15558,13,552,,C,"Other cheap records, no partner report",Left as reported,"Ed Cook, 27 November 2026","Mostly small cross-border trade in Africa, the Middle East and Central America."
 2024,Burkina Faso,854,X,Ghana,288,705.0,705.0,25233,36,464,1208.2,C,Both sides agree,Left as reported,"Ed Cook, 27 November 2026",The partner reports between half and double the tonnage at a similarly low price.
 2024,DR Congo,180,M,Uganda,800,678.1,678.1,25888,38,552,,C,"Other cheap records, no partner report",Left as reported,"Ed Cook, 27 November 2026","Mostly small cross-border trade in Africa, the Middle East and Central America."
 2024,Ghana,288,X,Nigeria,566,675.3,675.3,3346,5,464,65.7,C,"Other cheap records, no partner report",Left as reported,"Ed Cook, 27 November 2026","Mostly small cross-border trade in Africa, the Middle East and Central America."
@@ -8260,9 +8260,9 @@ year,reporter,reporter_code,flow,partner,partner_code,tonnes_reported,tonnes_use
 2024,Samoa,882,M,Australia,36,0.2,31.6,17438,81664,552,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
 2024,United Kingdom,826,M,South Korea,410,0.2,27.4,15109,60437,552,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
 2024,Netherlands,528,X,Singapore,702,0.1,26.3,12209,184989,464,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
-2024,Norway,579,M,France,251,0.1,16.8,9301,94912,552,0.2,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
+2024,Norway,579,M,France,251,0.1,16.9,9301,94912,552,0.2,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
 2024,Norway,579,M,Romania,642,0.0,14.5,8023,205710,552,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
-2024,Chile,152,M,Mexico,484,0.1,12.3,6817,128622,552,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
+2024,Chile,152,M,Mexico,484,0.1,12.4,6817,128622,552,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
 2024,Netherlands,528,M,Hong Kong,344,0.0,7.1,3912,170075,552,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
 2024,United States,842,X,Haiti,332,0.0,6.3,2944,65422,464,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,
 2024,Norway,579,X,Brazil,76,0.0,6.1,2805,116880,464,,D,"Price 100 times out, no usable partner report",Value at the median US$ per tonne,Automatic cleaning rule,

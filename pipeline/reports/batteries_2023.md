@@ -1,13 +1,26 @@
 # Batteries, 2023: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (8,585 raw records). Built 2026-11-28.
+Downloaded 2026-12-11 from the UN Comtrade API (8,585 raw records). Built 2026-12-11.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,273,378 |  |
-| Importers' reports | 1,981,121 |  |
+| Exporters' reports | 1,273,378 | +0.0% |
+| Importers' reports | 1,981,121 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2022 | 94 | 85 |
+| HS 2017 | 6 | 7 |
+| HS 2012 | 6 | 5 |
+| HS 2007 | 2 | 0 |
+
+On an older edition: Angola, Antigua and Barbuda, Aruba, Barbados, Cabo Verde, Djibouti, Ghana, Grenada, Guyana, Samoa, Sao Tome and Principe, Seychelles, State of Palestine, Tajikistan, Timor-Leste, Togo, Tonga, Trinidad and Tobago, Yemen.
+
+Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -34,20 +47,20 @@ Downloaded 2026-11-28 from the UN Comtrade API (8,585 raw records). Built 2026-1
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | bpba | United States | Mexico | 465,094 | 350,997,905 |
-| bpba | United States | South Korea | 227,498 | 167,482,474 |
-| bpbo | United States | South Korea | 123,173 | 93,313,600 |
-| bpba | United States | India | 66,018 | 73,956,621 |
-| bpba | Yemen | India | 51,483 | 59,606,351 |
-| bpba | United Arab Emirates | India | 47,203 | 61,942,044 |
-| bpba | Netherlands | Belgium | 37,837 | 38,828,730 |
+| bpba | United States | South Korea | 227,498 | 163,406,032 |
+| bpbo | United States | South Korea | 123,173 | 89,548,992 |
+| bpba | United States | India | 66,018 | 72,156,553 |
+| bpba | Yemen | India | 51,483 | 58,155,561 |
+| bpba | United Arab Emirates | India | 47,203 | 60,434,405 |
+| bpba | Netherlands | Belgium | 37,837 | 37,883,658 |
 | both | United States | Canada | 35,408 | 51,796,504 |
-| bpba | Italy | Bulgaria | 33,970 | 29,703,840 |
-| bpba | Dominican Republic | India | 33,548 | 33,338,575 |
-| bpba | Canada | South Korea | 32,812 | 23,800,277 |
-| bpba | France | Spain | 25,493 | 24,134,397 |
+| bpba | Italy | Bulgaria | 33,970 | 28,980,863 |
+| bpba | Dominican Republic | India | 33,548 | 32,527,130 |
+| bpba | Canada | South Korea | 32,812 | 23,220,990 |
+| bpba | France | Spain | 25,493 | 23,546,978 |
 | bpba | Germany | Czechia | 24,739 | 22,114,541 |
-| bpba | Netherlands | Germany | 23,851 | 19,874,466 |
-| bpba | Malaysia | India | 22,677 | 25,601,195 |
+| bpba | Netherlands | Germany | 23,851 | 19,390,732 |
+| bpba | Malaysia | India | 22,677 | 24,978,074 |
 
 ## Batteries: streams
 
@@ -61,3 +74,5 @@ Whole stream tonnes, code by code.
 | bunsort | 854914 | 12,439 | 10,009 | 5 / 4 / 5 / 22 |
 | both | 854919 | 88,717 | 59,778 | 7 / 12 / 36 / 67 |
 | ball | 854810 | 7,767 | 17,079 | 5 / 0 / 3 / 4 |
+
+Importers' values, records: 122 own FOB value, 830 CIF divided by each code's median CIF/FOB ratio, 20 already FOB, 0 left CIF.
