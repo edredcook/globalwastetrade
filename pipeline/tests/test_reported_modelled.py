@@ -1,0 +1,81 @@
+"""Reported and modelled parts of a year still in progress (Ed, 12 Dec 2026): how much of each
+modelled route came from the months filed, kept through the build to the Explorer and the time series."""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+import build_site_data as bsd  # noqa: E402
+import build_trends as bt  # noqa: E402
+import model_part_year as mp  # noqa: E402
+
+
+def mrow(rep, flow, par, kg, usd, period, cmd="3915"):
+    return {"reporterCode": rep, "flowCode": flow, "partnerCode": par, "partner2Code": 0, "customsCode": "C00",
+            "motCode": "0", "mosCode": "0", "netWgt": kg, "isNetWgtEstimated": False, "primaryValue": usd,
+            "qty": None, "qtyUnitAbbr": "kg", "period": period, "cmdCode": cmd}
+
+
+class ReportedPart(unittest.TestCase):
+    def test_part_filed_is_one_over_the_scale(self):
+        # Three months filed and no year before: scaled by 4, so a quarter of the tonnes were filed.
+        cur = [mrow(1, "X", 2, 1000, 5, "2026%02d" % m) for m in (1, 2, 3)]
+        rows, filed, scale = mp.model(cur, [], None)
+        self.assertEqual(scale, {"1X": 4.0})
+        self.assertEqual(bsd.reported_fractions(rows, scale, {"scrap": ["3915"]}), {"scrap": {"1X": 0.25}})
+
+    def test_annual_returns_have_no_part(self):
+        annual = [mrow(3, "M", 2, 5000, 9, "2026")]
+        cur = [mrow(1, "X", 2, 1000, 5, "202601")]
+        rows, _, scale = mp.model(cur, [], None, annual)
+        self.assertEqual(set(bsd.reported_fractions(rows, scale, {"scrap": ["3915"]})["scrap"]), {"1X"})
+        self.assertEqual(bsd.reported_fractions(rows, {}, {"scrap": ["3915"]}), {})
+
+    def test_stream_of_several_codes_weights_each_codes_scale(self):
+        # 4707 scaled by 12 (one month), 4004 by 6 (two months): 12 t and 24 t, of which 1 t and 4 t filed.
+        cur = [mrow(1, "X", 2, 1000, 5, "202601", "4707"),
+               mrow(1, "X", 2, 2000, 5, "202601", "4004"), mrow(1, "X", 2, 2000, 5, "202602", "4004")]
+        rows, _, scale = mp.model_codes(cur, [], None)
+        got = bsd.reported_fractions(rows, scale, {"both": ["4707", "4004"]})
+        self.assertAlmostEqual(got["both"]["1X"], 5 / 36, places=4)
+
+    def test_built_splits_months_filed_from_the_rest(self):
+        d = {"meta": {"modelled": True, "modelled_flows": ["1X", "3M"], "reported_part": {"1X": 0.75}},
+             "routes": [[0, 1, 2, 100, 0, 0], [0, 4, 2, 50, 0, 0], [1, 1, 3, 40, 0, 0]]}
+        out, _, _ = bt.built([2026], [d], [[]])
+        self.assertEqual((out["0"]["annual"][0], out["0"]["monthly"][0], out["0"]["scaled"][0]), (50, 75, 25))
+        # 3M filed all twelve months: modelled flow, nothing scaled
+        self.assertEqual((out["1"]["annual"][0], out["1"]["monthly"][0], out["1"]["scaled"][0]), (0, 40, 0))
+
+    def test_flows_carry_each_reporters_part(self):
+        per = [([[0, 1, 2, 100, 1000, 0], [1, 1, 2, 90, 900, 0]], {"1": ["A", "A", "HIC"], "2": ["B", "B", "LIC"]})]
+        f = bt.flows([2026], per, {}, None, [2026], [{"1X": 0.8, "2M": 0.5}])
+        idx = {c: i for i, c in enumerate(f["codes"])}
+        self.assertEqual(f["reported_part"], {"0": [[idx["1"], 0.8]], "1": [[idx["2"], 0.5]]})
+
+
+class Pages(unittest.TestCase):
+    def test_explorer_has_the_setting_in_the_address(self):
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn('<select id="basis"', html)
+        for v in ("all", "split", "rep", "mod", "imp"):
+            self.assertIn(f'<option value="{v}"', html[html.index('<select id="basis"'):][:600])
+        self.assertIn('["bas","#basis"]', html)
+        self.assertIn('["b","Reported, modelled, imputed"]', html)   # Sankey level
+        self.assertIn('data-v="bs"', html)                            # Totals: Split by
+
+    def test_time_series_reads_the_parts(self):
+        js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
+        self.assertIn("d.reported_part", js)
+        self.assertTrue(re.search(r'BK=\["annual","monthly","scaled"', js))
+
+    def test_records_names_both_parts(self):
+        rec = json.loads((ROOT / "site" / "content" / "records.json").read_text(encoding="utf-8"))
+        self.assertEqual([m["key"] for m in rec["methods"]][:3], ["annual", "monthly", "scaled"])
+
+
+if __name__ == "__main__":
+    unittest.main()

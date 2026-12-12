@@ -573,6 +573,37 @@ def raw_codes(name):
     return [c for m, cfg in MATERIALS.items() if cfg.get("raw", m) == name for c in material_codes(m)]
 
 
+def reported_fractions(rows, scale, streams):
+    """The part of each modelled reporter flow's tonnes that comes from the months it filed.
+
+    scale: model_part_year.py's {"392X": f} (keys "<code>:392X" when the file has several codes):
+    the reporter flow's months filed were multiplied by f to make a year, so 1 / f of its tonnes
+    were reported and the rest modelled. streams: {stream: [code, ...]}; a stream with several
+    codes takes each code's own scale, weighted by its tonnes. Returns {stream: {"392X": part}},
+    only for reporter flows with some modelled tonnes; the site counts every other route as reported.
+    """
+    if not scale:
+        return {}
+    multi = any(":" in k for k in scale)
+    by_code = defaultdict(list)
+    for r in rows:
+        by_code[s(r.get("cmdCode"))].append(r)
+    out = {}
+    for k, specs in streams.items():
+        acc = defaultdict(lambda: [0.0, 0.0])
+        for spec in specs:
+            code = code_window(spec)[0]
+            for (rep, flow, _), v in select(by_code.get(code, [])).items():
+                key = f"{rep}{flow}"
+                f = scale.get(f"{code}:{key}" if multi else key, 1.0) or 1.0
+                acc[key][0] += v["t"]
+                acc[key][1] += v["t"] / f
+        part = {key: round(b / a, 4) for key, (a, b) in acc.items() if a > 0 and b < a * 0.99995}
+        if part:
+            out[k] = dict(sorted(part.items()))
+    return out
+
+
 def mixed_streams(rows, factor=10.0, streams=None, prices=None, year=None):
     """Comtrade routes for each mixed stream, in the site's route format.
 
@@ -957,6 +988,10 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
         data["meta"].update(modelled=True, months=m.get("months"), modelled_share=m.get("modelled_share", 1.0))
         data["meta"]["source"] += "; modelled: " + m["method"]
         data["meta"]["hidden_source"] += "; modelled: " + m["method"]
+    hp = {**{k: v for k, v in plastic["meta"].get("hidden_reported_part", {}).items() if k in borrowed},
+          **reported_fractions(rows, m.get("scale"), {k: v for k, v in cfg["streams"].items() if k in hidden})}
+    if hp:
+        data["meta"]["hidden_reported_part"] = hp
     names = {k: v[1] for k, v in countries.items()}
     lines = [f"# {cfg['name']}, {year}: data check", "",
              f"Downloaded {m.get('downloaded')} from the UN Comtrade API ({m.get('records', len(rows)):,} raw records). "
@@ -1018,6 +1053,9 @@ def build_borrowed(year, mat):
     for k in ("modelled", "months", "modelled_share"):
         if k in pm:
             meta[k] = pm[k]
+    hp = {k: v for k, v in pm.get("hidden_reported_part", {}).items() if k in hidden}
+    if hp:
+        meta["hidden_reported_part"] = hp
     data = {"meta": meta, "countries": countries, "routes": [],
             "schemes": plastic.get("schemes") or load(REF / "region_schemes.json"),
             "aliases": plastic.get("aliases") or load(REF / "aliases.json"), "hidden": hidden,
@@ -1037,7 +1075,8 @@ def add_streams(year, mat, name, factor=10.0):
     cfg = MATERIALS[mat]
     out_path = SITE_DATA / f"{mat}_{year}.json"
     data = sitefiles.read(out_path)
-    rows = load(RAW / f"comtrade_{name}_{year}.json")["data"]
+    raw = load(RAW / f"comtrade_{name}_{year}.json")
+    rows = raw["data"]
     got = {s(r.get("cmdCode")) for r in rows}
     keys = {k: cs for k, cs in cfg["streams"].items() if got & {code_window(c)[0] for c in cs}}
     if not keys:
@@ -1045,6 +1084,12 @@ def add_streams(year, mat, name, factor=10.0):
     own, rules = mixed_streams(rows, factor, keys, year=year)
     apply_shares(own, {k: f for k, f in cfg.get("shares", {}).items() if k in keys})
     data["hidden"].update({k: v for k, v in own.items() if v})
+    hp = {k: v for k, v in data["meta"].get("hidden_reported_part", {}).items() if k not in keys}
+    hp.update(reported_fractions(rows, raw["meta"].get("scale"), {k: v for k, v in keys.items() if k in data["hidden"]}))
+    if hp:
+        data["meta"]["hidden_reported_part"] = hp
+    else:
+        data["meta"].pop("hidden_reported_part", None)
     world = load(SITE_DATA / "world-110m.json")
     map_ids = {g.get("id") for g in world["objects"]["countries"]["geometries"]}
     countries, new = countries_for([r for rs in own.values() for r in rs], rows, data["countries"], map_ids)
@@ -1149,6 +1194,9 @@ def main():
         # Which reporter flows were modelled from monthly returns ("392X"), and the national
         # sources whose months filled in, for the Explorer's Reporting coverage tab.
         data["meta"]["modelled_flows"] = sorted(raw["meta"].get("filed") or {})
+        # The part of each modelled reporter flow's tonnes from months filed ({"392X": 0.82}); the rest is modelled.
+        rf = reported_fractions(rows, raw["meta"].get("scale"), {"scrap": [a.cmd]})
+        data["meta"]["reported_part"] = rf.get("scrap", {})
         nat = raw["meta"].get("national") or {}
         if nat:
             data["meta"]["national"] = {k: {"months": v.get("months", []), "reporter_flows": v.get("reporter_flows", 0)}
@@ -1159,6 +1207,9 @@ def main():
         if mixed_meta.get("modelled"):
             data["meta"]["hidden_source"] += "; modelled: " + mixed_meta["method"]
         data["hidden"] = {k: v for k, v in mixed.items() if v}
+        hp = reported_fractions(m["data"], mixed_meta.get("scale"), {k: v for k, v in STREAMS.items() if k in data["hidden"]})
+        if hp:
+            data["meta"]["hidden_reported_part"] = hp
     elif a.year >= 2019 and not raw["meta"].get("modelled"):
         warn.append("No mixed-stream download (comtrade_mixed_<year>.json); run fetch_comtrade.py --name mixed.")
 

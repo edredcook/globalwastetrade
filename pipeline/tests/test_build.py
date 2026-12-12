@@ -217,9 +217,10 @@ class SiteData(unittest.TestCase):
             self.assertEqual(c["both"][i] + c["x_only"][i] + c["m_only"][i] + c["none"][i], c["universe"][i])
             for v in ("0", "1"):
                 self.assertLessEqual(c["partner_only_t"][v][i], c["total_t"]["1" if v == "0" else "0"][i])
-                # how each year was built: annual + monthly = all reported tonnes; imputed by method adds up
+                # how each year was built: annual + months filed + modelled rest of year = all tonnes from
+                # reports; imputed by method adds up
                 b = c["built_t"][v]
-                self.assertAlmostEqual(b["annual"][i] + b["monthly"][i], c["total_t"][v][i], delta=2)
+                self.assertAlmostEqual(b["annual"][i] + b["monthly"][i] + b["scaled"][i], c["total_t"][v][i], delta=3)
                 self.assertAlmostEqual(b["partner"][i] + b["line"][i] + b["trend"][i], c["imputed_t"][v][i], delta=3)
         self.assertEqual(len(c["sources"]), len(c["years"]))
         for s in c["sources"]:
