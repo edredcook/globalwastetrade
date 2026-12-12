@@ -206,7 +206,18 @@ html.fslock,html.fslock body{overflow:hidden}
 .maphead h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:clamp(17px,1.9vw,23px);line-height:1.15;text-wrap:balance;flex:1 1 340px;min-width:0}
 .legend{font-size:12px;color:var(--muted);display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:flex-end;flex:0 1 560px;min-width:0;padding-top:4px}
 .legend:empty{display:none}
-@media (max-width:640px){.maphead{padding:10px 12px 8px}.legend{justify-content:flex-start;flex-basis:100%}}
+@media (max-width:640px){.maphead{padding:10px 12px 8px}}
+/* Map key: one labelled column per kind of mark, set apart by space and a thin rule */
+.maphead .legend{flex:1 1 100%;justify-content:flex-start;align-items:stretch;gap:10px 0;padding:8px 0 2px;border-top:1px solid var(--border)}
+.legend .lgg{display:flex;flex-direction:column;gap:5px;position:relative;margin-right:48px}
+.legend .lgg:last-child{margin-right:0}
+.legend .lgg:not(.rs)::before{content:"";position:absolute;left:-24px;top:2px;bottom:2px;border-left:1px solid var(--border)}
+.legend .lgh{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);opacity:.85;white-space:nowrap}
+.legend .lgi{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:5px 18px;justify-content:start;align-content:start;color:var(--ink)}
+.legend .lgi>span{white-space:nowrap}
+.legend .lgi b{font-weight:600}
+.legend .sq{display:inline-block;width:11px;height:11px;border-radius:2px;flex:none}
+@media (max-width:640px){.legend .lgg{margin-right:28px}.legend .lgg:not(.rs)::before{left:-14px}}
 .legend span{display:flex;gap:4px;align-items:center}
 .legend .ramp{width:90px;height:8px;border-radius:2px}
 .legend .lk{gap:5px}
@@ -1660,8 +1671,8 @@ function priceRamp(items){const vals=items.map(priceOf).filter(v=>v>0).sort(d3.a
   const sc=d3.scaleSequentialLog(d3.interpolateRgb(a,b)).domain([lo,hi]).clamp(true);
   const col=o=>{const v=priceOf(o);return v>0?sc(v):css("--muted")};
   const few=items.some(o=>!(priceOf(o)>0));
-  const leg=`<span>US$ per tonne</span><span>${fP(lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${a},${sc(Math.sqrt(lo*hi))},${b})"></span><span>${fP(hi)}</span>`+(few?`<span><span class="dot" style="background:var(--muted)"></span>under 50 t</span>`:"")+`<span>line width: tonnes</span>`;
-  return {col,leg}}
+  const key={h:"Route colour, US$ per tonne",items:[KI.ramp([a,sc(Math.sqrt(lo*hi)),b],fP(lo),fP(hi)),...(few?[KI.sq("var(--muted)","under 50 t")]:[]),KI.tx("Line width: tonnes")]};
+  return {col,key}}
 const vc=()=>css(VCOL[S.view]);
 
 function drawMap(){lineCols();
@@ -1749,14 +1760,21 @@ function drawMap(){lineCols();
     :S.rdir==="out"?`Where ${fmt(mval(tot,m),m)} of ${PW()} came from in ${YL}`
     :S.rdir==="in"?`Where ${fmt(mval(tot,m),m)} of ${PW()} went in ${YL}`:`${fmt(mval(tot,m),m)} of ${PW()} was traded in ${YL}`;
   if(S.imp&&S.view!==2&&m!=="ppt"){const it=agg(rs.filter(r=>r.imp));if(it.t)$("#maptitle").textContent+=`, ${fmt(mval(it,w),w)} of it imputed`}
-  $("#legend").innerHTML=S.sel?lk("--out","--out",name(S.sel),"partner")+lk("--in","--in","partner",name(S.sel))+(S.fdir==="both"?pk("exports","imports"):"")
-    :SH==="size"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span><span>${m==="ppt"?"Export price":"Exports"}, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>${m==="ppt"?"dearer":"more"}</span>`:(GRAD?lk("--out","--in","exporter","importer"):S.rdir==="in"?lk("--in","--in","","imports"):lk("--out","--out","","exports"))+`<span>${VIEWS[S.view]}</span>`+(D.lab!=="none"&&LV()==="both"?pk("exports","imports"):"")+(D.lab!=="none"&&LV()==="net"?`<span><span class="dot" style="background:var(--net)"></span>net exporter</span><span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>net importer</span>`:"");
-  if(PPT)$("#legend").innerHTML=PR.leg+(SH==="size"?`<span>Export price, ${VIEWS[S.view]}</span><span class="ramp" style="background:linear-gradient(90deg,var(--land),${c})"></span><span>dearer</span>`:`<span>${viewHTML(S.view)}</span>`)+(D.lab!=="none"&&LV()!=="in"&&LV()!=="out"?pk("exports","imports"):"");
-  if(SH==="inc")$("#legend").insertAdjacentHTML("beforeend",["HIC","UMC","LMC","LIC"].map(g=>`<span><span class="dot" style="background:${d3.interpolateRgb(css("--land"),gcol(g))(.4)}"></span>${INC[g]}</span>`).join(""));
-  if(SH==="reg"){const used=new Set(Object.values(mapToCode).map(c=>regOf(c)).filter(Boolean));$("#legend").insertAdjacentHTML("beforeend",regionNames(S.scheme).filter(r=>used.has(r)).map(r=>`<span><span class="dot" style="background:${d3.interpolateRgb(css("--land"),rcol(r))(.42)}"></span>${esc(r)}</span>`).join(""))}
-  if(SH==="oecd")$("#legend").insertAdjacentHTML("beforeend",`<span><span class="dot" style="background:${d3.interpolateRgb(css("--land"),css("--ink"))(.2)}"></span>OECD member, ${YEAR}</span>`);
-  if(RP()&&S.hatch)$("#legend").insertAdjacentHTML("beforeend",`<span><span class="dot hatchdot"></span>${noRepText()}</span>`);
-  if(D.linc&&D.lab!=="none")$("#legend").insertAdjacentHTML("beforeend",["HIC","UMC","LMC","LIC"].map(g=>`<span><b style="color:var(--g-${g.toLowerCase()});font-family:var(--mono);font-size:11px;min-width:26px">${g}</b>${INC[g]}</span>`).join(""));
+  const KEY=[];
+  if(SH==="size")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]},{h:m==="ppt"?"Export price":"Exports",items:[KI.ramp(["var(--land)",c],m==="ppt"?"cheaper":"less",m==="ppt"?"dearer":"more")]},keyFrom(m));
+  else{
+    KEY.push(PPT?PR.key:{h:"Routes",items:S.sel?[KI.line("--out","--out",name(S.sel),"partner"),KI.line("--in","--in","partner",name(S.sel))]:[GRAD?KI.line("--out","--in","exporter","importer"):S.rdir==="in"?KI.line("--in","--in","","imports"):KI.line("--out","--out","","exports")]});
+    KEY.push(keyFrom(m));
+    if(S.sel?S.fdir==="both":D.lab!=="none"&&(PPT?LV()!=="in"&&LV()!=="out":LV()==="both"))KEY.push({h:"Country markers",items:[KI.pie()]});
+    else if(!S.sel&&!PPT&&D.lab!=="none"&&LV()==="net")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]});
+  }
+  const fill=SH==="inc"?{h:"Income group, "+YEAR,items:INCS.map(g=>KI.sq(d3.interpolateRgb(css("--land"),gcol(g))(.4),INC[g]))}
+    :SH==="reg"?{h:SCHEMES[S.scheme].replace(/s$/,""),items:(()=>{const used=new Set(Object.values(mapToCode).map(c=>regOf(c)).filter(Boolean));return regionNames(S.scheme).filter(r=>used.has(r)).map(r=>KI.sq(d3.interpolateRgb(css("--land"),rcol(r))(.42),r))})()}
+    :SH==="oecd"?{h:"Countries",items:[KI.sq(d3.interpolateRgb(css("--land"),css("--ink"))(.2),"OECD member, "+YEAR)]}:{h:"Countries",items:[]};
+  if(RP()&&S.hatch)fill.items.push(KI.hatch(noRepText()));
+  KEY.push(fill);
+  if(D.linc&&D.lab!=="none")KEY.push({h:"Label codes",items:INCS.map(KI.code)});
+  setKey(KEY);
   $("#mapnote").textContent=S.sel?"Line width shows the amount. Labels give each partner's share. Try Group partners: By region.":`Lines show the ${list.length} largest routes by ${w==="t"?"tonnes":"value"}. Change the number under Routes. Click any country to see all of its trade.`;
 }
 // Map title for US$ per tonne: the same scope as the tonnes and US$ titles
@@ -1788,7 +1806,7 @@ function drawFocusRegions(rs,w){
     ...flows.map(f=>{const m=f.dir==="in"?arcMid(f.a,P):arcMid(P,f.a);return{id:f.dir+f.reg,kind:"mid",x:m[0],y:m[1],pri:f[w],l1:(both?(f.dir==="in"?"from ":"to "):"")+f.reg,l2:pp?`${fP(priceOf(f))} · ${fT(f.t)}`:`${fmt(f[w],w)} · ${d3.format(".0%")(f[w]/tot[f.dir])}`,c2:rcol(f.reg,sch)}})]);
   rescale();
   $("#maptitle").textContent=S.fdir==="in"?`Where ${name(c0)}'s ${PW()} ${PWS("comes","come")} from, by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`:S.fdir==="out"?`Where ${name(c0)}'s ${PW()} ${PWS("goes","go")}, by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`:`${name(c0)}'s ${PW()} trade by ${SCHEMES[sch].replace(/s$/,"")}, ${YL}`;
-  $("#legend").innerHTML=[...new Set(flows.map(f=>f.reg))].sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join("");
+  setKey([{h:"Partner "+(sch==="oecd"?"group":sch==="unsub"?"sub-region":"region")+", "+SCHEMES[sch].replace(/ (regions|sub-regions|groups)$/,""),items:[...new Set(flows.map(f=>f.reg))].sort((a,b)=>a.localeCompare(b)).map(r=>KI.sq(rcol(r,sch),r))},keyFrom(pp?"ppt":w)]);
   $("#mapnote").textContent=`Each line joins ${name(c0)} to the weighted centre of its partners in one region. Labels give the amount and share. Change the region definition above.`;
 }
 function regionFlows(sch,rs){const f=new Map();for(const r of rs){const a=regOf(r.ex,sch),b=regOf(r.rc,sch);if(!a||!b||a===b)continue;const k=a+">"+b;if(!f.has(k))f.set(k,{a,b,t:0,usd:0});const o=f.get(k);o.t+=r.t;o.usd+=r.usd}return[...f.values()]}
@@ -1828,9 +1846,9 @@ function drawRegionMap(){
       :`${PW()[0].toUpperCase()+PW().slice(1)} traded ${within?"within":"between"} ${SCHEMES[sch]} sold for ${avg} on average in ${YL}`)
     :S.region?`${S.region}: ${fmt(total,m)} of ${PW()} ${({both:"traded with other regions",out:"exported to other regions",in:"imported from other regions",within:"traded within the region"})[S.rdir]}, ${YL}`
     :`${fmt(total,m)} of ${PW()} ${within?"was traded within":"was traded between"} ${SCHEMES[sch]}, ${YL} (${d3.format(".0%")(total/all)} of all trade)`;
-  $("#legend").innerHTML=pp?(within?"":PR.leg+(IO?pk("exports","imports"):""))+`<span>${viewHTML(S.view)}</span>`+(IO?"":nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join(""))
-    :IO?(within?"":lk("--out","--in","exporter","importer")+pk("exports","imports"))+`<span>${viewHTML(S.view)}</span>`
-    :nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>`<span><span class="dot" style="background:${rcol(r,sch)}"></span>${esc(r)}</span>`).join("");
+  const regs={h:SCHEMES[sch].replace(/s$/,""),items:nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>KI.sq(rcol(r,sch),r))};
+  setKey(pp?[within?null:PR.key,IO&&!within?{h:"Region markers",items:[KI.pie()]}:null,keyFrom("ppt"),IO?null:regs]
+    :IO?[within?null:{h:"Routes",items:[KI.line("--out","--in","exporter","importer")]},within?null:{h:"Region markers",items:[KI.pie()]},keyFrom(m)]:[regs,keyFrom(m)]);
   $("#mapnote").textContent=within?"Each circle is trade between countries in the same region. Click a region to focus on it.":"Trade between countries in the same region is excluded. Click a region to focus on it.";
 }
 
@@ -1989,10 +2007,66 @@ function setType(t){B.type=t;document.querySelectorAll("#btype button").forEach(
   document.querySelectorAll(".bopts [data-only]").forEach(b=>{const ok=b.dataset.only===t;b.disabled=!ok;if(!ok&&b.getAttribute("aria-pressed")==="true"){b.parentNode.querySelector("button").click()}});
   if(t==="bars"&&S.measure==="ppt"){B.measure="ppt";pressed("#bmeasure","v","ppt")}
   idleUI();drawChart()}
-let LKN=0;// a small sample route for the map legend: a dotted line from colour a to colour b, with an arrowhead
+// Map key: groups of marks, each shown as a labelled column on the page (setKey) and in saved pictures (keySVG).
+const KI={line:(a,b,l1,l2)=>({k:"line",a,b,l1,l2}),pie:()=>({k:"pie"}),sq:(fill,t)=>({k:"sq",fill,t}),dot:(fill,t)=>({k:"dot",fill,t}),ring:t=>({k:"ring",t}),
+  hatch:t=>({k:"hatch",t}),tx:(t,def)=>({k:"tx",t,def}),ramp:(cols,lo,hi)=>({k:"ramp",cols,lo,hi}),code:g=>({k:"code",g})};
+// Which reports the amounts come from, with the 'resolved' pop-out (glossary.js)
+function keyFrom(m){return {h:(m==="ppt"?"Prices":m==="usd"?"Values":"Quantities")+" from",items:[KI.tx(VIEWS[S.view][0].toUpperCase()+VIEWS[S.view].slice(1),S.view===2)]}}
+let LKN=0;// a small sample route: a dotted line from colour a to colour b, with an arrowhead
 function lk(a,b,l1,l2){const id="lkg"+(++LKN);
   return `<span class="lk">${l1?`<b>${esc(l1)}</b>`:""}<svg width="58" height="10" viewBox="0 0 58 10" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="3" y1="5" x2="48" y2="5"><stop offset=".15" style="stop-color:var(${a})"/><stop offset=".85" style="stop-color:var(${b})"/></linearGradient></defs><line x1="3" y1="5" x2="48" y2="5" ${a===b?`style="stroke:var(${a})"`:`stroke="url(#${id})"`} stroke-width="3.2" stroke-linecap="round" class="${D.anim?"mv":""}"/><path d="M48 1.2L55.5 5L48 8.8z" style="fill:var(${b})"/></svg>${l2?`<b>${esc(l2)}</b>`:""}</span>`}
-function pk(a,b){return `<span><span class="dot" style="background:conic-gradient(var(--out) 0 38%,var(--in) 0)"></span><b style="color:var(--out)">${a}</b>and<b style="color:var(--in)">${b}</b></span>`}
+const PIE="conic-gradient(var(--out) 0 38%,var(--in) 0)";
+function keyItem(o){switch(o.k){
+  case "line":return lk(o.a,o.b,o.l1,o.l2);
+  case "pie":return `<span><span class="dot" style="background:${PIE}"></span><b style="color:var(--out)">exports</b>and<b style="color:var(--in)">imports</b></span>`;
+  case "sq":return `<span><span class="sq" style="background:${o.fill}"></span>${esc(o.t)}</span>`;
+  case "dot":return `<span><span class="dot" style="background:${o.fill}"></span>${esc(o.t)}</span>`;
+  case "ring":return `<span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>${esc(o.t)}</span>`;
+  case "hatch":return `<span><span class="sq hatchdot"></span>${esc(o.t)}</span>`;
+  case "tx":return `<span>${o.def?esc(o.t).replace(/^Resolved/,'<span data-def="res">Resolved</span>'):esc(o.t)}</span>`;
+  case "ramp":return `<span><span>${esc(o.lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${o.cols.join(",")})"></span><span>${esc(o.hi)}</span></span>`;
+  case "code":return `<span><b style="color:var(--g-${o.g.toLowerCase()});font-family:var(--mono);font-size:11px;min-width:26px">${o.g}</b>${INC[o.g]}</span>`}}
+let MAPKEY=[];
+function setKey(groups){MAPKEY=groups.filter(g=>g&&g.items.length);
+  $("#legend").innerHTML=MAPKEY.map(g=>`<div class="lgg"><div class="lgh">${esc(g.h)}</div><div class="lgi">${g.items.map(keyItem).join("")}</div></div>`).join("");keyRows()}
+// The thin rule between columns is left off a column that starts a new row
+function keyRows(){let top=null;for(const g of $("#legend").children){g.classList.toggle("rs",g.offsetTop!==top);top=g.offsetTop}}
+new ResizeObserver(keyRows).observe($("#legend"));
+// The same key drawn in SVG, width W: columns left to right, wrapping to a new band when full. Returns [markup, height].
+const kctx=document.createElement("canvas").getContext("2d");
+const ktw=(t,px,w)=>{kctx.font=`${w||400} ${px}px "IBM Plex Sans", Arial, sans-serif`;return kctx.measureText(t).width};
+const kcol=v=>String(v).replace(/var\((--[\w-]+)\)/g,(_,n)=>css(n));
+function keySVG(groups,W){if(!groups.length)return ["",0];
+  const ink=css("--ink"),mut=css("--muted"),bord=css("--border"),RH=19,HH=18,PAD=18,GAP=24;let defs="",body="",n=0;
+  const tx=(t,x,y,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||12}" fill="${o.fill||ink}" font-family="${o.fam||"IBM Plex Sans, Arial, sans-serif"}"${o.w?` font-weight="${o.w}"`:""}${o.ls?` letter-spacing="${o.ls}"`:""}>${esc(t)}</text>`;
+  const iw=o=>o.k==="line"?(o.l1?ktw(o.l1,12,600)+5:0)+58+(o.l2?5+ktw(o.l2,12,600):0):o.k==="pie"?24+ktw("exports",12,600)+ktw("and",12)+ktw("imports",12,600):o.k==="ramp"?ktw(o.lo,12)+100+ktw(o.hi,12)+8:o.k==="tx"?ktw(o.t,12):o.k==="code"?32+ktw(INC[o.g],12):16+ktw(o.t,12);
+  const item=(o,x,y)=>{const cy=y-4;n++;
+    if(o.k==="line"){let xx=x;if(o.l1){body+=tx(o.l1,xx,y,{w:600});xx+=ktw(o.l1,12,600)+5}
+      const id="kg"+n;defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xx+3}" x2="${xx+48}" y1="0" y2="0"><stop offset=".15" stop-color="${css(o.a)}"/><stop offset=".85" stop-color="${css(o.b)}"/></linearGradient>`;
+      body+=`<line x1="${xx+3}" y1="${cy}" x2="${xx+48}" y2="${cy}" stroke="url(#${id})" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="2 6"/><path d="M${xx+48} ${cy-3.8}L${xx+55.5} ${cy}L${xx+48} ${cy+3.8}z" fill="${css(o.b)}"/>`;
+      xx+=58;if(o.l2)body+=tx(o.l2,xx+5,y,{w:600});return}
+    if(o.k==="pie"){const r=5.5,cx=x+r,a=.38*2*Math.PI,ex=cx+r*Math.sin(a),ey=cy-r*Math.cos(a);
+      body+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${css("--in")}"/><path d="M${cx} ${cy}L${cx} ${cy-r}A${r} ${r} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}z" fill="${css("--out")}"/>`;
+      let xx=x+16;body+=tx("exports",xx,y,{w:600,fill:css("--out")});xx+=ktw("exports",12,600)+4;body+=tx("and",xx,y,{fill:ink});xx+=ktw("and",12)+4;body+=tx("imports",xx,y,{w:600,fill:css("--in")});return}
+    if(o.k==="ramp"){const id="kr"+n;defs+=`<linearGradient id="${id}">${o.cols.map((c,i)=>`<stop offset="${i/Math.max(1,o.cols.length-1)}" stop-color="${kcol(c)}"/>`).join("")}</linearGradient>`;
+      let xx=x;body+=tx(o.lo,xx,y);xx+=ktw(o.lo,12)+4;body+=`<rect x="${xx}" y="${cy-4}" width="90" height="8" rx="2" fill="url(#${id})"/>`;body+=tx(o.hi,xx+94,y);return}
+    if(o.k==="tx"){body+=tx(o.t,x,y);return}
+    if(o.k==="code"){body+=tx(o.g,x,y,{size:11,w:700,fill:css("--g-"+o.g.toLowerCase()),fam:"IBM Plex Mono, Menlo, monospace"});body+=tx(INC[o.g],x+32,y);return}
+    if(o.k==="sq")body+=`<rect x="${x}" y="${cy-5.5}" width="11" height="11" rx="2" fill="${kcol(o.fill)}"/>`;
+    else if(o.k==="dot")body+=`<circle cx="${x+5}" cy="${cy}" r="4.5" fill="${kcol(o.fill)}"/>`;
+    else if(o.k==="ring")body+=`<circle cx="${x+5}" cy="${cy}" r="3.5" fill="${css("--land")}" stroke="${css("--net")}" stroke-width="2"/>`;
+    else if(o.k==="hatch"){defs+=`<pattern id="kh${n}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${mut}" stroke-width="1"/></pattern>`;body+=`<rect x="${x+.5}" y="${cy-5}" width="10" height="10" rx="2" fill="url(#kh${n})" stroke="${bord}"/>`}
+    body+=tx(o.t,x+16,y)};
+  // lay out: each group is a column of up to three rows, items filling column by column
+  const L=groups.map(g=>{const cols=[];g.items.forEach((o,i)=>{const c=Math.floor(i/3);cols[c]=Math.max(cols[c]||0,iw(o))});
+    const w=Math.max(ktw(g.h.toUpperCase(),10.5,700)+g.h.length*.75,d3.sum(cols)+18*(cols.length-1));return {g,cols,w,rows:Math.min(3,g.items.length)}});
+  let x=16,y=0,bandH=0;
+  L.forEach((l,i)=>{if(x>16&&x+l.w>W-16){x=16;y+=bandH+10;bandH=0}
+    if(x>16)body+=`<line x1="${x-GAP/2-.5}" x2="${x-GAP/2-.5}" y1="${y+2}" y2="${y+HH+l.rows*RH-4}" stroke="${bord}"/>`;
+    body+=tx(l.g.h.toUpperCase(),x,y+11,{size:10.5,w:700,fill:mut,ls:".07em"});
+    l.g.items.forEach((o,k)=>{const c=Math.floor(k/3),r=k%3;item(o,x+d3.sum(l.cols.slice(0,c))+18*c,y+HH+r*RH+12)});
+    bandH=Math.max(bandH,HH+l.rows*RH);x+=l.w+GAP+PAD/2});
+  return [`<defs>${defs}</defs>`+body,y+bandH+6]}
 function legendFor(kind){if(kind==="s")return [...(S.scrap?HASP?polyOn():["scrap"]:[]),...hidOn()].map(k=>`<span><span class="dot" style="background:${HSCOL[k]}"></span><span>${nm2(klabel("s:"+k))}</span></span>`).join("");if(kind==="g")return GORDER.filter(g=>g!=="NS").map(g=>`<span><span class="dot" style="background:var(--g-${g.toLowerCase()})"></span>${INC[g]}</span>`).join("");
   if(kind==="r")return regionNames(B.scheme).map(r=>`<span><span class="dot" style="background:${rcol(r,B.scheme)}"></span>${esc(r)}</span>`).join("");return ""}
 function drawChart(){
@@ -2341,8 +2415,8 @@ async function saveFile(filename,data){
 }
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(line&&(line+" "+w).length>n){out.push(line);line=w}else line=line?line+" "+w:w}if(line)out.push(line);return out}
-function standaloneSVG(svgEl,title,note){
-  const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,top=44,cap=wrapTxt(note||"",150),bot=26+cap.length*15;
+function standaloneSVG(svgEl,title,note,key){
+  const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,[kSvg,kH]=key?keySVG(key,W):["",0],top=44+(kH?kH+8:0),cap=wrapTxt(note||"",150),bot=26+cap.length*15;
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
   clone.querySelectorAll("image.relief").forEach(im=>{if(reliefCanvas)im.setAttribute("href",reliefCanvas.toDataURL("image/png"));else im.remove()});
   const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
@@ -2352,6 +2426,7 @@ function standaloneSVG(svgEl,title,note){
   const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",W);bg.setAttribute("height",H+top+bot);bg.setAttribute("fill",css("--panel"));out.appendChild(bg);
   const tx=(s,y,size,col,w)=>{const t=document.createElementNS(ns,"text");t.setAttribute("x",16);t.setAttribute("y",y);t.setAttribute("font-size",size);t.setAttribute("fill",col);t.setAttribute("font-family","Archivo, Arial, sans-serif");if(w)t.setAttribute("font-weight",w);t.textContent=s;out.appendChild(t)};
   tx(title,30,20,css("--ink"),700);
+  if(kSvg){const g=document.createElementNS(ns,"g");g.setAttribute("transform","translate(0,48)");g.innerHTML=kSvg;out.appendChild(g)}
   const inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",top);inner.setAttribute("width",W);inner.setAttribute("height",H);inner.setAttribute("viewBox",`${VX} ${VY} ${W} ${H}`);
   while(clone.firstChild)inner.appendChild(clone.firstChild);out.appendChild(inner);
   cap.forEach((l,i)=>tx(l,H+top+20+i*15,11,css("--muted")));
@@ -2377,7 +2452,7 @@ async function makeFile(what,f){
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
           rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:r.imp?IMPHOW[r.imp]:""}))};
         return GWTDown.make(dlSpec({v:S.view,title,...o}),f)}
-      const s=standaloneSVG($("#map"),title,mapCaption());
+      const s=standaloneSVG($("#map"),title,mapCaption(),MAPKEY);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="side"){
