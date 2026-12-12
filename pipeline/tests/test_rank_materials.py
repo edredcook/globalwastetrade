@@ -23,7 +23,7 @@ class RankMaterialsTest(unittest.TestCase):
 
     def test_exports_and_imports_kept_apart(self):
         agg = self.html[self.html.index("function matAgg"):][:400]
-        self.assertIn('dir==="ex"&&r.ex!==S.sel||dir==="im"&&r.rc!==S.sel', agg)
+        self.assertIn('dir==="ex"&&!F.has(r.ex)||dir==="im"&&!F.has(r.rc)', agg)
 
     def test_price_minimum_is_the_shared_constant(self):
         bars = self.html[self.html.index("function multiBars"):self.html.index("function barCompare")]
