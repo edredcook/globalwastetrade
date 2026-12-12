@@ -35,7 +35,7 @@ class Heads(unittest.TestCase):
                 self.assertIn('name="twitter:card"', h)
                 # the preview picture is on the site, with a versioned name (networks keep pictures for weeks)
                 img = re.search(r'<meta property="og:image" content="([^"]+)"', h).group(1)
-                self.assertRegex(img, r"^https://globalwastetrade\.org/img/preview/[a-z]+-[0-9a-f]{10}\.png$")
+                self.assertRegex(img, r"^https://globalwastetrade\.org/img/preview/[a-z]+-[0-9a-f]{10}\.jpg$")
                 self.assertTrue((SITE / img[len(BASE):]).exists(), img)
                 self.assertIn(f'<meta name="twitter:image" content="{img}">', h)
                 self.assertEqual(h.count("<title>"), 1)

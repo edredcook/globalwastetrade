@@ -1,4 +1,4 @@
-// Writes the link previews for shared charts: one picture (site/img/share/<card>.png, 1200 x 630) and one small page
+// Writes the link previews for shared charts: one picture (site/img/share/<card>.jpg, 1200 x 630, drawn at twice that size) and one small page
 // (site/s/<card>.html) per chart, so LinkedIn, X, Facebook and the rest show that chart when someone shares it.
 // The cards are listed in site/share.js (CARDS). Each picture is the chart's own saved image in the page's default view.
 //
@@ -11,7 +11,7 @@ const {chromium}=require("playwright");
 
 const ROOT=path.join(__dirname,"..","site");
 const SITE="https://globalwastetrade.org";
-const W=1200,H=630;
+const W=1200,H=630,S=2;   // drawn at twice the size, so previews stay sharp on high-resolution screens
 const MIME={html:"text/html",js:"application/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",png:"image/png",csv:"text/csv",jpg:"image/jpeg",webp:"image/webp"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -40,17 +40,17 @@ async function main(){
     await pg.goto("http://gwt.local/"+name,{waitUntil:"networkidle"});
     await pg.waitForFunction(()=>window.GWTShare&&GWTShare.page&&document.querySelector(".gwt-bar,[data-share]"),null,{timeout:30000});
     await pg.waitForTimeout(2500);if(errs.length)throw new Error(name+": "+errs.join("; "));return pg};
-  const picture=async(pg,k)=>{const b64=await pg.evaluate(async([k,W,H])=>{
+  const picture=async(pg,k)=>{const b64=await pg.evaluate(async([k,W,H,S])=>{
       const [,svg]=await GWTShare.page.file(k,"svg");
       const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
-      const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+      const c=document.createElement("canvas");c.width=W*S;c.height=H*S;const x=c.getContext("2d");x.scale(S,S);
       // the frame takes the chart's own background colour, read from its top-left corner
-      x.drawImage(img,0,0);const [r,g,b]=x.getImageData(2,2,1,1).data,bg=`rgb(${r},${g},${b})`;x.fillStyle=bg;x.fillRect(0,0,W,H);
+      x.drawImage(img,0,0);const [r,g,b]=x.getImageData(4,4,1,1).data,bg=`rgb(${r},${g},${b})`;x.fillStyle=bg;x.fillRect(0,0,W,H);
       // a tall chart is drawn no smaller than 80% of its own size and cut at the foot, so its title and top rows stay readable
       const pad=28,fw=(W-2*pad)/img.width,s=Math.min(fw,Math.max((H-2*pad)/img.height,.8)),w=img.width*s,h=img.height*s;
       const cut=h>H-2*pad,y=cut?pad:(H-h)/2;x.drawImage(img,(W-w)/2,y,w,h);
       if(cut){const f=x.createLinearGradient(0,H-90,0,H);f.addColorStop(0,`rgba(${r},${g},${b},0)`);f.addColorStop(.75,bg);x.fillStyle=f;x.fillRect(0,H-90,W,90)}
-      return c.toDataURL("image/png").split(",")[1]},[k,W,H]);
+      return c.toDataURL("image/jpeg",.88).split(",")[1]},[k,W,H,S]);
     return Buffer.from(b64,"base64")};
 
   // the list of cards is the same on every page; the Home page has no chart of its own, so it is read from the Overview
@@ -63,13 +63,13 @@ async function main(){
       if(TAB[name]&&TAB[name][k]){await pg.evaluate(h=>{location.hash=h},TAB[name][k]);await pg.waitForTimeout(5000)}
       const [title,link]=await pg.evaluate(k=>[GWTShare.page.title(k),GWTShare.page.link(k)],k);
       const hash=new URL(link).hash.slice(1);
-      const png=await picture(pg,k);fs.writeFileSync(path.join(out,card+".png"),png);
-      fs.writeFileSync(path.join(pages,card+".html"),cardPage({card,v:version(png),title:((TITLE[name]||{})[k]||title).replace(/\s+/g," ").trim(),desc,target:"/"+(name==="index.html"?"":name),hash}));
+      const jpg=await picture(pg,k);fs.writeFileSync(path.join(out,card+".jpg"),jpg);
+      fs.writeFileSync(path.join(pages,card+".html"),cardPage({card,v:version(jpg),title:((TITLE[name]||{})[k]||title).replace(/\s+/g," ").trim(),desc,target:"/"+(name==="index.html"?"":name),hash}));
       made.push(card)}
     await pg.close()}
 
   // the Explorer's own preview: its opening map
-  const ex=await open("explorer.html");fs.writeFileSync(path.join(out,"explorer-map.png"),await picture(ex,"map"));made.push("explorer-map");await ex.close();
+  const ex=await open("explorer.html");fs.writeFileSync(path.join(out,"explorer-map.jpg"),await picture(ex,"map"));made.push("explorer-map");await ex.close();
   await browser.close();
   console.log(`Wrote ${made.length} pictures to site/img/share and ${made.length-1} card pages to site/s`)}
 
@@ -80,7 +80,7 @@ const version=buf=>crypto.createHash("sha256").update(buf).digest("hex").slice(0
 // A card page carries the chart's preview tags and forwards people to the chart, with any view settings in the query.
 // It has no og:url or canonical link, so each shared link keeps its own settings when the network opens it.
 function cardPage({card,v,title,desc,target,hash}){
-  const img=`${SITE}/img/share/${card}.png?v=${v}`,href=`${target}#${hash}`;
+  const img=`${SITE}/img/share/${card}.jpg?v=${v}`,href=`${target}#${hash}`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -94,8 +94,8 @@ function cardPage({card,v,title,desc,target,hash}){
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="${img}">
-<meta property="og:image:width" content="${W}">
-<meta property="og:image:height" content="${H}">
+<meta property="og:image:width" content="${W*S}">
+<meta property="og:image:height" content="${H*S}">
 <meta property="og:image:alt" content="${esc(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

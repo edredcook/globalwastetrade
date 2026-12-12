@@ -1,8 +1,8 @@
 // Writes each page's link preview: the picture LinkedIn, WhatsApp, X, Facebook and the rest show when someone shares the
-// page's own address (og:image), 1200 x 630. Home, About and Terms show the Home page's living map; story pages show
+// page's own address (og:image), 1200 x 630 drawn at twice that size. Home, About and Terms show the Home page's living map; story pages show
 // their opening view or their signature chart; the Explorer shows its opening map.
 //
-// Each picture is saved as site/img/preview/<name>-<hash>.png, the hash taken from the picture itself, and the page's
+// Each picture is saved as site/img/preview/<name>-<hash>.jpg, the hash taken from the picture itself, and the page's
 // og:image is pointed at it. Networks keep a picture for weeks under its address, so a redrawn picture needs a new one.
 // Pictures no page uses any more are deleted.
 //
@@ -15,14 +15,15 @@ const {chromium}=require("playwright");
 
 const ROOT=path.join(__dirname,"..","site");
 const SITE="https://globalwastetrade.org";
-const W=1200,H=630;
+const W=1200,H=630,S=2;   // drawn at twice the size (2400 x 1260), so previews stay sharp on high-resolution screens
+const QUALITY=88;         // saved as JPEG: a quarter the size of PNG, and WhatsApp skips large pictures
 const MIME={html:"text/html",js:"application/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",png:"image/png",csv:"text/csv",jpg:"image/jpeg",webp:"image/webp",woff2:"font/woff2"};
 
 // What each page's preview shows.
 //   shot: the top of a page, without the menu bar, as a screen 1200 x 630 shows it
 //   story: a story page's title and main numbers, without the opening text and controls
 //   el: one block of a page (a CSS selector), centred in the picture
-//   card: a chart card written by social_cards.js (site/img/share/<card>.png)
+//   card: a chart card written by social_cards.js (site/img/share/<card>.jpg)
 const PREVIEWS={
   home:{shot:"index.html",alt:"Map of the largest waste trade routes between countries"},
   ewaste:{story:"ewaste.html",alt:"E-waste traded between countries: the main numbers"},
@@ -39,7 +40,7 @@ const PAGES={"index.html":"home","about.html":"home","terms.html":"home","overvi
 
 // Hides the menu bar and anything that floats over the page, and gives the Home map the whole picture.
 const CLEAN=`header.mast,.gwt-note,.swipe-dots,.sw-dots{display:none!important}
-.ld-stage{height:${H}px!important;min-height:0!important}`;
+.ld-stage{height:${H}px!important;min-height:0!important}.ld-lede{font-size:30px!important;max-width:none!important}`;
 // A story page keeps its title and main numbers, under the site's name.
 const STORY=`header.mast{display:block!important}header.mast nav,header.mast .betab,.p-intro,.p-hero .ctl,main>section:not(.p-hero),footer,.gwt-pageshare{display:none!important}
 main{min-height:calc(100vh - 52px);display:flex;align-items:center}main>.p-hero{width:100%;align-items:center}`;
@@ -58,7 +59,7 @@ async function main(){
   // vw, vh: the screen's size, for pages whose layout follows it.
   const shot=async(name,{css="",sel=null,zoom=1,vw=W,vh=H}={})=>{
     const w=Math.round(W/zoom),h=Math.round(H/zoom);
-    const ctx=await browser.newContext({viewport:{width:sel?vw:w,height:sel?vh:h},deviceScaleFactor:zoom,colorScheme:"light",reducedMotion:"reduce"});
+    const ctx=await browser.newContext({viewport:{width:sel?vw:w,height:sel?vh:h},deviceScaleFactor:zoom*S,colorScheme:"light",reducedMotion:"reduce"});
     await ctx.route("**/*",route);
     const pg=await ctx.newPage();const errs=[];pg.on("pageerror",e=>errs.push(String(e)));
     await pg.goto("http://gwt.local/"+name,{waitUntil:"networkidle"});
@@ -71,13 +72,14 @@ async function main(){
       await el.evaluate(e=>window.scrollBy(0,e.getBoundingClientRect().top));await pg.waitForTimeout(1500);
       const b=await el.boundingBox();if(!b)throw new Error(name+": no "+sel);
       clip.x=Math.round(b.x+b.width/2-w/2);clip.y=Math.max(0,Math.round(b.height>h?b.y:b.y+b.height/2-h/2))}
-    const png=await pg.screenshot({clip});await ctx.close();return png};
+    const jpg=await pg.screenshot({clip,type:"jpeg",quality:QUALITY});await ctx.close();return jpg};
+  const card=name=>fs.readFileSync(path.join(ROOT,"img","share",name+".jpg"));
 
   const dir=path.join(ROOT,"img","preview");fs.mkdirSync(dir,{recursive:true});
   const files={};
   for(const [name,p] of Object.entries(PREVIEWS)){
-    const png=p.shot?await shot(p.shot):p.story?await shot(p.story,{css:STORY,zoom:1.25}):p.el?await shot(p.el,{css:p.css,sel:p.sel,vw:p.vw,vh:p.vh}):fs.readFileSync(path.join(ROOT,"img","share",p.card+".png"));
-    const file=`${name}-${version(png)}.png`;fs.writeFileSync(path.join(dir,file),png);files[name]=file}
+    const png=p.shot?await shot(p.shot):p.story?await shot(p.story,{css:STORY,zoom:1.25}):p.el?await shot(p.el,{css:p.css,sel:p.sel,vw:p.vw,vh:p.vh}):await card(p.card);
+    const file=`${name}-${version(png)}.jpg`;fs.writeFileSync(path.join(dir,file),png);files[name]=file}
   await browser.close();
   for(const f of fs.readdirSync(dir))if(!Object.values(files).includes(f))fs.unlinkSync(path.join(dir,f));
 
@@ -86,7 +88,9 @@ async function main(){
     const img=`${SITE}/img/preview/${files[name]}`,alt=esc(PREVIEWS[name].alt);
     html=html.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${img}">`)
       .replace(/<meta property="og:image:alt" content="[^"]*">/,`<meta property="og:image:alt" content="${alt}">`)
-      .replace(/<meta name="twitter:image" content="[^"]*">/,`<meta name="twitter:image" content="${img}">`);
+      .replace(/<meta name="twitter:image" content="[^"]*">/,`<meta name="twitter:image" content="${img}">`)
+      .replace(/<meta property="og:image:width" content="\d+">/,`<meta property="og:image:width" content="${W*S}">`)
+      .replace(/<meta property="og:image:height" content="\d+">/,`<meta property="og:image:height" content="${H*S}">`);
     if(!html.includes('name="twitter:image"'))html=html.replace(/(<meta name="twitter:card" content="[^"]*">)/,`$1\n<meta name="twitter:image" content="${img}">`);
     fs.writeFileSync(f,html)}
   console.log(`Wrote ${Object.keys(files).length} preview pictures to site/img/preview for ${Object.keys(PAGES).length} pages`)}
