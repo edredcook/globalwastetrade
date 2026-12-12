@@ -1,305 +1,125 @@
 [
  {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=242d9acd-07fe-414c-afa4-defce2b774a4",
-  "label": "pEPR 2023, 2024 and 2025 Reported Packaging Data (08/12/2026)",
-  "context": "top:13px; padding-bottom:13px;\" cellspacing=\"1\" border=\"0\" class=\"viewContent\">        Extended producer responsibility for packaging: reported packaging data     <a ",
-  "file": "pEPR_2023_2024_2025_and_2026_Reported_Packaging_Data_30112026.xlsx",
-  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=91f38d56-5c19-4f98-b1c0-812c1d5e9cff",
-  "label": "01 January 2025 to 10 February 2026",
-  "context": "0  th  day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=ff3ccbe2-fb7d-4b2b-a310-9c76add78cfe",
-  "label": "PRN/PERN revenue data",
-  "context": "ruary 2026                       2025 Reprocessor & Exporter UK Revenue Report (published 30 March 2026)              Breakdown of <a ",
-  "error": "HTTP Error 429: "
- },
- {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a9fba0b2-8720-46a4-b1e7-7f89694b7155",
   "label": "Quarter 1",
   "context": "10-9c76add78cfe\">PRN/PERN revenue data  by the actvities specified in the packaging waste regulations              2025 Q1, Q2 , Q3 & Q4 Packaging Recycling Data (published 30 March 2026)          <a ",
-  "error": "HTTP Error 429: "
+  "file": "26_03_25_Rpt__2025_Q1_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=2e1587ce-0346-44df-88d7-1f46844d26dc",
   "label": "Quarter 2",
   "context": "ing Recycling Data (published 30 March 2026)                Quarter 1          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=8864caef-bdd0-4f8f-abda-18418c82db87",
-  "label": "01 January 2024 to 12 February 2025",
-  "context": "ording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.     *Republished due to user reporting error       Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=b0030d7f-c26e-4d92-82d8-ccfb32373c67",
-  "label": "PRN/ PERN revenue data",
-  "context": " Reprocessor and Exporter           UK       Revenue Report (published 27 March 2025)                Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "26_03_25_Rpt__2025_Q2_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=75f12cb7-55d8-4dc0-b02a-0533e86b0220",
   "label": "Quarter 1",
   "context": "32373c67\">PRN/ PERN revenue data  by the activities specified in the Packaging Waste Regulations.                 2024   Q1, Q2, Q3 & Q4 Packaging Recycling Data (published 27 March 2025)          <a ",
-  "error": "HTTP Error 429: "
+  "file": "25_03_27_Rpt__2024_Q1_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=044116d0-0ee3-4c24-8f04-74f3f0ec4d14",
   "label": "Quarter 2",
   "context": "ing Recycling Data (published 27 March 2025)                Quarter 1          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=97137acc-f321-4a8c-ab81-881b21500f18",
-  "label": "U          K producer obligation data tables for 2024",
-  "context": "         2024 Obligation and Summary data (published 27 March 2025)       <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=2be342c4-27f6-4f51-9682-61c141366968",
-  "label": "UK producer obligation data tables for 2024 broken down by each of the four Agencies",
-  "context": "/font>     Includes data from Compliance Schemes and Direct Registrants.          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=89334e46-0006-4b63-a0d5-1641d58bcde8",
-  "label": "01 January 2023 to 09 February 2024",
-  "context": "  th   day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=204038ea-57a5-4544-a3b7-25ad1282693e",
-  "label": "PRN/ PERN revenue data",
-  "context": " Reprocessor and Exporter           UK       Revenue Report (published 28 March 2024)                Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "25_03_27_Rpt__2024_Q2_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=eab77514-a1b5-48d8-95c8-a4b57916523c",
   "label": "Quarter 1",
   "context": "Q4 Packaging Recycling Data (published 23 April 2024)          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a0a11b99-f4ea-4fc3-be8f-9d874958f42d",
-  "label": "U          K producer obligation data tables for 2023",
-  "context": " 28 March 2024)            <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=5a4ff017-a2aa-4171-bdb0-2bd7a9fcc9a8",
-  "label": "UK producer obligation data tables for 2023 broken down by each of the four Agencies",
-  "context": "/font>     Includes data from Compliance Schemes and Direct Registrants.          <a ",
-  "file": "5a4ff017-a2aa-4171-bdb0-2bd7a9fcc9a8.bin",
-  "type": "text/html; charset=utf-8"
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=00ff8360-028e-4372-8361-fcdc5fe76cda",
-  "label": "01 January 2022 to 10 February 2023",
-  "context": "  th   day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "file": "23_02_10_Rpt__Recycling_2022_Monthly_Report__01_Jan_2022_-_10_Feb_2023_.xlsx",
-  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a42decaa-fd25-491d-a695-240d74f72545",
-  "label": "PRN/ PERN revenue data",
-  "context": " Reprocessor and Exporter           UK       Revenue Report (published 31 March 2023)                Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "24_03_28_Rpt__2023_Q1_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=091f35ce-1adc-413a-8ca0-050d5b4cf319",
   "label": "Quarter 1",
   "context": "240d74f72545\">PRN/ PERN revenue data  by the activities specified in the Packaging Waste Regulations.                 2022   Q1, Q2, Q3 & Q4 Packaging Recycling Data (published 31 March 2023)      <a ",
-  "error": "HTTP Error 429: "
+  "file": "23_03_30_Rpt__2022_Q1_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=77ddd27d-c17a-4c8d-87e8-25cbe8ae0911",
   "label": "Quarter 2",
   "context": ">     2022   Q1, Q2, Q3 & Q4 Packaging Recycling Data (published 31 March 2023)            Quarter 1          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a1a6cf10-9007-444d-a587-51d57bdd06b6",
-  "label": "U          K producer obligation data tables for 2022",
-  "context": "a5d58b65-9312-4051-956b-26a702f89f6a\">     Quarter 1, 2, 3 & 4                           2022 Obligation and Summary data (published 31 March 2023)            <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=0c200899-2af6-48a7-9963-e096435fec4e",
-  "label": "UK producer obligation data tables for 2022 broken down by each of the four Agencies",
-  "context": "le=\"font-size: 10pt;\">   K producer obligation data tables for 2022          Includes data from Compliance Schemes and Direct Registrants.          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=43c99500-4275-4312-88be-5e60841ef821",
-  "label": "01 January 2021 to 10 February 2022",
-  "context": "  th   day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=e1ad9c61-e1c9-43e1-b9c4-62f84e3fbc5c",
-  "label": "PRN/ PERN revenue data",
-  "context": " Reprocessor and Exporter           UK       Revenue Report (published 31 March 2022)                Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "23_03_30_Rpt__2022_Q2_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=32ab834d-cac2-4252-a160-081dcaa6fdcb",
   "label": "Quarter 1",
   "context": ">PRN/ PERN revenue data  by the activities specified in the Packaging Waste Regulations.                       2021    Q1, Q2, Q3 & Q4 Packaging Recycling Data (republished 11 November 2022)       <a ",
-  "error": "HTTP Error 429: "
+  "file": "22_03_31_Rpt__2021_Q1_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=3d04671a-7542-4f17-8c12-1b354aa7943d",
   "label": "Quarter 2",
   "context": "yle=\"font-size: 14px\">  2021    Q1, Q2, Q3 & Q4 Packaging Recycling Data (republished 11 November 2022)             Quarter 1          <a ",
-  "error": "HTTP Error 429: "
+  "file": "22_03_31_Rpt__2021_Q2_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=ead12b57-1063-45d8-ab3b-a1641e9c0bf7",
   "label": "Quarter 1, 2, 3 & 4",
   "context": "sans-serif; font-size: 11px;\">- republication: the PRNs issued in January 2022 column had been omitted.                   Monthly packaging waste exported and accepted for reprocessing             <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=944cd98e-2c37-4818-a3fd-060ba8eef099",
-  "label": "UK producer obligation data tables for 2021",
-  "context": "t-size: 12px\">     Quarter 1, 2, 3 & 4                             2021 Obligation and Summary data (published 31 March 2022)            <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=caa71f91-5cfa-4d54-80c8-85887731aac5",
-  "label": "UK producer obligation data tables for 2021 broken down by each of the four Agencies",
-  "context": " style=\"font-size: 10pt\">   UK producer obligation data tables for 2021          Includes data from Compliance Schemes and Direct Registrants.          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=8b61ae85-5b55-4b19-a120-a2881855dcc3",
-  "label": "1 January 2020 - 10 February 2021",
-  "context": "  th   day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=4bbe884c-0eff-4b06-b034-04fac8822a30",
-  "label": "PRN/ PERN revenue data",
-  "context": "ong>        UK       Revenue Report (published 25 March 2021)                  Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "22_03_31_Rpt__2021_Q1_Q2_Q3__Q4_RS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=0c813490-bfd8-44d5-8881-d638987f0aa3",
   "label": "Quarter 1",
   "context": "N/ PERN revenue data  by the activities specified in the Packaging Waste Regulations.                    2020    Q1, Q2, Q3 & Q4 Packaging Recycling & Recovery Data (published 25 March 2021)       <a ",
-  "error": "HTTP Error 429: "
+  "file": "21_03_25_Rpt__2020_Q1_Recovery_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=093ee842-901a-4429-bc37-473023eceeb2",
   "label": "Quarter 2",
   "context": "ont-size: 14px\">  2020    Q1, Q2, Q3 & Q4 Packaging Recycling & Recovery Data (published 25 March 2021)             Quarter 1          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=8ec1903b-2642-428d-bc70-63dc37754ae0",
-  "label": "UK producer obligation data tables for 2020",
-  "context": "nt-size: 12px\">       Quarter 1, 2, 3 & 4                           2020 Obligation and Summary data (published 25 March 2021)            <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=8ab0203e-4585-4029-b593-cfdc55de050c",
-  "label": "UK producer obligation data tables for 2020 broken down by each of the four Agencies",
-  "context": " style=\"font-size: 10pt\">   UK producer obligation data tables for 2020          Includes data from Compliance Schemes and Direct Registrants.          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=47862dca-0975-44b1-ad5f-651afe5a3676",
-  "label": "1 January 2019 - 10 February 2020",
-  "context": "10 th  day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a27d8aa3-d06d-4074-a58d-0421e05da0b3",
-  "label": "PRN/ PERN revenue",
-  "context": "ong>        UK       Revenue Report (published 31 March 2020)                  Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "21_03_25_Rpt__2020_Q2_Recovery_Recycling_Summary.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=601d5e83-9a06-47e2-bd70-b3d48b2709d0",
   "label": "Quarter 1",
   "context": "RN revenue  data by the activities specified in the Packaging Waste Regulations.                    2019    Q1, Q2, Q3 & Q4 Packaging Recycling & Recovery Data (republished 11 November 2020)       <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=d7fb69de-3e3f-4c6d-a1ee-b524c42e85c3",
-  "label": "Q          u          arter 2",
-  "context": "ize: 14px\">  2019    Q1, Q2, Q3 & Q4 Packaging Recycling & Recovery Data (republished 11 November 2020)             Quarter 1          <a ",
-  "error": "HTTP Error 429: "
+  "file": "20_03_31_Rpt__2019__Q1_Recycling_and_recovery_summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=0a5c8f28-c4b3-436f-9354-25b266871ddc",
   "label": "Quarter 1, 2   , 3 & 4",
   "context": "ng>         - republication: the PRNs issued in January 2020 column had been omitted.                  Monthly packaging waste exported and accepted for reprocessing             <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=8935c0d8-fe8f-4582-b82a-462f1c3970ba",
-  "label": "UK producer obligation data tables for 2019",
-  "context": "e=\"2\">  Quarter 1, 2   , 3 & 4                              2019 Obligation and Summary data (published 31 March 2020)            <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=50a42bda-80ae-4a6d-86d0-44d00dffad49",
-  "label": "UK producer obligation data tables for 2019 broken down by each of the four Agencies",
-  "context": " style=\"font-size: 10pt\">   UK producer obligation data tables for 2019          Includes data from Compliance Schemes and Direct Registrants.          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a06f8986-59bc-4fbf-b256-b952af7be2b5",
-  "label": "1 January 2018 - 08 February 2019",
-  "context": "10 th  day of each month. Monthly waste recording is not mandatory, however reprocessors and exporters will still be required to complete quarterly reporting as normal.         Monthly Reports     <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=69b53945-49bd-4cf2-b16c-5d69fbb83bbd",
-  "label": "PRN/ PERN revenue",
-  "context": "ong>        UK       Revenue Report (published 15 April 2019)                  Breakdown of <a ",
-  "error": "HTTP Error 429: "
+  "file": "20_03_31_Rpt__2019_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=91cb0968-62cd-4bb3-aa4c-34b58d549203",
   "label": "Quarter 1",
   "context": "/ PERN revenue  data by the activities specified in the Packaging Waste Regulations.                    2018    Q1, Q2 & Q3 & Q4 Packaging Recycling & Recovery Data (published 29 March 2019)       <a ",
-  "error": "HTTP Error 429: "
+  "file": "19_03_29_Rpt__2018_Q1_RRS_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=1408a62e-7f35-44b5-a6e4-43318ce6a5fd",
   "label": "Quarter 2",
   "context": "t-size: 14px\">  2018    Q1, Q2 & Q3 & Q4 Packaging Recycling & Recovery Data (published 29 March 2019)             Quarter 1          <a ",
-  "error": "HTTP Error 429: "
- },
- {
-  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=c39c4c99-eac9-46f0-8f10-54c9463d072f",
-  "label": "UK producer obligation data tables for 2018",
-  "context": "\"2\">  Quarter 1, 2, 3 & 4                                  2018 Obligation and Summary data (published 29 March 2019)            <a ",
-  "error": "HTTP Error 429: "
+  "file": "19_03_29_Rpt__2018_Q2_RRS_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=e03f4ab5-c81a-4cbb-8480-bf6d789e7deb",
   "label": "Quarter 1",
   "context": "g>2016    Q1 Q2 Q3 & Q4 Packaging Recycling & Recovery Data (published 07 December 2020)                   <a ",
-  "error": "HTTP Error 429: "
+  "file": "17_03_31_Rpt__2016_Q1_Recovery___Recycling_Summary_.xls",
+  "type": "application/octet-stream"
  },
  {
   "url": "https://assets.publishing.service.gov.uk/media/6b044643da1531561296bc63/23_Nov_2026_UK_Accredited_Packaging_Waste_Monthly_Aggregated_Data.xlsx",
   "error": "HTTP Error 410: Gone"
- },
- {
-  "url": "https://www.daera-ni.gov.uk/sites/default/files/2026-06/TABLE%201%20-%20Green%20list%20waste%20B3011%20plastic%20export%20report%2001%2001%2025-30%2004%2026.CSV",
-  "file": "daera_table1_B3011.csv"
- },
- {
-  "url": "https://www.daera-ni.gov.uk/sites/default/files/2026-06/TABLE%202%20-%20Green%20list%20waste%20EU3011%20plastic%20export%20report%2001%2001%2025-30%2004%2026.CSV",
-  "file": "daera_table2_EU3011.csv"
  }
 ]

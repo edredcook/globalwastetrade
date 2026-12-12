@@ -1,3 +1,58 @@
+===== 17_03_31_Rpt__2016_Q1_Recovery___Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 19_03_29_Rpt__2018_Q1_RRS_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 19_03_29_Rpt__2018_Q2_RRS_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 20_03_31_Rpt__2019_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx
+--- sheet 2019 Data 
+Material/Process | 2019-01-01 00:00:00 | 2019-02-01 00:00:00 | 2019-03-01 00:00:00 | 2019-04-01 00:00:00 | 2019-05-01 00:00:00 | 2019-06-01 00:00:00 | 2019-07-01 00:00:00 | 2019-08-01 00:00:00 | 2019-09-01 00:00:00 | 2019-10-01 00:00:00 | 2019-11-01 00:00:00 | 2019-12-01 00:00:00 | Total 2019
+Aluminium Exp | 5112.87 | 3863.6199999999994 | 4275.2699999999995 | 4564.8 | 6222.47 | 6241.179999999999 | 7850.629999999999 | 6737.0599999999995 | 6897.24 | 8836.61 | 7447.580000000001 | 7491.999999999998 | 75541.33
+Aluminium Rep. | 3705.67 | 3310.1400000000003 | 3856.61 | 3521.1 | 3616.59 | 3222.46 | 3910.56 | 2725.46 | 1763.29 | 4048.05 | 3738.7900000000004 | 3710.24 | 41128.95999999999
+EfW Exp. | 14493.34 | 11546.75 | 14186.46 | 11153.53 | 9624.130000000001 | 7870.16 | 9570.699999999999 | 8725.369999999999 | 8283.11 | 13411.519999999999 | 10348.730000000001 | 10325.84 | 129539.64
+EfW Rep. | 48129.37000000001 | 41307.34 | 41459.97 | 37354.39 | 37299.32 | 36361.52 | 38975.82 | 41792.82 | 38529.21 | 40648.5 | 40406.84 | 41501.68 | 483766.77999999997
+Glass Other Exp. & Glass Other Rep. | 38135.159999999996 | 40073.299999999996 | 45183.55 | 42748.84 | 37832.55000000001 | 30418.179999999997 | 45119.21000000001 | 34825.560000000005 | 42234.71000000001 | 34387.17 | 33258.63 | 35449.189999999995 | 459666.04999999993
+Glass Re-melt Exp. | 34102.12 | 17987.08 | 21677.309999999998 | 25378.520000000004 | 23918.260000000002 | 24617.670000000002 | 23464.38 | 25846.22 | 14664.76 | 27995.879999999997 | 17711.350000000002 | 13982.109999999999 | 271345.66000000003
+Glass Re-melt Rep. | 88551.9 | 77688 | 80822.09 | 81908.22 | 81207.86 | 79701.15 | 103861.78000000001 | 89886.45999999999 | 93222.85999999999 | 85510.91 | 66200.23000000001 | 93322.48000000003 | 1021883.94
+Paper/board Exp. | 245127.31 | 204035.56 | 221395.26999999996 | 233366.18999999997 | 220572.51999999996 | 215468.66999999998 | 212639.21999999997 | 228828.1 | 199520.46999999997 | 228785.26999999996 | 201788.13 | 210287.8 | 2621814.51
+Paper/board Rep. | 106070.29999999999 | 85272.35 | 95503.56000000001 | 90701.51 | 120139.45 | 101508.53 | 99467.31999999999 | 104069.94999999998 | 105557.18000000001 | 99991.31 | 102655.37 | 94853.58 | 1205790.41
+Plastic Exp. | 40494.639999999985 | 51686.63999999999 | 55133.05000000001 | 54183.31000000002 | 59450.15 | 57412.39999999999 | 66516.56 | 59193.469999999994 | 63228.25000000001 | 73049.38000000002 | 58894.80999999999 | 52635.77 | 691878.4300000005
+Plastic Rep.  | 34755.420000000006 | 32308.66 | 35037.08 | 33992.58000000001 | 39471.63 | 36549.95000000002 | 37567.39 | 39204.43000000001 | 37595.28999999999 | 48388.81999999999 | 44115.14000000001 | 30451.039999999997 | 449437.42999999993
+Steel Exp. | 9041.46 | 16442.55 | 13430.580000000002 | 11755.41 | 12518.470000000001 | 9681.199999999999 | 11746.66 | 7469.169999999999 | 18937.09 | 16712.21 | 18007.93 | 10974.789999999999 | 156717.52000000002
+Steel Rep. | 16691.28 | 24206.120000000003 | 25264.929999999997 | 24308.35 | 22498.149999999998 | 17674.61 | 18030.19 | 17365.039999999997 | 20922.88 | 16871.989999999998 | 19414.68 | 17998.46 | 241246.68
+Wood Exp. & Wood Rep. | 45911.73000000001 | 48364.24 | 58708.74999999999 | 48305.28000000001 | 48420.299999999996 | 50969.75 | 54291.95 | 52638.26 | 55578.829999999994 | 60478.409999999996 | 49794.469999999994 | 38089.56999999999 | 611551.5399999999
+Total  | 730322.5700000001 | 658092.3500000001 | 715934.48 | 703242.03 | 722791.85 | 677697.43 | 733012.3699999999 | 719307.3700000001 | 706935.1699999999 | 759116.0299999999 | 673782.68 | 661074.5499999999 | 8461308.879999999
+* Data for wood and glass other has not been split by operator type as release of this data will breach EIR Regulation 12(5)(e) - the confidentiality of commercial or industrial information where such confidentiality is provided by law to protect a legitimate economic interest. |  |  |  |  |  |  |  |  |  |  |  |  | 
+© Environment Agency copyright and database right 2020. All rights reserved |  |  |  |  |  |  |  |  |  |  |  |  | 
+===== 20_03_31_Rpt__2019__Q1_Recycling_and_recovery_summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 21_03_25_Rpt__2020_Q1_Recovery_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 21_03_25_Rpt__2020_Q2_Recovery_Recycling_Summary.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 22_03_31_Rpt__2021_Q1_Q2_Q3__Q4_RS_Monthly_Split_.xlsx
+--- sheet Data
+Material/
+Process | Accreditation Type | 2021-01-01 00:00:00 | 2021-02-01 00:00:00 | 2021-03-01 00:00:00 | 2021-04-01 00:00:00 | 2021-05-01 00:00:00 | 2021-06-01 00:00:00 | 2021-07-01 00:00:00 | 2021-08-01 00:00:00 | 2021-09-01 00:00:00 | 2021-10-01 00:00:00 | 2021-11-01 00:00:00 | 2021-12-01 00:00:00 | Total  |  |  |  | 
+Aluminium | Exporter | 8271.529999999999 | 9762.06 | 11186.64 | 9395.37 | 7392.01 | 8352.919999999998 | 9610.050000000001 | 9180.470000000001 | 9647.68 | 9248.470000000001 | 8048.02 | 6623.869999999998 | 106719.09000000003 |  |  |  | 
+Aluminium | Reprocessor | 4257.49 | 3786.49 | 4366.990000000001 | 3884.5699999999997 | 5018.22 | 5629.07 | 4607.05 | 2629.69 | 4299.08 | 2393.9 | 4645.820000000001 | 4160.3 | 49678.67 |  |  |  | 
+*Total Glass-Other | Exp & Rep | 46370.14 | 42785.76000000001 | 56594.990000000005 | 47024.28 | 45536.63999999999 | 48658.61 | 49414.2 | 42447.90000000001 | 49856.04 | 42801.58 | 41980.2 | 37113.91999999999 | 550584.2600000001 |  |  |  | 
+Glass Re-melt | Exporter | 15613.910000000002 | 10985.9 | 19168.12 | 14773.210000000001 | 36282.28 | 12027.400000000001 | 19683.49 | 20756.920000000002 | 24410.63 | 24815.85 | 23640.96 | 34005.31 | 256163.98000000004 |  |  |  | 
+Glass Re-melt | Reprocessor | 81548.71 | 80485.60999999999 | 93413.51000000001 | 88916.60000000002 | 97899.88 | 96152.89 | 95582.63 | 90178.85999999999 | 93033.7 | 92169.2 | 95960.12 | 86848.51999999999 | 1092190.23 |  |  |  | 
+Paper/board | Exporter | 226143.34000000003 | 249394.88999999996 | 217699.08000000002 | 206127.08000000002 | 211059.11 | 216540.96999999997 | 213272.3 | 196926.08000000005 | 193296.14999999997 | 246794.82 | 199441.37 | 201662.61000000007 | 2578357.8 |  |  |  | 
+Paper/board | Reprocessor | 99984.65000000001 | 93477.56 | 107298.05 | 116067.22 | 100842.21999999999 | 89845.56999999999 | 97047.05 | 100336.18999999999 | 97749.08 | 115815.79 | 106279.49 | 99080.6 | 1223823.47 |  |  |  | 
+Plastic | Exporter | 34982.58000000001 | 55793.83000000003 | 61049.189999999995 | 55126.590000000026 | 36229.55000000001 | 38270.07 | 40915.85000000001 | 36286.52 | 37045.13000000001 | 43500.59999999999 | 37500.170000000006 | 42304.83999999999 | 519004.92000000004 |  |  |  | 
+Plastic | Reprocessor | 44061.170000000006 | 45209.319999999985 | 56107.01999999998 | 51320.91999999999 | 50251.800000000025 | 54112.649999999994 | 48781.38 | 46859.829999999994 | 50237.920000000006 | 52415.48 | 50216.20000000002 | 43209.310000000005 | 592782.9999999998 |  |  |  | 
+Steel | Exporter | 6056.52 | 10364.339999999998 | 12383.11 | 7651.49 | 9830.64 | 11108.949999999999 | 14089.369999999999 | 10281.71 | 8316.699999999999 | 9889.93 | 8365.15 | 18090.429999999997 | 126428.34 |  |  |  | 
+Steel | Reprocessor | 24631.94 | 27036.25 | 29432.269999999997 | 22718.75 | 26252.83 | 30479.549999999996 | 26323.089999999997 | 25074.4 | 24033.34 | 12980.420000000002 | 20260.11 | 22262.379999999997 | 291485.32999999996 |  |  |  | 
+*Total Wood  | Exp & Rep | 47052.44000000002 | 53836.119999999995 | 59638.12 | 54383.689999999995 | 53540.73 | 51447.66000000001 | 57202.82 | 54760.750000000015 | 54596.37000000001 | 49825.18000000001 | 47816.12999999999 | 47399.64 | 631499.6499999999 |  |  |  | 
+* Data for glass other & wood has not been split by operator type as release of this data will breach EIR Regulation 12(5)(e) - the confidentiality of commercial or industrial information where such confidentiality is provided by law to protect a legitimate economic interest.
+
+© Environment Agency copyright and database right 2022. All rights reserved |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+===== 22_03_31_Rpt__2021_Q1_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 22_03_31_Rpt__2021_Q2_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
 ===== 23_02_10_Rpt__Recycling_2022_Monthly_Report__01_Jan_2022_-_10_Feb_2023_.xlsx
 --- sheet 01 Jan 2022 - 10 Feb 2023
 National Packaging Waste Database |  |  | 
@@ -168,6 +223,20 @@ Steel | 12420 |  |  |
 Plastic | 46458 |  |  | 
 Wood | 5836 |  |  | 
 TOTAL RECYCLING | 366286 |  |  | 
+===== 23_03_30_Rpt__2022_Q1_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 23_03_30_Rpt__2022_Q2_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 24_03_28_Rpt__2023_Q1_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 25_03_27_Rpt__2024_Q1_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 25_03_27_Rpt__2024_Q2_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 26_03_25_Rpt__2025_Q1_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 26_03_25_Rpt__2025_Q2_Recycling_Summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
 ===== 5a4ff017-a2aa-4171-bdb0-2bd7a9fcc9a8.bin
 (not a workbook: openpyxl does not support .bin file format, please check you can open it with Excel first. Supported formats are: .xlsx,.xlsm,.xltx,.xltm)
 ===== daera_table1_B3011.csv
