@@ -1,6 +1,6 @@
 # HS 3915 by polymer, 2023: data check
 
-UN Comtrade API, HS as reported, downloaded 2026-11-27; same selection and cleaning as HS 3915, code by code. Built 2026-11-27.
+UN Comtrade API, HS as reported, downloaded 2026-12-11; same selection and cleaning as HS 3915, code by code. Built 2026-12-11.
 
 | Polymer | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
@@ -9,4 +9,4 @@ UN Comtrade API, HS as reported, downloaded 2026-11-27; same selection and clean
 | pvc | HS 3915.30 | 222,519 | 278,720 | 9 / 21 / 29 / 50 |
 | pother | HS 3915.90 | 3,363,655 | 3,439,071 | 56 / 110 / 70 / 230 |
 | All four | | 6,922,659 | 6,612,162 | |
-| HS 3915 on the site | | 6,885,266 | 6,677,041 | |
+| HS 3915 on the site | | 6,830,790 | 6,677,041 | |

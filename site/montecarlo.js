@@ -46,7 +46,7 @@ window.GWTMC=(function(){
     const P=C.MCFG.plastic.hs,f=k=>(P[k]?P[k].f:0)/100,R=C.RNG,s={};
     const np=d?d.np/NP3915[1]:1;
     for(const p of C.PKEYS)s[p]=1-Math.min(1,C.npOf(p,year).np*np);
-    for(const k of ["fibre","weee","weeeo","rdf","tyres","rubber","hardrubber","vship"])s[k]=f(k);
+    for(const k of ["fibre","weee","weeeo","rdf","tyres","rubber","vship"])s[k]=f(k);
     const F=(d?d.foot:C.FOOT.f)/100,X=(d?d.coth:R.clothing.other[1])/100;
     s.clothing=f("clothing")*(1-F-X)+F*C.FOOT.p/100;
     s.rags=f("rags")*(1-(d?d.rags:R.rags.nh[1])/100);

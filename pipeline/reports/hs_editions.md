@@ -20,7 +20,6 @@ Each stream lists the code of every HS edition reporters used since 2008 (Comtra
 | paper | 4707 | x | x | x | x | x | x | x |
 | tyres | 401220 | x | x | x | x | x | x | x |
 | rubber | 4004 | x | x | x | x | x | x | x |
-| hardrubber | 401700 | x | x | x | x | x | x | x |
 | paper:pkraft | 470710 | x | x | x | x | x | x | x |
 | paper:pbleach | 470720 | x | x | x | x | x | x | x |
 | paper:pmech | 470730 | x | x | x | x | x | x | x |
@@ -74,18 +73,6 @@ Each stream lists the code of every HS edition reporters used since 2008 (Comtra
 | textiles:twool | 5104 | x | x | x | x | x | x | x |
 | textiles:tsilk | 5003 | x | x | x | x | x | x | x |
 | textiles:tsilk | 530130 | x | x | x | x | x | x | x |
-| textiles:tplant | 530290 | x | x | x | x | x | x | x |
-| textiles:tplant | 530390 | x | x | x | x | x | x | x |
-| textiles:tplant | 530500 |  |  |  | x | x | x | x |
-| textiles:tplant | 530410 | x | x | x |  |  |  |  |
-| textiles:tplant | 530490 | x | x | x |  |  |  |  |
-| textiles:tplant | 530511 | x | x | x |  |  |  |  |
-| textiles:tplant | 530519 | x | x | x |  |  |  |  |
-| textiles:tplant | 530521 | x | x | x |  |  |  |  |
-| textiles:tplant | 530529 | x | x | x |  |  |  |  |
-| textiles:tplant | 530590 |  |  | x |  |  |  |  |
-| textiles:tplant | 530591 | x | x |  |  |  |  |  |
-| textiles:tplant | 530599 | x | x |  |  |  |  |  |
 | ewaste:eprec | 854921 |  |  |  |  |  |  | x |
 | ewaste:eprec | 854929 |  |  |  |  |  |  | x |
 | ewaste:epcb | 711299 |  |  | x | x | x | x | x |

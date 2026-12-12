@@ -2,7 +2,6 @@ stream,stream_name,group,group_name,hs_codes
 scrap,Plastic scrap,plastic,Plastics,HS 3915
 tyres,Used tyres,plastic,Plastics,HS 4012.20
 rubber,Rubber waste and scrap,plastic,Plastics,HS 4004
-hardrubber,Hard rubber,plastic,Plastics,HS 4017
 pkraft,Kraft and corrugated,paper,Paper and card,HS 4707.10
 pbleach,Bleached paper and board,paper,Paper and card,HS 4707.20
 pmech,Newspapers and magazines,paper,Paper and card,HS 4707.30
@@ -25,7 +24,6 @@ tartif,Artificial fibres,textiles,Textiles,HS 5505.20
 tcotton,Cotton,textiles,Textiles,HS 5202
 twool,Wool and animal hair,textiles,Textiles,"HS 5103, 5104"
 tsilk,Silk and flax,textiles,Textiles,"HS 5003, 5301.30"
-tplant,"Hemp, jute, coir and other plant fibres",textiles,Textiles,"HS 5302.90, 5303.90, 5305 (codes include processed fibre)"
 eprec,Scrap for precious-metal recovery,ewaste,E-waste,"HS 8549.21, 8549.29"
 epcb,Circuit-board scrap,ewaste,E-waste,HS 7112.99 at US$1 to 15 per kg
 weee,Electronic assemblies and boards,ewaste,E-waste,"HS 8549.31, 8549.39"

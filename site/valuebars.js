@@ -6,8 +6,11 @@
 (function(){
 const pct=v=>v>0&&v<.005?"<1%":d3.format(".0%")(v);
 const price=p=>p?"US$"+d3.format(",")(Math.round(p)):"–";
-const amt=t=>t>=1e6?(t/1e6).toFixed(1)+" Mt":t>=1e3?Math.round(t/1e3)+" kt":Math.round(t)+" t";
-const bn=u=>u>=1e9?"US$"+(u/1e9).toFixed(1)+" bn":"US$"+Math.round(u/1e6)+" m";
+// Site rounding rule: whole numbers from 10 up, one decimal place below 10
+const r10=n=>Math.abs(n)<9.95?n.toFixed(1):d3.format(",.0f")(n);
+const amt=t=>t>=1e6?r10(t/1e6)+" Mt":t>=1e3?Math.round(t/1e3)+" kt":Math.round(t)+" t";
+const bn=u=>u>=1e9?"US$"+r10(u/1e9)+" bn":"US$"+Math.round(u/1e6)+" m";
+const pc10=f=>r10(f*100)+"%";
 function shares(rows){const T=d3.sum(rows,r=>r.t)||1,U=d3.sum(rows,r=>r.usd)||1;
   return rows.map(r=>({...r,wt:r.t/T,vu:r.usd/U,p:r.t>0?r.usd/r.t:0}))}
 function draw(el,rows,o={}){
@@ -39,7 +42,7 @@ function draw(el,rows,o={}){
     row.append("rect").attr("x",0).attr("y",y2).attr("height",12).attr("width",Math.max(1,x(r.vu))).attr("fill",c);
     row.append("text").attr("x",x(r.wt)+6).attr("y",y1+10).attr("font-size",12.5).style("fill",mu).text(pct(r.wt));
     row.append("text").attr("x",x(r.vu)+6).attr("y",y2+10).attr("font-size",12.5).attr("font-weight",600).style("fill",ink).text(pct(r.vu));
-    row.append("title").text(`${r.name}${r.codes?" ("+r.codes+")":""}\nShare of the weight: ${d3.format(".1%")(r.wt)} (${amt(r.t)})\nShare of the value: ${d3.format(".1%")(r.vu)} (${bn(r.usd)})\nAverage value: ${price(r.p)} a tonne`)});
+    row.append("title").text(`${r.name}${r.codes?" ("+r.codes+")":""}\nShare of the weight: ${pc10(r.wt)} (${amt(r.t)})\nShare of the value: ${pc10(r.vu)} (${bn(r.usd)})\nAverage value: ${price(r.p)} a tonne`)});
   return R}
 // The legend's two entries, as list items (story pages) or spans (Explorer)
 const KEY=[["Share of the weight",.38],["Share of the value",1]];

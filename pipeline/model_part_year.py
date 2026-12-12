@@ -37,7 +37,9 @@ SOURCE_NAMES = {"comext": "Eurostat Comext", "hmrc": "UK HMRC", "census": "US Ce
                 "estat": "Japan Customs (e-Stat)", "kcs": "Korea Customs Service",
                 "hkcsd": "Hong Kong Census and Statistics Department",
                 "moc": "Thailand Ministry of Commerce",
-                "psa": "Philippine Statistics Authority", "tuik": "TurkStat"}
+                "psa": "Philippine Statistics Authority", "singstat": "Singapore Department of Statistics",
+                "sars": "South African Revenue Service", "sunat": "SUNAT (Peru customs)",
+                "tuik": "TurkStat"}
 
 
 # National offices code Taiwan as TWN; UN Comtrade records it as "Other Asia, nes" (S19).

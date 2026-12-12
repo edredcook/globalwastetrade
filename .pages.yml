@@ -157,6 +157,10 @@ content:
       label: Text
       type: text
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: history_more
+    label: Text after the destination chart
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: hic
     label: From high-income countries
     type: object
@@ -259,6 +263,17 @@ content:
       description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
   - name: method
     label: How the used-goods estimate is made
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]].
+  - name: evidence
+    label: What the evidence supports
     type: object
     fields:
     - name: title
@@ -550,6 +565,13 @@ content:
     label: Licence
     type: text
     description: Blank line = new paragraph.
+  - name: definitions_title
+    label: Definitions heading
+    type: string
+  - name: definitions
+    label: Definitions
+    type: text
+    description: 'Blank line = new paragraph. ### Term {#anchor}. The pop-outs for embedded plastic link to #embedded-plastic.'
   - name: method
     label: How the data were created
     type: text
@@ -603,6 +625,30 @@ content:
       type: string
     - name: meaning
       label: Meaning
+      type: text
+- name: explorer
+  label: 'Data Explorer: Countries table pop-outs'
+  type: file
+  path: site/content/explorer.json
+  format: json
+  fields:
+  - name: columns
+    label: Column pop-outs
+    type: object
+    description: 'The pop-out on each column heading of the Countries table (Single year tab). Code = the column; do not change it.'
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{name}'
+    fields:
+    - name: key
+      label: Code
+      type: string
+    - name: name
+      label: Heading
+      type: string
+    - name: what
+      label: Pop-out text
       type: text
 - name: records
   label: 'Data Explorer: reporting coverage and sources'

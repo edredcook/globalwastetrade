@@ -319,7 +319,7 @@ def countries_for(routes, rows, ref, map_ids):
 # genuine: rule D is not applied to it.
 NO_RULE_D = {"382510"}
 
-# Wastes that carry plastic amongst other materials. Each is selected and cleaned
+# Wastes with embedded plastic (plastic inside other materials). Each is selected and cleaned
 # code by code with the same rules as HS 3915, then the codes are summed.
 STREAMS = {
     "fibre": ["550510"],
@@ -331,7 +331,6 @@ STREAMS = {
     "paper": ["4707"],
     "tyres": ["401220"],
     "rubber": ["4004"],
-    "hardrubber": ["401700"],
 }
 
 
@@ -375,11 +374,7 @@ MATERIALS = {
         "name": "Textiles", "code": "HS 6309, 6310 and textile fibre waste",
         "desc": "Used clothing, rags and textile fibre waste",
         "streams": {"tartif": ["550520"], "tcotton": ["5202"], "twool": ["5103", "5104"],
-                    "tsilk": ["5003", "530130"],
-                    # Processed plant fibres with their tow and waste, in one code each
-                    "tplant": ["530290", "530390", "530500",
-                               # HS 2002 and earlier: sisal (5304) and 5305 by fibre, merged into 5305.00 in HS 2007
-                               "530410", "530490", "530511", "530519", "530521", "530529", "530590", "530591", "530599"]},
+                    "tsilk": ["5003", "530130"]},
         "borrow": ["clothing", "rags", "fibre", "rdf"],
     },
     "ewaste": {
@@ -717,7 +712,7 @@ def cleaning_section(changes, med, factor, names):
     return lines
 
 
-def mixed_report(year, mixed, rules, streams=None, title="Wastes carrying plastic amongst other materials",
+def mixed_report(year, mixed, rules, streams=None, title="Wastes with embedded plastic",
                  lead="Whole stream tonnes, before any plastic share is applied.", baci_name="baci_mixed_streams"):
     """Mixed-stream totals per view, checked against BACI where we hold BACI figures."""
     if not mixed:

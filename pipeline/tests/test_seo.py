@@ -13,7 +13,7 @@ PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "p
 # Old pages that only forward readers to where their content now lives, and are kept out of search engines.
 FORWARDS = {"trends.html": "explorer.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
-DRAFTS = {"textiles.html", "slag.html"}
+DRAFTS = {"textiles.html", "slag.html", "ewaste.html"}
 
 
 def head(page):
@@ -70,6 +70,12 @@ class Footer(unittest.TestCase):
                 self.assertIn('href="terms.html"', html)
                 self.assertIn('href="terms.html#privacy"', html)
                 self.assertIn('share.css', html)
+
+    def test_citations_download_in_reference_manager_formats(self):
+        js = (SITE / "footer.js").read_text(encoding="utf-8")
+        for bit in ['"TY  - ELEC"', '"ER  - "', "@misc{", '"%0 Web Page"', '"webpage"', 'ext:"ris"', 'ext:"bib"', 'ext:"enw"']:
+            self.assertIn(bit, js)
+        self.assertIn("GWTCite.mount(", (SITE / "about.html").read_text(encoding="utf-8"))
 
     def test_no_page_loads_anything_from_another_site(self):
         for page in PAGES:

@@ -95,7 +95,7 @@
     {
       "number": "{plastic}",
       "unit": " Mt",
-      "title": "of plastic traded in {year}, including hidden or embedded plastic",
+      "title": "of plastic traded in {year}, including tyres, rubber and embedded plastic",
       "chart": "plastic",
       "link_text": "Plastics",
       "link": "plastics.html"

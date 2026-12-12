@@ -26,7 +26,7 @@ Writes, in site/api/v1/:
   dictionary.csv                  every column of every file, with its plain label, meaning and unit
   countries.csv                   economies: codes, names, regions, income group each year
   streams.csv                     every stream: its group and HS codes (kept in the repository)
-  shares.csv                      shares of material found in other groups' streams (kept in the repository)
+  shares.csv                      percentage of embedded material in other groups' streams (kept in the repository)
   totals.csv                      world totals by group, stream and year
   country-totals/<group>.csv      each economy's exports and imports, by year
   routes/<group>/<year>.csv       every route, stream by stream, with the three readings
