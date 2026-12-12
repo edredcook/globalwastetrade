@@ -205,6 +205,9 @@ html.fslock,html.fslock body{overflow:hidden}
 .arc.flow{stroke-dasharray:2 7;animation:flow 1.6s linear infinite}
 .arc.faded{opacity:.1}
 .arc.tail{opacity:.3;pointer-events:none}
+.arc.small{stroke-opacity:.35}
+.bars .row.small .b{opacity:.35}.bars .row.small .v{font-style:italic}
+.sml{opacity:.55;font-style:italic}
 
 @keyframes flow{to{stroke-dashoffset:-18}}
 @media (prefers-reduced-motion:reduce){.arc.flow{animation:none;stroke-dasharray:none}}
@@ -741,6 +744,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
           <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
+    <div class="ctl" id="pminbox"><span class="hint" tabindex="0" data-tip="US$ per tonne is shown only where at least this quantity was traded. Below 500 t a few shipments can move the price a long way, so prices from smaller trades are shown faded and labelled small trade.">Price minimum</span>
+          <div class="seg" id="pmin"><button data-p="500" aria-pressed="true">500 t</button><button data-p="50" aria-pressed="false">50 t</button><button data-p="10" aria-pressed="false">10 t</button><button data-p="0" aria-pressed="false">None</button></div></div>
   </section>
   <section class="card grpcard" id="grpcard" aria-label="Group of countries" hidden>
     <div class="grphd"><b>Group of countries</b><button class="x" id="grpclose" type="button" aria-label="Close">×</button></div>
@@ -1000,9 +1005,9 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=ecedcd3aa1"></script>
-<script src="timeseries.js?v=2b2c5e647a"></script>
-<script src="valuebars.js?v=23872247fc"></script>
+<script src="controls.js?v=3e68f953fc"></script>
+<script src="timeseries.js?v=de196f57d6"></script>
+<script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -1333,7 +1338,7 @@ function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].l
   if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Embedded material: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
-  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+` Source: ${VERSION}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
+  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+(S.measure==="ppt"||PMIN!==PFULL?` ${GWTC.pminNote(PMIN)}.`:"")+` Source: ${VERSION}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
 // Sources of the base layers in the Layers menu, when they are showing.
 const layerSrc=()=>(D.look==="relief"?" Relief: Terrain Tiles on AWS (Mapzen; USGS, NOAA, Copernicus and other elevation data).":"")+(D.water?" Lakes and rivers: Natural Earth.":"");
 function hpNote(){const p=polyAll()||!S.scrap?"":" · plastic scrap: "+listAnd(polyOn().map(k=>POLY[k].s))+" only";return matNote(false)+p}
@@ -1356,13 +1361,20 @@ const rcol=(r,sch=S.scheme)=>{if(GRP&&r===GRP.name)return GRPCOL;const L=[...new
 
 // ---------- measures ----------
 const agg=rs=>{let t=0,usd=0,est=0;for(const r of rs){t+=r.t;usd+=r.usd;if(r.est)est+=r.t}return{t,usd,est,n:rs.length}};
-const PMIN=GWTC.PMIN;
-const mval=(a,m)=>m==="t"?a.t:m==="usd"?a.usd:(a.t>=PMIN?a.usd/a.t:null);
+// Price minimum (More settings): a price needs at least PMIN tonnes traded; under PFULL (500 t) it is a small trade,
+// shown faded and labelled. pOK: a price is shown; small: a shown price is a small trade.
+let PMIN=GWTC.PMIN;const PFULL=GWTC.PMIN;
+const pOK=t=>t>0&&t>=PMIN,small=t=>t>0&&t<PFULL;
+const SMALLT=`small trade, under ${PFULL} t`;
+const mval=(a,m)=>m==="t"?a.t:m==="usd"?a.usd:(pOK(a.t)?a.usd/a.t:null);
 const DEC=()=>D.dec??1;
 const fT=v=>v>=1e6?(v/1e6).toFixed(DEC())+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+" kt":d3.format(",.0f")(v)+" t";
 const fU=v=>v>=1e9?"$"+(v/1e9).toFixed(DEC())+"bn":v>=1e6?"$"+(v/1e6).toFixed(1)+"m":v>=1e3?"$"+d3.format(",.0f")(v/1e3)+"k":"$"+d3.format(",.0f")(v);
 const fP=v=>v==null?"—":"$"+d3.format(",.0f")(v)+"/t";
 const fmt=(v,m)=>v==null?"—":m==="t"?fT(v):m==="usd"?fU(v):fP(v);
+// a total's price, with 'small trade' after it when under 500 t
+const fPa=a=>{const v=mval(a,"ppt");return v==null?"—":fP(v)+(small(a.t)?` (${SMALLT})`:"")};
+const underTxt=()=>PMIN?`under ${fT(PMIN)}`:"no weight reported";
 const mlabel=m=>m==="t"?"tonnes":m==="usd"?"US$":"US$ per tonne";
 
 // ---------- design ----------
@@ -1626,12 +1638,13 @@ function labLines(it,k,col){const L=[],nm=k<2.5&&it.l1s?it.l1s:it.l1,showName=D.
   const pp=it.m==="ppt";
   if(showVal){if(it.dyn){const m=it.m,vi=it.vin,vo=it.vout;
       // US$ per tonne: in and out prices (value ÷ weight, PMIN tonnes or more); a net price has no meaning, so net shows both
-      const pi=pp&&vi>=PMIN?it.uin/vi:null,po=pp&&vo>=PMIN?it.uout/vo:null,okI=pp?pi!=null:vi>0,okO=pp?po!=null:vo>0,tI=pp?pi:vi,tO=pp?po:vo;
-      if(LV()==="in"){if(okI)L.push({t:"in "+fmt(tI,m),col:col.in})}
-      else if(LV()==="out"){if(okO)L.push({t:"out "+fmt(tO,m),col:col.out})}
-      else if(LV()==="both"||pp){if(okI)L.push({t:"in "+fmt(tI,m),col:col.in});if(okO)L.push({t:"out "+fmt(tO,m),col:col.out})}
+      const pi=pp&&pOK(vi)?it.uin/vi:null,po=pp&&pOK(vo)?it.uout/vo:null,okI=pp?pi!=null:vi>0,okO=pp?po!=null:vo>0,tI=pp?pi:vi,tO=pp?po:vo;
+      const dI=pp&&small(vi),dO=pp&&small(vo);
+      if(LV()==="in"){if(okI)L.push({t:"in "+fmt(tI,m),col:col.in,dim:dI})}
+      else if(LV()==="out"){if(okO)L.push({t:"out "+fmt(tO,m),col:col.out,dim:dO})}
+      else if(LV()==="both"||pp){if(okI)L.push({t:"in "+fmt(tI,m),col:col.in,dim:dI});if(okO)L.push({t:"out "+fmt(tO,m),col:col.out,dim:dO})}
       else{const n=vi-vo;L.push({t:netLine(n,m),col:col.net})}}
-    else if(it.l2)L.push({t:it.l2,col:it.c2})}
+    else if(it.l2)L.push({t:it.l2,col:it.c2,dim:it.dim})}
   if(L.length===1&&L[0].cls==="l1"&&showVal&&it.dyn&&(LV()!=="net"||pp))return [];
   return L}
 // Label rules: biggest first (the selected country always); a label is skipped when it is small compared with the
@@ -1682,7 +1695,7 @@ function placeLabels(){
     const [bx,by,bx2]=p.b,anchor=p.c.dx>0.1?"start":p.c.dx<-0.1?"end":"middle",ax=anchor==="start"?bx:anchor==="end"?bx2:(bx+bx2)/2;
     el.attr("display",null).attr("font-size",p.fs).attr("stroke-width",3/k).attr("text-anchor",anchor);
     el.selectAll("tspan").data(p.lines.map((l,i)=>({...l,i}))).join("tspan")
-      .attr("class",d=>d.cls||"l2").attr("x",ax).attr("y",d=>by+p.fs*(.92+d.i*1.15)).attr("fill",d=>d.col||null).text(d=>d.t);
+      .attr("class",d=>d.cls||"l2").attr("x",ax).attr("y",d=>by+p.fs*(.92+d.i*1.15)).attr("fill",d=>d.col||null).attr("opacity",d=>d.dim?.5:null).text(d=>d.t);
   });
 }
 const shortName=c=>{const n=name(c);return n.length>14?iso(c):n};
@@ -1693,15 +1706,15 @@ function arcD(d,a,b){d.__ab=[a,b];return arcPath(a,b)}
 function arcPath(a,b){const [x1,y1]=a,[x2,y2]=b;const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);return `M${x1},${y1}Q${(x1+x2)/2-dy*.25},${(y1+y2)/2+dx*.25-d*.05} ${x2},${y2}`}
 let partnerVals=new Map(),partnerMax=1,mapRows=[];
 // US$ per tonne on the map: lines coloured by price (log scale, 5th to 95th percentile of the lines shown, PMIN tonnes or more),
-// line width still by tonnes. Lines under PMIN tonnes have no price and are grey.
-const priceOf=o=>o.t>=PMIN?o.usd/o.t:null;
+// line width still by tonnes. Lines under PMIN tonnes have no price and are grey; lines under 500 t are small trades, faded.
+const priceOf=o=>pOK(o.t)?o.usd/o.t:null,dimOf=o=>priceOf(o)>0&&small(o.t);
 function priceRamp(items){const vals=items.map(priceOf).filter(v=>v>0).sort(d3.ascending);
   const lo0=vals.length?d3.quantile(vals,.05):1,hi0=vals.length?d3.quantile(vals,.95):2,lo=Math.max(1,lo0),hi=Math.max(lo*1.01,hi0);
   const base=css("--res"),a=d3.interpolateRgb(css("--land"),base)(.35),b=d3.color(base).darker(1.6).formatHex();
   const sc=d3.scaleSequentialLog(d3.interpolateRgb(a,b)).domain([lo,hi]).clamp(true);
   const col=o=>{const v=priceOf(o);return v>0?sc(v):css("--muted")};
-  const few=items.some(o=>!(priceOf(o)>0));
-  const key={h:"Route colour, US$ per tonne",items:[KI.ramp([a,sc(Math.sqrt(lo*hi)),b],fP(lo),fP(hi)),...(few?[KI.sq("var(--muted)",`under ${fT(PMIN)}`)]:[]),KI.tx("Line width: tonnes")]};
+  const few=items.some(o=>!(priceOf(o)>0)),sm=items.some(dimOf);
+  const key={h:"Route colour, US$ per tonne",items:[KI.ramp([a,sc(Math.sqrt(lo*hi)),b],fP(lo),fP(hi)),...(sm?[KI.fade(sc(Math.sqrt(lo*hi)),"faded: "+SMALLT)]:[]),...(few?[KI.sq("var(--muted)",underTxt())]:[]),KI.tx("Line width: tonnes")]};
   return {col,key}}
 const vc=()=>css(VCOL[S.view]);
 
@@ -1710,10 +1723,10 @@ function drawMap(){lineCols();
   if(S.mapMode==="regions")return drawRegionMap();
   $("#focusbox").hidden=$("#fgrpbox").hidden=!S.sel;
   const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m;
-  let ramp=null,metric=new Map();
+  let ramp=null,metric=new Map();const smallC=new Set();
   const SH=!S.sel?D.shade:"off";
   if(SH==="size"){
-    const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const x=mval(agg(v),m);if(x!=null&&x>0)metric.set(k,x)}
+    const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const a=agg(v),x=mval(a,m);if(x!=null&&x>0){metric.set(k,x);if(m==="ppt"&&small(a.t))smallC.add(k)}}
     const vals=[...metric.values()].sort(d3.ascending);
     if(m==="ppt"){ramp=d3.scaleSequential(t=>d3.interpolateRgb(css("--land"),c)(.15+.85*t)).domain([d3.quantile(vals,.05),d3.quantile(vals,.95)]).clamp(true)}
     else{const mx=d3.max(vals)||1;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(css("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
@@ -1723,7 +1736,7 @@ function drawMap(){lineCols();
     if(SH==="inc"){const g=code&&inc(code);return g&&INC[g]&&g!=="NS"?d3.interpolateRgb(css("--land"),gcol(g))(.4):null}
     if(SH==="reg"){const r=code&&regOf(code);return r?d3.interpolateRgb(css("--land"),rcol(r))(.42):null}
     if(SH==="oecd")return code&&isOECD(code)?d3.interpolateRgb(css("--land"),css("--ink"))(.2):null;
-    const v=metric.get(code);return v&&ramp?ramp(v):null});
+    const v=metric.get(code);return v&&ramp?ramp(v):null}).style("fill-opacity",f=>smallC.has(mapToCode[f.id])?.4:null);
   if(S.sel&&S.fgrp==="r")return drawFocusRegions(rs,w);
   let list=S.sel?rs.filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):rs.slice();
   list=list.sort((a,b)=>b[w]-a[w]).slice(0,S.sel?Math.max(40,D.maxr):D.maxr).filter(r=>pos[r.ex]&&pos[r.rc]&&r.ex!==r.rc);
@@ -1736,16 +1749,16 @@ function drawMap(){lineCols();
     .attr("x1",r=>pos[r.ex][0]).attr("y1",r=>pos[r.ex][1]).attr("x2",r=>pos[r.rc][0]).attr("y2",r=>pos[r.rc][1])
     .html(`<stop offset="0" stop-color="${css("--out")}"/><stop offset=".2" stop-color="${css("--out")}"/><stop offset=".8" stop-color="${css("--in")}"/><stop offset="1" stop-color="${css("--in")}"/>`);
   gA.selectAll("path").data(head,r=>r.v+"-"+r.ex+"-"+r.rc).join(en=>en.append("path"))
-    .attr("class",r=>"arc"+(D.anim?" flow":""))
+    .attr("class",r=>"arc"+(D.anim?" flow":"")+(PPT&&dimOf(r)?" small":""))
     .each(r=>r.sw=sw(r[w])).attr("vector-effect","non-scaling-stroke").attr("d",r=>arcD(r,pos[r.ex],pos[r.rc]))
     .attr("stroke",(r,i)=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?`url(#lg${i})`:S.rdir==="in"?css("--in"):css("--out"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
-    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fP(r.t>=PMIN?r.usd/r.t:null)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
+    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
     .on("mouseleave",hideTip).on("click",(e,r)=>select(S.sel===r.ex?r.rc:r.ex));
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
     const tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?c:S.rdir==="in"?css("--in"):css("--out");
-    const bk=new Map();for(const r of tail){const s0=Math.round(sw(r[w])*4)/4,col=tcol(r),k=col+"|"+s0;if(!bk.has(k))bk.set(k,{sw:s0,col,d:[]});bk.get(k).d.push(arcD(r,pos[r.ex],pos[r.rc]))}
-    for(const b of bk.values())gA.insert("path",":first-child").datum({sw:b.sw}).attr("class","arc tail").attr("vector-effect","non-scaling-stroke").attr("d",b.d.join("")).attr("stroke",b.col).attr("stroke-width",b.sw*Math.pow(K,.25))}
+    const bk=new Map();for(const r of tail){const s0=Math.round(sw(r[w])*4)/4,col=tcol(r),dm=PPT&&dimOf(r),k=col+"|"+s0+"|"+dm;if(!bk.has(k))bk.set(k,{sw:s0,col,dm,d:[]});bk.get(k).d.push(arcD(r,pos[r.ex],pos[r.rc]))}
+    for(const b of bk.values())gA.insert("path",":first-child").datum({sw:b.sw}).attr("class","arc tail"+(b.dm?" small":"")).attr("vector-effect","non-scaling-stroke").attr("d",b.d.join("")).attr("stroke",b.col).attr("stroke-width",b.sw*Math.pow(K,.25))}
   const inM=new Map(),outM=new Map(),inU=new Map(),outU=new Map();for(const r of rs){outM.set(r.ex,(outM.get(r.ex)||0)+r[w]);inM.set(r.rc,(inM.get(r.rc)||0)+r[w]);outU.set(r.ex,(outU.get(r.ex)||0)+r.usd);inU.set(r.rc,(inU.get(r.rc)||0)+r.usd)}
   const pin=k=>priceOf({t:inM.get(k)||0,usd:inU.get(k)||0}),pout=k=>priceOf({t:outM.get(k)||0,usd:outU.get(k)||0});
   const gross=k=>(inM.get(k)||0)+(outM.get(k)||0),net=k=>(inM.get(k)||0)-(outM.get(k)||0);
@@ -1774,8 +1787,9 @@ function drawMap(){lineCols();
     const n=net(S.sel),pp=m==="ppt",s0=S.sel;
     setLabels([{id:"sel",cc:s0,force:true,x:pos[s0][0],y:pos[s0][1],r:nodeR.get(s0)||6,pri:1e18,l1:name(s0),
       l2:pp?(S.fdir==="in"?`receives ${fP(pin(s0))}`:S.fdir==="out"?`sends ${fP(pout(s0))}`:`in ${fP(pin(s0))} · out ${fP(pout(s0))}`)
-        :S.fdir==="in"?`receives ${fmt(inM.get(s0)||0,w)}`:S.fdir==="out"?`sends ${fmt(outM.get(s0)||0,w)}`:netLine(n,w),c2:S.fdir==="in"?css("--in"):S.fdir==="out"?css("--out"):dirCol(n)},
-      ...[...pv].filter(([k])=>pos[k]).map(([k,o])=>({id:k,cc:k,x:pos[k][0],y:pos[k][1],r:nodeR.get(k)||0,pri:o.v,l1:name(k),l1s:shortName(k),l2:pp?`${fP(priceOf({t:o.v,usd:o.u}))} · ${fT(o.v)}`:`${fmt(o.v,w)} · ${d3.format(".0%")(o.v/pvTot)}`,c2:o.out>=o.in?css("--out"):css("--in")}))]);
+        :S.fdir==="in"?`receives ${fmt(inM.get(s0)||0,w)}`:S.fdir==="out"?`sends ${fmt(outM.get(s0)||0,w)}`:netLine(n,w),c2:S.fdir==="in"?css("--in"):S.fdir==="out"?css("--out"):dirCol(n),
+      dim:pp&&(S.fdir==="in"?small(inM.get(s0)):S.fdir==="out"?small(outM.get(s0)):small(inM.get(s0))&&small(outM.get(s0)))},
+      ...[...pv].filter(([k])=>pos[k]).map(([k,o])=>({id:k,cc:k,x:pos[k][0],y:pos[k][1],r:nodeR.get(k)||0,pri:o.v,l1:name(k),l1s:shortName(k),l2:pp?`${fP(priceOf({t:o.v,usd:o.u}))} · ${fT(o.v)}`:`${fmt(o.v,w)} · ${d3.format(".0%")(o.v/pvTot)}`,c2:o.out>=o.in?css("--out"):css("--in"),dim:pp&&dimOf({t:o.v,usd:o.u})}))]);
   }else{
     setLabels([...new Set([...inM.keys(),...outM.keys()])].filter(k=>pos[k]).map(k=>({id:k,cc:k,dyn:true,m:m==="ppt"?"ppt":w,vin:inM.get(k)||0,vout:outM.get(k)||0,uin:inU.get(k)||0,uout:outU.get(k)||0,x:pos[k][0],y:pos[k][1],r:nodeR.get(k)||0,pri:gross(k),l1:name(k),l1s:shortName(k)})));
   }
@@ -1791,10 +1805,13 @@ function drawMap(){lineCols();
     :S.rdir==="in"?`Where ${fmt(mval(tot,m),m)} of ${PW()} went in ${YL}`:`${fmt(mval(tot,m),m)} of ${PW()} was traded in ${YL}`;
   if(S.imp&&S.view!==2&&m!=="ppt"){const it=agg(rs.filter(r=>r.imp));if(it.t)$("#maptitle").textContent+=`, ${fmt(mval(it,w),w)} of it imputed`}
   const KEY=[];
-  if(SH==="size")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]},{h:m==="ppt"?"Export price":"Exports",items:[KI.ramp(["var(--land)",c],m==="ppt"?"cheaper":"less",m==="ppt"?"dearer":"more")]},keyFrom(m));
+  if(SH==="size")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]},{h:m==="ppt"?"Export price":"Exports",items:[KI.ramp(["var(--land)",c],m==="ppt"?"cheaper":"less",m==="ppt"?"dearer":"more"),...(smallC.size?[KI.fade(c,"faded: "+SMALLT)]:[])]},keyFrom(m));
   else{
     KEY.push(PPT?PR.key:{h:"Routes",items:S.sel?[KI.line("--out","--out",name(S.sel),"partner"),KI.line("--in","--in","partner",name(S.sel))]:[GRAD?KI.line("--out","--in","exporter","importer"):S.rdir==="in"?KI.line("--in","--in","","imports"):KI.line("--out","--out","","exports")]});
     KEY.push(keyFrom(m));
+    // labels with a price from a small trade are faded too
+    const dimLab=m==="ppt"&&D.lab!=="none"&&LAB.some(it=>it.dim||it.dyn&&(dimOf({t:it.vin,usd:it.uin})||dimOf({t:it.vout,usd:it.uout})));
+    if(dimLab&&!(PPT&&PR.key.items.some(o=>o.k==="fade")))KEY.push({h:"Labels",items:[KI.fade("var(--ink)","faded price: "+SMALLT)]});
     if(S.sel?S.fdir==="both":D.lab!=="none"&&(PPT?LV()!=="in"&&LV()!=="out":LV()==="both"))KEY.push({h:"Country markers",items:[KI.pie()]});
     else if(!S.sel&&!PPT&&D.lab!=="none"&&LV()==="net")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]});
   }
@@ -1849,15 +1866,15 @@ function drawRegionMap(){
   let flows=within?[]:regionFlows(sch,rs);
   if(S.region)flows=flows.filter(f=>S.rdir==="out"?f.a===S.region:S.rdir==="in"?f.b===S.region:S.rdir==="within"?false:(f.a===S.region||f.b===S.region));
   flows.sort((x,y)=>y[m]-x[m]);mapRows=flows;
-  countries.classed("sel",false).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id],sch)!==S.region).style("fill",f=>{const r=regOf(mapToCode[f.id],sch);return r?d3.interpolateRgb(css("--land"),IO?css("--muted"):rcol(r,sch))(IO?.08+.08*(RN.indexOf(r)%3):.55):null});
+  countries.classed("sel",false).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id],sch)!==S.region).style("fill-opacity",null).style("fill",f=>{const r=regOf(mapToCode[f.id],sch);return r?d3.interpolateRgb(css("--land"),IO?css("--muted"):rcol(r,sch))(IO?.08+.08*(RN.indexOf(r)%3):.55):null});
   const mx=d3.max(flows,f=>f[m])||1,sw=d3.scaleSqrt().domain([0,mx]).range([.8*D.line,16*D.line]);
   const shown=flows.slice(0,Math.min(D.maxr,120)),PR=pp?priceRamp(shown):null;
   if(IO&&!pp)gradDefs.selectAll("linearGradient").data(shown).join("linearGradient").attr("id",(f,i)=>"rg"+i).attr("gradientUnits","userSpaceOnUse")
     .attr("x1",f=>A[f.a][0]).attr("y1",f=>A[f.a][1]).attr("x2",f=>A[f.b][0]).attr("y2",f=>A[f.b][1])
     .html(`<stop offset="0" stop-color="${css("--out")}"/><stop offset=".2" stop-color="${css("--out")}"/><stop offset=".8" stop-color="${css("--in")}"/><stop offset="1" stop-color="${css("--in")}"/>`);
   gA.selectAll("path").data(shown,f=>f.a+">"+f.b).join(en=>en.append("path")).attr("class","arc"+(D.anim?" flow":""))
-    .each(f=>f.sw=sw(f[m])).attr("vector-effect","non-scaling-stroke").attr("d",f=>arcD(f,A[f.a],A[f.b])).attr("stroke",(f,i)=>pp?PR.col(f):IO?`url(#rg${i})`:rcol(f.a,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
-    .on("mousemove",(e,f)=>showTip(e,`<b>${esc(f.a)} → ${esc(f.b)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(f.t>=PMIN?f.usd/f.t:null)}`)).on("mouseleave",hideTip).on("click",(e,f)=>setRegion(f.a));
+    .each(f=>f.sw=sw(f[m])).attr("vector-effect","non-scaling-stroke").attr("d",f=>arcD(f,A[f.a],A[f.b])).classed("small",f=>pp&&dimOf(f)).attr("stroke",(f,i)=>pp?PR.col(f):IO?`url(#rg${i})`:rcol(f.a,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
+    .on("mousemove",(e,f)=>showTip(e,`<b>${esc(f.a)} → ${esc(f.b)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fPa(f)}`)).on("mouseleave",hideTip).on("click",(e,f)=>setRegion(f.a));
   const outT=d3.rollup(flows,v=>d3.sum(v,f=>f[m]),f=>f.a),inT=d3.rollup(flows,v=>d3.sum(v,f=>f[m]),f=>f.b);
   const outU=d3.rollup(flows,v=>d3.sum(v,f=>f.usd),f=>f.a),inU=d3.rollup(flows,v=>d3.sum(v,f=>f.usd),f=>f.b);
   const nodes=regionNames(sch).filter(r=>A[r]&&!isNaN(A[r][0]));
@@ -1883,9 +1900,10 @@ function drawRegionMap(){
 }
 
 // ---------- SIDE PANEL ----------
-function bars(arr,color,m,lab=name){const vals=arr.map(d=>d[1]).filter(v=>v!=null);const mx=d3.max(vals)||1;return arr.map(([k,v])=>`<div class="row" data-c="${esc(k)}" role="button" tabindex="0"><span class="nm">${esc(lab(k))}</span><span class="v">${fmt(v,m)}</span><span class="b" style="width:${v==null?0:Math.max(2,v/mx*100)}%;background:${typeof color==="function"?color(k):color}"></span></div>`).join("")}
+// arr: [key, value, total?]; a price from a total under 500 t is a small trade, faded and labelled
+function bars(arr,color,m,lab=name){const vals=arr.map(d=>d[1]).filter(v=>v!=null);const mx=d3.max(vals)||1;return arr.map(([k,v,a])=>{const sm=m==="ppt"&&v!=null&&a&&small(a.t);return `<div class="row${sm?" small":""}" data-c="${esc(k)}" role="button" tabindex="0"><span class="nm">${esc(lab(k))}</span><span class="v">${fmt(v,m)}${sm?" · small trade":""}</span><span class="b" style="width:${v==null?0:Math.max(2,v/mx*100)}%;background:${typeof color==="function"?color(k):color}"></span></div>`}).join("")}
 function topBy(rs,key,m,n){const g=d3.rollups(rs,v=>agg(v),r=>r[key]).map(([k,a])=>[k,mval(a,m),a]).filter(d=>d[1]!=null);
-  if(m==="ppt")g.sort((a,b)=>b[2].t-a[2].t);else g.sort((a,b)=>b[1]-a[1]);return g.slice(0,n).map(d=>[d[0],d[1]])}
+  if(m==="ppt")g.sort((a,b)=>b[2].t-a[2].t);else g.sort((a,b)=>b[1]-a[1]);return g.slice(0,n)}
 function ledger(){const v=S.view;if(v===2){const rs=routes(2);const b=d3.rollup(rs,x=>d3.sum(x,r=>r.t),r=>r.basis);const t=d3.sum(rs,r=>r.t)||1;
   return `<span data-def="res">Resolved</span> by ${RMETH[S.resolve]}. ${d3.format(".0%")((b.get("both reported")||0)/t)} of the tonnage is reported by both sides, ${d3.format(".0%")((b.get("exporter only")||0)/t)} by the exporter only and ${d3.format(".0%")((b.get("importer only")||0)/t)} by the importer only.`}
   const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. <span data-def="res">Resolved</span>: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
@@ -1933,8 +1951,8 @@ function side(){
     const flag=ratio==null?`<span class="flag warn">No export report from ${esc(me[1])}</span>`:(ratio>0.67&&ratio<1.5)?`<span class="flag ok">Reports broadly agree</span>`:`<span class="flag warn">Reports disagree, check before use</span>`;
     const mx=Math.max(sv,mv,rv)||1;
     el.innerHTML=`<div class="col"><div><span class="pill">${INC[me[2]]||me[2]} · ${esc(regOf(c)||"")}</span><h3 style="margin-top:8px">${esc(me[1])}</h3><div class="sub">${esc(me[0])} · ${PW()} · ${YL} · ${viewHTML(S.view)}</div>${codesBox()}</div>
-    <div class="kpis"><div class="kpi out"><span>Sent abroad</span><b>${fT(out.t)}</b><em>${fU(out.usd)} · ${fP(mval(out,"ppt"))}</em></div>
-      <div class="kpi in"><span>Received</span><b>${fT(inn.t)}</b><em>${fU(inn.usd)} · ${fP(mval(inn,"ppt"))}</em></div></div>
+    <div class="kpis"><div class="kpi out"><span>Sent abroad</span><b>${fT(out.t)}</b><em>${fU(out.usd)} · ${fPa(out)}</em></div>
+      <div class="kpi in"><span>Received</span><b>${fT(inn.t)}</b><em>${fU(inn.usd)} · ${fPa(inn)}</em></div></div>
     <div class="trend" id="trend"></div>
     <div class="mirror"><b>Exports: three ways to count.</b> ${flag}
       <div class="bar2"><span>${esc(me[0])} says</span><span class="track"><i style="width:${sv/mx*100}%;background:var(--out)"></i></span><span>${fmt(sv,mm)}</span></div>
@@ -1994,7 +2012,7 @@ function panelSVG(el,note){
 function drawTrend(){
   const el=$("#trend");if(!el||(!TR&&TRWAIT))return;if(!TR||TR.years.length<2){el.remove();return}
   const m=S.measure,c=S.sel,yrs=TR.years,vs=S.view===2?[0,1]:[S.view],two=vs.length>1;
-  const pick=(t,u)=>yrs.map((_,i)=>m==="usd"?u[i]:m==="ppt"?(t[i]>0?u[i]/t[i]:null):t[i]);
+  const pick=(t,u)=>Object.assign(yrs.map((_,i)=>m==="usd"?u[i]:m==="ppt"?(pOK(t[i])?u[i]/t[i]:null):t[i]),{sm:m==="ppt"?yrs.map((_,i)=>pOK(t[i])&&small(t[i])):[]});
   const fig=v=>v?"importers' reports":"exporters' reports";
   let ser=[];
   if(c){const o=TR.countries[c];if(!o){el.remove();return}
@@ -2014,13 +2032,17 @@ function drawTrend(){
   for(const yr of yrs)if((yr-yrs[0])%step===0||yr===yrs[yrs.length-1])svg.append("text").attr("class","ax").attr("x",x(yr)).attr("y",H-4).attr("text-anchor","middle").text(yr);
   svg.append("line").attr("class","now").attr("x1",x(YEAR)).attr("x2",x(YEAR)).attr("y1",T).attr("y2",H-Bm);
   const ln=d3.line().defined(v=>v!=null).x((v,i)=>x(yrs[i])).y(v=>y(v));
-  for(const s of ser){svg.append("path").attr("class","tl"+(s.dash?" dash":"")).attr("stroke",s.col).attr("d",ln(s.ys));
-    const i=yrs.indexOf(YEAR);if(i>=0&&s.ys[i]!=null)svg.append("circle").attr("cx",x(YEAR)).attr("cy",y(s.ys[i])).attr("r",3).attr("fill",s.col)}
+  // small trades (prices from under 500 t): a faded line through every price, the full line only where the price is not one
+  for(const s of ser){const sm=s.ys.sm,anySm=sm.some(Boolean);
+    if(anySm){svg.append("path").attr("class","tl"+(s.dash?" dash":"")).attr("stroke",s.col).attr("stroke-opacity",.35).attr("d",ln(s.ys));
+      s.ys.forEach((v,i)=>{if(sm[i])svg.append("circle").attr("cx",x(yrs[i])).attr("cy",y(v)).attr("r",2.2).attr("fill",s.col).attr("fill-opacity",.35)})}
+    svg.append("path").attr("class","tl"+(s.dash?" dash":"")).attr("stroke",s.col).attr("d",anySm?d3.line().defined((v,i)=>v!=null&&!sm[i]).x((v,i)=>x(yrs[i])).y(v=>y(v))(s.ys):ln(s.ys));
+    const i=yrs.indexOf(YEAR);if(i>=0&&s.ys[i]!=null)svg.append("circle").attr("cx",x(YEAR)).attr("cy",y(s.ys[i])).attr("r",3).attr("fill",s.col).attr("fill-opacity",sm[i]?.35:null)}
   svg.on("click",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px));if(yrs.includes(yr)&&yr!==YEAR)goYear(yr)})
      .on("mousemove",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px)),i=yrs.indexOf(yr);if(i<0)return;
-       showTip(e,`<b>${yr}</b>`+ser.map(s=>`<br>${esc(s.k)}: ${s.ys[i]==null?"—":f(s.ys[i])}`).join(""))}).on("mouseleave",hideTip);
+       showTip(e,`<b>${yr}</b>`+ser.map(s=>`<br>${esc(s.k)}: ${s.ys[i]==null?"—":f(s.ys[i])+(s.ys.sm[i]?` (${SMALLT})`:"")}`).join(""))}).on("mouseleave",hideTip);
   el.innerHTML=`<h4>${({t:"Weight",usd:"Value",ppt:"Price"})[m]}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
-  el.insertAdjacentHTML("beforeend",`<div class="leg">${ser.map(s=>`<span><i class="${s.dash?"dash":""}" style="border-color:${s.col}"></i>${esc(s.k)}</span>`).join("")}</div>`);
+  el.insertAdjacentHTML("beforeend",`<div class="leg">${ser.map(s=>`<span><i class="${s.dash?"dash":""}" style="border-color:${s.col}"></i>${esc(s.k)}</span>`).join("")}${ser.some(s=>s.ys.sm.some(Boolean))?`<span><i style="border-color:var(--muted);opacity:.4"></i>Faded: ${SMALLT}</span>`:""}</div>`);
 }
 
 // ---------- CHART BUILDER ----------
@@ -2046,7 +2068,7 @@ function setType(t){B.type=t;document.querySelectorAll("#btype button").forEach(
   idleUI();drawChart()}
 // Map key: groups of marks, each shown as a labelled column on the page (setKey) and in saved pictures (keySVG).
 const KI={line:(a,b,l1,l2)=>({k:"line",a,b,l1,l2}),pie:()=>({k:"pie"}),sq:(fill,t)=>({k:"sq",fill,t}),dot:(fill,t)=>({k:"dot",fill,t}),ring:t=>({k:"ring",t}),
-  hatch:t=>({k:"hatch",t}),tx:(t,def)=>({k:"tx",t,def}),ramp:(cols,lo,hi)=>({k:"ramp",cols,lo,hi}),code:g=>({k:"code",g})};
+  hatch:t=>({k:"hatch",t}),fade:(fill,t)=>({k:"fade",fill,t}),tx:(t,def)=>({k:"tx",t,def}),ramp:(cols,lo,hi)=>({k:"ramp",cols,lo,hi}),code:g=>({k:"code",g})};
 // Which reports the amounts come from, with the 'resolved' pop-out (glossary.js)
 function keyFrom(m){return {h:(m==="ppt"?"Prices":m==="usd"?"Values":"Quantities")+" from",items:[KI.tx(VIEWS[S.view][0].toUpperCase()+VIEWS[S.view].slice(1),S.view===2)]}}
 let LKN=0;// a small sample route: a dotted line from colour a to colour b, with an arrowhead
@@ -2060,6 +2082,7 @@ function keyItem(o){switch(o.k){
   case "dot":return `<span><span class="dot" style="background:${o.fill}"></span>${esc(o.t)}</span>`;
   case "ring":return `<span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>${esc(o.t)}</span>`;
   case "hatch":return `<span><span class="sq hatchdot"></span>${esc(o.t)}</span>`;
+  case "fade":return `<span><span class="sq" style="background:${o.fill};opacity:.35"></span>${esc(o.t)}</span>`;
   case "tx":return `<span>${o.def?esc(o.t).replace(/^Resolved/,'<span data-def="res">Resolved</span>'):esc(o.t)}</span>`;
   case "ramp":return `<span><span>${esc(o.lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${o.cols.join(",")})"></span><span>${esc(o.hi)}</span></span>`;
   case "code":return `<span><b style="color:var(--g-${o.g.toLowerCase()});font-family:var(--mono);font-size:11px;min-width:26px">${o.g}</b>${INC[o.g]}</span>`}}
@@ -2092,7 +2115,7 @@ function keySVG(groups,W){if(!groups.length)return ["",0];
       let xx=x;body+=tx(o.lo,xx,y);xx+=ktw(o.lo,12)+4;body+=`<rect x="${xx}" y="${cy-4}" width="90" height="8" rx="2" fill="url(#${id})"/>`;body+=tx(o.hi,xx+94,y);return}
     if(o.k==="tx"){body+=tx(o.t,x,y);return}
     if(o.k==="code"){body+=tx(o.g,x,y,{size:11,w:700,fill:css("--g-"+o.g.toLowerCase()),fam:"IBM Plex Mono, Menlo, monospace"});body+=tx(INC[o.g],x+32,y);return}
-    if(o.k==="sq")body+=`<rect x="${x}" y="${cy-5.5}" width="11" height="11" rx="2" fill="${kcol(o.fill)}"/>`;
+    if(o.k==="sq"||o.k==="fade")body+=`<rect x="${x}" y="${cy-5.5}" width="11" height="11" rx="2" fill="${kcol(o.fill)}"${o.k==="fade"?' fill-opacity=".35"':""}/>`;
     else if(o.k==="dot")body+=`<circle cx="${x+5}" cy="${cy}" r="4.5" fill="${kcol(o.fill)}"/>`;
     else if(o.k==="ring")body+=`<circle cx="${x+5}" cy="${cy}" r="3.5" fill="${css("--land")}" stroke="${css("--net")}" stroke-width="2"/>`;
     else if(o.k==="hatch"){defs+=`<pattern id="kh${n}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${mut}" stroke-width="1"/></pattern>`;body+=`<rect x="${x+.5}" y="${cy-5}" width="10" height="10" rx="2" fill="url(#kh${n})" stroke="${bord}"/>`}
@@ -2119,12 +2142,17 @@ function keyFor(kind,ks,pre){const on=new Set(ks);
   if(kind==="r"){const rs=[...regionNames(B.scheme),"Unallocated"].filter(r=>on.has("r:"+r));return [{h:pre||SCHEMES[B.scheme].replace(/s$/,""),rows:krows(rs.length),items:rs.map(r=>KI.sq(rcol(r,B.scheme),r))}]}
   return []}
 function drawChart(){
-  chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);
+  chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);CSMALL=false;
   $("#bfocusname").textContent=S.sel?name(S.sel):"the selected country (pick one on the map)";
   $("#bfocus").disabled=!S.sel;mdirUI();
   const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
+  if(CSMALL){if(B.type==="value")$("#cleg").insertAdjacentHTML("beforeend",keyItem(KI.fade("var(--muted)","faded: "+SMALLT)));else setCKey([...CKEY,{h:"Prices",items:[KI.fade("var(--muted)","faded: "+SMALLT)]}])}
 }
+// a chart drew a price from a small trade (under 500 t), so its key says what faded means
+let CSMALL=false;
+// the price minimum in a chart note
+const pminC=()=>(PMIN?`minimum ${fT(PMIN)} traded`:"no minimum")+(PMIN<PFULL?`; prices from under ${fT(PFULL)} traded are small trades, faded`:"");
 const FS=()=>D.font;
 // Sankey levels: "ex:c|r|g" sender country, region or income group; "s" material stream; "rc:c|r|g" the receiver's
 const LVOPT=[["ex:c","From countries"],["ex:r","From regions"],["ex:g","From income groups"],["s","Material"],["rc:g","To income groups"],["rc:r","To regions"],["rc:c","To countries"]];
@@ -2224,15 +2252,16 @@ function barChart(m,who,scope){
   GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11);
   chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${8+i*rowH})`).style("cursor","pointer")
-    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.label)}</b><br>${fT(d.a.t)} · ${fU(d.a.usd)} · ${fP(mval(d.a,"ppt"))}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.link])select(d.link)});
+    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.label)}</b><br>${fT(d.a.t)} · ${fU(d.a.usd)} · ${fPa(d.a)}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.link])select(d.link)});
   const maxc=Math.floor((lw-12)/(FS()*.58));
   row.append("text").attr("x",lw-8).attr("y",rowH/2-2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label);
-  row.append("rect").attr("x",lw).attr("y",3).attr("height",Math.max(4,rowH-9)).attr("rx",2).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>d.col);
-  if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
-  chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=PMIN?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
+  const sm=d=>m==="ppt"&&small(d.a.t);if(items.some(sm))CSMALL=true;
+  row.append("rect").attr("x",lw).attr("y",3).attr("height",Math.max(4,rowH-9)).attr("rx",2).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>d.col).attr("fill-opacity",d=>sm(d)?.35:null);
+  if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)+(sm(d)?" · small trade":"")));
+  chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:pOK(d.a.t)?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what} of ${PW()}, ${YL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
-  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, minimum ${fT(PMIN)}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
+  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, ${pminC()}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")setCKey(keyFor(B.group,items.map(d=>d.k)));
 }
 // Several bars per item, never added together: one per reporter type (Reporter type "All three"), or a country's
@@ -2260,7 +2289,7 @@ function multiBars(m,items,ser,pri,o={}){
   if(items.some(d=>d.vs.some(v=>v!=null))){GWTChart.grid(chart,x,"x",H-24,6,{from:one?4:KH});
     GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11)}
   chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",one?4:KH).attr("y2",H-24);
-  const line=a=>`${fT(a.t)} · ${fU(a.usd)} · ${fP(mval(a,"ppt"))}`,
+  const line=a=>`${fT(a.t)} · ${fU(a.usd)} · ${fPa(a)}`,
     tip=d=>`<b>${esc(d.label)}</b>`+(one?"<br>"+line(d.a[0]):d.a.map((a,i)=>`<br><span style="color:${col(i,d)}">■</span> ${ser[i].t}: ${hasT(a)?line(a):ser[i].none||"no report"}`).join(""));
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${KH+(one?8:4)+i*RH})`).style("cursor","pointer")
     .on("mousemove",(e,d)=>showTip(e,tip(d))).on("mouseleave",hideTip).on("click",(e,d)=>{if(d.link&&C[d.link])select(d.link)});
@@ -2270,14 +2299,15 @@ function multiBars(m,items,ser,pri,o={}){
   if(sw)row.filter(d=>d.swatch).append("rect").attr("x",lw-8-sw+4).attr("y",mid-5).attr("width",10).attr("height",10).attr("rx",2).attr("fill",d=>d.swatch);
   const vf=one?FS()-1:Math.max(9,FS()-3);
   const bars=row.selectAll("g.rt").data(d=>d.vs.map((v,i)=>({v,i,a:d.a[i],d}))).join("g").attr("class","rt").attr("transform",b=>`translate(0,${y0+b.i*(bh+BG)})`);
-  bars.filter(b=>b.v!=null).append("rect").attr("x",lw).attr("height",bh).attr("rx",one?2:1.5).attr("width",b=>Math.max(1,x(b.v)-lw)).attr("fill",b=>col(b.i,b.d));
+  const sm=b=>m==="ppt"&&b.v!=null&&small(b.a.t);if(items.some(d=>d.vs.some((v,i)=>sm({v,a:d.a[i]}))))CSMALL=true;
+  bars.filter(b=>b.v!=null).append("rect").attr("x",lw).attr("height",bh).attr("rx",one?2:1.5).attr("width",b=>Math.max(1,x(b.v)-lw)).attr("fill",b=>col(b.i,b.d)).attr("fill-opacity",b=>sm(b)?.35:null);
   bars.filter(b=>b.v==null).append("text").attr("x",lw+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",Math.max(9,FS()-3)).attr("fill","var(--muted)").attr("font-style","italic")
-    .text(b=>hasT(b.a)?`under ${fT(PMIN)}`:ser[b.i].none||"no report");
-  if(D.vals)GWTShare.labelBg(bars.filter(b=>b.v!=null).append("text").attr("x",b=>x(b.v)+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",vf).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(b=>fmt(b.v,m)),undefined,3,0);
+    .text(b=>hasT(b.a)?underTxt():ser[b.i].none||"no report");
+  if(D.vals)GWTShare.labelBg(bars.filter(b=>b.v!=null).append("text").attr("x",b=>x(b.v)+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",vf).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(b=>fmt(b.v,m)+(sm(b)?" · small trade":"")),undefined,3,0);
   const cd=items.some(d=>d.codes);
   chartRows=items.map(d=>{const r={name:d.label};if(cd)r.codes=d.codes||"";
-    if(one){const a=d.a[0];r.tonnes=Math.round(a.t);r.usd=Math.round(a.usd);r.usd_per_tonne=a.t>=PMIN?Math.round(a.usd/a.t):"";return r}
-    d.a.forEach((a,i)=>{const k=ser[i].key,h=hasT(a);r[k+"_t"]=h?Math.round(a.t):"";r[k+"_usd"]=h?Math.round(a.usd):"";r[k+"_ppt"]=a.t>=PMIN?Math.round(a.usd/a.t):""});return r});
+    if(one){const a=d.a[0];r.tonnes=Math.round(a.t);r.usd=Math.round(a.usd);r.usd_per_tonne=pOK(a.t)?Math.round(a.usd/a.t):"";return r}
+    d.a.forEach((a,i)=>{const k=ser[i].key,h=hasT(a);r[k+"_t"]=h?Math.round(a.t):"";r[k+"_usd"]=h?Math.round(a.usd):"";r[k+"_ppt"]=pOK(a.t)?Math.round(a.usd/a.t):""});return r});
   chartCols=["name",...(cd?["codes"]:[]),...(one?["tonnes","usd","usd_per_tonne"]:ser.flatMap(s=>[s.key+"_t",s.key+"_usd",s.key+"_ppt"]))];
   return items}
 // Ranking with Reporter type "All three": one bar for each reporter type per item, never added together.
@@ -2291,7 +2321,7 @@ function barCompare(m,who,scope){
   const shown=multiBars(m,items,VSHORT.map((t,i)=>({t,col:css(VCOL[i]),key:VKEY[i],def:i===2})),2);if(!shown)return;
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne of ${PW()} by reporter type: the ${shown.length} largest ${what}, ${YL}${scope}`:`Top ${shown.length} ${what} of ${PW()} by ${mlabel(m)}, by reporter type, ${YL}${scope}`;
-  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by resolved weight, minimum ${fT(PMIN)}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
+  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by resolved weight, ${pminC()}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
 }
 // Ranking by material: one bar per material group or stream. With one country's trade, its exports and its imports
 // are kept apart (side by side, or one of them); never added together for the bars.
@@ -2314,7 +2344,7 @@ function matChart(m,who){
   const shown=multiBars(m,items,ser,pri,{keep:true});if(!shown)return;
   const c=S.sel?name(S.sel):"",place=dir==="ex"?"exports from "+c:dir==="im"?"imports to "+c:dir==="both"?`exports from and imports to ${c}`:S.region||"",rt=B.view===3?", by reporter type":"";
   $("#ctitle").textContent=(m==="ppt"?`Price paid per tonne of ${PW()} by ${G?"material group":"stream"}${rt}, ${YL}`:`Top ${shown.length} ${G?"material groups":"streams"} of ${PW()} by ${mlabel(m)}${rt}, ${YL}`)+(place?": "+place:"");
-  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown from ${fT(PMIN)} traded.`:""}`;
+  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; ${pminC()}.`:""}`;
   if(ser.length===1&&!G)setCKey(keyFor("s",shown.map(d=>d.k)));
 }
 // Each stream's share of the weight and of the value, with its average value a tonne (site/valuebars.js)
@@ -2327,11 +2357,11 @@ function valueChart(who,scope){
   if(rest.length)rows.push({name:`Other streams (${rest.length})`,codes:"",col:css("--g-ns"),t:d3.sum(rest,d=>d[1].t),usd:d3.sum(rest,d=>d[1].usd)});
   if(!rows.length){chart.attr("viewBox","0 0 960 300");emptyChart(960,300);return}
   const bw=$(".chartbox").clientWidth-24,nar=bw>0&&bw<560;chart.style("min-width",nar?"0":null);
-  const R=GWTValue.draw(chart.node(),rows,{width:nar?bw:960,height:false,ink:"var(--ink)",muted:"var(--muted)"});
-  chartRows=R.map(r=>({stream:r.name,codes:r.codes,tonnes:Math.round(r.t),weight_share:+(r.wt*100).toFixed(2),usd:Math.round(r.usd),value_share:+(r.vu*100).toFixed(2),usd_per_tonne:r.t>=PMIN?Math.round(r.p):""}));
+  const R=GWTValue.draw(chart.node(),rows,{width:nar?bw:960,height:false,ink:"var(--ink)",muted:"var(--muted)",pmin:PMIN,pfull:PFULL});if(R.some(r=>r.sm))CSMALL=true;
+  chartRows=R.map(r=>({stream:r.name,codes:r.codes,tonnes:Math.round(r.t),weight_share:+(r.wt*100).toFixed(2),usd:Math.round(r.usd),value_share:+(r.vu*100).toFixed(2),usd_per_tonne:r.p>0?Math.round(r.p):""}));
   chartCols=["stream","codes","tonnes","weight_share","usd","value_share","usd_per_tonne"];
   $("#ctitle").textContent=`Share of the weight and of the value of ${PW()}, by stream, ${YL}${scope}`;
-  $("#cnote").textContent=`Based on ${who}.`;
+  $("#cnote").textContent=`Based on ${who}. US$ a tonne: ${pminC()}.`;
   $("#cleg").innerHTML=GWTValue.legend("span","var(--ink)");
 }
 function treemap(m,who,scope){
@@ -2456,7 +2486,7 @@ function rank(){
   for(const [code,A] of by){
     const a=aggS(A.filter(r=>r.v===own)),b=aggS(A.filter(r=>r.v===1-own)),c=agg(A.filter(r=>r.v===2)),h=d3.sum(A.filter(r=>r.v===2),r=>(PLAS?r.hid:r.emb)||0);
     if(!a.t&&!b.t&&!c.t)continue;
-    rows.push({code,name:name(code),iso:iso(code),inc:inc(code),region:regOf(code)||"",own:a.t,mir:b.t,ratio:a.t>0&&b.t>0?b.t/a.t:null,res:c.t,usd:c.usd,ppt:c.t>=PMIN?c.usd/c.t:null,np:new Set(A.filter(r=>r.v===2).map(r=>k?r.rc:r.ex)).size,est:a.t>0?a.est/a.t:0,hid:h});
+    rows.push({code,name:name(code),iso:iso(code),inc:inc(code),region:regOf(code)||"",own:a.t,mir:b.t,ratio:a.t>0&&b.t>0?b.t/a.t:null,res:c.t,usd:c.usd,ppt:pOK(c.t)?c.usd/c.t:null,pts:pOK(c.t)&&small(c.t),np:new Set(A.filter(r=>r.v===2).map(r=>k?r.rc:r.ex)).size,est:a.t>0?a.est/a.t:0,hid:h});
   }
   const sort=S.rankSort||{k:"res",d:-1};
   rows.sort((x,y)=>{const a=x[sort.k],b=y[sort.k];if(a==null)return 1;if(b==null)return -1;return(a>b?1:a<b?-1:0)*sort.d});
@@ -2465,7 +2495,7 @@ function rank(){
   const dk={inc:"inc",own:k?"own_ex":"own_im",mir:k?"mir_ex":"mir_im",ratio:"ratio",hid:"hid",usd:"usd",ppt:"ppt",np:k?"np_ex":"np_im",est:"est"},defOf=key=>key==="res"?' data-def="res"':COLDEF[dk[key]]?` data-def="col-${dk[key]}"`:"";
   $("#rank thead").innerHTML="<tr>"+cols.map(([key,l,n])=>(l=key==="hid"?(COLDEF.hid?.name||"Of which embedded")+" "+embNoun():COLDEF[dk[key]]?.name||l,`<th class="${n?"n":""}" data-k="${key}"${defOf(key)} ${sort.k===key?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${esc(l)}</th>`)).join("")+"</tr>";
   const m=d3.max(rows,r=>r.res)||1;
-  $("#rank tbody").innerHTML=rows.map(r=>`<tr data-c="${esc(r.code)}"><td>${esc(r.name)}</td><td><span class="inc" style="background:var(--g-${r.inc.toLowerCase()})">${r.inc}</span></td><td>${esc(r.region)}</td><td class="n">${r.own?fT(r.own):"—"}</td><td class="n">${r.mir?fT(r.mir):"—"}</td><td class="n"><span class="ratio ${r.ratio!=null&&(r.ratio<0.67||r.ratio>1.5)?"warn":""}">${r.ratio==null?"—":r.ratio.toFixed(2)}</span></td><td class="n res">${fT(r.res)}<span class="spark" style="width:${r.res/m*50}px;background:var(--res)"></span></td>${(PLAS?hidOn():embOn()).length?`<td class="n">${r.hid?fT(r.hid):"—"}</td>`:""}<td class="n">${r.usd?fU(r.usd):"—"}</td><td class="n">${fP(r.ppt)}</td><td class="n">${r.np||"—"}</td><td class="n">${r.est>0.005?d3.format(".0%")(r.est):"—"}</td></tr>`).join("");
+  $("#rank tbody").innerHTML=rows.map(r=>`<tr data-c="${esc(r.code)}"><td>${esc(r.name)}</td><td><span class="inc" style="background:var(--g-${r.inc.toLowerCase()})">${r.inc}</span></td><td>${esc(r.region)}</td><td class="n">${r.own?fT(r.own):"—"}</td><td class="n">${r.mir?fT(r.mir):"—"}</td><td class="n"><span class="ratio ${r.ratio!=null&&(r.ratio<0.67||r.ratio>1.5)?"warn":""}">${r.ratio==null?"—":r.ratio.toFixed(2)}</span></td><td class="n res">${fT(r.res)}<span class="spark" style="width:${r.res/m*50}px;background:var(--res)"></span></td>${(PLAS?hidOn():embOn()).length?`<td class="n">${r.hid?fT(r.hid):"—"}</td>`:""}<td class="n">${r.usd?fU(r.usd):"—"}</td><td class="n">${r.pts?`<span class="sml" title="${SMALLT}">${fP(r.ppt)}</span>`:fP(r.ppt)}</td><td class="n">${r.np||"—"}</td><td class="n">${r.est>0.005?d3.format(".0%")(r.est):"—"}</td></tr>`).join("");
   $("#rank thead").querySelectorAll("th").forEach(th=>th.onclick=()=>{const kk=th.dataset.k;S.rankSort={k:kk,d:(S.rankSort&&S.rankSort.k===kk)?-S.rankSort.d:(["name","inc","region"].includes(kk)?1:-1)};rank()});
   $("#rank tbody").querySelectorAll("tr").forEach(tr=>tr.onclick=()=>{select(tr.dataset.c);$("#explore").scrollIntoView()});
 }
@@ -2491,7 +2521,8 @@ function dlSpec(o){const v=o.v;
   return {name:[MATN(),o.what,o.place||placeN(),String(YEAR)+(MOD?" modelled":""),v==="all"?"all reporter types":GWTDown.VIEW[v]],
     title:o.title,eachRow:o.eachRow,materials:dlMaterials(),
     reporter:v==="all"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
-    filters:dlFilters(o.filters,o.noMap),years:YL,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
+    filters:dlFilters(o.filters,o.noMap),years:YL,
+    notes:!o.raw&&(o.cols||[]).some(c=>/(^|_)ppt$|usd_per/.test(c[0]+" "+(c[3]||"")))?[["Price minimum",GWTC.pminNote(PMIN)]]:undefined,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
 // a column of the chart builder's rows, in words, with its format and code name
 const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"],...Object.fromEntries([["ex","Exporters' reports","exporters_report"],["im","Importers' reports","importers_report"],["res","Resolved reports","resolved"],["exports","Exports","exports"],["imports","Imports","imports"]].flatMap(([k,l,c])=>[[k+"_t",[`${l}: net weight (tonnes)`,"t",c+"_net_weight_t"]],[k+"_usd",[`${l}: value (US$)`,"usd",c+"_value_usd"]],[k+"_ppt",[`${l}: price (US$ per tonne)`,"usd",c+"_usd_per_t"]]]))};
 function chartColSpec(k){if(k==="name"){const l=B.side==="mt"&&B.type==="bars"?(B.msplit==="g"?"Material group":"Stream"):B.side==="rt"?"Route":(B.side==="rc"?"Importer":"Exporter")+(B.group==="g"?" income group":B.group==="r"?" region":"");return ["name",l,"text"]}
@@ -2501,7 +2532,7 @@ const DLV=()=>[[0,"#dlx"],[1,"#dlm"],[2,"#dlr"]].filter(([v,id])=>$(id).checked)
 function dlSpecData(rows,keys){const vs=DLV(),mode=document.querySelector("input[name=dlc]:checked").value,L=Object.fromEntries(DLCOLS.map(c=>[c[0],c]));
   const fmt=k=>({year:"year",net_weight_t:"t",value_usd:"usd",usd_per_tonne:"usd",plastic_scrap_t:"t",hidden_plastic_t:"t"})[k]||"text";
   return dlSpec({v:vs.length===1?vs[0]:"all",reporter:vs.map(v=>v===2?GWTDown.reporter(2,RMETH[S.resolve]):GWTDown.reporter(v)).join(". ")+". Each reporter type is its own set of rows: never add them together",
-    what:"routes",place:mode==="sel"&&DLC?name(DLC):mode==="map"?placeN():"world",hash:"#get-the-data",
+    what:"routes",place:mode==="sel"&&DLC?name(DLC):mode==="map"?placeN():"world",hash:"#get-the-data",raw:true,
     title:`${cap1(PW())} traded between countries, every route, ${YL}`+(mode==="sel"&&DLC?`: ${name(DLC)} and its partners`:""),
     eachRow:`One route and reporter type: what one country exported to another in ${YEAR}`,
     noMap:mode!=="map",
@@ -2631,6 +2662,7 @@ segment("#hk","h",v=>{try{localStorage.setItem("gwt-hk2",v)}catch(e){}const u=ne
 $("#impbox").hidden=S.view===2||!IMP;$("#resmethodbox").hidden=S.view!==2;
 segment("#view","v",v=>{S.view=+v;$("#resmethodbox").hidden=S.view!==2;$("#impbox").hidden=S.view===2||!IMP;B.view=S.view;pressed("#bview","v",B.view);render();hpRefresh()});
 $("#resmethod").onchange=async e=>{S.resolve=e.target.value;if(S.resolve==="high")await loadHigh();resolve();render();hpRefresh()};
+segment("#pmin","p",v=>{PMIN=+v;render()});
 segment("#measure","m",v=>{S.measure=v;B.measure=v==="ppt"&&B.type!=="bars"?"t":v;pressed("#bmeasure","v",B.measure);render()});
 segment("#incf","f",v=>{S.incf=v;if(TAB==="time")GWTTS.clearRoute();render()});
 // Routes as they apply to the tab showing: on Time series the From / To filters can already give the same routes.
@@ -2919,7 +2951,7 @@ function routeOf(h){h=(h||"").replace(/^#/,"");
   if(window.GWTTS)for(const s in GWTTS.hash)if(GWTTS.hash[s]===h)return ["time",s];
   if(h==="rankings")return ["map",null,"rankings"];
   return ["map"]}
-function tsState(){return {groups:GROUPS,content:CONTENT,hk:HKM,v:S.view,m:S.measure,res:S.resolve,incf:S.incf,lo:S.lo,imp:S.imp,
+function tsState(){return {groups:GROUPS,content:CONTENT,hk:HKM,v:S.view,m:S.measure,pmin:PMIN,res:S.resolve,incf:S.incf,lo:S.lo,imp:S.imp,
   focus:S.sel?{name:name(S.sel),codes:[S.sel]}:S.region?{name:S.region,codes:Object.keys(C).filter(c=>regOf(c)===S.region)}:null,
   pon:{...PON},scrap:S.scrap,hon:Object.fromEntries(Object.keys(HS).map(k=>[k,HON[k].on])),inoff:[...INOFF],url:h=>viewURL(h,true)}}
 function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
@@ -2937,7 +2969,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
 document.querySelector(".xtabs").addEventListener("click",e=>{const a=e.target.closest("[data-tab]");if(!a)return;e.preventDefault();setTab(a.dataset.tab)});
 addEventListener("hashchange",()=>{const [t,sub,id]=routeOf(location.hash);setTab(t,sub,true);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())});
 // More settings: closed unless a choice in it differs from its default; the button counts those choices.
-function moreN(){return (S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.length>0)+(S.view!==2&&!S.imp)+(!HKCN)}
+function moreN(){return (S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.length>0)+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
 function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o));$("#morel").textContent=o?"Fewer settings":"More settings"}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
@@ -2949,7 +2981,7 @@ moreSet(moreN()>0);
 // ---------- SHARING ----------
 // A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.
 // Opening it replays those choices through the page's own controls.
-const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
+const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
   ["bt","#btype","t"],["bs","#bside","v"],["bms","#bmsplit","v"],["bmd","#bmdir","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
 const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;

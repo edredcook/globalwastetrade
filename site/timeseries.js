@@ -56,10 +56,15 @@ const r10=n=>Math.abs(n)<9.95?n.toFixed(1):d3.format(",.0f")(n);
 const pc10=f=>r10(f*100)+"%";
 const fTn=v=>v>=1e6?r10(v/1e6)+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+" kt":d3.format(",.0f")(v)+" t";
 const fUs=v=>v>=1e9?"US$"+r10(v/1e9)+" bn":v>=1e6?"US$"+r10(v/1e6)+" m":v>=1e3?"US$"+d3.format(",.0f")(v/1e3)+" k":"US$"+d3.format(",.0f")(v);
-// US$ per tonne: value ÷ net weight of the same routes (both reported), shown where at least MINT tonnes were traded;
-// elsewhere a gap. A ratio never stacks or adds: lines only, and groups (Other, regions) are their summed value ÷ summed tonnes.
-const PPT=()=>S.m==="ppt",MINT=GWTC.PMIN;
-const pr=(u,t)=>t>=MINT&&u>0?u/t:NaN;
+// US$ per tonne: value ÷ net weight of the same routes (both reported), shown where at least MINT tonnes were traded
+// (the Explorer's Price minimum, 500 t unless the reader lowers it); elsewhere a gap. A price from under MFULL (500 t) is a
+// small trade: faded and labelled. A ratio never stacks or adds: lines only, and groups (Other, regions) are their summed
+// value ÷ summed tonnes.
+const PPT=()=>S.m==="ppt",MFULL=GWTC.PMIN;let MINT=MFULL;
+const pr=(u,t)=>t>0&&t>=MINT&&u>0?u/t:NaN;
+const smallT=t=>t>0&&t<MFULL,SMALLT=`small trade, under ${MFULL} t`;
+// a price, with 'small trade' after it when it comes from under 500 t
+const fVs=(v,t)=>fV(v)+(PPT()&&v!=null&&!Number.isNaN(v)&&smallT(t)?` (${SMALLT})`:"");
 const fPt=v=>"US$"+d3.format(",.0f")(v)+"/t";
 const fV=v=>v==null||Number.isNaN(v)?"—":S.m==="usd"?fUs(v):PPT()?fPt(v):fTn(v);
 const MNAME={t:"Tonnes",usd:"US$",ppt:"US$ per tonne"};
@@ -325,19 +330,21 @@ function totTitle(){const rep=S.split==="rep";
   return `${PPT()?"Price per tonne of "+matLow():cap1(matLow())} traded${routeTxt()}${focusTxt()}${rep?", by reporter type":`, ${VN[S.v]}${S.split==="none"?"":", by "+SPLITN[S.split]}`}, ${Y[0]===LAST?Y[0]:Y[0]+"–"+LAST}`}
 const vkey=v=>["exporters_reports","importers_reports","resolved"][v];
 function totSeries(){const rep=S.split==="rep";
-  if(rep)return [[0,"Exporters' reports"],[1,"Importers' reports"],[2,"Resolved"]].map(([v,n])=>({k:vkey(v),v,n,c:css(VCOL[v]),d:sl(A[v].tot)}));
-  if(S.split==="none")return [{k:vkey(S.v),v:S.v,n:"Total",c:css(VCOL[S.v]),d:sl(cur().tot)}];
+  // w: the tonnes behind each price, so prices from small trades can be faded
+  const W=(o,k)=>PPT()?sl(o.T[k]):null;
+  if(rep)return [[0,"Exporters' reports"],[1,"Importers' reports"],[2,"Resolved"]].map(([v,n])=>({k:vkey(v),v,n,c:css(VCOL[v]),d:sl(A[v].tot),w:W(A[v],"tot")}));
+  if(S.split==="none")return [{k:vkey(S.v),v:S.v,n:"Total",c:css(VCOL[S.v]),d:sl(cur().tot),w:W(cur(),"tot")}];
   // With US$ per tonne, series are ranked by tonnes and drawn where they have a price.
   const P=PPT(),sp=cur().split,wsp=P?cur().T.split:sp,inc=S.split[1]==="g",mt=S.split==="mt",gp=S.split==="gp",has=k=>!P||sl(sp.get(k)).some(v=>v!=null);
   if(S.split==="sx"||S.split==="rx"){const all=[...wsp.keys()].map(j=>({j,d:sl(sp.get(j)),t:d3.sum(sl(wsp.get(j)))})).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
     const top=all.filter(o=>D.real[o.j]&&has(o.j)).slice(0,TOPN),keep=new Set(top.map(o=>o.j)),restOf=L=>Y.map((yy,i)=>d3.sum(all,o=>keep.has(o.j)?0:sl(L.get(o.j))[i]));
     const rest=P?(u=>restOf(wsp).map((t,i)=>{const v=pr(u[i],t);return Number.isNaN(v)?null:v}))(restOf(cur().U.split)):restOf(sp);
-    return top.map((o,n)=>({k:"c"+D.codes[o.j],n:name(o.j),c:CPAL[n%CPAL.length],d:o.d})).concat(d3.sum(rest)>0?[{k:"other",n:S.split==="sx"?"Other exporters":"Other importers",c:css("--g-ns"),d:rest}]:[])}
+    return top.map((o,n)=>({k:"c"+D.codes[o.j],n:name(o.j),c:CPAL[n%CPAL.length],d:o.d,w:P?sl(wsp.get(o.j)):null})).concat(d3.sum(rest)>0?[{k:"other",n:S.split==="sx"?"Other exporters":"Other importers",c:css("--g-ns"),d:rest,w:P?restOf(wsp):null}]:[])}
   const wt=k=>d3.sum(sl(wsp.get(k)));
   let keys=[...wsp.keys()].filter(k=>wt(k)>0&&has(k));
   keys=inc?GL.filter(g=>keys.includes(g)):mt?[...new Set(matList().map(d=>d[0]))].filter(k=>keys.includes(k)):gp?GORD.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||wt(b)-wt(a));
   const col=k=>inc?css(GC[k]):mt?idCol(k):gp?GWTC.gcol(k):regCol(k),lab=k=>inc?GN[k]:mt?idName(k):gp?MCFG[k].n:k;
-  return keys.map(k=>({k,n:lab(k),c:col(k),d:sl(sp.get(k))}))}
+  return keys.map(k=>({k,n:lab(k),c:col(k),d:sl(sp.get(k)),w:P?sl(wsp.get(k)):null}))}
 const TL={};// column names in words for the Totals download, by code name
 function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   const P=PPT(),rep=S.split==="rep",kind=rep||P?"lines":S.ctype,share=kind==="pct",ser=totSeries(),hon=S.hshare==="on"&&!P;
@@ -378,12 +385,17 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
     const li=s=>{let i=N-1;while(i>0&&s.d[i]==null)i--;return i};
     const ends=ser.filter(s=>s.d[li(s)]!=null).map(s=>({j:ser.indexOf(s),y:y(s.d[li(s)])})).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<14)ends[k].y=ends[k-1].y+14;
     const ly=Object.fromEntries(ends.map(e=>[e.j,e.y]));
-    ser.map((s,j)=>[s,j]).sort((a,b)=>em(a[0])-em(b[0])).forEach(([s,j])=>{
-      svg.append("path").attr("fill","none").attr("stroke",s.c).attr("stroke-width",em(s)?(rep?3:2.4):1.6).attr("opacity",em(s)?1:.6).attr("stroke-dasharray",em(s)?null:DASH[s.v]).attr("stroke-linecap","round")
-        .attr("stroke-linejoin","round").attr("d",d3.line().defined(d=>d!=null).x((d,i)=>x(Y[i])).y(d=>y(d)).curve(cv)(s.d));
-      if(em(s)&&N>1)GWTChart.dots(svg,s.d.map((v,i)=>[Y[i],v]),x,y,s.c,{r:(rep?3:2.4)/2+(N>24?2:2.6)});
+    // a price from a small trade (under 500 t): the line through it faded, the full line only between other prices
+    const smOf=s=>s.d.map((v,i)=>P&&v!=null&&!!s.w&&smallT(s.w[i]));
+    ser.map((s,j)=>[s,j]).sort((a,b)=>em(a[0])-em(b[0])).forEach(([s,j])=>{const sm=smOf(s),anySm=sm.some(Boolean);
+      const path=def=>svg.append("path").attr("fill","none").attr("stroke",s.c).attr("stroke-width",em(s)?(rep?3:2.4):1.6).attr("opacity",em(s)?1:.6).attr("stroke-dasharray",em(s)?null:DASH[s.v]).attr("stroke-linecap","round")
+        .attr("stroke-linejoin","round").attr("d",d3.line().defined(def).x((d,i)=>x(Y[i])).y(d=>y(d)).curve(cv)(s.d));
+      if(anySm)path(d=>d!=null).attr("stroke-opacity",.35);
+      path((d,i)=>d!=null&&!sm[i]);
+      if(em(s)&&N>1){GWTChart.dots(svg,s.d.map((v,i)=>[Y[i],sm[i]?null:v]),x,y,s.c,{r:(rep?3:2.4)/2+(N>24?2:2.6)});
+        if(anySm)svg.append("g").attr("fill-opacity",.35).selectAll("circle").data(s.d.map((v,i)=>[v,i]).filter(d=>sm[d[1]])).join("circle").attr("cx",d=>x(Y[d[1]])).attr("cy",d=>y(d[0])).attr("r",(rep?3:2.4)/2+(N>24?2:2.6)).attr("fill",s.c)}
       const e=li(s);if(s.d[e]==null)return;
-      svg.append("circle").attr("cx",x(Y[e])).attr("cy",y(s.d[e])).attr("r",3.5).attr("fill",s.c);
+      svg.append("circle").attr("cx",x(Y[e])).attr("cy",y(s.d[e])).attr("r",3.5).attr("fill",s.c).attr("fill-opacity",sm[e]?.35:null);
       if(endLab)svg.append("text").attr("class","lbl").attr("x",x(Y[e])+8).attr("y",ly[j]+4).attr("fill",s.c).attr("font-weight",rep&&s.v===S.v?700:null).attr("data-def",rep&&s.v===2?"res":null).text(narrow&&s.n.length>14?s.n.slice(0,13)+"…":s.n)});
     const s0=rep?ser[S.v].d:ser.length===1?ser[0].d:null;
     if(s0&&N>2){const pk=d3.maxIndex(s0);if(s0[pk])svg.append("text").attr("class","lbl").attr("x",Math.max(m.l+60,Math.min(x(Y[pk]),W-m.r-60))).attr("y",y(s0[pk])-10).attr("text-anchor","middle").attr("fill",css("--ink")).text("Peak "+fV(s0[pk])+", "+Y[pk])}}
@@ -399,11 +411,13 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   const t0=A[0]&&sl(A[0].ti),t1=A[1]&&sl(A[1].ti);
   const all=P?sl(cur().tot):null;
   hover(f,i=>{const tot=P?all[i]:d3.sum(ser,s=>s.d[i]),fs=d3.format(".0%");
-    return `<b>${Y[i]}${D.modelled.includes(Y[i])?" (modelled)":""}</b>${rep?"":" · "+VN[S.v]}<br>`+ser.slice().reverse().filter(s=>s.d[i]).map(s=>`<span style="color:${s.c}">■</span> ${esc(s.n)}: ${fV(s.d[i])}${!P&&!rep&&ser.length>1&&tot?` (${fs(s.d[i]/tot)})`:""}`).join("<br>")
+    return `<b>${Y[i]}${D.modelled.includes(Y[i])?" (modelled)":""}</b>${rep?"":" · "+VN[S.v]}<br>`+ser.slice().reverse().filter(s=>s.d[i]).map(s=>`<span style="color:${s.c}">■</span> ${esc(s.n)}: ${fVs(s.d[i],s.w?s.w[i]:0)}${!P&&!rep&&ser.length>1&&tot?` (${fs(s.d[i]/tot)})`:""}`).join("<br>")
       +(!rep&&ser.length>1?`<br>${P?"All":"Total"}: ${fV(tot)}`:"")+(rep&&S.imp==="1"&&S.v!==2&&[t0,t1][S.v][i]?`<br>of which imputed ${fV([t0,t1][S.v][i])}`:"")
       +(gr?`<br>E-waste shipped as used goods, estimate: ${fV(gr[i].low_t)} to ${fV(gr[i].high_t)}`:"")
       +(hon&&hsh[i]!=null?`<br>High → middle- and low-income share: ${fs(hsh[i])}`:"")});
+  const anySmall=P&&ser.some(s=>s.w&&s.d.some((v,i)=>v!=null&&smallT(s.w[i])));
   lg.innerHTML=(endLab?"":lgGrid(ser,lg.clientWidth||el.clientWidth||600))
+    +(anySmall?`<span><i style="background:var(--muted);opacity:.35"></i>Faded: ${SMALLT}</span>`:"")
     +(gr?`<span><i style="background:var(--res);opacity:.3"></i>With e-waste shipped as used goods (estimate)</span>`:"")
     +(hon?`<span><i style="background:var(--ink);height:3px"></i>Share of high-income countries' exports going to middle- and low-income countries (right axis)</span>`:"")+EL.key()}
 // The Global E-waste Monitor's estimate of e-waste shipped as used goods, added as a band to the
@@ -418,7 +432,7 @@ const RAMP_L=["#f6efd9","#cfe6c9","#7cc4b9","#2a8f9a","#1d5878","#1b2b4f"];
 const RAMP_D=["#16222b","#1f4552","#22737c","#3aa59a","#93d3a8","#f1eab0"];
 function chartE(){const el=$("#cE");el.innerHTML="";const P=PPT(),ramp=dark()?RAMP_D:RAMP_L,side=o=>S.hdir==="in"?o.inn:o.out,arr=side(cur()),warr=P?side(cur().T):arr;
   $("#hE").textContent=`${S.hdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}${routeTxt()?",":""} year by year${PPT()?", price per tonne":""}, ${VN[S.v]}`;$("#hrv").textContent=S.hrows;
-  const top=d3.range(D.nc).filter(j=>D.real[j]).map(j=>({j,s:series(arr,j),t:d3.sum(series(warr,j))})).filter(d=>d.t>0&&d.s.some(v=>v>0)).sort((a,b)=>b.t-a.t).slice(0,S.hrows);
+  const top=d3.range(D.nc).filter(j=>D.real[j]).map(j=>({j,s:series(arr,j),w:series(warr,j),t:d3.sum(series(warr,j))})).filter(d=>d.t>0&&d.s.some(v=>v>0)).sort((a,b)=>b.t-a.t).slice(0,S.hrows);
   ROWS.E=null;if(!top.length)return empty(el,$("#lE"));
   ROWS.E=()=>wide(top,S.hdir==="in"?"receiver":"sender");
   const m={l:150,r:8,t:6,b:24},cw=Math.max(18,Math.min(64,((el.clientWidth||560)-m.l-m.r)/N)),ch=18,W=m.l+cw*N+m.r,H=m.t+ch*top.length+m.b;
@@ -428,9 +442,10 @@ function chartE(){const el=$("#cE");el.innerHTML="";const P=PPT(),ramp=dark()?RA
   const verb=S.hdir==="in"?"imported":"exported";
   top.forEach((d,r)=>{svg.append("text").attr("x",m.l-8).attr("y",m.t+r*ch+ch/2+4).attr("text-anchor","end").attr("class","lbl").attr("fill",css("--ink")).style("font-weight",500).text(name(d.j).length>22?name(d.j).slice(0,21)+"…":name(d.j));
     svg.append("g").selectAll("rect").data(d.s.map((v,i)=>({v,i}))).join("rect").attr("x",p=>m.l+p.i*cw+1).attr("y",m.t+r*ch+1).attr("width",cw-2).attr("height",ch-2).attr("rx",2)
-      .attr("fill",p=>p.v>0?col(p.v):css("--raise")).on("mousemove",(e,p)=>showTip(e,`<b>${esc(name(d.j))}</b>, ${Y[p.i]}<br>${fV(p.v)} ${verb} (${VN[S.v]})`)).on("mouseleave",hideTip)});
+      .attr("fill",p=>p.v>0?col(p.v):css("--raise")).attr("fill-opacity",p=>P&&p.v>0&&smallT(d.w[p.i])?.35:null).on("mousemove",(e,p)=>showTip(e,`<b>${esc(name(d.j))}</b>, ${Y[p.i]}<br>${fVs(p.v,d.w[p.i])} ${verb} (${VN[S.v]})`)).on("mouseleave",hideTip)});
+  const smE=P&&top.some(d=>d.s.some((v,i)=>v>0&&smallT(d.w[i])));
   Y.forEach((yr,i)=>{if((yr-Y[0])%2===0||N<8)svg.append("text").attr("x",m.l+i*cw+cw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill",css("--muted")).style("font-family","var(--mono)").style("font-size","11px").text("’"+String(yr).slice(2))});
-  $("#lE").innerHTML=`<span>${fV(lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${ramp.join(",")})"></span><span>${fV(mx)}</span><span>${P?`US$ per tonne, ${S.hdir==="in"?"imports":"exports"}`:`${MNAME[S.m]} ${verb} each year`}</span>`}
+  $("#lE").innerHTML=`<span>${fV(lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${ramp.join(",")})"></span><span>${fV(mx)}</span><span>${P?`US$ per tonne, ${S.hdir==="in"?"imports":"exports"}`:`${MNAME[S.m]} ${verb} each year`}</span>${smE?`<span><i style="background:var(--muted);opacity:.35"></i>Faded: ${SMALLT}</span>`:""}`}
 
 // ---------- reporting coverage (HS 3915) ----------
 // One coverage file per material group: completeness.json for plastic scrap (HS 3915), completeness_<group>.json
@@ -621,7 +636,7 @@ function chartF(){const el=$("#cF");el.innerHTML="";const P=PPT(),out=S.gdir==="
   const lim=SHOWS[S.gshow],minv=MINS[S.gmin],qq=S.gq.trim().toLowerCase();
   // with US$ per tonne, Smallest counts tonnes and Total sorts by tonnes; rise and fall run from the first to the last year with a price
   $("#gshowv").textContent=lim?lim:"All";$("#gminv").textContent=minv?fTn(minv):"Any";
-  let rows=d3.range(D.nc).filter(j=>D.real[j]).map(j=>{const s=series(arr,j),pk=d3.maxIndex(s),dv=s.filter(v=>v!=null);return {j,s,t:d3.sum(series(warr,j)),pk,peak:s[pk],last:s[N-1],first:P?dv[0]:s[0],lastv:P?dv[dv.length-1]:s[N-1]}}).filter(d=>d.t>0&&d.t>=minv&&d.pk>=0&&d.peak>0);
+  let rows=d3.range(D.nc).filter(j=>D.real[j]).map(j=>{const s=series(arr,j),w=series(warr,j),pk=d3.maxIndex(s),dv=s.filter(v=>v!=null);return {j,s,w,t:d3.sum(w),pk,peak:s[pk],last:s[N-1],first:P?dv[0]:s[0],lastv:P?dv[dv.length-1]:s[N-1]}}).filter(d=>d.t>0&&d.t>=minv&&d.pk>=0&&d.peak>0);
   if(qq)rows=rows.filter(d=>name(d.j).toLowerCase().includes(qq));
   const key={total:d=>-d.t,last:d=>-(d.last??-1),peak:d=>-d.peak,rise:d=>d.first-d.lastv,fall:d=>d.lastv-d.first,name:d=>name(d.j)}[S.gsort];
   rows.sort((a,b)=>S.gsort==="name"?key(a).localeCompare(key(b)):key(a)-key(b));
@@ -631,16 +646,19 @@ function chartF(){const el=$("#cF");el.innerHTML="";const P=PPT(),out=S.gdir==="
   ROWS.F=()=>wide(rows,out?"sender":"receiver");
   const shared=S.gscale==="shared"?d3.max(rows,d=>d.peak):0;
   for(const d of rows){const s=d.s;const box=document.createElement("div");box.className="m";
-    box.innerHTML=`<b title="${esc(name(d.j))}">${esc(name(d.j))}</b><small>Peak ${fV(d.peak)} in ${Y[d.pk]}</small><small>${LAST}: ${fV(d.last)}</small>`;el.appendChild(box);
+    box.innerHTML=`<b title="${esc(name(d.j))}">${esc(name(d.j))}</b><small>Peak ${fV(d.peak)} in ${Y[d.pk]}${P&&smallT(d.w[d.pk])?" (small trade)":""}</small><small>${LAST}: ${fV(d.last)}${P&&d.last!=null&&smallT(d.w[N-1])?" (small trade)":""}</small>`;el.appendChild(box);
     const W=160,H=50,svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
     const x=d3.scaleLinear().domain([Y[0],Math.max(LAST,Y[0]+1)]).range([2,W-4]),y=d3.scaleLinear().domain([0,shared||d.peak||1]).range([H-2,5]);
-    const def=v=>v!=null;
+    const def=v=>v!=null,sm=s.map((v,i)=>P&&def(v)&&smallT(d.w[i])),full=(v,i)=>def(v)&&!sm[i];
     svg.append("path").attr("fill",c).attr("opacity",.18).attr("d",d3.area().defined(def).x((v,i)=>x(Y[i])).y0(H-2).y1(v=>y(v)).curve(GWTChart.curve)(s));
-    svg.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.8).attr("d",d3.line().defined(def).x((v,i)=>x(Y[i])).y(v=>y(v)).curve(GWTChart.curve)(s));
-    if(P)GWTChart.dots(svg,s.map((v,i)=>[Y[i],v]).filter((p,i)=>def(p[1])&&!def(s[i-1])&&!def(s[i+1])),x,y,c,{r:1.8});// a lone year with a price
-    svg.append("circle").attr("cx",x(Y[d.pk])).attr("cy",y(d.peak)).attr("r",3).attr("fill",c);
-    if(def(d.last))svg.append("circle").attr("cx",x(LAST)).attr("cy",y(d.last)).attr("r",2.5).attr("fill",css("--ink"));
-    svg.append("rect").attr("width",W).attr("height",H).attr("fill","transparent").on("mousemove",e=>{const yr=Math.round(x.invert(d3.pointer(e)[0])),i=Y.indexOf(yr);if(i>=0)showTip(e,`<b>${esc(name(d.j))}</b>, ${yr}<br>${fV(s[i])} ${verb} (${VN[S.v]})`)}).on("mouseleave",hideTip)}}
+    // prices from small trades (under 500 t): faded line and dots
+    if(sm.some(Boolean)){svg.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.8).attr("stroke-opacity",.35).attr("d",d3.line().defined(def).x((v,i)=>x(Y[i])).y(v=>y(v)).curve(GWTChart.curve)(s));
+      svg.append("g").attr("fill-opacity",.35).selectAll("circle").data(s.map((v,i)=>[v,i]).filter(p=>sm[p[1]])).join("circle").attr("cx",p=>x(Y[p[1]])).attr("cy",p=>y(p[0])).attr("r",1.8).attr("fill",c)}
+    svg.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.8).attr("d",d3.line().defined(full).x((v,i)=>x(Y[i])).y(v=>y(v)).curve(GWTChart.curve)(s));
+    if(P)GWTChart.dots(svg,s.map((v,i)=>[Y[i],v]).filter((p,i)=>full(p[1],i)&&!full(s[i-1],i-1)&&!full(s[i+1],i+1)),x,y,c,{r:1.8});// a lone year with a price
+    svg.append("circle").attr("cx",x(Y[d.pk])).attr("cy",y(d.peak)).attr("r",3).attr("fill",c).attr("fill-opacity",sm[d.pk]?.35:null);
+    if(def(d.last))svg.append("circle").attr("cx",x(LAST)).attr("cy",y(d.last)).attr("r",2.5).attr("fill",css("--ink")).attr("fill-opacity",sm[N-1]?.35:null);
+    svg.append("rect").attr("width",W).attr("height",H).attr("fill","transparent").on("mousemove",e=>{const yr=Math.round(x.invert(d3.pointer(e)[0])),i=Y.indexOf(yr);if(i>=0)showTip(e,`<b>${esc(name(d.j))}</b>, ${yr}<br>${fVs(s[i],d.w[i])} ${verb} (${VN[S.v]})`)}).on("mouseleave",hideTip)}}
 
 // ---------- compare two years ----------
 // With US$ per tonne, each row's price is its summed value ÷ summed tonnes, and the rows are the largest by tonnes in the
@@ -663,7 +681,8 @@ function chartG(){const el=$("#cG");el.innerHTML="";$("#cnv").textContent=S.cn;c
   $("#hG").textContent=`${S.cdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}, ${S.ya} and ${S.yb} compared${PPT()?", price per tonne":""}, ${VN[S.v]}`;
   {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u,who=(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp];
     ROWS.G=rows.length?()=>[[who,"reporter_type",a,b,"change_"+u,"change_pct"],rows.map(r=>({[who]:r.lab,reporter_type:GWTDown.RT[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
-  $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span><span>${MNAME[S.m]}</span>`;
+  $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span><span>${MNAME[S.m]}</span>`
+    +(PPT()&&rows.some(r=>smallT(r.ta)||smallT(r.tb))?`<span><i style="background:var(--muted);opacity:.35"></i>Faded: ${SMALLT}</span>`:"");
   if(!rows.length)return empty(el,$("#lG"));
   (S.cchart==="slope"?slope:dumbbell)(el,rows)}
 function dumbbell(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,rh=26,m={l:narrow?110:180,r:narrow?96:200,t:30,b:8},H=m.t+rows.length*rh+m.b;
@@ -674,13 +693,14 @@ function dumbbell(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<60
   svg.append("g").attr("class","gl").selectAll("line").data(ticks).join("line").attr("x1",d=>x(d)).attr("x2",d=>x(d)).attr("y1",m.t-4).attr("y2",H-m.b);
   svg.append("g").attr("class","ax").selectAll("text").data(ticks).join("text").attr("x",d=>x(d)).attr("y",m.t-10).attr("text-anchor","middle").text(fAx);
   rows.forEach((r,k)=>{const yy=m.t+k*rh+rh/2,c=css(r.b>=r.a?"--in":"--out");
-    const g=svg.append("g").on("mousemove",e=>showTip(e,`<b>${esc(r.lab)}</b> · ${VN[S.v]}<br>${S.ya}: ${fV(r.a)}<br>${S.yb}: ${fV(r.b)}${r.a?"<br>"+pct((r.b-r.a)/r.a):""}`)).on("mouseleave",hideTip);
+    const P=PPT(),sa=P&&smallT(r.ta),sb=P&&smallT(r.tb);
+    const g=svg.append("g").on("mousemove",e=>showTip(e,`<b>${esc(r.lab)}</b> · ${VN[S.v]}<br>${S.ya}: ${fVs(r.a,r.ta)}<br>${S.yb}: ${fVs(r.b,r.tb)}${r.a?"<br>"+pct((r.b-r.a)/r.a):""}`)).on("mouseleave",hideTip);
     g.append("rect").attr("x",0).attr("y",yy-rh/2).attr("width",W).attr("height",rh).attr("fill","transparent");
     if(r.col)g.append("rect").attr("x",m.l-14).attr("y",yy-4).attr("width",8).attr("height",8).attr("rx",2).attr("fill",r.col);
     g.append("text").attr("class","lbl").attr("x",m.l-(r.col?20:10)).attr("y",yy+4).attr("text-anchor","end").attr("fill",css("--ink")).style("font-weight",500).text(narrow&&r.lab.length>15?r.lab.slice(0,14)+"…":r.lab);
-    g.append("line").attr("x1",x(r.a)).attr("x2",x(r.b)).attr("y1",yy).attr("y2",yy).attr("stroke",c).attr("stroke-width",3).attr("opacity",.55);
-    g.append("circle").attr("cx",x(r.a)).attr("cy",yy).attr("r",5).attr("fill",css("--panel")).attr("stroke",css("--muted")).attr("stroke-width",1.5);
-    g.append("circle").attr("cx",x(r.b)).attr("cy",yy).attr("r",5).attr("fill",c);
+    g.append("line").attr("x1",x(r.a)).attr("x2",x(r.b)).attr("y1",yy).attr("y2",yy).attr("stroke",c).attr("stroke-width",3).attr("opacity",sa||sb?.25:.55);
+    g.append("circle").attr("cx",x(r.a)).attr("cy",yy).attr("r",5).attr("fill",css("--panel")).attr("stroke",css("--muted")).attr("stroke-width",1.5).attr("stroke-opacity",sa?.35:null);
+    g.append("circle").attr("cx",x(r.b)).attr("cy",yy).attr("r",5).attr("fill",c).attr("fill-opacity",sb?.35:null);
     g.append("text").attr("class","lbl").attr("x",W-m.r+10).attr("y",yy+4).attr("fill",c).text(narrow?fV(r.b):`${fV(r.a)} → ${fV(r.b)}${r.a?"  "+pct((r.b-r.a)/r.a):""}`)})}
 function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H=Math.max(240,rows.length*24+60),m={l:narrow?118:200,r:narrow?118:200,t:28,b:12};
   const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
@@ -692,9 +712,10 @@ function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H
   const place=vals=>{const s=vals.slice().sort((p,q)=>p.y-q.y);for(let k=1;k<s.length;k++)if(s[k].y-s[k-1].y<14)s[k].y=s[k-1].y+14;const over=s.length?s.at(-1).y-(H-m.b+4):0;if(over>0)s.forEach(v=>v.y-=over);return new Map(s.map(v=>[v.k,v.y]))};
   const la=place(rows.map(r=>({k:r.k,y:y(r.a)}))),lb=place(rows.map(r=>({k:r.k,y:y(r.b)})));
   for(const r of rows){const c=css(r.b>=r.a?"--in":"--out");const nm=r.lab;
-    svg.append("line").attr("x1",xa).attr("x2",xb).attr("y1",y(r.a)).attr("y2",y(r.b)).attr("stroke",c).attr("stroke-width",2).attr("opacity",.85)
-      .on("mousemove",e=>showTip(e,`<b>${esc(nm)}</b> · ${VN[S.v]}<br>${S.ya}: ${fV(r.a)}<br>${S.yb}: ${fV(r.b)}`)).on("mouseleave",hideTip);
-    [[xa,r.a],[xb,r.b]].forEach(([xx,v])=>svg.append("circle").attr("cx",xx).attr("cy",y(v)).attr("r",3.5).attr("fill",c));
+    const P=PPT(),sa=P&&smallT(r.ta),sb=P&&smallT(r.tb);
+    svg.append("line").attr("x1",xa).attr("x2",xb).attr("y1",y(r.a)).attr("y2",y(r.b)).attr("stroke",c).attr("stroke-width",2).attr("opacity",sa||sb?.3:.85)
+      .on("mousemove",e=>showTip(e,`<b>${esc(nm)}</b> · ${VN[S.v]}<br>${S.ya}: ${fVs(r.a,r.ta)}<br>${S.yb}: ${fVs(r.b,r.tb)}`)).on("mouseleave",hideTip);
+    [[xa,r.a,sa],[xb,r.b,sb]].forEach(([xx,v,sm])=>svg.append("circle").attr("cx",xx).attr("cy",y(v)).attr("r",3.5).attr("fill",c).attr("fill-opacity",sm?.35:null));
     svg.append("text").attr("class","lbl").attr("x",xa-8).attr("y",la.get(r.k)+4).attr("text-anchor","end").attr("fill",css("--ink")).text(narrow?`${fV(r.a)} ${nm.slice(0,12)}`:`${nm} ${fV(r.a)}`);
     svg.append("text").attr("class","lbl").attr("x",xb+8).attr("y",lb.get(r.k)+4).attr("fill",c).text(narrow?`${fV(r.b)} ${nm.slice(0,12)}`:`${fV(r.b)} ${nm}`)}}
 
@@ -715,7 +736,7 @@ const focusNote=()=>S.focus?(S.fdir==="out"?`Exports from ${S.focus.name}`:S.fdi
 function caption(c){const p=[];
   if(c==="S")p.push(wMat(wKey()));
   else if(c==="W"||c==="V")p.push(`${wMat(wKey())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
-  else{p.push(matDesc()+".",(S.v===2?`Resolved reports (${RMETH[S.res]}).`:`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":PPT()?`US$ per tonne: value ÷ net weight, where at least ${MINT} t were traded.`:"Tonnes.");
+  else{p.push(matDesc()+".",(S.v===2?`Resolved reports (${RMETH[S.res]}).`:`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":PPT()?`US$ per tonne: value ÷ net weight. ${GWTC.pminNote(MINT)}.`:"Tonnes.");
     if(S.focus)p.push(focusNote()+".");
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
@@ -825,7 +846,7 @@ const WHAT={T:"totals",E:"year by year",F:"at a glance",G:"compare years"};
 function dlSpec(c){const [keys,rows]=ROWS[c](),all=c==="T"&&S.split==="rep";
   return {name:[matShort(),WHAT[c],S.focus?S.focus.name:"world",c==="G"?`${S.ya} and ${S.yb}`:`${Y[0]}-${LAST}`,all?"all reporter types":GWTDown.VIEW[S.v]],
     title:TITLE[c](),eachRow:EACH[c]||"One row of the chart",materials:matDesc()+".",
-    units:PPT()?`US dollars per tonne: value (US dollars at current prices, free on board; importers' values converted from CIF) divided by net weight, on routes that report both, where at least ${MINT} tonnes were traded`:undefined,
+    units:PPT()?`US dollars per tonne: value (US dollars at current prices, free on board; importers' values converted from CIF) divided by net weight, on routes that report both. ${GWTC.pminNote(MINT)}`:undefined,
     reporter:all?`Exporters' reports, importers' reports and resolved (${RMETH[S.res]}) side by side: never add them together`:GWTDown.reporter(S.v,RMETH[S.res]),
     filters:trFilters(),years:trYears(),source:"UN Comtrade. Importers' values converted from CIF to free on board.",link:()=>page.link(c),cols:keys.map(tcol),rows}}
 function vSpec(){const rows=vRows(),v=WV(),what=k=>(REC&&REC.method[k]&&REC.method[k].what)||"";
@@ -950,10 +971,10 @@ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>drawTab
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>drawTab());
 
 // What the Explorer hands over; a change redraws now if the tab is showing, otherwise when it next shows.
-function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.lo=x.lo.slice();S.imp=x.imp?"1":"0";S.focus=x.focus;
+function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.lo=x.lo.slice();S.imp=x.imp?"1":"0";S.focus=x.focus;MINT=x.pmin??MFULL;
   PON={...x.pon};SCRAP=x.scrap;XHON=x.hon;INOFF.clear();for(const k of x.inoff)INOFF.add(k);
   for(const vk in HON)HON[vk].on=XHON[vk]!==false;ATC.clear();
-  const sig=JSON.stringify([S.v,S.m,S.res,S.incf,S.lo,S.imp,S.focus,PON,SCRAP,XHON,x.inoff]);const ch=sig!==SIG;SIG=sig;return ch}
+  const sig=JSON.stringify([S.v,S.m,MINT,S.res,S.incf,S.lo,S.imp,S.focus,PON,SCRAP,XHON,x.inoff]);const ch=sig!==SIG;SIG=sig;return ch}
 let SETT=0;
 window.GWTTS={
   // first look at the tab: load the data
