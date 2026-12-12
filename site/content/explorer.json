@@ -8,22 +8,22 @@
     {
       "key": "own_ex",
       "name": "Exports, own report",
-      "what": "Quantity of material exported according to the country's own (exporter's) report. A dash means nothing was reported.\n\nIncludes only shipments under the material's own codes, and excludes material embedded in other shipments."
+      "what": "Quantity of material exported according to the country's own (exporter's) report. A dash means nothing was reported.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
     },
     {
       "key": "own_im",
       "name": "Imports, own report",
-      "what": "Quantity of material imported according to the country's own (importer's) report. A dash means nothing was reported.\n\nIncludes only shipments under the material's own codes, and excludes material embedded in other shipments."
+      "what": "Quantity of material imported according to the country's own (importer's) report. A dash means nothing was reported.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
     },
     {
       "key": "mir_ex",
       "name": "Partners' reports",
-      "what": "Quantity of material the country's partners (the importers) reported importing from it. A dash means no partner reported any.\n\nIncludes only shipments under the material's own codes, and excludes material embedded in other shipments."
+      "what": "Quantity of material the country's partners (the importers) reported importing from it. A dash means no partner reported any.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
     },
     {
       "key": "mir_im",
       "name": "Partners' reports",
-      "what": "Quantity of material the country's partners (the exporters) reported exporting to it. A dash means no partner reported any.\n\nIncludes only shipments under the material's own codes, and excludes material embedded in other shipments."
+      "what": "Quantity of material the country's partners (the exporters) reported exporting to it. A dash means no partner reported any.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
     },
     {
       "key": "ratio",
@@ -32,8 +32,8 @@
     },
     {
       "key": "hid",
-      "name": "Of which embedded in other shipments",
-      "what": "The part of the resolved quantity carried inside shipments of other materials, such as plastic in used clothing or metal in e-waste."
+      "name": "Of which embedded",
+      "what": "The part of the resolved quantity that is embedded material: material traded inside wastes of other materials, such as plastic in used clothing or metal in e-waste.\n\nThe quantity of embedded material was estimated by multiplying the resolved quantity of each waste by the percentage of the material in that waste. For example, 24.7% of the resolved quantity of electronic waste (HS 8549.31, 8549.39) was counted as embedded plastic."
     },
     {
       "key": "usd",

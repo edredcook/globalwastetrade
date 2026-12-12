@@ -933,6 +933,17 @@
      "description": "Blank line = new paragraph."
     },
     {
+     "name": "definitions_title",
+     "label": "Definitions heading",
+     "type": "string"
+    },
+    {
+     "name": "definitions",
+     "label": "Definitions",
+     "type": "text",
+     "description": "Blank line = new paragraph. ### Term {#anchor}. The pop-outs for embedded plastic link to #embedded-plastic."
+    },
+    {
      "name": "method",
      "label": "How the data were created",
      "type": "text",

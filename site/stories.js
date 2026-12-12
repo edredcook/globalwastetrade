@@ -201,7 +201,7 @@ function hbars(sel,rows,keys,o={}){
 const DKEYS=[["China","China","--d1"],["Hong Kong","Hong Kong","--d2"],["SEA","Malaysia, Vietnam, Indonesia and Thailand","--d3"],["Turkey","Turkey","--d4"],["India","India","--d5"],["Pakistan","Pakistan","--d7"],["OtherM","Other middle- and low-income","--d8"],["EU","EU-27","--d9"],["OtherH","Other high-income","--d10"]];
 // A key colour is a CSS variable name or a colour
 const kcol=c=>c.startsWith("--")?css(c):c;
-const MKEYS=[["Plastic scrap","Plastic scrap",matCol("Plastic scrap","dark")],["Textiles","Textiles (plastic fraction)",matCol("Textiles","dark")],["Rubber and tyres","Rubber and tyres",matCol("Rubber and tyres","dark")],["Refuse-derived fuel","Refuse-derived fuel (plastic fraction)",matCol("Refuse-derived fuel","dark")],["Paper and card","Paper and card (plastic contamination)",matCol("Paper and card","dark")],["E-waste","E-waste (plastic fraction)",matCol("E-waste","dark")]];
+const MKEYS=[["Plastic scrap","Plastic scrap",matCol("Plastic scrap","dark")],["Textiles","Textiles (embedded plastic)",matCol("Textiles","dark")],["Rubber and tyres","Rubber and tyres",matCol("Rubber and tyres","dark")],["Refuse-derived fuel","Refuse-derived fuel (embedded plastic)",matCol("Refuse-derived fuel","dark")],["Paper and card","Paper and card (embedded plastic)",matCol("Paper and card","dark")],["E-waste","E-waste (embedded plastic)",matCol("E-waste","dark")]];
 const legend=(sel,keys)=>d3.selectAll(sel).html(keys.map(k=>{const m=k[1].match(/^(.*?) (\(.*\))$/);return `<li><i style="background:${k[2].startsWith("--")?`var(${k[2]})`:k[2]}"></i><span>${m?`${m[1]}<small>${m[2]}</small>`:k[1]}</span></li>`}).join(""));
 const EVENTS=[[2018,"China's import ban"],[2021,"Basel plastic rules"],[2026,"EU ban on exports to non-OECD"]];
 
@@ -282,12 +282,12 @@ function drawHome(){
   const all=S.hpk==="all";
   if(S.hps==="dest"){
     const src=all?D.destAll[v]:D.dest[v];
-    document.getElementById("h-pl-title").textContent=(all?"Plastic traded, including embedded plastic,":"Plastic scrap traded,")+" by destination";
+    document.getElementById("h-pl-title").textContent=(all?"Plastic traded, including tyres, rubber and embedded plastic,":"Plastic scrap traded,")+" by destination";
     legend("#h-pl-leg",DKEYS);
     stackChart("#h-pl",DKEYS,(k,i)=>src[k][i],{ymax:25e6,events:EVENTS,labels:[["China",2012,"China",true],["Hong Kong",2010,"Hong Kong",true],["EU",2016,"EU-27",true],["OtherM",2022,"Other middle- and low-income",true]]});
   } else {
     const keys=all?MKEYS:MKEYS.slice(0,1);
-    document.getElementById("h-pl-title").textContent=(all?"Plastic traded, including embedded plastic,":"Plastic scrap traded,")+" by material";
+    document.getElementById("h-pl-title").textContent=(all?"Plastic traded, including tyres, rubber and embedded plastic,":"Plastic scrap traded,")+" by material";
     legend("#h-pl-leg",keys);
     stackChart("#h-pl",keys,(k,i)=>D.streams[v][k][i],{ymax:25e6,events:EVENTS,labels:[["Plastic scrap",2012,"Plastic scrap",true],["Textiles",2022,"Textiles",true],["Rubber and tyres",2023,"Rubber and tyres",true]]});
   }
@@ -310,13 +310,13 @@ function drawPlastics(){
   drawn.plastics=true;
   // tiles
   const sc=D.streams[v]["Plastic scrap"][i23], al=sumG(D.streams[v],i23);
-  document.getElementById("p-tiles").innerHTML=`<div><b class="num">${fmtMt(sc)} Mt</b><span>Plastic scrap (<span class="hs" tabindex="0" role="button" data-tip="Harmonized System (HS) code 3915: waste, parings and scrap of plastics. The Harmonized System is the international list of codes that customs authorities use to classify traded goods.">HS 3915</span>)</span></div><div class="all"><b class="num">${fmtMt(al)} Mt</b><span>Including embedded plastic</span></div>`;
+  document.getElementById("p-tiles").innerHTML=`<div><b class="num">${fmtMt(sc)} Mt</b><span>Plastic scrap (<span class="hs" tabindex="0" role="button" data-tip="Harmonized System (HS) code 3915: waste, parings and scrap of plastics. The Harmonized System is the international list of codes that customs authorities use to classify traded goods.">HS 3915</span>)</span></div><div class="all"><b class="num">${fmtMt(al)} Mt</b><span>Including tyres, rubber and <span class="gdef" data-def="emb" tabindex="0">embedded plastic</span></span></div>`;
   legend("#p-mat-leg",MKEYS); legend(".p-matleg",MKEYS);
   const phm=S.pt==="hm";
   document.getElementById("p-mat-title").textContent=phm?"Plastic exported from high-income to middle- and low-income countries, by material":"Plastic traded, by material";
   stackChart("#p-mat",MKEYS,phm?(k,i)=>D.hicCN[v][k]?D.hicCN[v][k][i]:0:(k,i)=>D.streams[v][k][i],{ymax:25e6,events:EVENTS,labels:[["Plastic scrap",2012,"Plastic scrap",true],["Textiles",2022,"Textiles",true],["Rubber and tyres",2023,"Rubber and tyres",true]]});
   legend("#p-dest-leg",DKEYS.filter(k=>(S.pk==="all"?D.destAll[v]:D.dest[v])[k[0]]));
-  document.getElementById("p-dest-title").textContent=S.pk==="all"?"Plastic traded, including embedded plastic, by destination":"Plastic scrap (HS 3915) traded, by destination";
+  document.getElementById("p-dest-title").textContent=S.pk==="all"?"Plastic traded, including tyres, rubber and embedded plastic, by destination":"Plastic scrap (HS 3915) traded, by destination";
   const DS=S.pk==="all"?D.destAll[v]:D.dest[v];
   stackChart("#p-dest",DKEYS.filter(k=>DS[k[0]]),(k,i)=>DS[k][i],{ymax:25e6,events:EVENTS.slice(0,1),labels:[["China",2012,"China",true],["Hong Kong",2010,"Hong Kong",true],["EU",2016,"EU-27",true],["OtherM",2022,"Other middle- and low-income",true]]});
   // HIC by income group
@@ -389,7 +389,7 @@ function drawMap(){
 function setYear(y,instant){
   bYear=y; const v=S.pv, i=D.years.indexOf(y);
   document.getElementById("b-year").textContent=y;
-  document.getElementById("b-yrnote").innerHTML=wrapDef((y===2026?"Modelled · ":"")+(S.pk==="all"?"Including embedded · ":"Plastic scrap · ")+VIEW[v].replace(/^./,c=>c.toUpperCase()));
+  document.getElementById("b-yrnote").innerHTML=wrapDef((y===2026?"Modelled · ":"")+(S.pk==="all"?"All plastic · ":"Plastic scrap · ")+VIEW[v].replace(/^./,c=>c.toUpperCase()));
   document.getElementById("b-range").value=y;
   const R=(S.pk==="all"?D.routesAll:D.routes)[v][i].filter(r=>bCent[r[0]]&&bCent[r[1]]).slice(0,180);
   const wS=d3.scaleSqrt().domain([0,2.5e6]).range([0,Math.max(10,bW/90)]), key=r=>r[0]+"-"+r[1];
@@ -1077,7 +1077,7 @@ Object.assign(ROWS,{
 });
 
 const CITE="Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
-const HSP="Plastic scrap: HS 3915.",HSE="Embedded plastic at estimated plastic shares of used clothing (HS 6309), rags, twine and rope (6310), synthetic fibre (5505.10), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707); used tyres and rubber (4012.20, 4004) counted whole.";
+const HSP="Plastic scrap: HS 3915.",HSE="Used tyres and rubber waste (HS 4012.20, 4004) at their full weight. Embedded plastic: the estimated percentage of plastic in used clothing (6309), rags, twine and rope (6310), synthetic fibre waste (5505.10, 100%), refuse-derived fuel (3825.10), e-waste (8549) and paper and card bales (4707).";
 const HST="Used tyres and rubber: HS 4012.20 and 4004.",HSPA="Paper and card for recycling: HS 4707.",HSFE="Iron and steel scrap: HS 7204.";
 const HKN="Hong Kong trade counted with mainland China.",INCN="Income groups: World Bank historical classification of each country in that year.";
 const cap1=t=>t[0].toUpperCase()+t.slice(1)+".";

@@ -319,7 +319,7 @@ def countries_for(routes, rows, ref, map_ids):
 # genuine: rule D is not applied to it.
 NO_RULE_D = {"382510"}
 
-# Wastes that carry plastic amongst other materials. Each is selected and cleaned
+# Wastes with embedded plastic (plastic inside other materials). Each is selected and cleaned
 # code by code with the same rules as HS 3915, then the codes are summed.
 STREAMS = {
     "fibre": ["550510"],
@@ -712,7 +712,7 @@ def cleaning_section(changes, med, factor, names):
     return lines
 
 
-def mixed_report(year, mixed, rules, streams=None, title="Wastes carrying plastic amongst other materials",
+def mixed_report(year, mixed, rules, streams=None, title="Wastes with embedded plastic",
                  lead="Whole stream tonnes, before any plastic share is applied.", baci_name="baci_mixed_streams"):
     """Mixed-stream totals per view, checked against BACI where we hold BACI figures."""
     if not mixed:
