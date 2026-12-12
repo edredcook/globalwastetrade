@@ -45,6 +45,15 @@ services:
       - path: /vendor/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      # Scripts and style sheets: every page asks for them with their content hash (x.js?v=<hash>,
+      # pipeline/build_versions.py), so a new tab takes them from the browser's cache instead of
+      # checking each one with the server.
+      - path: /*.js
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*.css
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
     routes:
       - type: rewrite
         source: /d/*

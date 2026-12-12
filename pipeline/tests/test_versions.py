@@ -22,6 +22,21 @@ class Versions(unittest.TestCase):
         stale = [f for f in want if got[f] != want[f]]
         self.assertEqual(stale, [], "Run python pipeline/build_versions.py")
 
+    def test_scripts_and_styles_carry_their_hash(self):
+        """render.yaml keeps .js and .css for a year, so a page must ask for each by its current hash."""
+        for page in build_versions.pages():
+            html = page.read_text(encoding="utf-8")
+            name = page.relative_to(ROOT / "site").as_posix()
+            for ref, f in build_versions.assets(page, html):
+                self.assertTrue(f.is_file(), f"{name}: {ref} does not exist")
+            self.assertEqual(build_versions.stamp(page, html), html,
+                             f"{name}: a script or style sheet changed. Run python pipeline/build_versions.py")
+
+    def test_render_keeps_scripts_and_styles_for_a_year(self):
+        yaml = (ROOT / "render.yaml").read_text(encoding="utf-8")
+        for ext in ("js", "css"):
+            self.assertRegex(yaml, rf"path: /\*\.{ext}\n\s+name: Cache-Control\n\s+value: public, max-age=31536000, immutable")
+
     def test_pages_fetch_data_through_gwtdata(self):
         for p in (ROOT / "site").glob("*.js"):
             if p.name == "gwtdata.js":

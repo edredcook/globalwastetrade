@@ -197,6 +197,16 @@
     halo.src=URL.createObjectURL(new Blob([pic],{type:"image/svg+xml"}));
     halo.style.animation=intro?`ld-in 1.5s ease ${SPAN+DUR-500}ms both`:"";
     svg.innerHTML=arcs.join("");
+    $("#ld-wait").classList.add("done");
+  }
+  // Data or map that did not arrive: say so in place of the Loading cue, with a button to try again.
+  function failed(e){
+    console.error(e);
+    document.querySelectorAll(".ld-wait").forEach(w=>{
+      w.classList.remove("done");w.classList.add("err");
+      w.innerHTML=`<span>Could not load the data</span><button type="button" class="mc-again">Reload</button>`;
+      w.querySelector("button").onclick=()=>location.reload();
+    });
   }
 
   Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
@@ -205,7 +215,7 @@
     $("#ld-lede").textContent=fill(C.lede,T);
     svg.setAttribute("aria-label",fill(C.map_caption,T));
     bands(C,T,L);reveal();draw();monteCarlo(L);
-  }).catch(e=>console.error(e));
-  GWTData.fetch("world-110m.json").then(r=>r.json()).then(t=>{world=t;draw()}).catch(e=>console.error(e));
+  },failed).catch(e=>console.error(e));
+  GWTData.fetch("world-110m.json").then(r=>r.json()).then(t=>{world=t;draw()},failed).catch(e=>console.error(e));
   new ResizeObserver(()=>draw()).observe(stage);
 })();
