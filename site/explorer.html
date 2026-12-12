@@ -818,7 +818,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl" data-for="scatter"><label class="lab hint" for="bnlab" tabindex="0" data-tip="Labels the largest countries first. A label that would overlap another label or a dot is skipped and the next country is tried.">Number of labels <output id="o-bnlab"></output></label><input type="range" id="bnlab" min="0" max="80" step="1" value="15" aria-label="Number of labels"></div>
         <div class="ctl" data-for="scatter"><span>Label text</span><div class="seg" id="blabt"><button data-v="c" aria-pressed="true">Codes</button><button data-v="n" aria-pressed="false">Names</button></div></div>
         <div class="ctl" data-for="sankey bars treemap stack value"><span>Region type</span><select id="bscheme" aria-label="Region definition for the chart"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
-        <div class="ctl follow" data-for="sankey bars treemap stack value"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button></div></div>
+        <div class="ctl follow" data-for="sankey bars treemap stack value"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button><button data-v="3" aria-pressed="false" data-only="bars">All three</button></div></div>
         <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span>Measure</span><div class="seg" id="bmeasure"><button data-v="t" aria-pressed="true">Tonnes</button><button data-v="usd" aria-pressed="false">US$</button><button data-v="ppt" aria-pressed="false" data-only="bars">US$/t</button></div></div>
         <div class="ctl" data-for="sankey bars treemap stack value"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
         <div class="ctl follow" data-for="sankey bars treemap scatter stack value"><span class="hint" tabindex="0" data-tip="The same choices as Leave out trade in the Routes box at the top, which change together. In charts, within a region uses the chart's region type.">Leave out trade</span><div class="chk" id="blout" style="flex-direction:column;align-items:flex-start">
@@ -1238,7 +1238,7 @@ function scrapParts(r){const sc=r.t-(r.hid||0),su=r.usd-(r.hu||0);if(!(sc>1e-6))
 // Non-plastic in a row's plastic scrap, ticked polymers only, whoever counts it: {paper, metal, other} in tonnes.
 function scrapNP(r){const o={paper:0,metal:0,other:0};if(!r.pt)return null;PKEYS.forEach((p,j)=>{if(PON[p])for(const n in o)o[n]+=r.pt[j]*NPY[p][n]});return o}
 const listAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
-const polyTag=()=>polyAll()?"":` (${listAnd(polyOn().map(k=>POLY[k].s))})`;
+const polyTag=()=>polyAll()||!polyOn().length?"":` (${listAnd(polyOn().map(k=>POLY[k].s))})`;
 const polyCode=()=>polyAll()?CODE:"HS "+polyOn().map(k=>POLY[k].codes.slice(3)).join(" + ");
 const polyNote=()=>polyAll()||!S.scrap?"":` Plastic scrap: ${polyOn().map(k=>POLY[k].n).join(", ")} only.`;
 const ALIAS=data.aliases||{};
@@ -1995,7 +1995,7 @@ function drawTrend(){
 
 // ---------- CHART BUILDER ----------
 const chart=d3.select("#chart");let chartRows=[],chartCols=[];
-function bRoutes(){let rs=R.filter(r=>r.v===B.view&&passInc(r)&&passReg(r)&&passLO(r,B.scheme));if(B.focus&&S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel);return rs}
+function bRoutes(v=B.view){let rs=R.filter(r=>r.v===v&&passInc(r)&&passReg(r)&&passLO(r,B.scheme));if(B.focus&&S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel);return rs}
 // Income-group charts leave out records whose partner has no World Bank income group (unspecified "nes" areas,
 // free zones, bunkers and a few territories), so there is no "Not classified" group.
 const dropNS=(rs,sides)=>{sides=sides.filter(Boolean);return sides.length?rs.filter(r=>sides.every(sd=>inc(r[sd])!=="NS")):rs};
@@ -2004,7 +2004,7 @@ const klabel=k=>k==="other"?"Everyone else":k==="s:scrap"?"Plastic scrap":k.star
 const kcolor=(k,fallback)=>k.startsWith("s:")?HSCOL[k.slice(2)]:k.startsWith("g:")?gcol(k.slice(2)):k.startsWith("r:")?rcol(k.slice(2),B.scheme):k==="other"?css("--g-ns"):fallback;
 function setType(t){B.type=t;document.querySelectorAll("#btype button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
   document.querySelectorAll(".bopts [data-for]").forEach(d=>d.hidden=!d.dataset.for.split(" ").includes(t));
-  document.querySelectorAll(".bopts [data-only]").forEach(b=>{const ok=b.dataset.only===t;b.disabled=!ok;if(!ok&&b.getAttribute("aria-pressed")==="true"){b.parentNode.querySelector("button").click()}});
+  document.querySelectorAll(".bopts [data-only]").forEach(b=>{const ok=b.dataset.only===t;b.disabled=!ok;if(!ok&&b.getAttribute("aria-pressed")==="true"){b.parentNode.querySelector(b.parentNode.id==="bview"?`[data-v="${S.view}"]`:"button").click()}});
   if(t==="bars"&&S.measure==="ppt"){B.measure="ppt";pressed("#bmeasure","v","ppt")}
   idleUI();drawChart()}
 // Map key: groups of marks, each shown as a labelled column on the page (setKey) and in saved pictures (keySVG).
@@ -2073,7 +2073,7 @@ function drawChart(){
   chart.selectAll("*").remove();chart.style("min-width",null);$("#cleg").innerHTML="";
   $("#bfocusname").textContent=S.sel?name(S.sel):"the selected country (pick one on the map)";
   $("#bfocus").disabled=!S.sel;
-  const m=B.measure,who=VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
+  const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
 }
 const FS=()=>D.font;
@@ -2157,12 +2157,16 @@ if(window.ResizeObserver)new ResizeObserver(()=>{const w=$(".chartbox").clientWi
 {const g=$("#tsview"),set=(open,save=true)=>{g.classList.toggle("noside",!open);$("#tsclose").setAttribute("aria-expanded",String(open));$("#tsopen").setAttribute("aria-expanded",String(!open));if(save)try{localStorage.setItem("gwt-tside",open?"1":"0")}catch(e){}dispatchEvent(new Event("resize"))};
  $("#tsclose").onclick=()=>{set(false);$("#tsopen").focus({preventScroll:true})};$("#tsopen").onclick=()=>{set(true);$("#tsclose").focus({preventScroll:true})};
  let open=true;try{open=localStorage.getItem("gwt-tside")!=="0"}catch(e){}set(open,false)}
+// income groups always run High, Upper-middle, Lower-middle, Low, whatever their size
+const byInc=(a,b)=>GORDER.indexOf(a.k.slice(2))-GORDER.indexOf(b.k.slice(2));
 function barChart(m,who,scope){
+  if(B.view===3)return barCompare(m,who,scope);
   const rs=dropNS(bRoutes(),[B.side!=="rt"&&B.group==="g"&&B.side]),N=B.top;let items;
   if(B.side==="rt")items=d3.rollups(rs,agg,r=>r.ex+">"+r.rc).map(([k,a])=>{const [x,y]=k.split(">");return{k,label:`${name(x)} → ${name(y)}`,a,col:css(VCOL[B.view]),link:x}});
   else items=d3.rollups(rs,agg,r=>key(r,B.side,B.group)).map(([k,a])=>({k,label:klabel(k),a,col:kcolor(k,B.side==="ex"?css("--out"):css("--in")),link:k}));
   items.forEach(d=>d.v=mval(d.a,m));items=items.filter(d=>d.v!=null);
   if(m==="ppt"){items.sort((a,b)=>b.a.t-a.a.t);items=items.slice(0,N).sort((a,b)=>b.v-a.v)}else items=items.sort((a,b)=>b.v-a.v).slice(0,N);
+  if(B.side!=="rt"&&B.group==="g")items.sort(byInc);
   const W=960,rowH=Math.round((FS()+12)*D.h),H=items.length*rowH+40,lw=Math.min(380,(B.side==="rt"?24:16)*FS()*.62+20);
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,d3.max(items,d=>d.v)]).nice().range([lw,W-110]);
@@ -2177,9 +2181,50 @@ function barChart(m,who,scope){
   if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
   chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=50?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
-  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
+  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}, ${YL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?" Price is value ÷ weight; shown for the largest by weight, minimum 50 t.":""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")$("#cleg").innerHTML=legendFor(B.group);
+}
+// Ranking with Reporter type "All three": one bar for each reporter type per item, never added together.
+// Items are the largest by the resolved reports (by weight for US$ per tonne); a country that only one side reports still counts.
+const VSHORT=["Exporters' reports","Importers' reports","Resolved"],VKEY=["ex","im","res"];
+function barCompare(m,who,scope){
+  const N=B.top,drop=[B.side!=="rt"&&B.group==="g"&&B.side],kf=B.side==="rt"?r=>r.ex+">"+r.rc:r=>key(r,B.side,B.group);
+  const M=[0,1,2].map(v=>new Map(d3.rollups(dropNS(bRoutes(v),drop),agg,kf))),E={t:0,usd:0,est:0,n:0};
+  let items=[...new Set(M.flatMap(x=>[...x.keys()]))].map(k=>{const a=M.map(x=>x.get(k)||E);
+    if(B.side==="rt"){const [x,y]=k.split(">");return {k,label:`${name(x)} → ${name(y)}`,a,link:x}}
+    return {k,label:klabel(k),a,link:k}});
+  const size=d=>m==="ppt"?d.a[2].t||Math.max(d.a[0].t,d.a[1].t):mval(d.a[2],m)||Math.max(mval(d.a[0],m),mval(d.a[1],m));
+  items.forEach(d=>{d.vs=d.a.map(a=>a.t>0||a.usd>0?mval(a,m):null);d.top=d.vs[2]??Math.max(...d.vs.map(v=>v??-1))});
+  items=items.filter(d=>d.vs.some(v=>v!=null)).sort((a,b)=>size(b)-size(a)).slice(0,N);
+  if(m==="ppt")items.sort((a,b)=>(b.vs[2]!=null)-(a.vs[2]!=null)||b.top-a.top);
+  if(B.side!=="rt"&&B.group==="g")items.sort(byInc);
+  const W=960,bh=Math.max(6,Math.round((FS()-1)*D.h)),BG=2,rowH=3*bh+2*BG+Math.round(FS()*.9),KH=30,H=KH+items.length*rowH+36,lw=Math.min(380,(B.side==="rt"?24:16)*FS()*.62+20);
+  chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
+  const cols=VCOL.map(c=>css(c)),x=d3.scaleLinear().domain([0,d3.max(items,d=>d3.max(d.vs))||1]).nice().range([lw,W-110]);
+  // key, so the chart stands alone when saved
+  {let kx=lw;const kg=chart.append("g").attr("font-size",FS()-1).attr("fill","var(--ink)");
+   VSHORT.forEach((t,i)=>{kg.append("rect").attr("x",kx).attr("y",8).attr("width",12).attr("height",12).attr("rx",2).attr("fill",cols[i]);
+     const tx=kg.append("text").attr("x",kx+17).attr("y",14).attr("dy","0.35em").text(t);if(i===2)tx.attr("data-def","res");kx+=17+ktw(t,FS()-1)+22})}
+  GWTChart.grid(chart,x,"x",H-24,6,{from:KH});
+  GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11);
+  chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",KH).attr("y2",H-24);
+  const tip=d=>`<b>${esc(d.label)}</b>`+d.a.map((a,i)=>`<br><span style="color:${cols[i]}">■</span> ${VSHORT[i]}: ${a.t>0||a.usd>0?`${fT(a.t)} · ${fU(a.usd)} · ${fP(mval(a,"ppt"))}`:"no report"}`).join("");
+  const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${KH+4+i*rowH})`).style("cursor","pointer")
+    .on("mousemove",(e,d)=>showTip(e,tip(d))).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.link])select(d.link)});
+  const maxc=Math.floor((lw-12)/(FS()*.58));
+  row.append("rect").attr("x",0).attr("y",0).attr("width",W).attr("height",rowH-4).attr("fill","transparent");
+  row.append("text").attr("x",lw-8).attr("y",(3*bh+2*BG)/2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label);
+  const bars=row.selectAll("g.rt").data(d=>d.vs.map((v,i)=>({v,i,a:d.a[i]}))).join("g").attr("class","rt").attr("transform",d=>`translate(0,${d.i*(bh+BG)})`);
+  bars.filter(d=>d.v!=null).append("rect").attr("x",lw).attr("height",bh).attr("rx",1.5).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>cols[d.i]);
+  bars.filter(d=>d.v==null).append("text").attr("x",lw+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",Math.max(9,FS()-3)).attr("fill","var(--muted)").attr("font-style","italic")
+    .text(d=>d.a.t>0||d.a.usd>0?"under 50 t":"no report");
+  if(D.vals)GWTShare.labelBg(bars.filter(d=>d.v!=null).append("text").attr("x",d=>x(d.v)+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",Math.max(9,FS()-3)).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)),undefined,3,0);
+  chartRows=items.map(d=>{const o={name:d.label};d.a.forEach((a,i)=>{const k=VKEY[i],has=a.t>0||a.usd>0;o[k+"_t"]=has?Math.round(a.t):"";o[k+"_usd"]=has?Math.round(a.usd):"";o[k+"_ppt"]=a.t>=50?Math.round(a.usd/a.t):""});return o});
+  chartCols=["name",...VKEY.flatMap(k=>[k+"_t",k+"_usd",k+"_ppt"])];
+  const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
+  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne of ${PW()} by reporter type: the ${items.length} largest ${what}, ${YL}${scope}`:`Top ${items.length} ${what} of ${PW()} by ${mlabel(m)}, by reporter type, ${YL}${scope}`;
+  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?" Price is value ÷ weight; shown for the largest by resolved weight, minimum 50 t.":""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
 }
 // Each stream's share of the weight and of the value, with its average value a tonne (site/valuebars.js)
 function valueChart(who,scope){
@@ -2357,7 +2402,7 @@ function dlSpec(o){const v=o.v;
     reporter:v==="all"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
     filters:dlFilters(o.filters,o.noMap),years:YL,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
 // a column of the chart builder's rows, in words, with its format and code name
-const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"]};
+const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"],...Object.fromEntries([["ex","Exporters' reports","exporters_report"],["im","Importers' reports","importers_report"],["res","Resolved reports","resolved"]].flatMap(([k,l,c])=>[[k+"_t",[`${l}: net weight (tonnes)`,"t",c+"_net_weight_t"]],[k+"_usd",[`${l}: value (US$)`,"usd",c+"_value_usd"]],[k+"_ppt",[`${l}: price (US$ per tonne)`,"usd",c+"_usd_per_t"]]]))};
 function chartColSpec(k){if(k==="name"){const l=B.side==="rt"?"Route":(B.side==="rc"?"Importer":"Exporter")+(B.group==="g"?" income group":B.group==="r"?" region":"");return ["name",l,"text"]}
   const c=CHARTCOL[k];if(c)return [k,c[0],c[1],c[2]];
   const m=chartRows.length&&chartCols.includes("total_usd")?"usd":"t";return [k,`${k} (${m==="usd"?"US$":"tonnes"})`,m]}
@@ -2416,7 +2461,7 @@ async function saveFile(filename,data){
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(line&&(line+" "+w).length>n){out.push(line);line=w}else line=line?line+" "+w:w}if(line)out.push(line);return out}
 function standaloneSVG(svgEl,title,note,key){
-  const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,[kSvg,kH]=key?keySVG(key,W):["",0],top=44+(kH?kH+8:0),cap=wrapTxt(note||"",150),bot=26+cap.length*15;
+  const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,[kSvg,kH]=key?keySVG(key,W):["",0],tl=wrapTxt(title||"",Math.max(40,Math.floor((W-32)/10.5))),TX=(tl.length-1)*25,top=44+TX+(kH?kH+8:0),cap=wrapTxt(note||"",150),bot=26+cap.length*15;
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
   clone.querySelectorAll("image.relief").forEach(im=>{if(reliefCanvas)im.setAttribute("href",reliefCanvas.toDataURL("image/png"));else im.remove()});
   const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
@@ -2425,8 +2470,8 @@ function standaloneSVG(svgEl,title,note,key){
   out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${H+top+bot}`);out.setAttribute("width",W);out.setAttribute("height",H+top+bot);
   const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",W);bg.setAttribute("height",H+top+bot);bg.setAttribute("fill",css("--panel"));out.appendChild(bg);
   const tx=(s,y,size,col,w)=>{const t=document.createElementNS(ns,"text");t.setAttribute("x",16);t.setAttribute("y",y);t.setAttribute("font-size",size);t.setAttribute("fill",col);t.setAttribute("font-family","Archivo, Arial, sans-serif");if(w)t.setAttribute("font-weight",w);t.textContent=s;out.appendChild(t)};
-  tx(title,30,20,css("--ink"),700);
-  if(kSvg){const g=document.createElementNS(ns,"g");g.setAttribute("transform","translate(0,48)");g.innerHTML=kSvg;out.appendChild(g)}
+  tl.forEach((l,i)=>tx(l,30+i*25,20,css("--ink"),700));
+  if(kSvg){const g=document.createElementNS(ns,"g");g.setAttribute("transform",`translate(0,${48+TX})`);g.innerHTML=kSvg;out.appendChild(g)}
   const inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",top);inner.setAttribute("width",W);inner.setAttribute("height",H);inner.setAttribute("viewBox",`${VX} ${VY} ${W} ${H}`);
   while(clone.firstChild)inner.appendChild(clone.firstChild);out.appendChild(inner);
   cap.forEach((l,i)=>tx(l,H+top+20+i*15,11,css("--muted")));
@@ -2462,7 +2507,7 @@ async function makeFile(what,f){
     if(what==="chart"){
       const base="gwt-"+B.type+"-"+slug($("#ctitle").textContent);
       if(f==="csv"||f==="json"||f==="xlsx"){const t=$("#ctitle").textContent,n=$("#cnote").textContent.trim();
-        return GWTDown.make(dlSpec({v:B.view,title:t,what:({sankey:"flows",bars:"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
+        return GWTDown.make(dlSpec({v:B.view===3?"all":B.view,reporter:`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}. ${GWTDown.reporter(2,RMETH[S.resolve])}. Each reporter type is its own set of columns: never add them together`,title:t,what:({sankey:"flows",bars:"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
           filters:[n.split(" · ")[0].replace(/ ?Based on [^.]*\./,"").replace(/\.$/,"")].filter(Boolean),cols:chartCols.map(chartColSpec),rows:chartRows}),f)}
       const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+`Source: ${VERSION}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
