@@ -112,6 +112,13 @@ header.mast .wrap{max-width:1934px}
 #grppre{font:inherit;font-size:13px;width:100%;max-width:320px}
 .grpbody input[type=text],.grpbody input[type=search]{font:inherit;font-size:13px;width:100%;max-width:320px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
 .grpmem input{max-width:320px}
+/* add a country: a drop-down list that narrows as you type */
+.grpcombo{position:relative;max-width:320px}
+.grpbody .grpcombo input{padding-right:30px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23778' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center/14px}
+.grpsug{margin-top:3px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--border);border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.grpsug button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:8px 10px;cursor:pointer}
+.grpsug button[aria-selected="true"],.grpsug button:hover{background:var(--raise)}
+.grpsug .none{padding:8px 10px;font-size:13px;color:var(--muted)}
 .grpchips{display:flex;flex-wrap:wrap;gap:4px}
 .grpchips button{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 6px 2px 9px;cursor:pointer;display:flex;gap:4px;align-items:center}
 .grpchips button:hover{border-color:var(--out)}
@@ -753,7 +760,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="ctl"><span class="hint" tabindex="0" data-tip="Regions, income groups and OECD membership as in the year shown; blocs with their current members. You can add or remove countries after choosing one.">Start from</span><select id="grppre" aria-label="Start from"></select></div>
       <div class="ctl"><span>Name</span><input type="text" id="grpname" maxlength="40" aria-label="Group name"></div>
       <div class="ctl grpmem"><span>Countries <output id="grpn"></output></span><div class="grpchips" id="grpchips"></div>
-        <input type="search" id="grpadd" list="clist" placeholder="Add a country" aria-label="Add a country to the group"></div>
+        <div class="grpcombo"><input type="text" id="grpadd" placeholder="Add a country" aria-label="Add a country to the group" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="grpsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="grpsug" id="grpsug" role="listbox" aria-label="Countries" hidden></div></div></div>
       <div class="actions"><button class="btn" id="grpgo" type="button">Show group</button><button class="btn ghost" id="grpoff" type="button">Clear group</button></div>
     </div>
   </section>
@@ -2897,7 +2904,7 @@ function rdirUI(){const reg=!!S.region;
  const ui=()=>{draft.members=[...new Set(draft.members)].filter(c=>C[c]).sort((a,b)=>name(a).localeCompare(name(b)));
    $("#grpname").value=draft.name;$("#grpn").textContent=draft.members.length?`(${draft.members.length})`:"";
    $("#grpchips").innerHTML=draft.members.map(c=>`<button type="button" data-c="${c}" aria-label="Remove ${esc(name(c))}">${esc(name(c))}<i>×</i></button>`).join("");
-   $("#grpgo").disabled=!draft.members.length;$("#grpoff").hidden=!GRP;
+   $("#grpgo").disabled=!draft.members.length&&!$("#grpadd").value.trim();$("#grpoff").hidden=!GRP;
    $("#grppre").value=KEY[draft.name]||"";
    btn.innerHTML=GRP?`<span>Group: ${esc(GRP.name)}</span>`:`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group`;btn.classList.toggle("on",!!GRP)};
  const open=o=>{card.hidden=!o;btn.setAttribute("aria-expanded",o);if(o)ui()};
@@ -2906,9 +2913,29 @@ function rdirUI(){const reg=!!S.region;
    draft=k?{name:PRE[k].n,members:PRE[k].f()}:{name:draft.name&&!KEY[draft.name]?draft.name:"My group",members:KEY[draft.name]?[]:draft.members};ui()});
  $("#grpname").addEventListener("input",e=>{draft.name=e.target.value.slice(0,40)});
  $("#grpchips").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;draft.members=draft.members.filter(c=>c!==b.dataset.c);ui()});
- $("#grpadd").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const hit=Object.entries(C).find(([k,c])=>c[1].toLowerCase()===q||c[0].toLowerCase()===q)||Object.entries(C).find(([k,c])=>c[1].toLowerCase().startsWith(q));
-   if(hit){draft.members.push(hit[0]);e.target.value="";ui()}else toast(`No country called "${e.target.value}".`)});
- $("#grpgo").onclick=()=>{if(!draft.members.length)return;let nm=(draft.name||"My group").trim()||"My group";
+ // Add a country: a drop-down list of every country not yet in the group, narrowed as you type (name, ISO code or
+ // another name such as UK); tap or Enter adds it and the list stays open for the next one.
+ let grpPending=()=>{};
+ {const inp=$("#grpadd"),sug=$("#grpsug"),norm=q=>q.trim().toLowerCase().replace(/\./g,"");
+  // everyday names, by ISO3 code
+  const NICK={GBR:"uk|gb|britain|great britain|england|scotland|wales|northern ireland",USA:"us|usa|america|united states of america",ARE:"uae|emirates",COD:"drc|congo",KOR:"south korea|korea",PRK:"north korea",RUS:"russia",CZE:"czech republic",NLD:"holland",TUR:"turkey",CIV:"ivory coast",VNM:"vietnam",IRN:"iran",SYR:"syria",LAO:"laos",TZA:"tanzania",BOL:"bolivia",MDA:"moldova",VEN:"venezuela",S19:"taiwan"};
+  const ALLC=Object.entries(C).filter(([k,c])=>c[3]||c[4]!=null).map(([k,c])=>({k,n:c[1],l:c[1].toLowerCase(),i:c[0].toLowerCase(),a:(ALIAS[k]||"").toLowerCase(),nk:(NICK[c[0]]||"").split("|").filter(Boolean)})).sort((a,b)=>a.n.localeCompare(b.n));
+  let hits=[],hi=0;
+  const find=q=>{q=norm(q);const ms=new Set(draft.members),L=ALLC.filter(o=>!ms.has(o.k));if(!q)return L;
+    const nk=o=>o.nk.some(x=>x.startsWith(q)),st=o=>o.l===q||o.i===q||o.nk.includes(q)?0:o.l.startsWith(q)||nk(o)?1:2;return L.filter(o=>o.l.includes(q)||o.i===q||o.a.includes(q)||nk(o)).sort((a,b)=>st(a)-st(b)||a.n.localeCompare(b.n))};
+  const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" id="grpo${j}" data-c="${o.k}" aria-selected="${j===hi}">${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
+    inp.setAttribute("aria-activedescendant",hits.length?"grpo"+hi:"")};
+  const show=()=>{hits=find(inp.value);hi=0;paint();$("#grpgo").disabled=!draft.members.length&&!norm(inp.value);sug.hidden=false;inp.setAttribute("aria-expanded","true")};
+  const hide=()=>{sug.hidden=true;inp.setAttribute("aria-expanded","false")};
+  const addC=k=>{if(!draft.members.includes(k))draft.members.push(k);inp.value="";ui();show();sug.scrollTop=0};
+  inp.addEventListener("focus",show);inp.addEventListener("input",show);inp.addEventListener("blur",()=>setTimeout(hide,150));
+  inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(sug.hidden)show();if(!hits.length)return;hi=(hi+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;paint();const b=$("#grpo"+hi);if(b)b.scrollIntoView({block:"nearest"})}
+    else if(e.key==="Enter"){e.preventDefault();if(hits[hi]&&norm(inp.value))addC(hits[hi].k)}else if(e.key==="Escape"&&!sug.hidden){e.stopPropagation();hide()}});
+  sug.addEventListener("pointerdown",e=>e.preventDefault());sug.addEventListener("mousedown",e=>e.preventDefault());
+  sug.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)addC(b.dataset.c)});
+  // a country typed but not yet picked still joins when the group is shown
+  grpPending=()=>{if(!norm(inp.value))return;const h=find(inp.value);if(h.length)draft.members.push(h[0].k);inp.value="";hide()}}
+ $("#grpgo").onclick=()=>{grpPending();if(!draft.members.length)return;let nm=(draft.name||"My group").trim()||"My group";
    const taken=new Set(Object.values(SCH0).flatMap(m=>Object.values(m)));if(taken.has(nm))nm+=" (group)";
    GRP={name:nm,members:draft.members.slice()};draft.name=nm;try{localStorage.setItem("gwt-group",JSON.stringify(draft))}catch(e){}
    applyGroup();S.region=null;fillRegions();open(false);ui();lvUI();

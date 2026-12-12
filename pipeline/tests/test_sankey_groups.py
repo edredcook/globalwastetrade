@@ -28,6 +28,12 @@ class SankeyGroupsTest(unittest.TestCase):
         self.assertIn('.get("grp")', self.html)
         self.assertIn('q.get("bf")==="0"', self.html)
 
+    def test_add_country_is_a_drop_down_list(self):
+        self.assertIn('id="grpsug" role="listbox"', self.html)
+        self.assertIn('role="combobox"', self.html)
+        self.assertNotIn('id="grpadd" list="clist"', self.html)
+        self.assertIn("grpPending();", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
