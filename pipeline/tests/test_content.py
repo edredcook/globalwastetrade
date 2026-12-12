@@ -117,7 +117,7 @@ class Content(unittest.TestCase):
         anchors = {s["anchor"] for s in A["sources"] if s.get("anchor")}
         anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"] + A.get("definitions", "")))
         # anchors other pages link to
-        for a in ("src-comtrade", "src-wb-income", "embedded-plastic", "resolved"):
+        for a in ("src-comtrade", "src-wb-income", "embedded-materials", "resolved"):
             self.assertIn(a, anchors)
 
     def test_resolved_has_its_pop_out(self):
@@ -141,8 +141,13 @@ class Content(unittest.TestCase):
             with self.subTest(file=p.name):
                 self.assertNotRegex(p.read_text(encoding="utf-8"), re.compile(old, re.I))
         g = (SITE / "glossary.js").read_text(encoding="utf-8")
-        self.assertIn("about.html#embedded-plastic", g)
-        self.assertIn("{#embedded-plastic}", load("about").get("definitions", ""))
+        self.assertIn("about.html#embedded-materials", g)
+        self.assertIn("{#embedded-materials}", load("about").get("definitions", ""))
+        # Ed (2026-12-12): one Embedded materials entry; old links to the two embedded plastic sections land on it
+        self.assertNotIn("{#embedded-method}", load("about")["method"])
+        about_js = (SITE / "about.js").read_text(encoding="utf-8")
+        for old in ("embedded-plastic", "embedded-method"):
+            self.assertIn(f'"{old}":"embedded-materials"', about_js)
 
     def test_landing_words_are_filled_from_the_data(self):
         # every {word} in the Home text is one landing.js fills, from data it finds in stories_landing.json
