@@ -1,0 +1,5 @@
+{
+ "source": "Environment Agency, National Packaging Waste Database, public summary data (waste exported for overseas reprocessing, net tonnes); https://npwd.environment-agency.gov.uk/public/PublicSummaryData.aspx",
+ "note": "Plastic packaging exported by accredited exporters, net of contamination (tonnes), for the calendar year. No destination is published.",
+ "plastic_exported_t": {"2019": 691878, "2021": 519005}
+}

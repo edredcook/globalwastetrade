@@ -485,6 +485,7 @@ tbody tr:hover td{background:var(--raise)}
 <link rel="stylesheet" href="controls.css?v=97edf98364">
 <style>
 .count{font-family:var(--mono);font-size:13px}
+.packlab{display:none}body.pack #mgroups,body.pack .mall{display:none}body.pack .packlab{display:flex}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -701,9 +702,10 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="seg" id="mcount">
         <button data-count="whole" aria-pressed="true" class="hint" data-tip="Trade as reported by customs: each product code at its full weight, counted once in its own group.">Whole shipments</button>
         <button data-count="content" aria-pressed="false" class="hint" data-tip="What the shipments contain: each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Material content</button>
+        <button data-count="packaging" aria-pressed="false" class="hint" data-tip="Packaging only: paper and card packaging (HS 4707.10) from every exporter, and plastic packaging from exporters with packaging statistics. Percentages are estimated.">Packaging</button>
       </div></div>
       <div class="ctl mmat"><div class="mmh"><span class="lab">Material</span><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span></div>
-      <div class="seg" id="mgroups"></div>
+      <div class="seg" id="mgroups"></div><div class="seg packlab" id="mpack"></div>
       <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
     <div class="card mdet" id="mdet" hidden>
@@ -1012,7 +1014,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=3e68f953fc"></script>
+<script src="controls.js?v=2f35072eed"></script>
 <script src="timeseries.js?v=de196f57d6"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
@@ -1037,9 +1039,15 @@ const INCS=["HIC","UMC","LMC","LIC"];
 // showed plastics alone, so a link with other settings but no mat= still opens on plastics. The choice goes into the
 // address straight away, so every link made from here on carries it.
 const MATQ=QS.get("mat")||(QS.toString()?"plastic":"all");
-const GROUPS=MATQ==="all"?GORD.slice():GORD.filter(g=>MATQ.split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
+// Count > Packaging (count=packaging) shows the packaging streams alone, in place of the material groups; mat= is kept
+// in the address so the reader's materials come back when they switch to another count.
+const PACK=QS.get("count")==="packaging";
+const GROUPS=PACK?["packaging"]:MATQ==="all"?GORD.slice():GORD.filter(g=>MATQ.split(/[ ,+]/).includes(g));if(!GROUPS.length)GROUPS.push("plastic");
 // Clear all (mat=none): plastics load underneath but nothing shows until a material is picked.
-let NOMAT=MATQ==="none";
+let NOMAT=!PACK&&MATQ==="none";
+document.body.classList.toggle("pack",PACK);
+if(PACK)$("#mpack").innerHTML=Object.values(MCFG.packaging.hs).map(h=>`<button type="button" aria-pressed="true" tabindex="-1"><i style="background:${GWTC.gcol("packaging")}"></i>${h.n}</button>`).join("");
+$("#mpack").onclick=()=>$("#mgplas").click();
 if(!QS.has("mat")){const u=new URL(location.href);u.searchParams.set("mat",MATQ);history.replaceState(null,"",u)}
 $("#mgroups").innerHTML=GWTC.groupButtons(NOMAT?[]:GROUPS);
 // Count (Ed, 28 Nov 2026): whole shipments, each product code at its full weight in its own group (the default), or
@@ -1170,7 +1178,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTDat
         if(!need.has(src))need.set(src,new Set());need.get(src).add(s.sk)}
       XD.push(...await Promise.all([...need].map(([g,ks])=>Promise.all([get(g==="plastic"?`plastic_${yr}.json`:`${g}_${yr}.json`),get(g==="plastic"?`imputed_${yr}.json`:`imputed_${g}_${yr}.json`).catch(()=>null)]).then(([d,m])=>({g,ks,d,m})).catch(()=>null))).then(a=>a.filter(Boolean)))}
     const pi=GROUPS.indexOf("plastic"),d0=ds[Math.max(0,pi)];
-    data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),codes:GROUPS.map((g,j)=>[MCFG[g].n,g==="plastic"?"HS "+["3915",...Object.values(MCFG.plastic.hs).filter(h=>h.core).map(h=>h.codes.replace(/^HS /,""))].sort().join(", "):ds[j].meta.code]),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
+    data={...d0,meta:{...d0.meta,code:ds.map(d=>d.meta.code).join("; "),codes:GROUPS.map((g,j)=>[MCFG[g].n,g==="plastic"?"HS "+["3915",...Object.values(MCFG.plastic.hs).filter(h=>h.core).map(h=>h.codes.replace(/^HS /,""))].sort().join(", "):ds[j].meta.code]),desc:GROUPS.map(g=>MCFG[g].n).join(" + ")+(PACK?"":CONTENT?", material content":", whole shipments"),source:ds.map(d=>d.meta.source||"").join("; ")},
       routes:pi>=0?ds[pi].routes:[],hidden:{},countries:Object.assign({},scr?scr[0].countries:{},...ds.map(d=>d.countries)),aliases:Object.assign({},...ds.map(d=>d.aliases||{})),schemes:{}};
     if(scr){data.scrap=scr[0].routes;data.scrapImp=scr[1]&&scr[1].plastic||[]}
     for(const d of scr?[scr[0]].concat(ds):ds)for(const sc in d.schemes)Object.assign(data.schemes[sc]||(data.schemes[sc]={}),d.schemes[sc]);
@@ -1331,7 +1339,7 @@ function resolve(){
 // The materials in titles, naming the streams shown when a group is narrowed to some of them (GWTC.matPhrase).
 const PWO=()=>GWTC.matPhrase({groups:GROUPS,full:g=>CONTENT?MCFG[g].noun:MCFG[g].n.toLowerCase(),has:k=>!!(HROWS[k]&&HROWS[k].length),on:k=>!!(HON[k]&&HON[k].on),
   scrap:GROUPS.includes("plastic")&&BASE.length?!!S.scrap:null,poly:polyAll()?true:polyOn(),content:CONTENT,claims:g=>embOn().some(k=>HS[k].own===g),many:3});
-const PW=()=>PWO().t+(CONTENT?" (material content)":" (whole shipments)");
+const PW=()=>PACK?PWO().t:PWO().t+(CONTENT?" (material content)":" (whole shipments)");
 // the verb that follows PW(): plural for several streams or groups or a plural noun ("plastics flow", "used tyres flow", "glass flows")
 const PWS=(one,many)=>PWO().many?many:one;
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
@@ -1339,7 +1347,7 @@ const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
 // What is counted, for captions and downloads: the count, the groups, anything unticked and every share used.
 function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length&&!HON[k].on).map(k=>HS[k].n),cl=embOn(),io=[...INOFF].filter(x=>{const [g,n]=x.split("|"),a=g==="plastic"&&SATOM.find(a=>a.n===n),o=a&&ownerOf("scrap",a);return GROUPS.includes(g)&&!(o&&o!==g)}).map(x=>{const [g,n]=x.split("|");return MCFG[g].n+": "+(g==="plastic"&&n==="other"?"other non-plastic":n)});
-  const a=[`Count: ${CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
+  const a=[`Count: ${PACK?"packaging":CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
   if(GROUPS.includes("plastic")&&!S.scrap)off.unshift("Plastic scrap");
   if(off.length)a.push("Excluded: "+off.join(", "));if(io.length)a.push("Contents excluded: "+io.join(", "));
   if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Embedded material: "+cl.map(hDesc).join(", "));
@@ -2536,7 +2544,7 @@ function dlRows(){
 const MATN=()=>GROUPS.map(g=>MCFG[g].n).join(" and ")+(CONTENT?" material content":"");
 const placeN=()=>S.sel?name(S.sel):S.region||"world";
 const dlFilters=(extra,off)=>[...(off?[]:[S.incf==="hl"?"Only trade from high-income to middle- and low-income countries":S.incf==="oe"?"Only trade from OECD to non-OECD countries (membership by year)":"",S.region?"Region: "+S.region+" ("+SCHEMES[S.scheme]+")":"",S.lo.length?loNote().replace(/\.$/,""):""]),...(extra||[]),HKCN?"Hong Kong trade counted with mainland China":"Hong Kong shown separately",S.imp?"Gaps imputed":"As reported, no gaps imputed"].filter(Boolean).join("; ");
-const dlMaterials=()=>`${MC.n}, ${CONTENT?"material content":"whole shipments"}, ${CODE}.`+matNote(true).replace(/^ Count: [^.]*\. Material: [^.]*\./,"")+polyNote();
+const dlMaterials=()=>`${MC.n}, ${PACK?"packaging count":CONTENT?"material content":"whole shipments"}, ${CODE}.`+matNote(true).replace(/^ Count: [^.]*\. Material: [^.]*\./,"")+polyNote();
 const dlSource=()=>`UN Comtrade${NATL}${data.meta.built?", data built "+data.meta.built:""}. Importers' values converted from CIF to free on board.`;
 // spec for GWTDown.make: v = the reporter type shown (0, 1, 2) or "all"
 function dlSpec(o){const v=o.v;
@@ -2572,7 +2580,7 @@ function buildDL(){
   pressed("#dlimp","i",S.imp?"1":"0");
   $("#dlmapdesc").textContent=mapDesc();
   const on=hidOn();
-  $("#dlmat").innerHTML=`<span>${CONTENT?"Material content":"Whole shipments"} <i>count</i></span>`+(S.scrap?HASP&&!polyAll()?polyOn().map(k=>`<span>${esc(POLY[k].n)} <i>${POLY[k].codes}</i></span>`).join(""):`<span>Plastic scrap <i>HS 3915</i></span>`:"")+on.map(k=>{const h=HON[k];return `<span>${esc(HS[k].n)} <i>${HS[k].core?esc(HS[k].codes):HS[k].np?"by polymer":h.byInc?"by income":h.f+"%"}</i></span>`}).join("")||`<span>Nothing ticked</span>`;
+  $("#dlmat").innerHTML=`<span>${PACK?"Packaging":CONTENT?"Material content":"Whole shipments"} <i>count</i></span>`+(S.scrap?HASP&&!polyAll()?polyOn().map(k=>`<span>${esc(POLY[k].n)} <i>${POLY[k].codes}</i></span>`).join(""):`<span>Plastic scrap <i>HS 3915</i></span>`:"")+on.map(k=>{const h=HON[k];return `<span>${esc(HS[k].n)} <i>${HS[k].core?esc(HS[k].codes):HS[k].np?"by polymer":h.byInc?"by income":h.f+"%"}</i></span>`}).join("")||`<span>Nothing ticked</span>`;
   const rows=dlRows(),keys=dlKeys(),views=[[0,"#dlx"],[1,"#dlm"],[2,"#dlr"]].filter(([v,id])=>$(id).checked).map(d=>d[0]),mode=document.querySelector("input[name=dlc]:checked").value;
   $("#dlcount").textContent=`${d3.format(",")(rows.length)} rows`;
   const per=views.map(v=>{const rs=rows.filter(r=>r.view===GWTDown.RT[v]);return `<div><dt${v===2?' data-def="res"':""}>${["Exporters' reports","Importers' reports","Resolved"][v]}</dt><dd>${fT(d3.sum(rs,r=>r.net_weight_t))}<small>${fU(d3.sum(rs,r=>r.value_usd))} · ${d3.format(",")(rs.length)} rows${v===2?" · "+RMETH[S.resolve]:""}</small></dd></div>`}).join("");
@@ -2752,7 +2760,7 @@ function hpUI(){
   const box=g=>{const hs=homesOf(g),cl=CONTENT?claimsOf(g):[],kinds=CONTENT?kindsOf(g):[];
     const ship=(g==="plastic"&&BASE.length?[chip("scrap")]:[]).concat(hs.map(chip)).join("");
     return `<div class="mbox mgbox" data-g="${g}" style="--gc:${GWTC.gcol(g)}"><div class="mgh"><b>${esc(MCFG[g].n)}</b><span id="hg-${g}"></span></div>`
-      +(ship?`<span class="msub">Shipments</span>${ship}`:"")
+      +(ship?`<span class="msub">Shipments${g==="packaging"?`<button type="button" class="gear" data-pop="pk" aria-expanded="false" aria-haspopup="dialog" aria-label="Packaging percentages and sources" title="Percentages and sources">${GEAR}</button>`:""}</span>${ship}`:"")
       +(kinds.length>1?`<span class="msub">Inside these shipments${g==="plastic"&&BASE.length?`<button type="button" class="gear" data-pop="np" aria-expanded="false" aria-haspopup="dialog" aria-label="Non-plastic in plastic scrap: shares and sources" title="Shares and sources">${GEAR}</button>`:GWTC.inRows(g,hs).length?`<button type="button" class="gear" data-pop="in-${g}" aria-expanded="false" aria-haspopup="dialog" aria-label="Inside ${esc(MCFG[g].n.toLowerCase())} shipments: shares and sources" title="Shares and sources">${GEAR}</button>`:""}</span>${kinds.map(n=>`<span class="mc" data-in="${g}|${esc(n)}"><label><input type="checkbox" data-in="${g}|${esc(n)}" ${INOFF.has(g+"|"+n)?"":"checked"}><span class="nm">${esc(ALAB(n,g))}<small></small></span><span class="q"></span></label></span>`).join("")}`:"")
       +(cl.length?`<span class="msub"><span class="gdef" tabindex="0" data-def="emb" data-noun="${esc(MCFG[g].noun)}">Embedded ${esc(MCFG[g].noun)}</span></span>${cl.map(chip).join("")}`:"")+`</div>`};
   $("#hpgrid").innerHTML=`<div class="mboxes">${GROUPS.map(box).join("")}</div>`;
@@ -2761,9 +2769,18 @@ function hpUI(){
   if(POP)popUI(POP);
   hpRefresh();
 }
-function popUI(k){if(k==="np"){hpop.dataset.k=k;hpop.setAttribute("aria-label","Non-plastic in plastic scrap");const ks=homesOf("plastic");hpop.innerHTML=GWTC.npPop(YEAR)+(GWTC.inRows("plastic",ks).length?GWTC.inPop("plastic",ks).replace(/^<div class="ph">[\s\S]*?<\/div>/,""):"");return}
+// Count > Packaging: how each packaging stream was built, and the plastic packaging percentage of every exporter
+// with packaging statistics in the year shown (site/data/packaging_percentages.json, from build_packaging.py).
+let PKPCT=null;if(PACK)GWTData.fetch("packaging_percentages.json").then(r=>r.ok?r.json():null).then(j=>{PKPCT=j;if(POP==="pk")popUI("pk")}).catch(()=>{});
+function pkPop(){const hs=MCFG.packaging.hs,y=PKPCT&&PKPCT.years[String(YEAR)],nm=iso=>{const c=Object.values(data.countries).find(c=>c[0]===iso);return c?c[1]:iso},
+    rows=y?Object.entries(y).sort((a,b)=>nm(a[0]).localeCompare(nm(b[0]))):[],pc=x=>x==null?"":String(Math.round(x))+"%";
+  return `<div class="ph"><b>Packaging</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    ${Object.values(hs).map(h=>`<small><b>${esc(h.n)}</b> · ${esc(h.codes)}</small><small class="src">${esc(h.src)}</small>`).join("")}
+    ${rows.length?`<small>Plastic packaging, ${YEAR}, per cent of HS 3915 exports</small><table class="nptab"><thead><tr><th>Exporter</th><th>To EU-27</th><th>To others</th><th>Report year</th></tr></thead><tbody>${rows.map(([iso,r])=>`<tr><td>${esc(nm(iso))}</td><td>${pc(r.eu)}</td><td>${pc(r.other)}</td><td>${r.year}${r.pooled?" *":""}</td></tr>`).join("")}</tbody></table><small class="src">* We used one percentage for all destinations, because a destination percentage was missing or above 100%.</small>`:`<small>Plastic packaging: no percentages for ${YEAR}.</small>`}`}
+function popUI(k){if(k==="pk"){hpop.dataset.k=k;hpop.setAttribute("aria-label","Packaging percentages and sources");hpop.innerHTML=pkPop();return}
+  if(k==="np"){hpop.dataset.k=k;hpop.setAttribute("aria-label","Non-plastic in plastic scrap");const ks=homesOf("plastic");hpop.innerHTML=GWTC.npPop(YEAR)+(GWTC.inRows("plastic",ks).length?GWTC.inPop("plastic",ks).replace(/^<div class="ph">[\s\S]*?<\/div>/,""):"");return}
   if(k.startsWith("in-")){const g=k.slice(3);hpop.dataset.k=k;hpop.setAttribute("aria-label","Inside "+MCFG[g].n.toLowerCase()+" shipments");hpop.innerHTML=GWTC.inPop(g,homesOf(g));return}const h=HS[k];hpop.dataset.k=k;hpop.setAttribute("aria-label","Share for "+h.n);hpop.innerHTML=GWTC.sharePop(k,h,MCFG[h.own].noun,HON[k].on);popRefresh()}
-function popRefresh(){const k=POP;if(!k||k==="np"||k.startsWith("in-"))return;$("#hpt").textContent=`${fT(hTot(k,S.view))} traded in ${YL}, ${VIEWS[S.view]}`;$("#hpal").textContent=(HON[k].on?"Adds to ":"Would add to ")+MCFG[HS[k].own].n.toLowerCase();$("#hpa").textContent=fT(addOf(k))}
+function popRefresh(){const k=POP;if(!k||k==="np"||k==="pk"||k.startsWith("in-"))return;$("#hpt").textContent=`${fT(hTot(k,S.view))} traded in ${YL}, ${VIEWS[S.view]}`;$("#hpal").textContent=(HON[k].on?"Adds to ":"Would add to ")+MCFG[HS[k].own].n.toLowerCase();$("#hpa").textContent=fT(addOf(k))}
 function placePop(btn){if(matchMedia("(max-width:640px)").matches)return;const r=btn.getBoundingClientRect(),w=hpop.offsetWidth;
   hpop.style.left=Math.max(8,Math.min(r.right-w,document.documentElement.clientWidth-w-8)+scrollX)+"px";hpop.style.top=(r.bottom+scrollY+6)+"px"}
 function openPop(k,btn){if(POP===k){closePop();return}closePop();POP=k;popUI(k);hpop.hidden=false;placePop(btn);btn.setAttribute("aria-expanded","true");const f=hpop.querySelector("input[type=range],input[type=number]");if(f)f.focus({preventScroll:true})}
@@ -2820,15 +2837,18 @@ $("#hpclear").onclick=()=>{for(const k in HS)HON[k].on=false;S.scrap=false;if(HA
 let OWNSV=null;const claimKs=()=>Object.keys(HS).filter(k=>HS[k].claim),ownOnly=()=>{const ks=claimKs();return ks.length>0&&ks.every(k=>!HON[k].on)};
 $("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[k].on=OWNSV?!!OWNSV[k]:!HS[k].off;OWNSV=null}else{OWNSV=Object.fromEntries(ks.map(k=>[k,HON[k].on]));for(const k of ks)HON[k].on=false}hpUI();hpApply()};
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.
-const matURL=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash=TAB==="map"?"":location.hash;
-  u.searchParams.set("mat",!list.length?"none":list.length===GORD.length?"all":list.join(","));
+const COUNT=PACK?"packaging":CONTENT?"content":"whole";
+const matURL=(gs,count=COUNT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash=TAB==="map"?"":location.hash;
+  if(count===true)count="content";else if(count===false)count="whole";
+  if(!PACK||count==="packaging")u.searchParams.set("mat",!list.length?"none":list.length===GORD.length?"all":list.join(","));
   u.searchParams.delete("part");u.searchParams.delete("ov");
-  if(content)u.searchParams.set("count","content");else u.searchParams.delete("count");
+  if(count!=="whole")u.searchParams.set("count",count);else u.searchParams.delete("count");
+  if(count==="packaging")list.splice(0,list.length,"packaging");else if(PACK){const m=u.searchParams.get("mat")||"all";list.splice(0,list.length,...(m==="all"?GORD:GORD.filter(g=>m.split(/[ ,+]/).includes(g))))}
   if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");
   if(!yearsOf(list.length?list:GROUPS).includes(YEAR))u.searchParams.delete("year");return u},
   goMat=(gs,content)=>go(matURL(gs,content));
 // What each material and count button would open; null when it would change nothing.
-const matTarget=b=>{if(b.dataset.count!=null){const c=b.dataset.count==="content";return c===CONTENT?null:matURL(NOMAT?[]:GROUPS,c)}
+const matTarget=b=>{if(b.dataset.count!=null){const c=b.dataset.count;return c===COUNT?null:matURL(NOMAT||PACK?[]:GROUPS,c)}
   const g=b.dataset.mat,on=GROUPS.includes(g);if(b.disabled||(on&&GROUPS.length===1&&!NOMAT))return null;return matURL(NOMAT?[g]:on?GROUPS.filter(q=>q!==g):GROUPS.concat(g))};
 // Get the next page ready while the pointer rests on a button, so the switch is instant where the browser can prerender.
 {let t=0;const ready=b=>{const u=matTarget(b);if(u)prerender(u)};
@@ -2851,7 +2871,7 @@ document.querySelectorAll("#mgroups [data-mat]").forEach(b=>{const g=b.dataset.m
 $("#mgall").onclick=()=>{if(MAVAIL.every(g=>GROUPS.includes(g))){NOMAT=false;setMatQ(GROUPS.length===GORD.length?"all":GORD.filter(g=>GROUPS.includes(g)).join(","));mgUI();render()}else goMat(MAVAIL)};
 $("#mgnone").onclick=mgClear;
 mgUI();
-document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));goMat(NOMAT?[]:GROUPS,c)}});
+document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count;b.setAttribute("aria-pressed",c===COUNT);b.onclick=()=>{if(c===COUNT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));goMat(NOMAT||PACK?[]:GROUPS,c)}});
 hpUI();polyTR();
 function fillRegions(){const sel=$("#region");sel.innerHTML=`<option value="">Whole world</option>`+regionNames(S.scheme).map(r=>`<option>${esc(r)}</option>`).join("");sel.value=S.region||""}
 $("#scheme").onchange=e=>{S.scheme=e.target.value;B.scheme=S.scheme;$("#bscheme").value=B.scheme;S.region=null;rdirUI();fillRegions();render();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};

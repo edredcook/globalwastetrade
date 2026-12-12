@@ -163,6 +163,7 @@ jobs:
               || echo "$y: no download of used electrical goods" >> failed.txt
           done
           python pipeline/build_grey_ewaste.py || echo "used electrical goods: not built" >> failed.txt
+          python pipeline/build_packaging.py || echo "packaging: not built" >> failed.txt
           python pipeline/build_trends.py
           python pipeline/build_reliability.py
           python pipeline/build_high_case.py
