@@ -18,6 +18,13 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 @keyframes ld-draw{to{stroke-dashoffset:0}}
 @keyframes ld-fly{0%{opacity:1;stroke-dashoffset:.035}90%{opacity:1}100%{opacity:0;stroke-dashoffset:-.965}}
 @keyframes ld-in{from{opacity:0}}
+.ld-wait{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;font:600 15px/1 var(--body,inherit);letter-spacing:.03em;color:var(--mu);pointer-events:none;transition:opacity .5s}
+.ld-wait i{display:block;width:96px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ff7a3d00,var(--or),#ff7a3d00) 0 0/50% 100% no-repeat #2c3d48;animation:ld-wait 1.3s ease-in-out infinite}
+.ld-wait.done{opacity:0}
+.ld-wait.err{pointer-events:auto}.ld-wait.err i{display:none}
+.ld-wait-b{position:static;transform:none;padding:56px 0}
+@keyframes ld-wait{from{background-position:-100% 0}to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.ld-wait i{animation:none;background:var(--or);opacity:.6}}
 @keyframes ld-ping{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}
 .ld-head{position:absolute;left:0;right:0;bottom:0;padding-top:120px;padding-bottom:clamp(28px,5vw,60px);background:linear-gradient(#0e1a2100,#0e1a21e6 45%)}
 .ld-head .wrap{max-width:1360px}
