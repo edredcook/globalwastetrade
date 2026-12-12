@@ -6,6 +6,8 @@ Not part of the site build.
 import html
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -19,9 +21,15 @@ EXTRA = {
 UA = {"User-Agent": "Mozilla/5.0 (globalwastetrade research)"}
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
-        return r.read(), r.headers.get("Content-Disposition", ""), r.headers.get("Content-Type", "")
+def get(url, tries=5):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                return r.read(), r.headers.get("Content-Disposition", ""), r.headers.get("Content-Type", "")
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or i == tries - 1:
+                raise
+            time.sleep(30 * (i + 1))
 
 
 def summarise(path, lines):
@@ -55,8 +63,9 @@ def main():
         href, label = html.unescape(m.group(1)), re.sub(r"<[^>]+>|\s+", " ", m.group(2)).strip()
         before = re.sub(r"<[^>]+>|\s+", " ", page[max(0, m.start() - 400):m.start()])[-200:]
         years = [int(y) for y in re.findall(r"20[12]\d", before + " " + label)]
-        if not years or max(years) < 2019:
+        if not years or max(years) < 2019 or "Quarter" not in label or (OUT / "done" / label).exists():
             continue
+        time.sleep(20)
         url = href if href.startswith("http") else "https://npwd.environment-agency.gov.uk/" + href.lstrip("/")
         try:
             body, disp, ctype = get(url)
@@ -67,7 +76,7 @@ def main():
         name = re.sub(r"[^\w.\-]+", "_", name[0] if name else url.split("=")[-1] + ".bin")
         (OUT / name).write_bytes(body)
         index.append({"url": url, "label": label, "context": before, "file": name, "type": ctype})
-    for name, url in EXTRA.items():
+    for name, url in {k: v for k, v in EXTRA.items() if not (OUT / k).exists()}.items():
         try:
             (OUT / name).write_bytes(get(url)[0])
             index.append({"url": url, "file": name})
