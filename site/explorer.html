@@ -708,7 +708,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
     <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Select a country</span>
       <div class="findrow"><input type="search" id="find" list="clist" placeholder="e.g. Malaysia" aria-label="Select a country"><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div><datalist id="clist"></datalist></div>
-    <button type="button" class="morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset">More settings<em id="moren" hidden></em></button>
+    <button type="button" class="morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More settings</span><em id="moren" hidden></em></button>
     <button type="button" class="resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button>
   </div>
   <section class="card moreset" id="moreset" aria-label="More settings" hidden>
@@ -2865,7 +2865,7 @@ addEventListener("hashchange",()=>{const [t,sub,id]=routeOf(location.hash);setTa
 // More settings: closed unless a choice in it differs from its default; the button counts those choices.
 function moreN(){return (S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.length>0)+(S.view!==2&&!S.imp)+(!HKCN)}
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
-function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o))}
+function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o));$("#morel").textContent=o?"Fewer settings":"More settings"}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
 // Reset all: forget the remembered view and every remembered data choice (streams, polymers, Hong Kong, group, map look),
 // then open the Explorer as a first-time visitor sees it. Panels left open or closed stay as they are.
