@@ -941,7 +941,7 @@
      "name": "definitions",
      "label": "Definitions",
      "type": "text",
-     "description": "Blank line = new paragraph. ### Term {#anchor}. The pop-outs for embedded plastic link to #embedded-plastic."
+     "description": "Blank line = new paragraph. ### Term {#anchor}. The pop-outs for embedded plastic link to #embedded-materials."
     },
     {
      "name": "method",
