@@ -403,10 +403,18 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .chartbox{overflow-x:auto;padding:8px 12px}
 .chartbox svg{display:block;width:100%;min-width:640px;height:auto}
 .lnk{fill:none;transition:stroke-opacity .15s}
-.cleg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;font-size:12px;color:var(--muted);padding:4px 16px 10px}
-.cleg>span{display:flex;gap:6px;align-items:flex-start;line-height:1.3}
-.cleg>span>.dot{margin-top:3px}
-.cleg small{display:block;font-size:11px}
+.cleg{display:flex;flex-wrap:wrap;gap:12px 0;font-size:12px;color:var(--muted);margin:4px 16px 10px;padding-top:10px;border-top:1px solid var(--border)}
+.cleg:empty{display:none}
+.cleg>span{display:flex;gap:6px;align-items:center;margin-right:18px}
+.cleg .lgg{display:flex;flex-direction:column;gap:5px;position:relative;margin-right:48px}
+.cleg .lgg:last-child{margin-right:0}
+.cleg .lgg:not(.rs)::before{content:"";position:absolute;left:-24px;top:2px;bottom:2px;border-left:1px solid var(--border)}
+.cleg .lgh{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);opacity:.85;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.cleg .lgh i{display:inline-block;width:3px;height:11px;border-radius:1px;flex:none}
+.cleg .lgi{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r,3),auto);gap:5px 18px;justify-content:start;align-content:start;color:var(--ink)}
+.cleg .lgi>span{display:flex;gap:6px;align-items:flex-start;line-height:1.3;max-width:260px}
+.cleg .sq{display:inline-block;width:11px;height:11px;border-radius:2px;flex:none;margin-top:2px}
+@media (max-width:640px){.cleg .lgg{margin-right:28px}.cleg .lgg:not(.rs)::before{left:-14px}}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
 .chk label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
 .chk label input{margin-top:3px;flex:none}
@@ -2045,12 +2053,15 @@ function keyItem(o){switch(o.k){
   case "tx":return `<span>${o.def?esc(o.t).replace(/^Resolved/,'<span data-def="res">Resolved</span>'):esc(o.t)}</span>`;
   case "ramp":return `<span><span>${esc(o.lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${o.cols.join(",")})"></span><span>${esc(o.hi)}</span></span>`;
   case "code":return `<span><b style="color:var(--g-${o.g.toLowerCase()});font-family:var(--mono);font-size:11px;min-width:26px">${o.g}</b>${INC[o.g]}</span>`}}
-let MAPKEY=[];
-function setKey(groups){MAPKEY=groups.filter(g=>g&&g.items.length);
-  $("#legend").innerHTML=MAPKEY.map(g=>`<div class="lgg"><div class="lgh">${esc(g.h)}</div><div class="lgi">${g.items.map(keyItem).join("")}</div></div>`).join("");keyRows()}
+let MAPKEY=[],CKEY=[];
+// A group may set rows (items in each column, default 3) and col (a colour mark beside its heading)
+const keyHTML=groups=>groups.map(g=>`<div class="lgg"><div class="lgh">${g.col?`<i style="background:${g.col}"></i>`:""}${esc(g.h)}</div><div class="lgi"${g.rows?` style="--r:${g.rows}"`:""}>${g.items.map(keyItem).join("")}</div></div>`).join("");
+function setKey(groups){MAPKEY=groups.filter(g=>g&&g.items.length);$("#legend").innerHTML=keyHTML(MAPKEY);keyRows($("#legend"))}
+// The key under a Single year chart, in the same labelled columns; saved charts carry it too
+function setCKey(groups){CKEY=(groups||[]).filter(g=>g&&g.items.length);$("#cleg").innerHTML=keyHTML(CKEY);keyRows($("#cleg"))}
 // The thin rule between columns is left off a column that starts a new row
-function keyRows(){let top=null;for(const g of $("#legend").children){g.classList.toggle("rs",g.offsetTop!==top);top=g.offsetTop}}
-new ResizeObserver(keyRows).observe($("#legend"));
+function keyRows(el){let top=null;for(const g of el.children){g.classList.toggle("rs",g.offsetTop!==top);top=g.offsetTop}}
+for(const el of [$("#legend"),$("#cleg")])new ResizeObserver(()=>keyRows(el)).observe(el);
 // The same key drawn in SVG, width W: columns left to right, wrapping to a new band when full. Returns [markup, height].
 const kctx=document.createElement("canvas").getContext("2d");
 const ktw=(t,px,w)=>{kctx.font=`${w||400} ${px}px "IBM Plex Sans", Arial, sans-serif`;return kctx.measureText(t).width};
@@ -2077,19 +2088,28 @@ function keySVG(groups,W){if(!groups.length)return ["",0];
     else if(o.k==="hatch"){defs+=`<pattern id="kh${n}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${mut}" stroke-width="1"/></pattern>`;body+=`<rect x="${x+.5}" y="${cy-5}" width="10" height="10" rx="2" fill="url(#kh${n})" stroke="${bord}"/>`}
     body+=tx(o.t,x+16,y)};
   // lay out: each group is a column of up to three rows, items filling column by column
-  const L=groups.map(g=>{const cols=[];g.items.forEach((o,i)=>{const c=Math.floor(i/3);cols[c]=Math.max(cols[c]||0,iw(o))});
-    const w=Math.max(ktw(g.h.toUpperCase(),10.5,700)+g.h.length*.75,d3.sum(cols)+18*(cols.length-1));return {g,cols,w,rows:Math.min(3,g.items.length)}});
+  const L=groups.map(g=>{const R=g.rows||3,cols=[];g.items.forEach((o,i)=>{const c=Math.floor(i/R);cols[c]=Math.max(cols[c]||0,iw(o))});
+    const w=Math.max((g.col?9:0)+ktw(g.h.toUpperCase(),10.5,700)+g.h.length*.75,d3.sum(cols)+18*(cols.length-1));return {g,R,cols,w,rows:Math.min(R,g.items.length)}});
   let x=16,y=0,bandH=0;
   L.forEach((l,i)=>{if(x>16&&x+l.w>W-16){x=16;y+=bandH+10;bandH=0}
     if(x>16)body+=`<line x1="${x-GAP/2-.5}" x2="${x-GAP/2-.5}" y1="${y+2}" y2="${y+HH+l.rows*RH-4}" stroke="${bord}"/>`;
-    body+=tx(l.g.h.toUpperCase(),x,y+11,{size:10.5,w:700,fill:mut,ls:".07em"});
-    l.g.items.forEach((o,k)=>{const c=Math.floor(k/3),r=k%3;item(o,x+d3.sum(l.cols.slice(0,c))+18*c,y+HH+r*RH+12)});
+    if(l.g.col)body+=`<rect x="${x}" y="${y+2}" width="3" height="11" rx="1" fill="${kcol(l.g.col)}"/>`;
+    body+=tx(l.g.h.toUpperCase(),x+(l.g.col?9:0),y+11,{size:10.5,w:700,fill:mut,ls:".07em"});
+    l.g.items.forEach((o,k)=>{const c=Math.floor(k/l.R),r=k%l.R;item(o,x+d3.sum(l.cols.slice(0,c))+18*c,y+HH+r*RH+12)});
     bandH=Math.max(bandH,HH+l.rows*RH);x+=l.w+GAP+PAD/2});
   return [`<defs>${defs}</defs>`+body,y+bandH+6]}
-function legendFor(kind){if(kind==="s")return [...(S.scrap?HASP?polyOn():["scrap"]:[]),...hidOn()].map(k=>`<span><span class="dot" style="background:${HSCOL[k]}"></span><span>${nm2(klabel("s:"+k))}</span></span>`).join("");if(kind==="g")return GORDER.filter(g=>g!=="NS").map(g=>`<span><span class="dot" style="background:var(--g-${g.toLowerCase()})"></span>${INC[g]}</span>`).join("");
-  if(kind==="r")return regionNames(B.scheme).map(r=>`<span><span class="dot" style="background:${rcol(r,B.scheme)}"></span>${esc(r)}</span>`).join("");return ""}
+// Key groups for the chart, listing only what it shows. ks: the keys drawn ("s:..", "g:..", "r:.."), in any order.
+// Streams go under their material group, in the site's group order; each column holds up to five.
+const streamGroup=k=>k==="scrap"||POLY[k]?"plastic":HS[k]&&HS[k].own;
+const krows=n=>n<=5?n:Math.ceil(n/Math.ceil(n/5));
+function keyFor(kind,ks,pre){const on=new Set(ks);
+  if(kind==="s"){const order=[...(S.scrap?HASP?polyOn():["scrap"]:[]),...hidOn()].filter(k=>on.has("s:"+k));
+    return GORD.map(g=>{const its=order.filter(k=>streamGroup(k)===g);return {h:GWTC.GLAB[g].replace(/&amp;/g,"&"),col:GWTC.gcol(g),rows:krows(its.length),items:its.map(k=>KI.sq(HSCOL[k],klabel("s:"+k)))}})}
+  if(kind==="g"){const gs=GORDER.filter(g=>g!=="NS"&&on.has("g:"+g));return [{h:(pre||"Income group")+", "+YEAR,rows:gs.length,items:gs.map(g=>KI.sq(gcol(g),INC[g]))}]}
+  if(kind==="r"){const rs=[...regionNames(B.scheme),"Unallocated"].filter(r=>on.has("r:"+r));return [{h:pre||SCHEMES[B.scheme].replace(/s$/,""),rows:krows(rs.length),items:rs.map(r=>KI.sq(rcol(r,B.scheme),r))}]}
+  return []}
 function drawChart(){
-  chart.selectAll("*").remove();chart.style("min-width",null);$("#cleg").innerHTML="";
+  chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);
   $("#bfocusname").textContent=S.sel?name(S.sel):"the selected country (pick one on the map)";
   $("#bfocus").disabled=!S.sel;
   const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
@@ -2156,7 +2176,7 @@ function sankey(m,who,scope){
   $("#ctitle").textContent=`Where ${PW()} ${PWS("flows","flow")}, ${mlabel(m)}, ${YL}${scope}`;
   const rest=[...new Set(g.nodes.filter(d=>nodeKey(d.id)==="other").map(d=>`"${nlab(d.id)}"`))];
   $("#cnote").textContent=`${LV.map(l=>LVNAME[l]).join(" → ")}. Top ${N} in each level${rest.length?`; the rest are grouped as ${andList(rest)}`:""}. Based on ${who}.${S.lo.length?" "+loNote(B.scheme):""}${hpNote()}`;
-  $("#cleg").innerHTML=[...new Set(LV.map(lvGrp))].map(legendFor).join("");
+  const shown=g.nodes.map(d=>nodeKey(d.id));setCKey([...new Set(LV.map(lvGrp))].flatMap(k=>keyFor(k,shown)));
 }
 let SKW=0;
 function lvUI(){const box=$("#blevels"),n=B.lv.length;
@@ -2202,7 +2222,7 @@ function barChart(m,who,scope){
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what} of ${PW()}, ${YL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, minimum ${fT(PMIN)}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
-  if(B.side!=="rt")$("#cleg").innerHTML=legendFor(B.group);
+  if(B.side!=="rt")setCKey(keyFor(B.group,items.map(d=>d.k)));
 }
 // Ranking with Reporter type "All three": one bar for each reporter type per item, never added together.
 // Items are the largest by the resolved reports (by weight for US$ per tonne); a country that only one side reports still counts.
@@ -2292,7 +2312,7 @@ function treemap(m,who,scope){
   chartRows=top.map(([k,v])=>({name:klabel(k),[mlabel(m)]:Math.round(v),share:+(v/total).toFixed(4)}));chartCols=["name",mlabel(m),"share"];
   $("#ctitle").textContent=`Who ${B.side==="rc"?"receives":"sends"} ${PW()}: shares of ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Top ${B.top}, then everyone else. Based on ${who}.`;
-  $("#cleg").innerHTML=legendFor(B.group==="c"&&B.tcol==="reg"?"r":B.group==="c"&&B.tcol==="inc"?"g":B.group);
+  {const tk=B.group!=="c"?top.map(d=>d[0]):B.tcol==="reg"?top.map(d=>"r:"+(regOf(d[0],B.scheme)||"Unallocated")):B.tcol==="inc"?top.map(d=>"g:"+inc(d[0])):[];setCKey(keyFor(B.group==="c"?B.tcol==="reg"?"r":B.tcol==="inc"?"g":"c":B.group,tk))}
 }
 // Stacked bars: each bar is a sender (or receiver), country, region or income group, divided by where its trade goes
 // to (or comes from), by partner region or income group. Amount or share of the bar.
@@ -2324,7 +2344,7 @@ function stacked(m,who,scope){
   const what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"exporters":"importers");
   $("#ctitle").textContent=`Top ${B.top} ${what} of ${PW()}, ${sd==="ex"?"by where it goes":"by where it comes from"} (partner ${B.split==="g"?"income group":"region"}), ${pct?"share of ":""}${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.`;
-  $("#cleg").innerHTML=cats.map(c=>`<span><span class="dot" style="background:${kcolor(c)}"></span>${esc(klabel(c))}</span>`).join("");
+  setCKey(keyFor(B.split,cats,sd==="ex"?(B.split==="g"?"Importer income group":"Importer region"):(B.split==="g"?"Exporter income group":"Exporter region")));
 }
 function scatter(m){
   if(m==="ppt")m="t";
@@ -2366,7 +2386,7 @@ function scatter(m){
   chartRows=items.map(d=>({country:name(d.code),iso3:iso(d.code),income:inc(d.code),own_report:Math.round(d.x),partners_report:Math.round(d.y),mirror_ratio:+d.ratio.toFixed(3)}));chartCols=["country","iso3","income","own_report","partners_report","mirror_ratio"];
   $("#ctitle").textContent=`Do the two sets of reports agree? ${k==="ex"?"Exports":"Imports"} of ${PW()} by country, ${mlabel(m)}, ${YL}${S.region?" · "+S.region:""}`;
   $("#cnote").textContent="Each dot is a country. On the dashed line both sides report the same amount. Log scales.";
-  $("#cleg").innerHTML=legendFor("g");
+  {const gs=GORDER.filter(g=>items.some(d=>inc(d.code)===g));setCKey([{h:"Income group, "+YEAR,rows:gs.length,items:gs.map(g=>KI.dot(gcol(g),INC[g]))}])}
 }
 function emptyChart(W,H){chart.attr("viewBox",`0 0 ${W} ${H}`).append("text").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").attr("fill","var(--muted)").attr("font-size",14).text("Nothing matches these choices. Try fewer filters.");chartRows=[];$("#ctitle").textContent="No trade matches";$("#cnote").textContent=""}
 
@@ -2528,7 +2548,7 @@ async function makeFile(what,f){
       if(f==="csv"||f==="json"||f==="xlsx"){const t=$("#ctitle").textContent,n=$("#cnote").textContent.trim();
         return GWTDown.make(dlSpec({v:B.view===3?"all":B.view,reporter:`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}. ${GWTDown.reporter(2,RMETH[S.resolve])}. Each reporter type is its own set of columns: never add them together`,title:t,what:({sankey:"flows",bars:"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
           filters:[n.split(" · ")[0].replace(/ ?Based on [^.]*\./,"").replace(/\.$/,"")].filter(Boolean),cols:chartCols.map(chartColSpec),rows:chartRows}),f)}
-      const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+`Source: ${VERSION}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`);
+      const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+`Source: ${VERSION}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`,CKEY);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="table"){
