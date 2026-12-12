@@ -27,7 +27,7 @@ class RankMaterialsTest(unittest.TestCase):
 
     def test_price_minimum_is_the_shared_constant(self):
         bars = self.html[self.html.index("function multiBars"):self.html.index("function barCompare")]
-        self.assertIn("PMIN", bars)
+        self.assertIn("pOK(", bars)
         self.assertNotIn(">=50", bars)
 
 
