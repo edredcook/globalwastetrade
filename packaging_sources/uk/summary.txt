@@ -26,6 +26,8 @@ Total  | 730322.5700000001 | 658092.3500000001 | 715934.48 | 703242.03 | 722791.
 © Environment Agency copyright and database right 2020. All rights reserved |  |  |  |  |  |  |  |  |  |  |  |  | 
 ===== 20_03_31_Rpt__2019__Q1_Recycling_and_recovery_summary_.xls
 (not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
+===== 20_03_31_Rpt__2019__Q2_Recycling_and_recovery_summary_.xls
+(not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
 ===== 21_03_25_Rpt__2020_Q1_Recovery_Recycling_Summary_.xls
 (not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
 ===== 21_03_25_Rpt__2020_Q2_Recovery_Recycling_Summary.xls
@@ -238,6 +240,8 @@ TOTAL RECYCLING | 366286 |  |  |
 ===== 26_03_25_Rpt__2025_Q2_Recycling_Summary_.xls
 (not a workbook: openpyxl does not support the old .xls file format, please use xlrd to read this file, or convert it to the more recent .xlsx file format.)
 ===== 5a4ff017-a2aa-4171-bdb0-2bd7a9fcc9a8.bin
+(not a workbook: openpyxl does not support .bin file format, please check you can open it with Excel first. Supported formats are: .xlsx,.xlsm,.xltx,.xltm)
+===== 75f12cb7-55d8-4dc0-b02a-0533e86b0220.bin
 (not a workbook: openpyxl does not support .bin file format, please check you can open it with Excel first. Supported formats are: .xlsx,.xlsm,.xltx,.xltm)
 ===== daera_table1_B3011.csv
 Date of Transfer,Basel Code,Desintation Country,Quantity
