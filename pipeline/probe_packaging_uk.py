@@ -58,12 +58,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     index, lines = [], []
     page = get(NPWD)[0].decode("utf-8", "replace")
+    (OUT / "npwd_page.html").write_text(page, encoding="utf-8")
     # each download link with the text just before it
-    for m in re.finditer(r'href="([^"]*FileDownload\.ashx\?FileId=[^"]+)"[^>]*>(.*?)</a>', page, re.S):
+    for m in re.finditer(r'href=["\']([^"\']*FileDownload\.ashx\?FileId=[^"\']+)["\'][^>]*>(.*?)</a>', page, re.S | re.I):
         href, label = html.unescape(m.group(1)), re.sub(r"<[^>]+>|\s+", " ", m.group(2)).strip()
         before = re.sub(r"<[^>]+>|\s+", " ", page[max(0, m.start() - 400):m.start()])[-200:]
         years = [int(y) for y in re.findall(r"20[12]\d", before + " " + label)]
-        if not years or max(years) < 2019 or "Quarter" not in label or (OUT / "done" / label).exists():
+        if not years or max(years) < 2019 or any(w in (label + before[-60:]).lower() for w in ("revenue", "obligation", "pepr", "monthly packaging", "01 january", "1 january")) or (OUT / "done" / label).exists():
             continue
         time.sleep(20)
         url = href if href.startswith("http") else "https://npwd.environment-agency.gov.uk/" + href.lstrip("/")
@@ -84,7 +85,7 @@ def main():
             index.append({"url": url, "error": str(e)})
     (OUT / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
     for p in sorted(OUT.iterdir()):
-        if p.name not in ("index.json", "summary.txt"):
+        if p.name not in ("index.json", "summary.txt", "npwd_page.html"):
             summarise(p, lines)
     (OUT / "summary.txt").write_text("\n".join(lines), encoding="utf-8")
     print(len(index), "links")
