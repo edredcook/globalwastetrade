@@ -735,7 +735,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="btop"><div class="charttype" id="mapmode"><button data-v="routes" aria-pressed="true"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M6 20C18 2 40 2 54 14" stroke="var(--out)" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><path d="M8 22C24 14 36 22 50 20" stroke="var(--in)" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><circle cx="6" cy="20" r="3" fill="var(--net)"/><circle cx="54" cy="14" r="3" fill="var(--net)"/><circle cx="50" cy="20" r="3" fill="var(--net)"/><circle cx="30" cy="6" r="2.5" fill="var(--net)"/></svg>Country to country</button><button data-v="regions" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 6h16v14H2zM40 2h18v12H40zM26 16h14v9H26z" fill="var(--raise)" stroke="var(--muted)"/><path d="M18 12C28 4 34 4 40 8M18 16C24 20 28 20 30 18" stroke="var(--out)" stroke-width="3.5" fill="none" opacity=".8"/></svg>Region to region</button></div></div>
     <div class="mapmain">
       <div class="mapwrap">
-        <div class="maphead"><h2 id="maptitle">Loading the plastic waste trade…</h2><div class="legend" id="legend"></div></div>
+        <div class="maphead"><h2 id="maptitle">Loading…</h2><div class="legend" id="legend"></div></div>
         <svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of plastic waste trade flows"></svg>
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
         <div class="zoomctl" role="toolbar" aria-label="Map tools"><button id="zlayers" type="button" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zin" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zreset" type="button" aria-label="Whole map" title="Whole map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button><button class="fsbtn" id="zfull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
@@ -973,7 +973,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=bafd712529"></script>
+<script src="controls.js?v=2970a95dd4"></script>
 <script src="timeseries.js?v=71b8b61e7a"></script>
 <script src="valuebars.js?v=23872247fc"></script>
 <script>
@@ -1290,10 +1290,10 @@ function resolve(){
   R=rows;
 }
 // The materials in titles, naming the streams shown when a group is narrowed to some of them (GWTC.matPhrase).
-const PWO=()=>GWTC.matPhrase({groups:GROUPS,full:g=>CONTENT?MCFG[g].noun:MCFG[g].word,has:k=>!!(HROWS[k]&&HROWS[k].length),on:k=>!!(HON[k]&&HON[k].on),
+const PWO=()=>GWTC.matPhrase({groups:GROUPS,full:g=>CONTENT?MCFG[g].noun:MCFG[g].n.toLowerCase(),has:k=>!!(HROWS[k]&&HROWS[k].length),on:k=>!!(HON[k]&&HON[k].on),
   scrap:GROUPS.includes("plastic")&&BASE.length?!!S.scrap:null,poly:polyAll()?true:polyOn(),content:CONTENT,claims:g=>embOn().some(k=>HS[k].own===g),many:3});
 const PW=()=>PWO().t+(CONTENT?" (material content)":" (whole shipments)");
-// the verb that follows PW(): plural for several streams or groups or a plural noun ("used textiles flow", "plastic waste flows")
+// the verb that follows PW(): plural for several streams or groups or a plural noun ("plastics flow", "used tyres flow", "glass flows")
 const PWS=(one,many)=>PWO().many?many:one;
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
 const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};

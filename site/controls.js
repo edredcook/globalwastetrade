@@ -283,7 +283,7 @@ const INFO=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="curr
 // stream of g ticked), many (how many full groups are named one by one)}. Returns {t: the phrase, many: plural verb}.
 const lc1=t=>/^.[A-Z]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
 const hasAnd=x=>/ and /.test(x.replace(/\([^)]*\)/g,"")),listOx=a=>a.length<2?a.join(""):a.length===2&&!a.some(hasAnd)?a.join(" and "):a.slice(0,-1).join(", ")+(a.some(hasAnd)?", and ":" and ")+a[a.length-1];
-function matPhrase(o){const full=[],part=[],pl=t=>/[^s]s$|^ships|slag and ash/.test(t);let n=0,many=false;
+function matPhrase(o){const full=[],part=[],pl=t=>/[^s]s$|^ships|slag and ash/.test(t)&&!/hazardous$/.test(t);let n=0,many=false;
   for(const g of o.groups){const hs=MCFG[g].hs,ks=Object.keys(hs).filter(k=>hs[k].core&&o.has(k)),on=ks.filter(k=>o.on(k)),off=ks.filter(k=>!o.on(k));
     const names=on.map(k=>lc1(hs[k].n)),offN=off.map(k=>lc1(hs[k].n));let all=!off.length;
     if(g==="plastic"&&o.scrap!=null){const ps=o.poly===true?null:o.poly||[],some=ps&&ps.length<PKEYS.length;
