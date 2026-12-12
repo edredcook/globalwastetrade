@@ -500,7 +500,10 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .morebtn[aria-expanded="true"]::after{transform:translateY(2px) rotate(-135deg)}
 .morebtn:hover{border-color:var(--ink)}
 .morebtn em{font-style:normal;font-size:11px;font-weight:700;background:var(--out);color:#fff;border-radius:999px;padding:1px 7px;line-height:1.4}
-@media (max-width:420px){.morebtn{flex-basis:100%;justify-content:center}}
+.resetall{flex:0 0 auto;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.resetall svg{width:14px;height:14px}
+.resetall:hover{border-color:var(--ink)}
+@media (max-width:420px){.morebtn,.resetall{flex-basis:100%;justify-content:center}}
 .moreset{display:flex;flex-wrap:wrap;gap:12px 22px;padding:12px 14px;margin:0 0 10px;align-items:flex-start}
 .moreset .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
 .moreset select{font-size:13px;max-width:100%}
@@ -706,6 +709,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Select a country</span>
       <div class="findrow"><input type="search" id="find" list="clist" placeholder="e.g. Malaysia" aria-label="Select a country"><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div><datalist id="clist"></datalist></div>
     <button type="button" class="morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset">More settings<em id="moren" hidden></em></button>
+    <button type="button" class="resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button>
   </div>
   <section class="card moreset" id="moreset" aria-label="More settings" hidden>
     <div class="ctl" id="resmethodbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="How the exporter's and importer's reports for the same route are combined into one.">Resolve by</span><button type="button" class="infolink" id="rmhelp" aria-expanded="false" aria-controls="rmpop"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>How each works</button></div>
@@ -2863,6 +2867,10 @@ function moreN(){return (S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.l
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
 function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o))}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
+// Reset all: forget the remembered view and every remembered data choice (streams, polymers, Hong Kong, group, map look),
+// then open the Explorer as a first-time visitor sees it. Panels left open or closed stay as they are.
+$("#resetall").onclick=()=>{try{for(const k of Object.keys(localStorage))if(/^gwt-(xview|hk2|poly|group|design-v\d+|assumptions-.+)$/.test(k))localStorage.removeItem(k);sessionStorage.removeItem(CARRY)}catch(e){}
+  location.href=location.pathname+"?mat=all"};
 moreSet(moreN()>0);
 // ---------- SHARING ----------
 // A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.

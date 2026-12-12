@@ -21,6 +21,12 @@ class ExplorerMemoryTest(unittest.TestCase):
     def test_every_click_in_the_page_updates_the_address(self):
         self.assertIn('e.target.closest("main,', self.html)
 
+    def test_reset_all_forgets_the_view(self):
+        self.assertIn('id="resetall"', self.html)
+        handler = self.html[self.html.index('$("#resetall").onclick'):][:400]
+        self.assertIn("xview", handler)
+        self.assertIn('?mat=all', handler)
+
 
 if __name__ == "__main__":
     unittest.main()
