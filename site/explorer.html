@@ -985,8 +985,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=2970a95dd4"></script>
-<script src="timeseries.js?v=71b8b61e7a"></script>
+<script src="controls.js?v=ecedcd3aa1"></script>
+<script src="timeseries.js?v=2b2c5e647a"></script>
 <script src="valuebars.js?v=23872247fc"></script>
 <script>
 (async function(){
@@ -1341,7 +1341,8 @@ const rcol=(r,sch=S.scheme)=>{if(GRP&&r===GRP.name)return GRPCOL;const L=[...new
 
 // ---------- measures ----------
 const agg=rs=>{let t=0,usd=0,est=0;for(const r of rs){t+=r.t;usd+=r.usd;if(r.est)est+=r.t}return{t,usd,est,n:rs.length}};
-const mval=(a,m)=>m==="t"?a.t:m==="usd"?a.usd:(a.t>=50?a.usd/a.t:null);
+const PMIN=GWTC.PMIN;
+const mval=(a,m)=>m==="t"?a.t:m==="usd"?a.usd:(a.t>=PMIN?a.usd/a.t:null);
 const DEC=()=>D.dec??1;
 const fT=v=>v>=1e6?(v/1e6).toFixed(DEC())+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+" kt":d3.format(",.0f")(v)+" t";
 const fU=v=>v>=1e9?"$"+(v/1e9).toFixed(DEC())+"bn":v>=1e6?"$"+(v/1e6).toFixed(1)+"m":v>=1e3?"$"+d3.format(",.0f")(v/1e3)+"k":"$"+d3.format(",.0f")(v);
@@ -1609,8 +1610,8 @@ function labLines(it,k,col){const L=[],nm=k<2.5&&it.l1s?it.l1s:it.l1,showName=D.
   if(showName&&nm)L.push(gl?{t:nm+" · "+gl,cls:"l1",col:gcol(gl)}:{t:nm,cls:"l1"});else if(gl)L.push({t:gl,cls:"l1",col:gcol(gl)});
   const pp=it.m==="ppt";
   if(showVal){if(it.dyn){const m=it.m,vi=it.vin,vo=it.vout;
-      // US$ per tonne: in and out prices (value ÷ weight, 50 t or more); a net price has no meaning, so net shows both
-      const pi=pp&&vi>=50?it.uin/vi:null,po=pp&&vo>=50?it.uout/vo:null,okI=pp?pi!=null:vi>0,okO=pp?po!=null:vo>0,tI=pp?pi:vi,tO=pp?po:vo;
+      // US$ per tonne: in and out prices (value ÷ weight, PMIN tonnes or more); a net price has no meaning, so net shows both
+      const pi=pp&&vi>=PMIN?it.uin/vi:null,po=pp&&vo>=PMIN?it.uout/vo:null,okI=pp?pi!=null:vi>0,okO=pp?po!=null:vo>0,tI=pp?pi:vi,tO=pp?po:vo;
       if(LV()==="in"){if(okI)L.push({t:"in "+fmt(tI,m),col:col.in})}
       else if(LV()==="out"){if(okO)L.push({t:"out "+fmt(tO,m),col:col.out})}
       else if(LV()==="both"||pp){if(okI)L.push({t:"in "+fmt(tI,m),col:col.in});if(okO)L.push({t:"out "+fmt(tO,m),col:col.out})}
@@ -1676,16 +1677,16 @@ function arcMid(a,b){const [x1,y1]=a,[x2,y2]=b,dx=x2-x1,dy=y2-y1,d=Math.hypot(dx
 function arcD(d,a,b){d.__ab=[a,b];return arcPath(a,b)}
 function arcPath(a,b){const [x1,y1]=a,[x2,y2]=b;const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);return `M${x1},${y1}Q${(x1+x2)/2-dy*.25},${(y1+y2)/2+dx*.25-d*.05} ${x2},${y2}`}
 let partnerVals=new Map(),partnerMax=1,mapRows=[];
-// US$ per tonne on the map: lines coloured by price (log scale, 5th to 95th percentile of the lines shown, 50 t or more),
-// line width still by tonnes. Lines under 50 t have no price and are grey.
-const priceOf=o=>o.t>=50?o.usd/o.t:null;
+// US$ per tonne on the map: lines coloured by price (log scale, 5th to 95th percentile of the lines shown, PMIN tonnes or more),
+// line width still by tonnes. Lines under PMIN tonnes have no price and are grey.
+const priceOf=o=>o.t>=PMIN?o.usd/o.t:null;
 function priceRamp(items){const vals=items.map(priceOf).filter(v=>v>0).sort(d3.ascending);
   const lo0=vals.length?d3.quantile(vals,.05):1,hi0=vals.length?d3.quantile(vals,.95):2,lo=Math.max(1,lo0),hi=Math.max(lo*1.01,hi0);
   const base=css("--res"),a=d3.interpolateRgb(css("--land"),base)(.35),b=d3.color(base).darker(1.6).formatHex();
   const sc=d3.scaleSequentialLog(d3.interpolateRgb(a,b)).domain([lo,hi]).clamp(true);
   const col=o=>{const v=priceOf(o);return v>0?sc(v):css("--muted")};
   const few=items.some(o=>!(priceOf(o)>0));
-  const key={h:"Route colour, US$ per tonne",items:[KI.ramp([a,sc(Math.sqrt(lo*hi)),b],fP(lo),fP(hi)),...(few?[KI.sq("var(--muted)","under 50 t")]:[]),KI.tx("Line width: tonnes")]};
+  const key={h:"Route colour, US$ per tonne",items:[KI.ramp([a,sc(Math.sqrt(lo*hi)),b],fP(lo),fP(hi)),...(few?[KI.sq("var(--muted)",`under ${fT(PMIN)}`)]:[]),KI.tx("Line width: tonnes")]};
   return {col,key}}
 const vc=()=>css(VCOL[S.view]);
 
@@ -1724,7 +1725,7 @@ function drawMap(){lineCols();
     .each(r=>r.sw=sw(r[w])).attr("vector-effect","non-scaling-stroke").attr("d",r=>arcD(r,pos[r.ex],pos[r.rc]))
     .attr("stroke",(r,i)=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?`url(#lg${i})`:S.rdir==="in"?css("--in"):css("--out"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
-    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fP(r.t>=50?r.usd/r.t:null)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
+    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fP(r.t>=PMIN?r.usd/r.t:null)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
     .on("mouseleave",hideTip).on("click",(e,r)=>select(S.sel===r.ex?r.rc:r.ex));
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
     const tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?c:S.rdir==="in"?css("--in"):css("--out");
@@ -1841,7 +1842,7 @@ function drawRegionMap(){
     .html(`<stop offset="0" stop-color="${css("--out")}"/><stop offset=".2" stop-color="${css("--out")}"/><stop offset=".8" stop-color="${css("--in")}"/><stop offset="1" stop-color="${css("--in")}"/>`);
   gA.selectAll("path").data(shown,f=>f.a+">"+f.b).join(en=>en.append("path")).attr("class","arc"+(D.anim?" flow":""))
     .each(f=>f.sw=sw(f[m])).attr("vector-effect","non-scaling-stroke").attr("d",f=>arcD(f,A[f.a],A[f.b])).attr("stroke",(f,i)=>pp?PR.col(f):IO?`url(#rg${i})`:rcol(f.a,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
-    .on("mousemove",(e,f)=>showTip(e,`<b>${esc(f.a)} → ${esc(f.b)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(f.t>=50?f.usd/f.t:null)}`)).on("mouseleave",hideTip).on("click",(e,f)=>setRegion(f.a));
+    .on("mousemove",(e,f)=>showTip(e,`<b>${esc(f.a)} → ${esc(f.b)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(f.t>=PMIN?f.usd/f.t:null)}`)).on("mouseleave",hideTip).on("click",(e,f)=>setRegion(f.a));
   const outT=d3.rollup(flows,v=>d3.sum(v,f=>f[m]),f=>f.a),inT=d3.rollup(flows,v=>d3.sum(v,f=>f[m]),f=>f.b);
   const outU=d3.rollup(flows,v=>d3.sum(v,f=>f.usd),f=>f.a),inU=d3.rollup(flows,v=>d3.sum(v,f=>f.usd),f=>f.b);
   const nodes=regionNames(sch).filter(r=>A[r]&&!isNaN(A[r][0]));
@@ -2193,10 +2194,10 @@ function barChart(m,who,scope){
   row.append("text").attr("x",lw-8).attr("y",rowH/2-2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label);
   row.append("rect").attr("x",lw).attr("y",3).attr("height",Math.max(4,rowH-9)).attr("rx",2).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>d.col);
   if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
-  chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=50?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
+  chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=PMIN?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what} of ${PW()}, ${YL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
-  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?" Price is value ÷ weight; shown for the largest by weight, minimum 50 t.":""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
+  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, minimum ${fT(PMIN)}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")$("#cleg").innerHTML=legendFor(B.group);
 }
 // Ranking with Reporter type "All three": one bar for each reporter type per item, never added together.
@@ -2232,13 +2233,13 @@ function barCompare(m,who,scope){
   const bars=row.selectAll("g.rt").data(d=>d.vs.map((v,i)=>({v,i,a:d.a[i]}))).join("g").attr("class","rt").attr("transform",d=>`translate(0,${d.i*(bh+BG)})`);
   bars.filter(d=>d.v!=null).append("rect").attr("x",lw).attr("height",bh).attr("rx",1.5).attr("width",d=>Math.max(1,x(d.v)-lw)).attr("fill",d=>cols[d.i]);
   bars.filter(d=>d.v==null).append("text").attr("x",lw+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",Math.max(9,FS()-3)).attr("fill","var(--muted)").attr("font-style","italic")
-    .text(d=>d.a.t>0||d.a.usd>0?"under 50 t":"no report");
+    .text(d=>d.a.t>0||d.a.usd>0?`under ${fT(PMIN)}`:"no report");
   if(D.vals)GWTShare.labelBg(bars.filter(d=>d.v!=null).append("text").attr("x",d=>x(d.v)+6).attr("y",bh/2).attr("dy","0.35em").attr("font-size",Math.max(9,FS()-3)).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)),undefined,3,0);
-  chartRows=items.map(d=>{const o={name:d.label};d.a.forEach((a,i)=>{const k=VKEY[i],has=a.t>0||a.usd>0;o[k+"_t"]=has?Math.round(a.t):"";o[k+"_usd"]=has?Math.round(a.usd):"";o[k+"_ppt"]=a.t>=50?Math.round(a.usd/a.t):""});return o});
+  chartRows=items.map(d=>{const o={name:d.label};d.a.forEach((a,i)=>{const k=VKEY[i],has=a.t>0||a.usd>0;o[k+"_t"]=has?Math.round(a.t):"";o[k+"_usd"]=has?Math.round(a.usd):"";o[k+"_ppt"]=a.t>=PMIN?Math.round(a.usd/a.t):""});return o});
   chartCols=["name",...VKEY.flatMap(k=>[k+"_t",k+"_usd",k+"_ppt"])];
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne of ${PW()} by reporter type: the ${items.length} largest ${what}, ${YL}${scope}`:`Top ${items.length} ${what} of ${PW()} by ${mlabel(m)}, by reporter type, ${YL}${scope}`;
-  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?" Price is value ÷ weight; shown for the largest by resolved weight, minimum 50 t.":""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
+  $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by resolved weight, minimum ${fT(PMIN)}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
 }
 // Each stream's share of the weight and of the value, with its average value a tonne (site/valuebars.js)
 function valueChart(who,scope){
@@ -2251,7 +2252,7 @@ function valueChart(who,scope){
   if(!rows.length){chart.attr("viewBox","0 0 960 300");emptyChart(960,300);return}
   const bw=$(".chartbox").clientWidth-24,nar=bw>0&&bw<560;chart.style("min-width",nar?"0":null);
   const R=GWTValue.draw(chart.node(),rows,{width:nar?bw:960,height:false,ink:"var(--ink)",muted:"var(--muted)"});
-  chartRows=R.map(r=>({stream:r.name,codes:r.codes,tonnes:Math.round(r.t),weight_share:+(r.wt*100).toFixed(2),usd:Math.round(r.usd),value_share:+(r.vu*100).toFixed(2),usd_per_tonne:r.t>=50?Math.round(r.p):""}));
+  chartRows=R.map(r=>({stream:r.name,codes:r.codes,tonnes:Math.round(r.t),weight_share:+(r.wt*100).toFixed(2),usd:Math.round(r.usd),value_share:+(r.vu*100).toFixed(2),usd_per_tonne:r.t>=PMIN?Math.round(r.p):""}));
   chartCols=["stream","codes","tonnes","weight_share","usd","value_share","usd_per_tonne"];
   $("#ctitle").textContent=`Share of the weight and of the value of ${PW()}, by stream, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.`;
@@ -2379,7 +2380,7 @@ function rank(){
   for(const [code,A] of by){
     const a=aggS(A.filter(r=>r.v===own)),b=aggS(A.filter(r=>r.v===1-own)),c=agg(A.filter(r=>r.v===2)),h=d3.sum(A.filter(r=>r.v===2),r=>(PLAS?r.hid:r.emb)||0);
     if(!a.t&&!b.t&&!c.t)continue;
-    rows.push({code,name:name(code),iso:iso(code),inc:inc(code),region:regOf(code)||"",own:a.t,mir:b.t,ratio:a.t>0&&b.t>0?b.t/a.t:null,res:c.t,usd:c.usd,ppt:c.t>=50?c.usd/c.t:null,np:new Set(A.filter(r=>r.v===2).map(r=>k?r.rc:r.ex)).size,est:a.t>0?a.est/a.t:0,hid:h});
+    rows.push({code,name:name(code),iso:iso(code),inc:inc(code),region:regOf(code)||"",own:a.t,mir:b.t,ratio:a.t>0&&b.t>0?b.t/a.t:null,res:c.t,usd:c.usd,ppt:c.t>=PMIN?c.usd/c.t:null,np:new Set(A.filter(r=>r.v===2).map(r=>k?r.rc:r.ex)).size,est:a.t>0?a.est/a.t:0,hid:h});
   }
   const sort=S.rankSort||{k:"res",d:-1};
   rows.sort((x,y)=>{const a=x[sort.k],b=y[sort.k];if(a==null)return 1;if(b==null)return -1;return(a>b?1:a<b?-1:0)*sort.d});

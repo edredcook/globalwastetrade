@@ -74,7 +74,7 @@
     },
     {
       "name": "Price (US$ per tonne)",
-      "meaning": "Value divided by net weight. Left blank below 50 tonnes."
+      "meaning": "Value divided by net weight. Left blank below 500 tonnes."
     },
     {
       "name": "Own report (tonnes)",

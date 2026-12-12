@@ -58,7 +58,7 @@ const fTn=v=>v>=1e6?r10(v/1e6)+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+" kt":d3.fo
 const fUs=v=>v>=1e9?"US$"+r10(v/1e9)+" bn":v>=1e6?"US$"+r10(v/1e6)+" m":v>=1e3?"US$"+d3.format(",.0f")(v/1e3)+" k":"US$"+d3.format(",.0f")(v);
 // US$ per tonne: value ÷ net weight of the same routes (both reported), shown where at least MINT tonnes were traded;
 // elsewhere a gap. A ratio never stacks or adds: lines only, and groups (Other, regions) are their summed value ÷ summed tonnes.
-const PPT=()=>S.m==="ppt",MINT=50;
+const PPT=()=>S.m==="ppt",MINT=GWTC.PMIN;
 const pr=(u,t)=>t>=MINT&&u>0?u/t:NaN;
 const fPt=v=>"US$"+d3.format(",.0f")(v)+"/t";
 const fV=v=>v==null||Number.isNaN(v)?"—":S.m==="usd"?fUs(v):PPT()?fPt(v):fTn(v);

@@ -43,7 +43,7 @@
     {
       "key": "ppt",
       "name": "US$ per tonne",
-      "what": "Value (resolved) divided by quantity (resolved). A dash where the resolved trade is under 50 tonnes."
+      "what": "Value (resolved) divided by quantity (resolved). A dash where the resolved trade is under 500 tonnes."
     },
     {
       "key": "np_ex",

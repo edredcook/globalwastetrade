@@ -276,6 +276,9 @@ const inPop=(g,ks)=>{const R=inRows(g,ks),pc=x=>String(Math.round(x*1000)/10)+"%
     <small class="src">${R.map(([k])=>`${esc(hs[k].n)}: ${esc(OWHY[k]||"Assumption.")}`).join(" ")}</small>`};
 // Info icon on each share's button.
 const INFO=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>`;
+// A US$ per tonne price is shown only where at least this many tonnes were traded (Ed, 2026-12-12):
+// below it, prices swing widely (Saudi Arabia's rubber waste in 2010: 67 t at US$1,460 a tonne).
+const PMIN=500;
 // The materials in a chart title, naming the streams shown (Ed, 12 Dec 2026). A group with every stream ticked is named
 // by full(g); a group narrowed to some of its streams is named by those streams, or "<group> except ..." when only one or
 // two of four or more are unticked. o: {groups, full(g), has(k) (core stream k has data), on(k) (ticked), scrap (plastic
@@ -298,5 +301,5 @@ function matPhrase(o){const full=[],part=[],pl=t=>/[^s]s$|^ships|slag and ash/.t
   n+=full.length;if(full.length===1)many=many||pl(o.full(full[0]));
   const P=part.map(p=>p.t||(p.names.length===1||one?listOx(p.names):lc1(MCFG[p.g].n)+" ("+listOx(p.names)+")"));
   return {t:listOx(F.concat(P)),many:many||n>1}}
-window.GWTC={matPhrase,MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
+window.GWTC={PMIN,matPhrase,MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
 })();
