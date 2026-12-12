@@ -13,7 +13,8 @@
     const v="2";   // Resolved, the site default
     return {first:L.first,last:L.last,nyears:L.nyears,year:L.year,streams:L.streams,groups:L.groups,codes:L.codes,
       total:num(L.total[v][0]/1e6,0),usd:num(L.total[v][1]/1e9,0),scored:L.scored,methods:L.resolve_methods,national:L.national.countries,
-      national_sources:L.national.sources.join(" and ")||"national statistics offices",months:L.months,imputed:num(L.imputed,0),
+      national_sources:L.national.sources.join(" and ")||"national statistics offices",
+      national_offices:L.national.sources.filter(x=>!/^Eurostat/.test(x)).length,months:L.months,imputed:num(L.imputed,0),
       plastic:num(L.plastic[v][1]/1e6,1),scrap:num(L.plastic[v][0]/1e6,1),valid:L.validation[0],checks:L.validation[1],
       routes:L.routes.length,records:num(L.records/1e6,1),updated:built?new Date(built+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):""};
   }
@@ -33,11 +34,15 @@
     ["llms.txt","https://globalwastetrade.org/llms.txt","llms.txt","Any AI tool"]];
   const col=k=>matCol(k,"dark");
   const key=items=>`<ul class="lg-key">${items.map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join("")}</ul>`;
+  // key in tidy columns, read down each column: swatch, name, value lined up on the right, units above
+  const vkey=(items,unit,wide)=>`<p class="lg-unit">${esc(unit)}</p><ul class="lg-vkey${wide?" wide":""}">${items.map(([c,t,v])=>`<li><i style="background:${c}"></i><span>${esc(t)}</span><b>${esc(v)}</b></li>`).join("")}</ul>`;
+  // site rounding: whole numbers from 10 up, one decimal place below 10, two below 0.1
+  const rnd=(x,dp)=>num(x,dp?(x>=10?0:x<.1?2:1):0);
   const hatch=c=>`repeating-linear-gradient(135deg,${c} 0 2px,transparent 2px 5px)`;
   function bar(obj,unit,dp,label){
     const tot=Object.values(obj).reduce((a,b)=>a+b,0),E=Object.entries(obj).filter(e=>e[1]>0);
-    return `<div class="lg-bar">${E.map(([k,v])=>`<div style="flex:${v};background:${col(k)}" title="${esc(k)}: ${num(v/unit,dp)}">${v/tot>.1?esc(k):""}</div>`).join("")}</div>`+
-      key(E.map(([k,v])=>[col(k),`${k} ${num(v/unit,v/unit<.1&&dp?2:dp)}`]).concat([["transparent",label]]));
+    return `<div class="lg-bar">${E.map(([k,v])=>`<div style="flex:${v};background:${col(k)}" title="${esc(k)}: ${rnd(v/unit,dp)}">${v/tot>.1?`<span>${esc(k)}</span>`:""}</div>`).join("")}</div>`+
+      vkey(E.map(([k,v])=>[col(k),k,rnd(v/unit,dp)]),label);
   }
   const CH={
     years:L=>{const ys=[];for(let y=L.first;y<=L.last;y++)ys.push(y);
@@ -49,8 +54,8 @@
     views:L=>{const R=[["Exporters' reports",L.total["0"][0],"#ff9a52"],["Importers' reports",L.total["1"][0],"#3fc1b5"],["Resolved",L.total["2"][0],"#a98bf0"]],mx=Math.max(...R.map(r=>r[1]));
       return `<div class="lg-chips lg-first">${METHODS.map((m,i)=>`<span class="${i?"":"on"}">${esc(m)}</span>`).join("")}</div>`+
         `<div class="lg-vb">${R.map(([k,v,c])=>`<span>${esc(k)}</span><b style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></b><em>${num(v/1e6,0)} Mt</em>`).join("")}</div>`},
-    national:L=>{const S=Object.entries(L.national.by||{}),C=["#6fa8e6","#ff7a3d","#3fc1b5","#e08ab0","#f0b955","#8fc25c"];
-      return `<div class="lg-dots" style="--d:22px">${S.map(([k,n],j)=>`<i style="background:${C[j%C.length]}"></i>`.repeat(n)).join("")}</div>`+key(S.map(([k,n],j)=>[C[j%C.length],`${k} (${n})`]))},
+    national:L=>{const S=Object.entries(L.national.by||{}),C=["#6fa8e6","#ff7a3d","#3fc1b5","#e08ab0","#f0b955","#8fc25c","#a98bf0","#e06c6c","#c9d3d8","#c4935e","#7fd6cf","#d9c36a"];
+      return `<div class="lg-dots" style="--d:22px">${S.map(([k,n],j)=>`<i style="background:${C[j%C.length]}"></i>`.repeat(n)).join("")}</div>`+vkey(S.map(([k,n],j)=>[C[j%C.length],k,n]),"Countries, by source",1)},
     months:L=>`<div class="lg-yr" style="--n:12;--c:#5cc3c6">${MON.map((m,j)=>`<i class="${j<L.months?"":"mod"}"></i>`).join("")}</div>`+
       `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`+
       key([["#5cc3c6",`Filed, ${L.last}`],[hatch("#5cc3c6"),"Modelled"]]),
@@ -78,6 +83,11 @@
     }).join("");
   }
 
+  // a name inside a bar segment wraps onto more lines; if a word still does not fit, the name is hidden (the key below has it)
+  function fitBars(){
+    document.querySelectorAll(".lg-bar span").forEach(sp=>{const d=sp.parentNode;sp.style.visibility="";
+      if(sp.scrollWidth>d.clientWidth-8||sp.offsetHeight>d.clientHeight-8)sp.style.visibility="hidden"});
+  }
   // count up from zero when a tile scrolls into view
   function count(el){
     const t=el.dataset.n,v=parseFloat(String(t).replace(/,/g,""));if(isNaN(v)||reduce||!/^[\d.,]+$/.test(t))return;
@@ -214,7 +224,8 @@
     document.querySelectorAll("[data-t]").forEach(el=>{const v=C[el.dataset.t];if(v!=null)el.textContent=fill(v,T)});
     $("#ld-lede").textContent=fill(C.lede,T);
     svg.setAttribute("aria-label",fill(C.map_caption,T));
-    bands(C,T,L);reveal();draw();monteCarlo(L);
+    bands(C,T,L);fitBars();reveal();draw();monteCarlo(L);
+    new ResizeObserver(fitBars).observe($("#ld-bands"));
   },failed).catch(e=>console.error(e));
   GWTData.fetch("world-110m.json").then(r=>r.json()).then(t=>{world=t;draw()},failed).catch(e=>console.error(e));
   new ResizeObserver(()=>draw()).observe(stage);

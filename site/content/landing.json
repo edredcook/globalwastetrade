@@ -63,7 +63,7 @@
     {
       "number": "{national}",
       "unit": "",
-      "title": "countries with their latest months added before they reach UN Comtrade, from {national_sources}",
+      "title": "countries with their latest months added before they reach UN Comtrade, from Eurostat and {national_offices} national statistics, customs and trade agencies",
       "chart": "national",
       "link_text": "Data sources",
       "link": "about.html"
