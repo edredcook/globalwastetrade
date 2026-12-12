@@ -19,9 +19,9 @@ function showTip(e,html){tip.innerHTML=html;tip.hidden=false;var x=e.clientX+14,
   tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.hidden=true}
 
-// Whole numbers, with one decimal place below 5 (Ed 2026-12-11): 16 Mt, 4.4 Mt, 442 kt, 56%
+// Site rounding rule: whole numbers from 10 up, one decimal place below 10 (16 Mt, 7.0 Mt, 442 kt, 56%, 3.2%)
 function rnd(n){var a=Math.abs(n);
-  return a<5?n.toLocaleString("en-GB",{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(n).toLocaleString("en-GB")}
+  return a<9.95?n.toLocaleString("en-GB",{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(n).toLocaleString("en-GB")}
 function fmt(v,unit){
   if(v==null)return "–";
   if(unit==="%")return rnd(v)+"%";

@@ -64,8 +64,10 @@ const plDark=true;
 const DIM={get row(){return plDark?.76:.28},get seg(){return plDark?.6:.2}};
 const cssEl=()=>plDark&&document.querySelector(`#p-${cur} .card,#p-${cur} .ty-card`)||document.documentElement;
 const css=n=>getComputedStyle(cssEl()).getPropertyValue(n).trim();
-const fmtMt=t=>(t/1e6).toFixed(t>=1e8?0:1);
-const fmtBn=u=>(u/1e9).toFixed(u>=1e10?0:1);
+// Site rounding rule: whole numbers from 10 up, one decimal place below 10
+const fmtMt=t=>(t/1e6).toFixed(t>=9.95e6?0:1);
+const fmtBn=u=>(u/1e9).toFixed(u>=9.95e9?0:1);
+const fmtQ=t=>t>=1e6?fmtMt(t)+" Mt":Math.round(t/1e3).toLocaleString("en-GB")+" kt";
 const VIEW={"0":"exporters' reports","1":"importers' reports","2":"resolved reports"};
 const S={hv:"2",ht:"all",hpk:"all",hps:"dest",pv:"2",pt:"all",pk:"all",pm:"t",ry:2023,ey:"2023",xy:"2023",sy:"2023",vy:"2023"};
 let D,W,G=null,drawn={};
@@ -253,8 +255,8 @@ function matBars(){
   const T=d3.sum(rows,r=>r.t), H=d3.sum(rows,r=>r.h), U=d3.sum(rows,r=>r.u), HU=d3.sum(rows,r=>r.hu);
   const max=d3.max(rows,r=>r.t);
   const pc=x=>x>=.995?"99%":x>=.1?Math.round(x*100)+"%":x>=.0005?(x*100).toFixed(1)+"%":"<0.1%";
-  const mtx=t=>t>=1e7?(t/1e6).toFixed(0):t>=5e4?(t/1e6).toFixed(1):"<0.1";
-  const ux=u=>u>=1e10?(u/1e9).toFixed(0):u>=5e7?(u/1e9).toFixed(1):"<0.1";
+  const mtx=t=>t>=9.95e6?(t/1e6).toFixed(0):t>=5e4?(t/1e6).toFixed(1):"<0.1";
+  const ux=u=>u>=9.95e9?(u/1e9).toFixed(0):u>=5e7?(u/1e9).toFixed(1):"<0.1";
   document.getElementById("h-mat-title").innerHTML=wrapDef((hm?"Waste exported from high-income to middle- and low-income countries":"Waste traded between countries")+", by material, 2023, "+VIEW[v]);
   document.getElementById("h-mb").innerHTML=
     `<div class="mb-r mb-h"><span>Material</span><span></span><span>Million tonnes</span><span>US$ billion</span><span>${hm?"Share of the material's trade":"Share of total"}</span></div>`+
@@ -438,7 +440,7 @@ function setTyYear(y,instant){
   const Rt=Object.values(M).filter(r=>r[2]>=300).sort((a,b)=>b[2]-a[2]);
   const ind=Rt.filter(r=>r[1]==="699"), oth=Rt.filter(r=>r[1]!=="699").slice(0,narrow?30:60), key=r=>r[0]+"-"+r[1];
   const T=D.tyresIndia[v], li=a=>a[i0]*(1-fr)+a[i1]*fr, tot=d3.sum(ind,r=>r[2]);
-  const ti=li(T.india); document.getElementById("ty-t").innerHTML=ti<1e5?`${Math.round(ti/1e3)}<small>thousand tonnes per year</small>`:`${(ti/1e6).toFixed(2)}<small>million tonnes per year</small>`;
+  const ti=li(T.india); document.getElementById("ty-t").innerHTML=ti<1e5?`${Math.round(ti/1e3)}<small>thousand tonnes per year</small>`:`${fmtMt(ti)}<small>million tonnes per year</small>`;
   document.getElementById("ty-s").textContent=`${Math.round(li(T.india)/li(T.world)*100)}% of world trade in used tyres and rubber${yl>=2026?" · modelled":""}`;
   const wS=d3.scaleSqrt().domain([0,5e5]).range([0,narrow?7:Math.max(8,w/95)]);
   svg.select(".g-oth").selectAll("path").data(oth,key).join(en=>en.append("path").attr("class","oth").attr("stroke-width",0),up=>up,ex=>ex.remove())
@@ -566,7 +568,7 @@ function raceBeats(C){
   B.push({y:2018,d:.8,c:sea,k:"2018",h:`Shipments turn to South-East Asia`,s:sea.map(c=>`${nm(c)} ${mt(tot(c,2018))}`).join(" · ")});
   const TY="Rubber and tyres", ty=(c,y)=>C[c]&&C[c][TY]?C[c][TY][Y(y)]||0:0, tyAll=y=>d3.sum(Object.keys(C).filter(c=>ml(c,y)),c=>ty(c,y));
   const ty20=Object.keys(C).filter(c=>ml(c,2020)).sort((a,b)=>ty(b,2020)-ty(a,2020)).slice(0,3);
-  B.push({y:2020,d:.5,c:ty20,m:TY,k:"2020",h:`Tyres and rubber start to stand out`,s:ty20.map(c=>`${nm(c)} ${(ty(c,2020)/1e6).toFixed(2)} Mt`).join(" · ")});
+  B.push({y:2020,d:.5,c:ty20,m:TY,k:"2020",h:`Tyres and rubber start to stand out`,s:ty20.map(c=>`${nm(c)} ${fmtQ(ty(c,2020))}`).join(" · ")});
   B.push({y:2021,c:[],k:"January 2021",h:`Basel amendments require prior informed consent to export mixed or contaminated plastic scrap[[baselP]]`});
   const r21=rank(2021), lead=r21.slice(0,5), cr=r21.indexOf(ch)+1;
   B.push({y:2021,c:lead,k:"2021",h:`New leaders: ${lead.slice(0,-1).map(nm).join(", ")} and ${nm(lead[lead.length-1])}`,s:cr>0?`China has dropped to ${ord(cr)}`:""});
@@ -781,7 +783,7 @@ function drawEwaste(){
   // tiles
   const g23=greyAt(2023), ml=d3.sum(["U","M","L"],g=>E.toInc[v][g][i23]);
   document.getElementById("e-tiles").innerHTML=
-    `<div class="all"><b class="num">${(cust(i23)/1e6).toFixed(2)}<small>Mt</small></b><span>E-waste in customs records</span></div>`+
+    `<div class="all"><b class="num">${fmtMt(cust(i23))}<small>Mt</small></b><span>E-waste in customs records</span></div>`+
     (g23?`<div><b class="num">${fmtR(g23.low_t,g23.high_t)}<small>Mt</small></b><span>Shipped as used goods (estimate)</span></div>`:"")+
     `<div><b class="num">${Math.round(ml/cust(i23)*100)}%</b><span>In customs records, sent to middle- and low-income countries</span></div>`+
     `<div><b class="num">${fmtMt(bat(i23))}<small>Mt</small></b><span>Waste batteries</span></div>`;
