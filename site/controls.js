@@ -276,5 +276,27 @@ const inPop=(g,ks)=>{const R=inRows(g,ks),pc=x=>String(Math.round(x*1000)/10)+"%
     <small class="src">${R.map(([k])=>`${esc(hs[k].n)}: ${esc(OWHY[k]||"Assumption.")}`).join(" ")}</small>`};
 // Info icon on each share's button.
 const INFO=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>`;
-window.GWTC={MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
+// The materials in a chart title, naming the streams shown (Ed, 12 Dec 2026). A group with every stream ticked is named
+// by full(g); a group narrowed to some of its streams is named by those streams, or "<group> except ..." when only one or
+// two of four or more are unticked. o: {groups, full(g), has(k) (core stream k has data), on(k) (ticked), scrap (plastic
+// scrap ticked, or null), poly (true for every polymer, else the ticked polymer keys), content, claims(g) (any embedded
+// stream of g ticked), many (how many full groups are named one by one)}. Returns {t: the phrase, many: plural verb}.
+const lc1=t=>/^.[A-Z]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+const hasAnd=x=>/ and /.test(x.replace(/\([^)]*\)/g,"")),listOx=a=>a.length<2?a.join(""):a.length===2&&!a.some(hasAnd)?a.join(" and "):a.slice(0,-1).join(", ")+(a.some(hasAnd)?", and ":" and ")+a[a.length-1];
+function matPhrase(o){const full=[],part=[],pl=t=>/[^s]s$|^ships|slag and ash/.test(t)&&!/hazardous$/.test(t);let n=0,many=false;
+  for(const g of o.groups){const hs=MCFG[g].hs,ks=Object.keys(hs).filter(k=>hs[k].core&&o.has(k)),on=ks.filter(k=>o.on(k)),off=ks.filter(k=>!o.on(k));
+    const names=on.map(k=>lc1(hs[k].n)),offN=off.map(k=>lc1(hs[k].n));let all=!off.length;
+    if(g==="plastic"&&o.scrap!=null){const ps=o.poly===true?null:o.poly||[],some=ps&&ps.length<PKEYS.length;
+      if(o.scrap&&(!ps||ps.length)){names.unshift("plastic scrap"+(some?" ("+listOx(ps.map(p=>POLY[p].s))+")":""));if(some){all=false;offN.unshift("some plastic scrap")}}
+      else{all=false;offN.unshift("plastic scrap")}}
+    if(all){full.push(g);continue}
+    if(o.content&&o.claims&&o.claims(g)&&MCFG[g].emb)names.push(lc1(MCFG[g].emb));
+    if(!names.length)continue;
+    if(names.length>3&&offN.length<=2){const t=o.full(g)+" except "+listOx(offN);part.push({g,t});n++;many=many||pl(o.full(g));continue}
+    part.push({g,names});n+=names.length;many=many||names.length>1||pl(names[0])}
+  const F=full.length>o.many?[full.length+" materials"]:full.map(g=>o.full(g)),one=F.length+part.length===1;
+  n+=full.length;if(full.length===1)many=many||pl(o.full(full[0]));
+  const P=part.map(p=>p.t||(p.names.length===1||one?listOx(p.names):lc1(MCFG[p.g].n)+" ("+listOx(p.names)+")"));
+  return {t:listOx(F.concat(P)),many:many||n>1}}
+window.GWTC={matPhrase,MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
 })();
