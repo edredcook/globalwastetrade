@@ -56,15 +56,18 @@ def summarise(path, lines):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    index, lines = [], []
+    old = json.loads((OUT / "index.json").read_text(encoding="utf-8")) if (OUT / "index.json").exists() else []
+    have = {x["url"] for x in old if x.get("file")}
+    index, lines = [x for x in old if x.get("file")], []
     page = get(NPWD)[0].decode("utf-8", "replace")
     (OUT / "npwd_page.html").write_text(page, encoding="utf-8")
     # each download link with the text just before it
     for m in re.finditer(r'href=["\']([^"\']*FileDownload\.ashx\?FileId=[^"\']+)["\'][^>]*>(.*?)</a>', page, re.S | re.I):
         href, label = html.unescape(m.group(1)), re.sub(r"<[^>]+>|\s+", " ", m.group(2)).strip()
         before = re.sub(r"<[^>]+>|\s+", " ", page[max(0, m.start() - 400):m.start()])[-200:]
-        years = [int(y) for y in re.findall(r"20[12]\d", before + " " + label)]
-        if not years or max(years) < 2019 or any(w in (label + before[-60:]).lower() for w in ("revenue", "obligation", "pepr", "monthly packaging", "01 january", "1 january")) or (OUT / "done" / label).exists():
+        heading = re.findall(r"(20[12]\d)\s+Q1, ?Q2", re.sub(r"<[^>]+>|\s+", " ", page[max(0, m.start() - 3000):m.start()]))
+        years = [int(y) for y in re.findall(r"20[12]\d", before + " " + label)] or [int(y) for y in heading[-1:]]
+        if not years or max(years) < 2019 or any(w in (label + before[-60:]).lower() for w in ("revenue", "obligation", "pepr", "01 january", "1 january")) or href in have or (html.unescape(href) in have):
             continue
         time.sleep(20)
         url = href if href.startswith("http") else "https://npwd.environment-agency.gov.uk/" + href.lstrip("/")
