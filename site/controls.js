@@ -276,5 +276,8 @@ const inPop=(g,ks)=>{const R=inRows(g,ks),pc=x=>String(Math.round(x*1000)/10)+"%
     <small class="src">${R.map(([k])=>`${esc(hs[k].n)}: ${esc(OWHY[k]||"Assumption.")}`).join(" ")}</small>`};
 // Info icon on each share's button.
 const INFO=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>`;
-window.GWTC={MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
+// A US$ per tonne price is shown only where at least this many tonnes were traded (Ed, 2026-12-12):
+// below it, prices swing widely (Saudi Arabia's rubber waste in 2010: 67 t at US$1,460 a tonne).
+const PMIN=500;
+window.GWTC={PMIN,MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
 })();
