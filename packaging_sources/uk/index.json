@@ -17,8 +17,8 @@
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=75f12cb7-55d8-4dc0-b02a-0533e86b0220",
   "label": "Quarter 1",
   "context": "32373c67\">PRN/ PERN revenue data  by the activities specified in the Packaging Waste Regulations.                 2024   Q1, Q2, Q3 & Q4 Packaging Recycling Data (published 27 March 2025)          <a ",
-  "file": "25_03_27_Rpt__2024_Q1_Recycling_Summary_.xls",
-  "type": "application/octet-stream"
+  "file": "75f12cb7-55d8-4dc0-b02a-0533e86b0220.bin",
+  "type": "text/html; charset=utf-8"
  },
  {
   "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=044116d0-0ee3-4c24-8f04-74f3f0ec4d14",
@@ -88,6 +88,13 @@
   "label": "Quarter 1",
   "context": "RN revenue  data by the activities specified in the Packaging Waste Regulations.                    2019    Q1, Q2, Q3 & Q4 Packaging Recycling & Recovery Data (republished 11 November 2020)       <a ",
   "file": "20_03_31_Rpt__2019__Q1_Recycling_and_recovery_summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=d7fb69de-3e3f-4c6d-a1ee-b524c42e85c3",
+  "label": "Q          u          arter 2",
+  "context": "ize: 14px\">  2019    Q1, Q2, Q3 & Q4 Packaging Recycling & Recovery Data (republished 11 November 2020)             Quarter 1          <a ",
+  "file": "20_03_31_Rpt__2019__Q2_Recycling_and_recovery_summary_.xls",
   "type": "application/octet-stream"
  },
  {
