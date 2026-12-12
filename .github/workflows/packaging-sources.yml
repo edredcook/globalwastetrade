@@ -1,0 +1,29 @@
+name: Packaging sources (one-off fetch)
+on:
+  push:
+    branches: [claude/project-thread-b7q3zf]
+    paths: [pipeline/fetch_packaging.py, pipeline/probe_packaging_uk.py, .github/workflows/packaging-sources.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl
+      - name: Eurostat env_waspac
+        run: python pipeline/fetch_packaging.py
+      - name: UK packaging files (probe)
+        continue-on-error: true
+        run: python pipeline/probe_packaging_uk.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add pipeline/reference/packaging_eurostat.json
+          git add -f packaging_sources || true
+          git commit -m "Packaging sources fetched by workflow" || echo "nothing to commit"
+          git push
