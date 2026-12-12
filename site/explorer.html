@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// The reader's last view (tab and every setting, all held in the address) is kept for 24 hours after its last change
+// and brought back when the Explorer is opened with a bare address, from the menu or a swipe. A link with its own
+// settings, or its own tab, opens as it is. Runs before every other script, so they all read the restored address.
+(function(){var K="gwt-xview",DAY=864e5,L=location,H=history;
+  try{if(!L.search&&!L.hash){var s=JSON.parse(localStorage.getItem(K)||"null");
+    if(s&&s.q&&s.q.charAt(0)==="?"&&Date.now()-s.t<DAY)H.replaceState(H.state,"",L.pathname+s.q+(s.h||""))}}catch(e){}
+  function save(){if(document.prerendering||!L.search)return;try{localStorage.setItem(K,JSON.stringify({q:L.search,h:L.hash,t:Date.now()}))}catch(e){}}
+  var rs=H.replaceState;H.replaceState=function(){var r=rs.apply(H,arguments);save();return r};
+  addEventListener("hashchange",save);
+  if(document.prerendering)document.addEventListener("prerenderingchange",save,{once:true});else save()})();
+</script>
 <title>Data Explorer: waste trade map · Global Waste Trade Data Observatory</title>
 <meta name="description" content="Free, open data on the international trade in waste, 2008 to 2026, from UN Comtrade. Map who exports and imports 13 material groups, with exporters' and importers' reports side by side. Download as CSV, Excel or JSON.">
 <link rel="canonical" href="https://globalwastetrade.org/explorer.html">
@@ -735,7 +747,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="btop"><div class="charttype" id="mapmode"><button data-v="routes" aria-pressed="true"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M6 20C18 2 40 2 54 14" stroke="var(--out)" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><path d="M8 22C24 14 36 22 50 20" stroke="var(--in)" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><circle cx="6" cy="20" r="3" fill="var(--net)"/><circle cx="54" cy="14" r="3" fill="var(--net)"/><circle cx="50" cy="20" r="3" fill="var(--net)"/><circle cx="30" cy="6" r="2.5" fill="var(--net)"/></svg>Country to country</button><button data-v="regions" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 6h16v14H2zM40 2h18v12H40zM26 16h14v9H26z" fill="var(--raise)" stroke="var(--muted)"/><path d="M18 12C28 4 34 4 40 8M18 16C24 20 28 20 30 18" stroke="var(--out)" stroke-width="3.5" fill="none" opacity=".8"/></svg>Region to region</button></div></div>
     <div class="mapmain">
       <div class="mapwrap">
-        <div class="maphead"><h2 id="maptitle">Loading the plastic waste trade…</h2><div class="legend" id="legend"></div></div>
+        <div class="maphead"><h2 id="maptitle">Loading…</h2><div class="legend" id="legend"></div></div>
         <svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of plastic waste trade flows"></svg>
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
         <div class="zoomctl" role="toolbar" aria-label="Map tools"><button id="zlayers" type="button" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zin" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zreset" type="button" aria-label="Whole map" title="Whole map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button><button class="fsbtn" id="zfull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
@@ -973,8 +985,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=b60654f039"></script>
-<script src="timeseries.js?v=5dda0b9e00"></script>
+<script src="controls.js?v=ecedcd3aa1"></script>
+<script src="timeseries.js?v=2b2c5e647a"></script>
 <script src="valuebars.js?v=23872247fc"></script>
 <script>
 (async function(){
@@ -1238,7 +1250,6 @@ function scrapParts(r){const sc=r.t-(r.hid||0),su=r.usd-(r.hu||0);if(!(sc>1e-6))
 // Non-plastic in a row's plastic scrap, ticked polymers only, whoever counts it: {paper, metal, other} in tonnes.
 function scrapNP(r){const o={paper:0,metal:0,other:0};if(!r.pt)return null;PKEYS.forEach((p,j)=>{if(PON[p])for(const n in o)o[n]+=r.pt[j]*NPY[p][n]});return o}
 const listAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
-const polyTag=()=>polyAll()||!polyOn().length?"":` (${listAnd(polyOn().map(k=>POLY[k].s))})`;
 const polyCode=()=>polyAll()?CODE:"HS "+polyOn().map(k=>POLY[k].codes.slice(3)).join(" + ");
 const polyNote=()=>polyAll()||!S.scrap?"":` Plastic scrap: ${polyOn().map(k=>POLY[k].n).join(", ")} only.`;
 const ALIAS=data.aliases||{};
@@ -1290,9 +1301,12 @@ function resolve(){
   }
   R=rows;
 }
-const PW=()=>(GROUPS.length>3?GROUPS.length+" materials":CONTENT?andList(GROUPS.map(g=>MCFG[g].noun)):andList(GROUPS.map(g=>MCFG[g].word+(g==="plastic"?polyTag():""))))+(CONTENT?" (material content)":" (whole shipments)");
-// the verb that follows PW(): plural for several groups or a plural noun ("used textiles flow", "plastic waste flows")
-const PWS=(one,many)=>GROUPS.length>1||/textiles|batteries|ships|slag and ash/.test(MCFG[GROUPS[0]][CONTENT?"noun":"word"])?many:one;
+// The materials in titles, naming the streams shown when a group is narrowed to some of them (GWTC.matPhrase).
+const PWO=()=>GWTC.matPhrase({groups:GROUPS,full:g=>CONTENT?MCFG[g].noun:MCFG[g].n.toLowerCase(),has:k=>!!(HROWS[k]&&HROWS[k].length),on:k=>!!(HON[k]&&HON[k].on),
+  scrap:GROUPS.includes("plastic")&&BASE.length?!!S.scrap:null,poly:polyAll()?true:polyOn(),content:CONTENT,claims:g=>embOn().some(k=>HS[k].own===g),many:3});
+const PW=()=>PWO().t+(CONTENT?" (material content)":" (whole shipments)");
+// the verb that follows PW(): plural for several streams or groups or a plural noun ("plastics flow", "used tyres flow", "glass flows")
+const PWS=(one,many)=>PWO().many?many:one;
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
 const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
@@ -2182,7 +2196,7 @@ function barChart(m,who,scope){
   if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
   chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:d.a.t>=PMIN?Math.round(d.a.usd/d.a.t):""}));chartCols=["name","tonnes","usd","usd_per_tonne"];
   const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
-  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}, ${YL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
+  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what} of ${PW()}, ${YL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${YL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, minimum ${fT(PMIN)}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")$("#cleg").innerHTML=legendFor(B.group);
 }
@@ -2346,7 +2360,7 @@ function scatter(m){
       if(hit){placed.push(hit.b);labs.push({...hit,t});break}}}
   chart.append("g").selectAll("text").data(labs).join("text").attr("x",d=>d.x).attr("y",d=>d.y).attr("text-anchor",d=>d.anc).attr("font-size",fs).attr("fill","var(--ink)").attr("stroke","var(--panel)").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").text(d=>d.t);
   chartRows=items.map(d=>({country:name(d.code),iso3:iso(d.code),income:inc(d.code),own_report:Math.round(d.x),partners_report:Math.round(d.y),mirror_ratio:+d.ratio.toFixed(3)}));chartCols=["country","iso3","income","own_report","partners_report","mirror_ratio"];
-  $("#ctitle").textContent=`Do the two sets of reports agree? ${k==="ex"?"Exports":"Imports"} by country, ${mlabel(m)}, ${YL}${S.region?" · "+S.region:""}`;
+  $("#ctitle").textContent=`Do the two sets of reports agree? ${k==="ex"?"Exports":"Imports"} of ${PW()} by country, ${mlabel(m)}, ${YL}${S.region?" · "+S.region:""}`;
   $("#cnote").textContent="Each dot is a country. On the dashed line both sides report the same amount. Log scales.";
   $("#cleg").innerHTML=legendFor("g");
 }
@@ -2412,7 +2426,7 @@ function dlSpecData(rows,keys){const vs=DLV(),mode=document.querySelector("input
   const fmt=k=>({year:"year",net_weight_t:"t",value_usd:"usd",usd_per_tonne:"usd",plastic_scrap_t:"t",hidden_plastic_t:"t"})[k]||"text";
   return dlSpec({v:vs.length===1?vs[0]:"all",reporter:vs.map(v=>v===2?GWTDown.reporter(2,RMETH[S.resolve]):GWTDown.reporter(v)).join(". ")+". Each reporter type is its own set of rows: never add them together",
     what:"routes",place:mode==="sel"&&DLC?name(DLC):mode==="map"?placeN():"world",hash:"#get-the-data",
-    title:`${MC.n} traded between countries, every route, ${YL}`+(mode==="sel"&&DLC?`: ${name(DLC)} and its partners`:""),
+    title:`${cap1(PW())} traded between countries, every route, ${YL}`+(mode==="sel"&&DLC?`: ${name(DLC)} and its partners`:""),
     eachRow:`One route and reporter type: what one country exported to another in ${YEAR}`,
     noMap:mode!=="map",
     cols:keys.map(k=>[k,L[k][1],fmt(k),MC.dlk[k]||L[k][3]]),rows})}
@@ -2494,7 +2508,7 @@ async function makeFile(what,f){
           rows:mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,partner_countries:r.n,t:r.t,usd:r.usd}))};
         else if(S.mapMode==="regions")o={what:"region to region",place:SCHEMES[S.scheme],eachRow:`One pair of regions (${SCHEMES[S.scheme]}): what one region exported to another`,
           cols:[["a","Exporter region","text","from_region"],["b","Importer region","text","to_region"],["t",...T],["usd",...U]],rows:mapRows.map(r=>({a:r.a,b:r.b,t:r.t,usd:r.usd}))};
-        else o={what:`top ${mapRows.length} routes`,title:`${MC.n} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YL}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
+        else o={what:`top ${mapRows.length} routes`,title:`${cap1(PW())} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YL}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
           rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:r.imp?IMPHOW[r.imp]:""}))};
         return GWTDown.make(dlSpec({v:S.view,title,...o}),f)}
@@ -2871,9 +2885,9 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
 // the address bar follows the view, so a copied address works too
-{let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest(".mapfull,#build,#rankings,#side"))sync()});document.addEventListener("change",sync)}
+{let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest("main,.mapfull,#build,#rankings,#side"))sync()});document.addEventListener("change",sync)}
 GWTShare.page={
-  title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:k==="table"?`${S.rank==="exp"?"Exporters":"Importers"}, ${YL}`:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
+  title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:k==="table"?`${S.rank==="exp"?"Exporters":"Importers"} of ${PW()}, ${YL}`:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
   link:k=>TSK(k)?GWTTS.page.link(k):viewURL(k==="chart"?"#single-year":k==="table"?"#rankings":"",true),
   file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):makeFile(k,f)};
 {let qc=new URLSearchParams(location.search).get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
