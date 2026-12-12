@@ -47,7 +47,7 @@ class AdminPage(unittest.TestCase):
                    if h["path"] == "/admin/*"}
         csp = headers["Content-Security-Policy"]
         self.assertIn("script-src 'self';", csp)
-        self.assertIn("connect-src 'self' https://*.goatcounter.com;", csp)
+        self.assertIn("connect-src 'self' https://*.goatcounter.com https://api.github.com;", csp)
         self.assertEqual(headers["Cache-Control"], "no-store")
 
     def test_no_key_or_site_code_in_the_page(self):

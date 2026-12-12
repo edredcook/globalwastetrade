@@ -3,45 +3,72 @@
 var css=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var tip=document.getElementById("tip");
+// Column headings stay in view under the masthead
+(function(){var m=document.querySelector("header.mast");if(!m)return;
+  var set=function(){document.documentElement.style.setProperty("--mast-h",m.offsetHeight+"px")};set();
+  if(window.ResizeObserver)new ResizeObserver(set).observe(m);else addEventListener("resize",set)})();
+// Material colour for each group of comparisons
+var GMAT={"Metals":"Metals","Paper and card":"Paper and card","Textiles":"Textiles","E-waste":"E-waste","Batteries":"Batteries"};
+function gcol(g){return window.matCol?matCol(GMAT[g]||"Plastic scrap"):"var(--ink)"}
+// Card labels on narrow screens, from the column headings
+function label(table){var h=[].map.call(table.querySelectorAll("thead th"),function(th){return th.textContent.trim()});
+  [].forEach.call(table.querySelectorAll("tbody tr:not(.grp)"),function(tr){[].forEach.call(tr.children,function(td,i){
+    if(!td.classList.contains("d0")&&!td.classList.contains("why")&&h[i])td.setAttribute("data-label",h[i])})})}
 function showTip(e,html){tip.innerHTML=html;tip.hidden=false;var x=e.clientX+14,y=e.clientY+14;
   var w=tip.offsetWidth,h=tip.offsetHeight;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;
   tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.hidden=true}
 
+// Site rounding rule: whole numbers from 10 up, one decimal place below 10 (16 Mt, 7.0 Mt, 442 kt, 56%, 3.2%)
+function rnd(n){var a=Math.abs(n);
+  return a<9.95?n.toLocaleString("en-GB",{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(n).toLocaleString("en-GB")}
 function fmt(v,unit){
   if(v==null)return "–";
-  if(unit==="%")return (Math.round(v*10)/10).toLocaleString("en-GB")+"%";
-  if(Math.abs(v)>=1e6)return (v/1e6).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2})+" Mt";
-  return (v/1e3).toLocaleString("en-GB",{minimumFractionDigits:1,maximumFractionDigits:1})+" kt";
+  if(unit==="%")return rnd(v)+"%";
+  var a=Math.abs(v);
+  if(a>=999500)return rnd(v/1e6)+" Mt";
+  if(a>=999.5)return rnd(v/1e3)+" kt";
+  return Math.round(v).toLocaleString("en-GB")+" t";
 }
 function chip(d){
   if(d==null)return "";
   var a=Math.abs(d),cls=a<=0.1?"ok":a<=0.25?"warn":"bad";
-  var s=(d>0?"+":d<0?"−":"±")+Math.round(a*100)+"%";
+  var p=Math.round(a*100),s=(p===0?"":d>0?"+":"−")+p+"%";
   return '<span class="d '+cls+'" title="Difference from the published study">'+s+"</span>";
 }
 
 GWTData.fetch("validation.json").then(function(r){return r.json()}).then(function(v){
   var S=v.sources;
+  if(window.GWTFoot)GWTFoot.data(v.built);
   function srcLink(k){var s=S[k];return s?'<a href="#ref-'+esc(k)+'">'+esc(s.short)+"</a>":esc(k)}
 
   // Comparisons table
   var tb=document.querySelector("#checktable tbody"),html="",last=null;
   v.checks.forEach(function(c){
-    if(c.group!==last){html+='<tr class="grp"><td colspan="8">'+esc(c.group)+"</td></tr>";last=c.group}
-    html+="<tr><td>"+esc(c.label)+"</td><td>"+esc(c.year)+'</td><td class="n">'+fmt(c.published,c.unit)+
-      '</td><td class="src">'+srcLink(c.source)+'</td><td class="n">'+fmt(c.x,c.unit)+chip(c.dx)+
-      '</td><td class="n">'+fmt(c.m,c.unit)+chip(c.dm)+'</td><td class="n">'+(c.larger!=null?fmt(c.larger,c.unit)+chip(c.dl):"")+
-      '</td><td class="why">'+esc(c.why)+"</td></tr>";
+    if(c.group!==last){html+='<tr class="grp" style="--gc:'+gcol(c.group)+'"><td colspan="8"><span>'+esc(c.group)+"</span></td></tr>";last=c.group}
+    html+='<tr><td class="d0 full">'+esc(c.label)+'</td><td class="yr">'+esc(c.year)+'</td><td class="n pub">'+fmt(c.published,c.unit)+'</td><td class="src two">'+srcLink(c.source)+
+      '</td><td class="n x">'+fmt(c.x,c.unit)+chip(c.dx)+
+      '</td><td class="n m">'+fmt(c.m,c.unit)+chip(c.dm)+'</td><td class="n full">'+(c.larger!=null?fmt(c.larger,c.unit)+chip(c.dl):"")+
+      '</td><td class="why full">'+esc(c.why)+"</td></tr>";
   });
-  tb.innerHTML=html;
+  tb.innerHTML=html;label(document.getElementById("checktable"));
+
+  // Comparisons in numbers: how far the closer of the exporters' and importers' reports sits from each published value
+  var near=v.checks.map(function(c){var d=[c.dx,c.dm].filter(function(x){return x!=null}).map(Math.abs);return d.length?Math.min.apply(null,d):null}).filter(function(d){return d!=null});
+  var cnt=function(f){return near.filter(f).length},nsrc=Object.keys(v.checks.reduce(function(o,c){o[c.source]=1;return o},{})).length;
+  var sm=document.getElementById("summary");
+  sm.innerHTML="<div><b>"+v.checks.length+"</b><span>Published values compared</span></div><div><b>"+nsrc+"</b><span>Published sources</span></div>"+
+    '<div class="ok"><b>'+cnt(function(d){return d<=0.1})+"</b><span>Closer of exporters' and importers' reports within 10% of the published value</span></div>"+
+    '<div class="warn"><b>'+cnt(function(d){return d>0.1&&d<=0.25})+"</b><span>Closer of exporters' and importers' reports 10% to 25% from the published value</span></div>"+
+    '<div class="bad"><b>'+cnt(function(d){return d>0.25})+"</b><span>Closer of exporters' and importers' reports more than 25% from the published value</span></div>";
+  sm.hidden=false;
 
   // Streams table
   document.getElementById("streamyear").textContent=v.streams.year;
   document.querySelector("#streamtable tbody").innerHTML=v.streams.rows.map(function(s){
-    return "<tr><td>"+esc(s.label)+'</td><td class="n">'+fmt(s.baci,"t")+'</td><td class="n">'+fmt(s.x,"t")+chip(s.dx)+
-      '</td><td class="n">'+fmt(s.m,"t")+chip(s.dm)+'</td><td class="why">'+esc(s.why)+"</td></tr>";
-  }).join("");
+    return '<tr><td class="d0 full">'+esc(s.label)+'</td><td class="n pub">'+fmt(s.baci,"t")+'</td><td class="n x">'+fmt(s.x,"t")+chip(s.dx)+
+      '</td><td class="n m">'+fmt(s.m,"t")+chip(s.dm)+'</td><td class="why full">'+esc(s.why)+"</td></tr>";
+  }).join("");label(document.getElementById("streamtable"));
 
   // Findings
   document.getElementById("findings").innerHTML=v.findings.map(function(f){
@@ -54,10 +81,11 @@ GWTData.fetch("validation.json").then(function(r){return r.json()}).then(functio
     document.getElementById("corrections").hidden=false;
     var rule={A:"No weight",B:"Partner's weight",D:"From value",E:"Comtrade estimate",F:"Reviewed",C:"Reviewed"};
     document.querySelector("#corrtable tbody").innerHTML=C.groups.map(function(g){
-      return "<tr><td>"+esc(g.rule)+" · "+esc(rule[g.rule]||"")+"</td><td>"+esc(g.group)+"</td><td>"+esc(g.years)+'</td><td class="n">'+
+      return '<tr><td class="full">'+esc(g.rule)+" · "+esc(rule[g.rule]||"")+'</td><td class="d0 full">'+esc(g.group)+"</td><td>"+esc(g.years)+'</td><td class="n">'+
         g.records.toLocaleString("en-GB")+'</td><td class="n">'+fmt(g.t_reported,"t")+'</td><td class="n">'+fmt(g.t_used,"t")+
-        "</td><td>"+esc(g.decision)+(g.reason?'<span class="use">'+esc(g.reason)+"</span>":"")+"</td><td>"+esc(g.agreed)+"</td></tr>";
-    }).join("");
+        '</td><td class="full">'+esc(g.decision)+(g.reason?'<span class="use">'+esc(g.reason)+"</span>":"")+'</td><td class="full">'+esc(g.agreed)+"</td></tr>";
+    }).join("");label(document.getElementById("corrtable"));
+    document.getElementById("jumpcorr").hidden=false;
   }
 
   // Sources (Harvard, alphabetical)
@@ -114,14 +142,13 @@ function drawWorld(v){
   var y=d3.scaleLinear().domain([0,ymax*1.05]).nice().range([h,0]);
   var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's reports and published studies");
   var g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
-  g.append("g").attr("class","grid").call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat("")).call(function(s){s.select(".domain").remove()});
-  g.append("g").attr("class","axis").attr("transform","translate(0,"+h+")").call(d3.axisBottom(x).ticks(Math.min(yrs.length,Math.floor(w/48))).tickFormat(d3.format("d")));
-  g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickFormat(function(d){return d/1e6+" Mt"}));
-  var line=d3.line().x(function(d,i){return x(yrs[i])}).y(function(d){return y(d)});
+  GWTChart.y(g,y,w,{ticks:5,fmt:function(d){return d/1e6+" Mt"},cls:"axis"});
+  GWTChart.x(g,x,h,{ticks:Math.min(yrs.length,Math.floor(w/48)),fmt:d3.format("d"),cls:"axis",minor:yrs});
+  var line=d3.line().x(function(d,i){return x(yrs[i])}).y(function(d){return y(d)}).curve(GWTChart.curve);
   [["x",out,"Exporters' reports"],["m",inn,"Importers' reports"]].forEach(function(s){
-    g.append("path").attr("d",line(v.world[s[0]])).attr("fill","none").attr("stroke",s[1]).attr("stroke-width",2.5);
+    g.append("path").attr("d",line(v.world[s[0]])).attr("fill","none").attr("stroke",s[1]).attr("stroke-width",2.5).attr("stroke-linejoin","round");
     g.selectAll(null).data(v.world[s[0]]).enter().append("circle").attr("cx",function(d,i){return x(yrs[i])}).attr("cy",function(d){return y(d)})
-      .attr("r",3).attr("fill",s[1]).on("mousemove",function(e,d){var i=v.world[s[0]].indexOf(d);showTip(e,"<b>"+yrs[i]+"</b><br>"+s[2]+": "+fmt(d,"t"))}).on("mouseleave",hideTip);
+      .attr("r",3).attr("fill",s[1]).attr("stroke",css("--panel")).attr("stroke-width",1.5).on("mousemove",function(e,d){var i=v.world[s[0]].indexOf(d);showTip(e,"<b>"+yrs[i]+"</b><br>"+s[2]+": "+fmt(d,"t"))}).on("mouseleave",hideTip);
   });
   var srcs=[];pts.forEach(function(c){if(srcs.indexOf(c.source)<0)srcs.push(c.source)});
   var shapes=[d3.symbolDiamond,d3.symbolSquare,d3.symbolTriangle,d3.symbolCross,d3.symbolStar,d3.symbolWye];

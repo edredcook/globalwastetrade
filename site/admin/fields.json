@@ -1,0 +1,1175 @@
+{
+ "repo": "edredcook/globalwastetrade",
+ "branch": "main",
+ "files": [
+  {
+   "name": "landing",
+   "label": "Home",
+   "path": "site/content/landing.json",
+   "page": "index.html",
+   "order": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "Title",
+     "type": "string"
+    },
+    {
+     "name": "lede",
+     "label": "Line under the title",
+     "type": "string",
+     "description": "Words in curly brackets, such as {first} and {last}, are filled from the data. See the Tiles help for the full list."
+    },
+    {
+     "name": "map_caption",
+     "label": "Map description (read aloud by screen readers)",
+     "type": "string"
+    },
+    {
+     "name": "pages_title",
+     "label": "Heading above the page buttons",
+     "type": "string"
+    },
+    {
+     "name": "tiles",
+     "label": "Big numbers",
+     "type": "object",
+     "description": "Filled from the data: {first} {last} {nyears} {year} {streams} {groups} {codes} {total} {usd} {scored} {methods} {national} {national_sources} {months} {imputed} {plastic} {scrap} {valid} {checks} {routes} {updated} {records}. Numbers follow the Resolved view.",
+     "list": {
+      "summary": "{number}{unit} {title}"
+     },
+     "fields": [
+      {
+       "name": "number",
+       "label": "Big number",
+       "type": "string"
+      },
+      {
+       "name": "unit",
+       "label": "After the number (small)",
+       "type": "string"
+      },
+      {
+       "name": "title",
+       "label": "Text",
+       "type": "string"
+      },
+      {
+       "name": "chart",
+       "label": "Chart beside it",
+       "type": "select"
+      },
+      {
+       "name": "link_text",
+       "label": "Link text",
+       "type": "string"
+      },
+      {
+       "name": "link",
+       "label": "Link",
+       "type": "string"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home",
+   "label": "Overview",
+   "path": "site/content/home.json",
+   "page": "overview.html",
+   "order": [
+    "lede",
+    "why.text",
+    "risks.text",
+    "rules.text",
+    "plastics.text",
+    "hidden.text",
+    "about.text"
+   ],
+   "fields": [
+    {
+     "name": "kicker",
+     "label": "Kicker above the headline numbers",
+     "type": "string"
+    },
+    {
+     "name": "lede",
+     "label": "Opening text",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "why",
+     "label": "Why waste is traded",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "risks",
+     "label": "The risks",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "rules",
+     "label": "Rules and rerouting",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "plastics",
+     "label": "Plastics",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "hidden",
+     "label": "Trade that official records miss",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "about",
+     "label": "About the observatory",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plastics",
+   "label": "Plastics",
+   "path": "site/content/plastics.json",
+   "page": "plastics.html",
+   "order": [
+    "intro",
+    "history.text",
+    "history_more",
+    "value.text",
+    "hic.text",
+    "risk_key",
+    "hic_more",
+    "receivers.text"
+   ],
+   "fields": [
+    {
+     "name": "title",
+     "label": "Page title",
+     "type": "string"
+    },
+    {
+     "name": "intro",
+     "label": "Introduction",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "history",
+     "label": "Before and after China's ban",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "history_more",
+     "label": "Text after the destination chart",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "hic",
+     "label": "From high-income countries",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "risk_key",
+     "label": "Key under the flow chart",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "hic_more",
+     "label": "Text after the flow chart",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "receivers",
+     "label": "The largest receivers",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "value",
+     "label": "Weight and value",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text (optional)",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tyres",
+   "label": "Tyres",
+   "path": "site/content/tyres.json",
+   "page": "tyres.html",
+   "order": [
+    "intro",
+    "pyrolysis.text",
+    "value.text"
+   ],
+   "fields": [
+    {
+     "name": "title",
+     "label": "Page title",
+     "type": "string"
+    },
+    {
+     "name": "intro",
+     "label": "Introduction",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "pyrolysis",
+     "label": "Pyrolysis in India",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "value",
+     "label": "Weight and value",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text (optional)",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ewaste",
+   "label": "E-waste",
+   "path": "site/content/ewaste.json",
+   "page": "ewaste.html",
+   "order": [
+    "intro",
+    "routes.text",
+    "method.text",
+    "evidence.text",
+    "value.text",
+    "where.text",
+    "who.text",
+    "batteries.text"
+   ],
+   "fields": [
+    {
+     "name": "title",
+     "label": "Page title",
+     "type": "string"
+    },
+    {
+     "name": "intro",
+     "label": "Introduction",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "routes",
+     "label": "Declared as waste, or as used goods",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "method",
+     "label": "How the used-goods estimate is made",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "What the evidence supports",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "where",
+     "label": "Where it goes",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "who",
+     "label": "Senders and receivers",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "batteries",
+     "label": "Waste batteries",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "value",
+     "label": "Weight and value",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text (optional)",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "textiles",
+   "label": "Textiles",
+   "path": "site/content/textiles.json",
+   "page": "textiles.html",
+   "order": [
+    "intro",
+    "what.text",
+    "value.text",
+    "where.text",
+    "waste.text",
+    "fate.text",
+    "rules.text"
+   ],
+   "fields": [
+    {
+     "name": "title",
+     "label": "Page title",
+     "type": "string"
+    },
+    {
+     "name": "intro",
+     "label": "Introduction",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "what",
+     "label": "What is traded",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "value",
+     "label": "Value and livelihoods",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "where",
+     "label": "Where used clothing goes",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "waste",
+     "label": "How much is rejected and disposed of?",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "fate",
+     "label": "Where disposed textiles go",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "rules",
+     "label": "How the rules are changing",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "estimates",
+     "label": "Waste estimates chart",
+     "type": "object",
+     "list": {
+      "summary": "{study}"
+     },
+     "fields": [
+      {
+       "name": "study",
+       "label": "Study",
+       "type": "string"
+      },
+      {
+       "name": "place",
+       "label": "Place and year",
+       "type": "string"
+      },
+      {
+       "name": "mid",
+       "label": "Central estimate (%)",
+       "type": "string"
+      },
+      {
+       "name": "low",
+       "label": "Low (%)",
+       "type": "string"
+      },
+      {
+       "name": "high",
+       "label": "High (%)",
+       "type": "string"
+      },
+      {
+       "name": "kind",
+       "label": "Basis type",
+       "type": "string",
+       "description": "Weighed or counted, or Reported by retailers"
+      },
+      {
+       "name": "basis",
+       "label": "What was measured",
+       "type": "string"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slag",
+   "label": "Slag and ash (draft)",
+   "path": "site/content/slag.json",
+   "page": "slag.html",
+   "order": [
+    "intro",
+    "what.text",
+    "value.text",
+    "cement.text",
+    "metal.text",
+    "where.text",
+    "who.text"
+   ],
+   "fields": [
+    {
+     "name": "title",
+     "label": "Page title",
+     "type": "string"
+    },
+    {
+     "name": "intro",
+     "label": "Introduction",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+    },
+    {
+     "name": "what",
+     "label": "What is traded",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "value",
+     "label": "Weight and value",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "cement",
+     "label": "Slag and ash for cement",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "metal",
+     "label": "Metal-bearing ash and residues",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "where",
+     "label": "Where it goes",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    },
+    {
+     "name": "who",
+     "label": "Senders and receivers",
+     "type": "object",
+     "fields": [
+      {
+       "name": "title",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "text",
+       "label": "Text",
+       "type": "text",
+       "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…). Cite a Story source as (Baldé et al., 2022) or (Baldé et al., 2022, p. 12), or by its code as [[code]] or [[code|note]]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sources",
+   "label": "Story sources (Overview, Plastics, Tyres, E-waste, Textiles, Slag and ash)",
+   "path": "site/content/sources.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "sources",
+     "label": "Sources",
+     "type": "object",
+     "list": {
+      "summary": "{key}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string",
+       "description": "Cite it in text by first author and year, as in the reference: (Baldé et al., 2022), (UNEP, 1989). Where two sources share an author and year, use [[code]] or [[code|note]]."
+      },
+      {
+       "name": "reference",
+       "label": "Reference (Harvard)",
+       "type": "text"
+      },
+      {
+       "name": "link",
+       "label": "Link",
+       "type": "string"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "about",
+   "label": "About",
+   "path": "site/content/about.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "why_title",
+     "label": "Purpose heading",
+     "type": "string"
+    },
+    {
+     "name": "why",
+     "label": "Purpose text",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…)."
+    },
+    {
+     "name": "letters",
+     "label": "Letters after name",
+     "type": "string",
+     "description": "Shown in small text after \"Ed Cook\". For example: PhD, MSc, MCIWM"
+    },
+    {
+     "name": "bio",
+     "label": "Biography",
+     "type": "text",
+     "description": "*italic*, **bold**, [link text](https://…)."
+    },
+    {
+     "name": "licence",
+     "label": "Licence",
+     "type": "text",
+     "description": "Blank line = new paragraph."
+    },
+    {
+     "name": "definitions_title",
+     "label": "Definitions heading",
+     "type": "string"
+    },
+    {
+     "name": "definitions",
+     "label": "Definitions",
+     "type": "text",
+     "description": "Blank line = new paragraph. ### Term {#anchor}. The pop-outs for embedded plastic link to #embedded-plastic."
+    },
+    {
+     "name": "method",
+     "label": "How the data were created",
+     "type": "text",
+     "description": "Blank line = new paragraph. ### Heading {#anchor}. Numbered list: 1. … Rules: a line with the rule name, then a line starting \": \" with its text."
+    },
+    {
+     "name": "sources",
+     "label": "Sources",
+     "type": "object",
+     "list": {
+      "summary": "{reference}"
+     },
+     "fields": [
+      {
+       "name": "reference",
+       "label": "Reference (Harvard)",
+       "type": "text",
+       "description": "Up to the link. *italic* for titles."
+      },
+      {
+       "name": "link",
+       "label": "Link",
+       "type": "string"
+      },
+      {
+       "name": "accessed",
+       "label": "Accessed",
+       "type": "string",
+       "description": "For example: 25 November 2026"
+      },
+      {
+       "name": "used_for",
+       "label": "Used for",
+       "type": "text"
+      },
+      {
+       "name": "anchor",
+       "label": "Anchor",
+       "type": "string",
+       "description": "Only for sources other pages link to, such as src-comtrade."
+      }
+     ]
+    },
+    {
+     "name": "built_with",
+     "label": "Built with",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "name": "downloads",
+   "label": "Download column meanings",
+   "path": "site/content/downloads.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "columns",
+     "label": "Columns",
+     "type": "object",
+     "description": "What each column in a downloaded file means, shown in the notes of every CSV and on the Notes sheet of every Excel file. Name = the column name as it appears in the Excel file. A name such as (tonnes) covers any column whose name ends that way.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "name",
+       "label": "Column name",
+       "type": "string"
+      },
+      {
+       "name": "meaning",
+       "label": "Meaning",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "explorer",
+   "label": "Data Explorer: Countries table pop-outs",
+   "path": "site/content/explorer.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "columns",
+     "label": "Column pop-outs",
+     "type": "object",
+     "description": "The pop-out on each column heading of the Countries table (Single year tab). Code = the column; do not change it.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "label": "Heading",
+       "type": "string"
+      },
+      {
+       "name": "what",
+       "label": "Pop-out text",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "records",
+   "label": "Data Explorer: reporting coverage and sources",
+   "path": "site/content/records.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "terms",
+     "label": "Reporting coverage labels",
+     "type": "object",
+     "description": "The key labels of the Reporting coverage chart, with the text of each pop-out. Code = the slot on the chart; do not change it.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "label": "Label",
+       "type": "string"
+      },
+      {
+       "name": "what",
+       "label": "Pop-out text",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name": "methods_title",
+     "label": "Methods heading",
+     "type": "string"
+    },
+    {
+     "name": "methods",
+     "label": "How each year is built",
+     "type": "object",
+     "description": "One row per part of the chart of reported, modelled and imputed trade; the text is also its pop-out. Code = the part of the chart; do not change it.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "label": "Name",
+       "type": "string"
+      },
+      {
+       "name": "what",
+       "label": "What it does",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name": "sources_title",
+     "label": "Sources heading",
+     "type": "string"
+    },
+    {
+     "name": "sources",
+     "label": "Sources",
+     "type": "object",
+     "description": "One row per source in the table on the Reporting coverage tab. Code = the source as the pipeline names it, which sets the Years column; do not change it.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "label": "Source",
+       "type": "string"
+      },
+      {
+       "name": "link",
+       "label": "Link",
+       "type": "string"
+      },
+      {
+       "name": "reporters",
+       "label": "Reports for",
+       "type": "string"
+      },
+      {
+       "name": "detail",
+       "label": "Detail",
+       "type": "string"
+      },
+      {
+       "name": "use",
+       "label": "How it is used",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

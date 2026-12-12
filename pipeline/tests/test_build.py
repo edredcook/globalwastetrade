@@ -227,6 +227,18 @@ class SiteData(unittest.TestCase):
         d = json.load(open(ROOT / "site" / "data" / f"plastic_{c['years'][-1]}.json"))
         self.assertTrue(set(d["reporting"]["X"]) <= set(d["reporting"]["universe"]))
 
+    def test_coverage_by_hs_code(self):
+        """One coverage file per stream's HS codes, listed in completeness_hs.json, counts adding up."""
+        idx = json.load(open(ROOT / "site" / "data" / "completeness_hs.json"))["keys"]
+        self.assertIn("fe", idx)
+        self.assertNotIn("hardrubber", idx)
+        for k in idx:
+            c = json.load(open(ROOT / "site" / "data" / f"completeness_hs_{k}.json"))
+            self.assertTrue((ROOT / "site" / "data" / f"completeness_hs_{k}.csv").exists(), k)
+            for i, u in enumerate(c["universe"]):
+                if u is not None:
+                    self.assertEqual(c["both"][i] + c["x_only"][i] + c["m_only"][i] + c["none"][i], u, k)
+
 
 if __name__ == "__main__":
     unittest.main()

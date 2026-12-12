@@ -1774,60 +1774,62 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,842,USA,United States,HIC,yes,yes,864,57,662,3
 2025,854,BFA,Burkina Faso,LIC,no,yes,0,27,0,1
 2025,862,VEN,Venezuela,LMC,no,no,0,0,0,18
-2026,40,AUT,Austria,HIC,no,no,0,0,87,0
-2026,56,BEL,Belgium,HIC,yes,yes,199,0,301,209
+2026,40,AUT,Austria,HIC,yes,no,31,0,84,0
+2026,56,BEL,Belgium,HIC,yes,yes,181,0,264,214
 2026,76,BRA,Brazil,UMC,yes,yes,0,1,0,0
 2026,100,BGR,Bulgaria,HIC,no,no,0,0,164,0
-2026,124,CAN,Canada,HIC,yes,yes,259,275,32,202
+2026,124,CAN,Canada,HIC,yes,yes,259,321,26,210
 2026,152,CHL,Chile,HIC,no,yes,0,14,0,0
-2026,156,CHN,China,UMC,no,no,0,0,96,594
+2026,156,CHN,China,UMC,no,no,0,0,96,195
 2026,170,COL,Colombia,UMC,yes,no,0,0,14,0
-2026,191,HRV,Croatia,HIC,yes,yes,165,24,115,6
-2026,203,CZE,Czechia,HIC,yes,no,95,0,84,0
+2026,191,HRV,Croatia,HIC,yes,yes,165,24,116,6
+2026,203,CZE,Czechia,HIC,yes,no,85,0,73,0
 2026,208,DNK,Denmark,HIC,no,yes,0,0,0,1
 2026,214,DOM,Dominican Republic,UMC,no,yes,0,1213,0,0
-2026,222,SLV,El Salvador,UMC,no,yes,0,67,0,66
-2026,233,EST,Estonia,HIC,no,no,0,0,0,2
-2026,251,FRA,France,HIC,no,no,0,0,75,15
+2026,222,SLV,El Salvador,UMC,no,yes,0,107,0,62
+2026,233,EST,Estonia,HIC,no,no,0,0,0,1
+2026,251,FRA,France,HIC,yes,yes,75,362,72,356
 2026,268,GEO,Georgia,UMC,no,yes,0,2,0,0
-2026,276,DEU,Germany,HIC,yes,yes,608,766,498,1268
-2026,288,GHA,Ghana,LMC,no,yes,0,14,0,13
+2026,276,DEU,Germany,HIC,yes,yes,580,756,472,1024
+2026,288,GHA,Ghana,LMC,no,yes,0,14,0,12
 2026,300,GRC,Greece,HIC,no,no,0,0,17,0
-2026,320,GTM,Guatemala,UMC,yes,yes,26,3,0,21
+2026,320,GTM,Guatemala,UMC,yes,yes,26,3,0,18
 2026,340,HND,Honduras,LMC,no,no,0,0,1213,0
 2026,348,HUN,Hungary,HIC,no,yes,0,0,0,123
-2026,352,ISL,Iceland,HIC,no,no,0,0,0,3
-2026,360,IDN,Indonesia,UMC,yes,yes,818,125,490,113
+2026,352,ISL,Iceland,HIC,no,no,0,0,0,1
+2026,360,IDN,Indonesia,UMC,yes,yes,799,117,490,108
 2026,364,IRN,Iran,UMC,no,no,0,0,0,1
-2026,376,ISR,Israel,HIC,yes,no,113,0,0,0
-2026,380,ITA,Italy,HIC,yes,yes,339,131,98,102
-2026,392,JPN,Japan,HIC,yes,yes,696,62,0,0
+2026,376,ISR,Israel,HIC,yes,no,108,0,0,0
+2026,380,ITA,Italy,HIC,yes,yes,684,206,439,103
+2026,392,JPN,Japan,HIC,yes,yes,218,62,0,0
 2026,398,KAZ,Kazakhstan,UMC,no,yes,0,1,0,0
-2026,440,LTU,Lithuania,HIC,no,yes,0,3,0,2
-2026,442,LUX,Luxembourg,HIC,yes,no,34,0,30,0
-2026,458,MYS,Malaysia,UMC,no,yes,0,147,77,403
+2026,440,LTU,Lithuania,HIC,no,yes,0,10,0,2
+2026,442,LUX,Luxembourg,HIC,yes,no,26,0,46,0
+2026,458,MYS,Malaysia,UMC,no,yes,0,129,71,363
 2026,480,MUS,Mauritius,UMC,no,yes,0,98,0,0
-2026,484,MEX,Mexico,UMC,no,no,0,0,13,300
-2026,490,S19,Taiwan,HIC,no,no,0,0,63,0
-2026,504,MAR,Morocco,LMC,no,no,0,0,0,44
+2026,484,MEX,Mexico,UMC,no,no,0,0,13,291
+2026,490,S19,Taiwan,HIC,no,no,0,0,53,0
+2026,504,MAR,Morocco,LMC,no,no,0,0,0,41
 2026,508,MOZ,Mozambique,LIC,no,no,0,0,0,2
 2026,512,OMN,Oman,HIC,yes,yes,1,497,0,496
-2026,528,NLD,Netherlands,HIC,yes,yes,468,16,200,34
+2026,528,NLD,Netherlands,HIC,yes,yes,234,11,179,23
 2026,558,NIC,Nicaragua,LMC,no,no,0,0,0,26
-2026,579,NOR,Norway,HIC,no,yes,0,19,0,15
+2026,579,NOR,Norway,HIC,no,yes,0,19,0,2
 2026,600,PRY,Paraguay,UMC,no,yes,0,2,0,0
 2026,608,PHL,Philippines,UMC,no,yes,0,0,0,0
-2026,616,POL,Poland,HIC,no,no,0,0,5,0
+2026,616,POL,Poland,HIC,no,no,0,0,12,0
 2026,620,PRT,Portugal,HIC,yes,no,8,0,0,0
-2026,642,ROU,Romania,HIC,yes,yes,327,165,59,175
+2026,642,ROU,Romania,HIC,yes,yes,309,165,121,194
 2026,643,RUS,Russia,HIC,no,no,0,0,1,0
-2026,686,SEN,Senegal,LMC,no,no,0,0,0,18
-2026,699,IND,India,LMC,yes,yes,1,1340,98,822
-2026,724,ESP,Spain,HIC,yes,yes,645,552,239,496
-2026,752,SWE,Sweden,HIC,yes,no,17,0,0,0
-2026,757,CHE,Switzerland,HIC,yes,no,36,0,9,0
-2026,764,THA,Thailand,UMC,yes,no,305,0,529,68
-2026,792,TUR,Turkey,UMC,yes,yes,0,28,2,0
-2026,818,EGY,Egypt,LMC,yes,yes,520,0,496,0
+2026,686,SEN,Senegal,LMC,no,no,0,0,0,17
+2026,699,IND,India,LMC,yes,yes,1,1340,98,840
+2026,710,ZAF,South Africa,UMC,yes,no,6,0,0,0
+2026,716,ZWE,Zimbabwe,LMC,no,no,0,0,0,6
+2026,724,ESP,Spain,HIC,yes,yes,662,552,319,555
+2026,752,SWE,Sweden,HIC,yes,no,3,0,0,0
+2026,757,CHE,Switzerland,HIC,yes,no,36,0,8,0
+2026,764,THA,Thailand,UMC,yes,yes,305,0,529,68
+2026,792,TUR,Turkey,UMC,yes,yes,0,28,103,0
+2026,818,EGY,Egypt,LMC,yes,yes,519,0,496,0
 2026,826,GBR,United Kingdom,HIC,yes,yes,2,26,0,3
-2026,842,USA,United States,HIC,yes,yes,220,71,556,259
+2026,842,USA,United States,HIC,yes,yes,300,59,548,259

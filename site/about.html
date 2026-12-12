@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>About, sources and citation · Global Waste Trade Data Observatory</title>
-<meta name="description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international plastic waste trade by Ed Cook. Sources, licence (CC BY 4.0) and how to cite.">
+<meta name="description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international waste trade by Ed Cook. Sources, licence (CC BY 4.0) and how to cite.">
 <link rel="canonical" href="https://globalwastetrade.org/about.html">
 <meta property="og:site_name" content="Global Waste Trade Data Observatory">
 <meta property="og:title" content="About, sources and citation · Global Waste Trade Data Observatory">
-<meta property="og:description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international plastic waste trade by Ed Cook. Sources, licence (CC BY 4.0) and how to cite.">
+<meta property="og:description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international waste trade by Ed Cook. Sources, licence (CC BY 4.0) and how to cite.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/about.html">
-<meta property="og:image" content="https://globalwastetrade.org/img/social-card.jpg">
+<meta property="og:image" content="https://globalwastetrade.org/img/preview/home-e20cf18591.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Map of plastic waste trade routes between countries">
+<meta property="og:image:alt" content="Map of the largest waste trade routes between countries">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://globalwastetrade.org/img/preview/home-e20cf18591.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -60,7 +61,7 @@ nav.top a:hover{opacity:1;background:rgba(255,255,255,.1)}
 nav.top a[aria-current]{opacity:1;background:rgba(255,255,255,.12)}
 .brand{color:inherit;text-decoration:none}
 .betab{justify-self:center;font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#ffb38f;border:1px solid rgba(255,122,61,.7);border-radius:999px;padding:4px 10px 3px}
-@media (max-width:759px){header.mast>.wrap{gap:6px 10px;padding-block:8px}header.mast .brand{font-size:18px;gap:8px}header.mast nav.top a{padding:4px 8px}#srcline{display:none}}
+@media (max-width:759px){header.mast>.wrap{gap:6px 10px;padding-block:8px}header.mast .brand{font-size:18px;gap:8px}header.mast nav.top a{padding:4px 8px}}
 @media (max-width:430px){header.mast .brand{font-size:15px}}
 @media (min-width:1400px){header.mast>.wrap{display:grid;grid-template-columns:1fr auto 1fr}header.mast .brand{justify-self:start}header.mast nav.top{justify-self:end}}
 main.wrap{padding-block:36px 64px}
@@ -88,8 +89,13 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .sec p{margin:8px 0}
 .sec a{color:var(--in);text-underline-offset:2px;overflow-wrap:anywhere}
 .sec ul{margin:8px 0;padding-left:20px}
-.cite{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:var(--raise);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
-.cite p{margin:0;flex:1 1 240px;overflow-wrap:anywhere}
+.cite{background:var(--raise);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.cite p{margin:0;overflow-wrap:anywhere}
+.gc-row,.gc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.gc-sel{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 8px;border-radius:6px;cursor:pointer}
+.gc-lab{font:700 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.gc-dl button{font:600 12px/1.4 var(--mono,ui-monospace,monospace);border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+.gc-sel:hover,.gc-dl button:hover,.gc-dl button:focus-visible{border-color:var(--out)}
 .copy{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:6px;cursor:pointer}
 .lic{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .badge{display:inline-flex;border-radius:4px;overflow:hidden;font-family:var(--mono);font-size:12px;font-weight:600;border:1px solid var(--ink)}
@@ -98,7 +104,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .refs{list-style:none;padding:0!important;margin:0}
 .refs li{overflow-wrap:anywhere;margin:0 0 14px;padding-left:24px;text-indent:-24px}
 .refs .use{display:block;text-indent:0;color:var(--muted);font-size:14px;margin-top:2px}
-#embedded-plastic,#resolved{scroll-margin-top:80px}
+#embedded-plastic,#embedded-method,#resolved{scroll-margin-top:80px}
 .refs li{scroll-margin-top:80px;border-radius:6px;transition:background .3s}
 .refs li:target{background:color-mix(in srgb,var(--out) 12%,transparent)}
 .shares{border-collapse:collapse;font-size:14px;margin:6px 0 4px;width:100%;max-width:860px}
@@ -124,7 +130,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .why+.bio{margin-top:20px}
 
 </style>
-<link rel="stylesheet" href="share.css?v=5">
+<link rel="stylesheet" href="share.css?v=8">
 <script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -133,7 +139,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Observatory</a>
   <span class="betab">Beta</span>
   <nav class="top" aria-label="Pages">
-    <a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="ewaste.html">E-waste</a><a href="explorer.html">Data Explorer</a><a href="validation.html">Validation</a><a href="about.html" aria-current="page">About</a>
+    <a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="validation.html">Validation</a><a href="about.html" aria-current="page">About</a>
   </nav>
 </div></header>
 <main class="wrap">
@@ -152,7 +158,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   </section>
   <section class="card sec" id="cite">
     <h2>Please cite as</h2>
-    <div class="cite"><p id="citetext">Cook, E. (2026) <i>Global Waste Trade Data Observatory</i>. Available at: https://globalwastetrade.org (Accessed: <span id="today">25 November 2026</span>).</p><button class="copy" id="copy">Copy</button></div>
+    <div class="cite"><p id="citetext">Cook, E. (2026) <i>Global Waste Trade Data Observatory</i>. Available at: https://globalwastetrade.org/</p><div class="gc-row"><button type="button" class="copy gf-copy">Copy citation</button></div></div>
   </section>
 
   <section class="card sec" id="licence">
@@ -161,13 +167,18 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
     <div class="md" data-md="licence"></div>
   </section>
 
+  <section class="card sec method" id="definitions">
+    <h2 data-t="definitions_title">Definitions</h2>
+    <div class="md" data-md="definitions"></div>
+  </section>
+
   <section class="card sec method" id="method">
     <h2>How the data were created</h2>
 
     <div class="md" data-md="method"></div>
 
 
-    <h3>Plastic shares</h3>
+    <h3>Percentage of plastic, by waste</h3>
     <div class="tw"><table class="shares">
       <thead><tr><th>Waste</th><th>Plastic</th><th>Basis</th></tr></thead>
       <tbody>
@@ -179,14 +190,13 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
         <tr><td>Refuse-derived fuel (HS 3825.10)</td><td>33.25%</td><td>30% plastic plus 5% textiles at 65% synthetic (Gerassimidou <i>et al.</i>, 2020, Table 1)</td></tr>
         <tr><td>Used tyres (HS 4012.20)</td><td>100%</td><td>Assumption: the whole tyre, including natural and synthetic rubber, fillers, additives and cords, is counted in the plastics family</td></tr>
         <tr><td>Rubber waste and scrap (HS 4004)</td><td>100%</td><td>Assumption: all rubber, natural and synthetic, is counted in the plastics family</td></tr>
-        <tr><td>Hard rubber (HS 4017)</td><td>100%</td><td>Assumption: as for rubber waste; the code also covers hard rubber articles, all treated as waste</td></tr>
         <tr><td>Paper and card (HS 4707)</td><td>2%</td><td>Assumption, for illustration</td></tr>
       </tbody>
     </table></div>
 
-    <h3>Shares in other material groups</h3>
+    <h3>Percentage of other materials, by waste</h3>
     <div class="tw"><table class="shares">
-      <thead><tr><th>Material group</th><th>Waste</th><th>Share</th><th>Basis</th></tr></thead>
+      <thead><tr><th>Material group</th><th>Waste</th><th>Percentage</th><th>Basis</th></tr></thead>
       <tbody>
         <tr><td>Metals</td><td>Electronic assemblies and boards (HS 8549.31, 8549.39)</td><td>50%</td><td>31 of the 62 Mt of e-waste generated in 2022 were metals (Baldé <i>et al.</i>, 2024, p. 11)</td></tr>
         <tr><td>Metals</td><td>Other electrical scrap (HS 8549.91, 8549.99)</td><td>50%</td><td>Assumption, using the same share (Baldé <i>et al.</i>, 2024, p. 11)</td></tr>
@@ -195,7 +205,6 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
         <tr><td>Wood</td><td>Refuse-derived fuel (HS 3825.10)</td><td>5%</td><td>Gerassimidou <i>et al.</i>, 2020, Table 1</td></tr>
         <tr><td>Animal and organic</td><td>Human hair, feathers and down, bones and horn, other animal products (HS 0501, 0505.90, 0506.90, 0511.99)</td><td>80%</td><td>Assumption: each code holds products as well as waste</td></tr>
         <tr><td>Metals</td><td>Minor metals with unwrought metal and articles (HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113)</td><td>100%</td><td>Assumption: the whole code is counted, although it includes products</td></tr>
-        <tr><td>Textiles</td><td>Hemp, jute, coir and other plant fibres (HS 5302.90, 5303.90, 5305)</td><td>100%</td><td>Assumption: the whole code is counted, although it includes processed fibre</td></tr>
         <tr><td>Wood</td><td>Wood pellets, briquettes and logs (HS 4401.31, 4401.32, 4401.39)</td><td>100%</td><td>Assumption: fuel made from sawdust and wood scrap is counted as waste</td></tr>
         <tr><td>Slag and ash</td><td>Granulated slag, other slag and ash (HS 2618, 2621.90)</td><td>100%</td><td>Assumption: by-products of metal making and combustion are counted as waste</td></tr>
       </tbody>
@@ -212,21 +221,21 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
     <div class="md" data-md="built_with"></div>
   </section>
 </main>
-<footer class="sitefoot"><div class="wrap">
-  <span>Global Waste Trade Data Observatory · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
-  <nav aria-label="Site"><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a><a href="mailto:ed@globalwastetrade.org">Contact</a></nav>
+<footer class="gf" data-name="About" data-updated="2026-12-03"><div class="gf-in">
+  <section class="gf-share gwt-pageshare" aria-label="Share this page"><h2>Share this page</h2></section>
+  <div class="gf-mid">
+    <section class="gf-cite"><h2>Cite this page</h2><p></p><div class="gf-row"><button type="button" class="gf-btn gf-copy">Copy citation</button><span class="gf-upd"></span></div></section>
+    <div><h2>Data</h2><ul><li><a href="about.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="about.html#sources">National data sources</a><a href="about.html#method">Assumptions</a></div></li></ul></div>
+    <div><h2>Licence</h2><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></p></div>
+    <div><h2>Contact</h2><p><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p></div>
+    <div><h2>Built with</h2><p>Claude, by Anthropic</p></div>
+  </div>
+  <nav class="gf-nav" aria-label="Site"><a href="about.html">About</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></nav>
 </div></footer>
-<script src="share.js?v=7"></script>
+<script src="footer.js?v=2"></script>
+<script src="share.js?v=9"></script>
 <script src="text.js?v=2"></script>
 <script src="about.js?v=1"></script>
-<script>
-(function(){
-  try{var t=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});document.getElementById("today").textContent=t}catch(e){}
-  var b=document.getElementById("copy");
-  b.addEventListener("click",function(){var txt=document.getElementById("citetext").textContent;
-    var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){});});
-})();
-</script>
+<script>GWTCite.mount(document.querySelector("#cite .cite"),{url:"https://globalwastetrade.org/",updated:document.querySelector("footer.gf").dataset.updated});</script>
 </body>
 </html>

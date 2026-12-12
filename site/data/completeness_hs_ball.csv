@@ -2738,18 +2738,20 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2024,842,USA,United States,HIC,no,no,0,0,5,0
 2024,882,WSM,Samoa,UMC,yes,no,299,0,0,0
 2024,887,YEM,Yemen,LIC,yes,yes,672,71,0,0
+2025,28,ATG,Antigua and Barbuda,HIC,yes,no,283,0,0,0
 2025,208,DNK,Denmark,HIC,no,no,0,0,0,79
-2025,233,EST,Estonia,HIC,no,no,0,0,0,11
-2025,234,FRO,Faroe Islands,HIC,yes,yes,90,0,0,0
+2025,233,EST,Estonia,HIC,no,no,0,0,0,18
+2025,234,FRO,Faroe Islands,HIC,yes,yes,98,0,0,0
 2025,251,FRA,France,HIC,no,no,0,0,0,10
 2025,328,GUY,Guyana,HIC,no,yes,0,1,0,0
-2025,392,JPN,Japan,HIC,no,no,0,0,0,41
-2025,410,KOR,South Korea,HIC,no,no,0,0,0,126
+2025,392,JPN,Japan,HIC,no,no,0,0,0,53
+2025,410,KOR,South Korea,HIC,no,no,0,0,0,206
 2025,740,SUR,Suriname,UMC,yes,no,1853,0,0,0
 2025,768,TGO,Togo,LMC,yes,yes,32,0,0,0
-2025,776,TON,Tonga,UMC,yes,no,69,0,0,0
+2025,776,TON,Tonga,UMC,yes,no,113,0,0,0
 2025,826,GBR,United Kingdom,HIC,no,no,0,0,1,0
-2025,882,WSM,Samoa,UMC,yes,no,76,0,0,0
+2025,842,USA,United States,HIC,no,no,0,0,0,283
+2025,882,WSM,Samoa,UMC,yes,no,124,0,0,0
 2026,208,DNK,Denmark,HIC,no,no,0,0,0,84
 2026,234,FRO,Faroe Islands,HIC,yes,yes,84,0,0,0
 2026,328,GUY,Guyana,HIC,no,yes,0,1,0,0

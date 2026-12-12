@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>E-waste trade · Global Waste Trade Data Observatory</title>
 <meta name="description" content="E-waste traded between countries since 2008: customs records of e-waste and circuit-board scrap, an estimate of e-waste shipped as used goods, and waste batteries.">
@@ -11,18 +12,20 @@
 <meta property="og:description" content="E-waste traded between countries since 2008: customs records of e-waste and circuit-board scrap, an estimate of e-waste shipped as used goods, and waste batteries.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/ewaste.html">
-<meta property="og:image" content="https://globalwastetrade.org/img/social-card.jpg">
+<meta property="og:image" content="https://globalwastetrade.org/img/preview/ewaste-ea6ac2c271.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Map of waste trade routes between countries">
+<meta property="og:image:alt" content="E-waste traded between countries: the main numbers">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://globalwastetrade.org/img/preview/ewaste-ea6ac2c271.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#13212a">
 <link rel="stylesheet" href="vendor/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="stories.css?v=4">
-<link rel="stylesheet" href="share.css?v=5">
+<link rel="stylesheet" href="stories.css?v=7">
+<link rel="stylesheet" href="share.css?v=8">
+<link rel="stylesheet" href="chart.css?v=1">
 <script src="swipe.js?v=2"></script>
 <script src="usage.js?v=2" defer></script>
 </head>
@@ -31,7 +34,7 @@
 <header class="mast"><div class="wrap">
   <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Observatory</a>
   <span class="betab">Beta</span>
-  <nav class="top" aria-label="Pages"><a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a href="ewaste.html" aria-current="page">E-waste</a><a href="explorer.html">Data Explorer</a><a href="validation.html">Validation</a><a href="about.html">About</a></nav>
+  <nav class="top" aria-label="Pages"><a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="validation.html">Validation</a><a href="about.html">About</a></nav>
 </div></header>
 
 <main class="page dk" id="p-ewaste">
@@ -51,6 +54,15 @@
       <ul class="legend below" id="e-all-leg"></ul>
     </div>
     <div class="top"><h2 data-t="method.title">How the used-goods estimate is made</h2><div class="prose" data-text="method.text"></div></div>
+    </div>
+    <div class="p-sec"><div class="top"><h2 data-t="evidence.title">What the evidence supports</h2><div class="prose" data-text="evidence.text"></div></div></div>
+    <div class="p-sec"><div class="top"><h2 data-t="value.title">Weight and value</h2><div class="prose" data-text="value.text" data-opt></div></div>
+      <div class="card">
+        <header><h2 id="e-val-title">Share of the weight and of the value of e-waste and waste batteries traded, by type</h2>
+          <div class="ctls"><div class="ctl"><span>Year</span><div class="seg" data-k="vy"><button aria-pressed="false" data-v="2016">2016</button><button aria-pressed="false" data-v="2019">2019</button><button aria-pressed="false" data-v="2022">2022</button><button aria-pressed="true" data-v="2023">2023</button><button aria-pressed="false" data-v="2024">2024</button></div></div><div class="ctl"><span>Reporter type</span><div class="seg" data-k="pv"><button aria-pressed="false" data-v="0">Exporters'</button><button aria-pressed="false" data-v="1">Importers'</button><button aria-pressed="true" data-v="2" data-def="res">Resolved</button></div></div></div></header>
+        <svg class="chart" id="e-val" role="img" aria-label="Each type's share of the weight and of the value of e-waste and waste batteries traded, with its average value a tonne"></svg>
+        <ul class="legend below" id="e-val-leg"></ul>
+      </div>
     </div>
     <div class="p-sec"><div class="top"><h2 data-t="where.title">Where it goes</h2><div class="prose" data-text="where.text"></div></div>
       <div class="p-grid2">
@@ -77,23 +89,32 @@
     </div>
 
     <details class="refs" id="e-refs"><summary><h2>Sources</h2></summary><ol></ol></details>
-    <footer class="pfoot" data-page="ewaste" data-updated="2026-11-30"></footer>
   </section>
 </main>
-<footer class="sitefoot"><div class="wrap">
-  <span>Global Waste Trade Data Observatory · A voluntary, self-funded project by <a href="about.html">Ed Cook</a></span>
-  <nav aria-label="Site"><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a><a href="mailto:ed@globalwastetrade.org">Contact</a></nav>
+<footer class="gf" data-name="E-waste trade" data-updated="2026-11-30"><div class="gf-in">
+  <section class="gf-share gwt-pageshare" aria-label="Share this page"><h2>Share this page</h2></section>
+  <div class="gf-mid">
+    <section class="gf-cite"><h2>Cite this page</h2><p></p><div class="gf-row"><button type="button" class="gf-btn gf-copy">Copy citation</button><span class="gf-upd"></span></div></section>
+    <div><h2>Data</h2><ul><li><a href="about.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="about.html#sources">National data sources</a><a href="about.html#method">Assumptions</a></div></li></ul></div>
+    <div><h2>Licence</h2><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></p></div>
+    <div><h2>Contact</h2><p><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p></div>
+    <div><h2>Built with</h2><p>Claude, by Anthropic</p></div>
+  </div>
+  <nav class="gf-nav" aria-label="Site"><a href="about.html">About</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></nav>
 </div></footer>
+<script src="footer.js?v=2"></script>
 
 <div id="pop" hidden role="dialog" aria-label="Source"></div>
 <script src="vendor/d3-7.8.5.min.js"></script>
+<script src="chart.js?v=1"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="gwtdata.js?v=1"></script>
-<script src="share.js?v=7"></script>
+<script src="share.js?v=9"></script>
 <script src="download.js?v=2"></script>
-<script src="glossary.js?v=1"></script>
+<script src="glossary.js?v=4"></script>
 <script src="matcol.js?v=1"></script>
 <script src="text.js?v=2"></script>
-<script src="stories.js?v=19"></script>
+<script src="valuebars.js?v=2"></script>
+<script src="stories.js?v=26"></script>
 </body>
 </html>

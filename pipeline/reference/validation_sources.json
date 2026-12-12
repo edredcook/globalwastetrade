@@ -1,5 +1,5 @@
 {
- "_about": "Published values that pipeline/build_validation.py compares with this site's Comtrade reports. Each check gives the published value, its source and a measure the script computes from site/data/plastic_<year>.json (reported routes after cleaning; imputed and modelled years are never used). Sets: '*' all economies, 'EU27', 'OECD' (current members), '!X' everything outside X, 'MLIC' the World Bank's middle- and low-income groups in that year, or a list of Comtrade codes. 'share_of' turns the measure into a percentage of a second measure. 'rule': 'views' gives exporters' and importers' reports separately; 'larger' also gives the larger of the two reports route by route, used only where a study did that. 'years' with 'agg': 'mean' averages several years. 'stream' uses a waste that carries plastic amongst other materials instead of HS 3915. Values in tonnes unless unit is '%'. 1 lb = 0.45359237 kg.",
+ "_about": "Published values that pipeline/build_validation.py compares with this site's Comtrade reports. Each check gives the published value, its source and a measure the script computes from site/data/plastic_<year>.json (reported routes after cleaning; imputed and modelled years are never used). Sets: '*' all economies, 'EU27', 'OECD' (current members), '!X' everything outside X, 'MLIC' the World Bank's middle- and low-income groups in that year, or a list of Comtrade codes. 'share_of' turns the measure into a percentage of a second measure. 'rule': 'views' gives exporters' and importers' reports separately; 'larger' also gives the larger of the two reports route by route, used only where a study did that. 'years' with 'agg': 'mean' averages several years. 'stream' uses a waste with embedded plastic instead of HS 3915. Values in tonnes unless unit is '%'. 1 lb = 0.45359237 kg.",
  "sources": {
   "brooks2018": {
    "short": "Brooks et al. (2018)",
@@ -126,6 +126,20 @@
    "cite": "Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) <i>Global Transboundary E-waste Flows Monitor – 2022</i>. Bonn: United Nations Institute for Training and Research (UNITAR).",
    "url": "https://ewastemonitor.info/wp-content/uploads/2022/06/Global-TBM_webversion_june_2_pages.pdf",
    "data": "Transboundary movements of used EEE and e-waste in 2019 and how they were estimated, pp. 8 to 11 and 22 to 28"
+  },
+  "gbm2026": {
+   "short": "Forti et al. (2026)",
+   "kind": "Official report",
+   "cite": "Forti, V. et al. (2026) <i>The Global Batteries Monitor 2026: Quantities, Flows, Legislation, and Resources</i>. Bonn: UNITAR SCYCLE Programme.",
+   "url": "https://www.scycle.info/wp-content/uploads/2026/12/Global_Batteries_Monitor_2026_UNITAR_Final.pdf",
+   "data": "Waste batteries moved across borders in 2024, pp. 11 and 27; Basel Convention reports, UN Comtrade and Eurostat, p. 22"
+  },
+  "unctad2026": {
+   "short": "UNCTAD (2026)",
+   "kind": "International organisation",
+   "cite": "UNCTAD (2026) <i>Plastics trade by partner, annual (analytical)</i>. UNCTAD Data Hub, last updated 4 September 2026. Geneva: UN Trade and Development.",
+   "url": "https://unctadstat.unctad.org/datacentre/dataviewer/US.PlasticsTradebyPartner",
+   "data": "UN Comtrade as reported; 'Plastic waste' is HS 3915 and synthetic fibre waste (HS 5505.10); metric tons; downloaded 4 December 2026"
   }
  },
  "checks": [
@@ -298,6 +312,166 @@
    "why": "The OECD used Comtrade as of October 2023. Late and revised reports since then add about 0.5 Mt."
   },
   {
+   "group": "World",
+   "label": "World exports, UNCTAD's world total",
+   "year": 2023,
+   "published": 5563679,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "UNCTAD adds up each country's own world total. The United Kingdom, Spain, Belgium, France and the United States give part or none of the weight in theirs, though their reports by partner carry it. Added up route by route, UNCTAD's exporters' reports are within 1% of this site's."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's world total",
+   "year": 2023,
+   "published": 5610855,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Belgium, Spain, France, Italy, Germany and the United Kingdom give part or none of the weight in their own world totals. Added up route by route, UNCTAD's importers' reports are within 1% of this site's."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2016,
+   "published": 14950851,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "UNCTAD is 3% below this site's exporters' reports. Thailand reported no weight for its exports to China (US$117 million); this site uses China's report of 0.55 Mt for those routes."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2016,
+   "published": 17069070,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "UNCTAD is 5% above this site's importers' reports. It keeps Comtrade's own estimate of China's import weight (8.8 Mt); this site uses partners' weights (8.0 Mt)."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2020,
+   "published": 7235722,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 2%. Same Comtrade reports; the gap is this site's cleaning of weights out of line with value."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2020,
+   "published": 7015470,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2023,
+   "published": 7026199,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%. The 25 largest routes match within 1% in both views, apart from Mexico and the United States, where this site replaces weights out of line with value."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2023,
+   "published": 6888480,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%."
+  },
+  {
+   "group": "World",
+   "label": "World exports, UNCTAD's routes added up (our calculation)",
+   "year": 2024,
+   "published": 7317616,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 1%."
+  },
+  {
+   "group": "World",
+   "label": "World imports, UNCTAD's routes added up (our calculation)",
+   "year": 2024,
+   "published": 6805825,
+   "source": "unctad2026",
+   "stream": [
+    "3915",
+    "fibre"
+   ],
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "Within 2%."
+  },
+  {
    "group": "China and Hong Kong",
    "label": "China's imports",
    "year": 2016,
@@ -309,7 +483,7 @@
      156
     ]
    },
-   "why": "Comtrade had replaced China's reported 2016 weight with its own estimate of 8.80 Mt. The site now uses partners' weights for those routes instead."
+   "why": "Comtrade had replaced China's reported 2016 weight with its own estimate of 8.8 Mt. The site now uses partners' weights for those routes instead."
   },
   {
    "group": "China and Hong Kong",
@@ -961,7 +1135,7 @@
     "from": "EU28",
     "to": "!EU28"
    },
-   "why": "The EU as it was in 2019, with the UK. For the EU-27 alone the site has 1.32 Mt from exporters' reports. The EEA also used UN Comtrade (HS 6309 and 6310)."
+   "why": "The EU as it was in 2019, with the UK. For the EU-27 alone the site has 1.3 Mt from exporters' reports. The EEA also used UN Comtrade (HS 6309 and 6310)."
   },
   {
    "group": "E-waste",
@@ -981,6 +1155,26 @@
     "epcb",
     "weee",
     "weeeo"
+   ]
+  },
+  {
+   "group": "Batteries",
+   "label": "Waste batteries moved across borders",
+   "year": 2024,
+   "published": 2700000,
+   "source": "gbm2026",
+   "material": "batteries",
+   "measure": {
+    "from": "*",
+    "to": "*"
+   },
+   "why": "The Monitor's total is 2.4 Mt reported under the Basel Convention and an estimated 0.3 Mt moved outside its controls. Basel reports and customs records do not cover exactly the same shipments. The site's total is customs records of waste batteries (HS 8549.11 to 8549.19).",
+   "streams": [
+    "bpba",
+    "bpbo",
+    "bsort",
+    "bunsort",
+    "both"
    ]
   }
  ],
@@ -1008,17 +1202,17 @@
   {
    "title": "China's 2016 imports",
    "status": "Fixed: partners' weights used.",
-   "text": "Comtrade had replaced China's 2016 import weight with its own estimate (8.80 Mt at US$420 a tonne), against the 7.35 Mt China reported. The site now takes each partner's reported weight for those routes, which gives 7.95 Mt. China's own reports for 2008 to 2015 are used as filed."
+   "text": "Comtrade had replaced China's 2016 import weight with its own estimate (8.8 Mt at US$420 a tonne), against the 7.4 Mt China reported. The site now takes each partner's reported weight for those routes, which gives 8.0 Mt. China's own reports for 2008 to 2015 are used as filed."
   },
   {
    "title": "Hong Kong's 2013 exports",
    "status": "Fixed: Hong Kong's usual price used.",
-   "text": "Comtrade's estimated weight for Hong Kong's 2013 exports was 1.49 Mt, against about 3 Mt in 2012 and 2014 at similar values. Partners' reports cannot stand in, because China books most of these shipments to the country of origin, so the site divides each value by Hong Kong's own US$ per tonne in 2012 and 2014. This gives 2.42 Mt."
+   "text": "Comtrade's estimated weight for Hong Kong's 2013 exports was 1.5 Mt, against about 3 Mt in 2012 and 2014 at similar values. Partners' reports cannot stand in, because China books most of these shipments to the country of origin, so the site divides each value by Hong Kong's own US$ per tonne in 2012 and 2014. This gives 2.4 Mt."
   },
   {
    "title": "Hong Kong re-exports",
    "status": "Same as the published studies. Part of China removes it.",
-   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way. With Hong Kong counted as part of China, the resolved world total for 2014 is 14.0 Mt instead of 16.2 Mt."
+   "text": "Until 2017 most waste shipped to Hong Kong went on to China and is counted twice in world totals, once into Hong Kong and once into China: 2.8 Mt in 2016 by Hong Kong's reports. The studies above count it the same way. With Hong Kong counted as part of China, the resolved world total for 2014 is 14 Mt instead of 16 Mt."
   },
   {
    "title": "Larger of the two reports",
@@ -1038,7 +1232,7 @@
   {
    "title": "Basel Convention data",
    "status": "Not usable as a volume check.",
-   "text": "OECD countries reported 17,193 t of plastic waste exports under the Basel prior informed consent procedure in 2021, against 5.21 Mt reported to Comtrade (OECD, 2024). Most plastic waste trade falls outside that procedure."
+   "text": "OECD countries reported 17,193 t of plastic waste exports under the Basel prior informed consent procedure in 2021, against 5.2 Mt reported to Comtrade (OECD, 2024). Most plastic waste trade falls outside that procedure."
   }
  ]
 }

@@ -7,13 +7,13 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 BASE = "https://globalwastetrade.org/"
-PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "textiles.html": "textiles.html", "explorer.html": "explorer.html",
+PAGES = {"index.html": "", "overview.html": "overview.html", "plastics.html": "plastics.html", "tyres.html": "tyres.html", "ewaste.html": "ewaste.html", "textiles.html": "textiles.html", "slag.html": "slag.html", "explorer.html": "explorer.html",
          "validation.html": "validation.html", "about.html": "about.html",
          "terms.html": "terms.html"}
 # Old pages that only forward readers to where their content now lives, and are kept out of search engines.
 FORWARDS = {"trends.html": "explorer.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
-DRAFTS = {"textiles.html"}
+DRAFTS = {"textiles.html", "slag.html", "ewaste.html"}
 
 
 def head(page):
@@ -32,8 +32,12 @@ class Heads(unittest.TestCase):
                 self.assertTrue(50 <= len(desc) <= 230, len(desc))
                 self.assertIn(f'<link rel="canonical" href="{BASE}{path}">', h)
                 self.assertIn(f'<meta property="og:url" content="{BASE}{path}">', h)
-                self.assertIn('property="og:image"', h)
                 self.assertIn('name="twitter:card"', h)
+                # the preview picture is on the site, with a versioned name (networks keep pictures for weeks)
+                img = re.search(r'<meta property="og:image" content="([^"]+)"', h).group(1)
+                self.assertRegex(img, r"^https://globalwastetrade\.org/img/preview/[a-z]+-[0-9a-f]{10}\.png$")
+                self.assertTrue((SITE / img[len(BASE):]).exists(), img)
+                self.assertIn(f'<meta name="twitter:image" content="{img}">', h)
                 self.assertEqual(h.count("<title>"), 1)
 
     def test_structured_data_parses(self):
@@ -50,19 +54,28 @@ class Heads(unittest.TestCase):
         self.assertIn("WebSite", found)
 
     def test_linked_files_exist(self):
-        for f in ["robots.txt", "sitemap.xml", "favicon.svg", "favicon-48.png", "apple-touch-icon.png", "img/social-card.jpg"]:
+        for f in ["robots.txt", "sitemap.xml", "favicon.svg", "favicon-48.png", "apple-touch-icon.png"]:
             self.assertTrue((SITE / f).exists(), f)
 
 
 class Footer(unittest.TestCase):
-    def test_every_page_links_to_terms_and_privacy(self):
+    def test_every_page_has_the_one_footer(self):
         for page in PAGES:
             html = (SITE / page).read_text(encoding="utf-8")
             with self.subTest(page=page):
-                self.assertEqual(html.count('<footer class="sitefoot">'), 1)
+                self.assertEqual(html.count('<footer class="gf"'), 1)
+                self.assertIn('<script src="footer.js', html)
+                self.assertIn('<script src="share.js', html)
+                self.assertNotIn('self-funded', html.split('<footer class="gf"')[1].split('</footer>')[0])
                 self.assertIn('href="terms.html"', html)
                 self.assertIn('href="terms.html#privacy"', html)
                 self.assertIn('share.css', html)
+
+    def test_citations_download_in_reference_manager_formats(self):
+        js = (SITE / "footer.js").read_text(encoding="utf-8")
+        for bit in ['"TY  - ELEC"', '"ER  - "', "@misc{", '"%0 Web Page"', '"webpage"', 'ext:"ris"', 'ext:"bib"', 'ext:"enw"']:
+            self.assertIn(bit, js)
+        self.assertIn("GWTCite.mount(", (SITE / "about.html").read_text(encoding="utf-8"))
 
     def test_no_page_loads_anything_from_another_site(self):
         for page in PAGES:

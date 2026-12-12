@@ -259,6 +259,111 @@
       "key": "basel17",
       "reference": "Secretariat of the Basel Convention (2025) Used textiles and textile waste: overview. Decision BC-17/21 on the work programme of the Open-ended Working Group for 2026 to 2027.",
       "link": "https://www.basel.int/Implementation/Usedtextilesandtextilewaste/Overview/tabid/10413/Default.aspx"
+    },
+    {
+      "key": "usgs_slag",
+      "reference": "Hatfield, A.K. (2026) 'Iron and steel slag', in U.S. Geological Survey, Mineral Commodity Summaries 2026. Reston, VA: U.S. Geological Survey.",
+      "link": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-iron-steel-slag.pdf"
+    },
+    {
+      "key": "usgs_zinc",
+      "reference": "Tolcin, A.C. (2026) 'Zinc', in U.S. Geological Survey, Mineral Commodity Summaries 2026. Reston, VA: U.S. Geological Survey.",
+      "link": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-zinc.pdf"
+    },
+    {
+      "key": "scrivener2018",
+      "reference": "Scrivener, K.L., John, V.M. and Gartner, E.M. (2018) 'Eco-efficient cements: potential economically viable solutions for a low-CO2 cement-based materials industry', Cement and Concrete Research, 114, pp. 2–26.",
+      "link": "https://doi.org/10.1016/j.cemconres.2018.03.015"
+    },
+    {
+      "key": "juenger2019",
+      "reference": "Juenger, M.C.G., Snellings, R. and Bernal, S.A. (2019) 'Supplementary cementitious materials: new sources, characterization, and performance insights', Cement and Concrete Research, 122, pp. 257–273.",
+      "link": "https://doi.org/10.1016/j.cemconres.2019.05.008"
+    },
+    {
+      "key": "cea2026",
+      "reference": "Central Electricity Authority (2026) Report on Ash Generation and Utilization for Grid-Connected Thermal Power Stations for the Year 2024–25. New Delhi: Ministry of Power, Government of India.",
+      "link": "https://cea.nic.in/api/dashboardReports/view-pdf/en/f94efc4e-e667-4ac8-9145-bbbc0d606990"
+    },
+    {
+      "key": "ficci2025",
+      "reference": "Foreign Investors' Chamber of Commerce and Industry (2025) 'Bangladesh cement industry: import dependency, port infrastructure and trade dynamics', FICCI Monthly Bulletin, March. Dhaka: FICCI.",
+      "link": "https://www.ficci.org.bd/ficci-stories/bangladesh-cement-industry-import-dependency-port-infrastructure-and-trade-dynamics"
+    },
+    {
+      "key": "gregson",
+      "reference": "Gregson, N. and Crang, M. (2015) 'From waste to resource: the trade in wastes and global recycling economies', Annual Review of Environment and Resources, 40, pp. 151–176.",
+      "link": "https://doi.org/10.1146/annurev-environ-102014-021105"
+    },
+    {
+      "key": "higashida",
+      "reference": "Higashida, K. and Managi, S. (2014) 'Determinants of trade in recyclable wastes: evidence from commodity-based trade of waste and scrap', Environment and Development Economics, 19(2), pp. 250–270.",
+      "link": "https://doi.org/10.1017/S1355770X13000533"
+    },
+    {
+      "key": "kellenberg",
+      "reference": "Kellenberg, D. (2015) 'The economics of the international trade of waste', Annual Review of Resource Economics, 7, pp. 109–125.",
+      "link": "https://doi.org/10.1146/annurev-resource-100913-012639"
+    },
+    {
+      "key": "iea2020",
+      "reference": "IEA (2020) Iron and Steel Technology Roadmap: Towards More Sustainable Steelmaking. Paris: International Energy Agency.",
+      "link": "https://www.iea.org/reports/iron-and-steel-technology-roadmap"
+    },
+    {
+      "key": "ghana2011",
+      "reference": "Amoyaw-Osei, Y., Agyekum, O.O., Pwamang, J.A., Mueller, E., Fasko, R. and Schluep, M. (2011) Ghana e-Waste Country Assessment. SBC e-Waste Africa Project. Geneva: Secretariat of the Basel Convention.",
+      "link": "https://api.dev.globalewaste.org/publications/file/242/Ghana-e-waste-country-assessment.pdf"
+    },
+    {
+      "key": "weee2011",
+      "reference": "Secretariat of the Basel Convention (2011) Where are WEee in Africa? Findings from the Basel Convention E-waste Africa Programme. Geneva: Secretariat of the Basel Convention.",
+      "link": "https://api.globalewaste.org/publications/file/237/Where-are-WEee-in-Africa-Findings-from-the-Basel-Convention-E-waste-Africa-Programme.pdf"
+    },
+    {
+      "key": "kahhat2009",
+      "reference": "Kahhat, R. and Williams, E. (2009) 'Product or waste? Importation and end-of-life processing of computers in Peru', Environmental Science & Technology, 43(15), pp. 6010–6016.",
+      "link": "https://doi.org/10.1021/es8035835"
+    },
+    {
+      "key": "usitc2013",
+      "reference": "US International Trade Commission (2013) Used Electronic Products: An Examination of U.S. Exports. Publication 4379. Washington, DC: USITC.",
+      "link": "https://usitc.gov/publications/332/pub4379.pdf"
+    },
+    {
+      "key": "breivik2014",
+      "reference": "Breivik, K., Armitage, J.M., Wania, F. and Jones, K.C. (2014) 'Tracking the global generation and exports of e-waste. Do existing estimates add up?', Environmental Science & Technology, 48(15), pp. 8735–8743.",
+      "link": "https://doi.org/10.1021/es5021313"
+    },
+    {
+      "key": "cook2020",
+      "reference": "Cook, E., Velis, C.A., Gerassimidou, S., Ramola, A. and Ragossnig, A. (2020) 'Thermal deconstruction, open burning and disposal of e-waste without pollution control: a systematic review of risks to occupational and public health'. engrXiv preprint.",
+      "link": "https://doi.org/10.31224/osf.io/tbrmq"
+    },
+    {
+      "key": "cook2020b",
+      "reference": "Cook, E. et al. (2020) 'Physical processing, dismantling and hydrometallurgical treatment of e-waste: a systematic review of risks to occupational and public health'. engrXiv preprint.",
+      "link": "https://engrxiv.org/preprint/download/1378/2882/2099"
+    },
+    {
+      "key": "ma2020",
+      "reference": "Ma, Z., Ryberg, M.W., Wang, P., Tang, L. and Chen, W.-Q. (2020) 'China's import of waste PET bottles benefited global plastic circularity and environmental performance', ACS Sustainable Chemistry & Engineering, 8(45), pp. 16861–16868.",
+      "link": "https://doi.org/10.1021/acssuschemeng.0c05926"
+    },
+    {
+      "key": "ren2020",
+      "reference": "Ren, Y., Shi, L., Bardow, A., Geyer, R. and Suh, S. (2020) 'Life-cycle environmental implications of China's ban on post-consumer plastics import', Resources, Conservation and Recycling, 156, 104699.",
+      "link": "https://doi.org/10.1016/j.resconrec.2020.104699"
+    },
+    {
+      "key": "wen2021",
+      "reference": "Wen, Z., Xie, Y., Chen, M. and Dinga, C.D. (2021) 'China's plastic import ban increases prospects of environmental impact mitigation of plastic waste trade flow worldwide', Nature Communications, 12, 425.",
+      "link": "https://doi.org/10.1038/s41467-020-20741-9"
+    },
+    {
+      "key": "basel2011",
+      "reference": "Secretariat of the Basel Convention (2011) Revised technical guidelines for the environmentally sound management of used and waste pneumatic tyres. Adopted by decision BC-10/6, October 2011. UNEP/SBC/2013/2. Geneva: Secretariat of the Basel Convention.",
+      "link": "https://digitallibrary.un.org/record/750929"
     }
   ]
 }

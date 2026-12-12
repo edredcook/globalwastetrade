@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Page text · Global Waste Trade Data Observatory</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="text-editor.css?v=1">
+</head>
+<body>
+<header class="bar">
+  <strong class="brand">Page text</strong>
+  <select id="file" aria-label="Page"></select>
+  <button id="cite" class="btn" type="button" disabled>Add citation</button>
+  <span id="status" class="status" aria-live="polite"></span>
+  <span class="grow"></span>
+  <a class="btn quiet" href="https://app.pagescms.org/" target="_blank" rel="noopener">All fields</a>
+  <button id="signin" class="btn quiet" type="button">Sign in</button>
+  <button id="save" class="btn primary" type="button" disabled>Save</button>
+</header>
+<main id="doc" class="doc"></main>
+<div id="pop" class="pop" hidden></div>
+<dialog id="login">
+  <form method="dialog">
+    <h2>Sign in with GitHub</h2>
+    <ol>
+      <li><a id="mktoken" href="#" target="_blank" rel="noopener">Make a token on GitHub</a>, choose <b>Only select repositories</b> and pick <b>globalwastetrade</b>.</li>
+      <li>Paste it here.</li>
+    </ol>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="Token">
+    <p id="loginmsg" class="msg"></p>
+    <menu><button value="cancel" class="btn quiet">Cancel</button><button id="tokenok" value="ok" class="btn primary">Sign in</button></menu>
+  </form>
+</dialog>
+<script src="/text.js?v=3"></script>
+<script src="text-editor.js?v=2"></script>
+</body>
+</html>

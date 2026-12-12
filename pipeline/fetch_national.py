@@ -22,16 +22,25 @@ Sources and what they need:
     hkcsd   Hong Kong Census and Statistics Department trade data API, HS6 by country. No key.
     moc     Thailand Ministry of Commerce trade report open data API, HS6 by country. No key.
     psa     Philippine Statistics Authority OpenSTAT (PXWeb), tariff line by country. No key.
+    sunat   Peru (SUNAT customs statistics on aduanet.gob.pe), imports by 10-digit subpartida and country.
+            The public form gives only the year so far, so the year so far is spread evenly over
+            the complete months it covers (the part-year model uses only their sum). No key; http only.
+    sars    South African Revenue Service trade statistics data download, tariff line by country,
+            kg and rand. No key: the same form the public download page posts.
+    singstat  Singapore (Enterprise Singapore data via SingStat Table Builder API), AHTN 8-digit
+            by country, value in S$ thousand and quantity in tonnes. No key.
     tuik    Türkiye (TurkStat), special trade system, by HS 12-digit and country. No key:
             read from the public Qlik Sense app behind TurkStat's foreign trade query pages.
 """
 import argparse
 import base64
 import datetime as dt
+import html
 import http.client
 import http.cookiejar
 import json
 import os
+import re
 import socket
 import ssl
 import struct
@@ -53,7 +62,7 @@ TUIK_ISO = CODES.get("tuik_iso", {})
 # Plastic waste plus every waste stream the site shows, and tyres, then the main codes
 # of the other material groups (metals, textiles, e-waste; paper is HS 4707). HS4 or HS6 prefixes.
 WASTE_CODES = ["3915", "550510", "6309", "6310", "854931", "854939", "854991", "854999",
-               "382510", "4707", "401220", "400400", "401700",
+               "382510", "4707", "401220", "400400",
                "7204", "7404", "7602", "7503", "7802", "7902", "8002", "7112",
                "550520", "5202", "5103", "5104", "5003", "530130",
                "854911", "854912", "854913", "854914", "854919", "854921", "854929"]
@@ -528,6 +537,307 @@ def moc_rows(acc, items, flow, hs, period, in_kg):
                 kg if in_kg else 0, usd, "USD")
 
 
+# ---------- Peru, SUNAT customs statistics (aduanet.gob.pe, year so far by subpartida and country) ----------
+ADUANET = "http://www.aduanet.gob.pe/"        # the server answers on http only
+SUNAT_QUERY = ADUANET + "cl-ad-itestadispartida/resumenPPaisS01Alias"
+SUNAT_TARIFF = ADUANET + "itarancel/arancelS01Alias"
+_SUNAT = {}
+
+
+def sunat_session(url):
+    """The forms answer an error page unless the session cookie from a GET comes with the POST."""
+    jar = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    op.addheaders = [("User-Agent", "globalwastetrade-pipeline")]
+    op.open(url, timeout=120).read()
+    return op
+
+
+def sunat_post(op, url, fields):
+    for i in range(4):
+        try:
+            with op.open(url, data=urllib.parse.urlencode(fields).encode(), timeout=180) as r:
+                return r.read().decode("iso-8859-1")
+        except (urllib.error.URLError, ConnectionError, http.client.HTTPException, socket.timeout):
+            if i == 3:
+                raise
+            time.sleep(15 * (i + 1))
+
+
+def sunat_codes(op, prefix):
+    """Ten-digit subpartidas under an HS prefix, from SUNAT's tariff search."""
+    page = sunat_post(op, SUNAT_TARIFF + "?accion=buscarPartida&esframe=1",
+                      {"cod_partida": prefix, "desc_partida": "", "desc_partida_label": ""})
+    return sorted({c for c in re.findall(r"goPartida\('(\d{10})'\)", page) if c.startswith(prefix)})
+
+
+def sunat_table(page, flow, year):
+    """(partner ISO2, partner name, value US$, net kg) from one result page; value is CIF for
+    imports and FOB for exports, as in UN Comtrade. 'Los demas' and the total are left out."""
+    title = "Importaciones" if flow == "M" else "Exportaciones"
+    if not re.search(r"Reporte de %s\s+por Subpartida Nacional.*?%d" % (title, year), page, re.S):
+        raise RuntimeError(f"SUNAT answered something other than the {title} {year} report")
+    out = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).replace("\xa0", " ").strip()
+                 for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        if len(cells) < 5 or " - " not in cells[0]:
+            continue
+        iso2, _, name = cells[0].partition(" - ")
+        if iso2 in ("TOTAL", "LOS DEMAS"):
+            continue
+        nums = [_num(c) for c in cells[1:]]
+        value, kg = (nums[1], nums[2]) if flow == "M" else (nums[0], nums[1])
+        out.append((iso2.strip(), name.strip().title(), value, kg))
+    return out
+
+
+def sunat_year(year):
+    """Year so far for every waste subpartida: (flow, code, iso2, name) -> [kg, US$].
+    A failure is kept too, so the other months of the year do not wait for the server again."""
+    if year not in _SUNAT:
+        try:
+            _SUNAT[year] = _sunat_fetch(year)
+        except Exception as e:
+            _SUNAT[year] = e
+    if isinstance(_SUNAT[year], Exception):
+        raise _SUNAT[year]
+    return _SUNAT[year]
+
+
+def _sunat_fetch(year):
+    tariff = sunat_session(SUNAT_TARIFF)
+    codes = sorted({c for h in HS4 for c in sunat_codes(tariff, h)})
+    op = sunat_session(SUNAT_QUERY)
+    acc = {}
+    # Imports only. SUNAT's export table covers definitive exports and holds about 1% of the scrap
+    # exports Peru reports to UN Comtrade (copper scrap 2025: 173 t against 14,000 t), while its
+    # imports agree (iron and steel scrap 2025: 740 kt against 743 kt).
+    for flow, regime in (("M", "01"),):
+        for code in codes:
+            page = sunat_post(op, SUNAT_QUERY, {"ano_prese": year, "tipo_regimen": regime,
+                                                "part_nandi": code, "accion": "consultarResumenPPais"})
+            for iso2, name, value, kg in sunat_table(page, flow, year):
+                acc[(flow, code, iso2, name)] = [kg, value]
+            time.sleep(0.3)
+    return acc
+
+
+def sunat(month, today=None):
+    """SUNAT gives totals for the year so far, not months, so each total is shared evenly over
+    the complete months: those before today in the current year, all twelve in the year before.
+    Only the sum over the year carries information; the part-year model uses nothing else."""
+    today = today or dt.date.today()
+    y, m = (int(x) for x in month.split("-"))
+    done = {today.year: today.month - 1, today.year - 1: 12}.get(y, 0)
+    if not 1 <= m <= done:
+        return []
+    acc = {}
+    for (flow, code, iso2, name), (kg, value) in sunat_year(y).items():
+        if kg or value:
+            add(acc, "sunat", "PER", iso3_from_iso2(iso2), name, flow, code, f"{y}{m:02d}",
+                kg / done, value / done, "USD")
+    return rows_from(acc)
+
+
+# ---------- South Africa, SARS trade statistics data download (ASP.NET form) ----------
+SARS = "https://tools.sars.gov.za/tradestatsportal/"
+SARS_P = "ctl00$ContentPlaceHolder1$"
+MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+              "October", "November", "December"]
+
+
+class SarsForm:
+    """One session of the download page. Each choice is a postback that returns the page
+    with the next list filled in, as the browser does; the file then comes from Download.aspx."""
+
+    def __init__(self):
+        jar = http.cookiejar.CookieJar()
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+        self.sel = {}
+        self.page = self._open(urllib.request.Request(SARS + "data_download.aspx", headers=self._h()))
+
+    @staticmethod
+    def _h(extra=None):
+        return {"User-Agent": "globalwastetrade-pipeline", **(extra or {})}
+
+    def _open(self, req, raw=False):
+        for i in range(4):
+            try:
+                with self.op.open(req, timeout=900) as r:
+                    b = r.read()
+                    return b if raw else b.decode("utf-8", "replace")
+            except (urllib.error.URLError, ConnectionError, http.client.HTTPException, socket.timeout):
+                if i == 3:
+                    raise
+                time.sleep(20 * (i + 1))
+
+    def _state(self):
+        return {html.unescape(n): html.unescape(v) for n, v in
+                re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', self.page)}
+
+    def options(self, lst):
+        """Checkbox index -> label for one of the page's drop-down lists."""
+        return {int(i): html.unescape(t).strip() for i, t in re.findall(
+            r'id="ctl00_ContentPlaceHolder1_%s_(\d+)"[^>]*/?>\s*<label for="[^"]+">([^<]*)</label>' % lst, self.page)}
+
+    def post(self, target, extra=None):
+        data = {**self._state(), **self.sel, **(extra or {}), "__EVENTTARGET": target, "__EVENTARGUMENT": ""}
+        req = urllib.request.Request(SARS + "data_download.aspx", data=urllib.parse.urlencode(data).encode(),
+                                     headers=self._h({"Content-Type": "application/x-www-form-urlencoded"}))
+        self.page = self._open(req)
+
+    def choose(self, lst, keep):
+        for i, label in self.options(lst).items():
+            if keep(label):
+                self.sel[f"{SARS_P}{lst}${i}"] = "on"
+        self.post(SARS_P + lst)
+
+    def download(self):
+        for c in set(re.findall(r'name="(ctl00\$ContentPlaceHolder1\$chkColumns\$\d+)"', self.page)):
+            self.sel[c] = "on"
+        self.post("", {SARS_P + "btnDownload": "Download"})
+        if "Download.aspx" not in self.page:
+            msg = re.findall(r'alert\("([^"]+)"\)', self.page)
+            raise RuntimeError("SARS gave no file" + (f": {msg[-1]}" if msg else ""))
+        return self._open(urllib.request.Request(SARS + "Download.aspx?&c=1", headers=self._h()), raw=True)
+
+
+def xlsx_rows(blob):
+    """Rows of the first sheet of an .xlsx file as dicts keyed by the header row (standard library only)."""
+    import io
+    import zipfile
+    import xml.etree.ElementTree as ET
+    ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("x:si", ns):
+            shared.append("".join(t.text or "" for t in si.iter("{%s}t" % ns["x"])))
+    sheet = next(n for n in z.namelist() if n.startswith("xl/worksheets/") and n.endswith(".xml"))
+    out, header = [], None
+    for row in ET.fromstring(z.read(sheet)).iter("{%s}row" % ns["x"]):
+        vals = {}
+        for c in row.findall("x:c", ns):
+            col = re.match(r"[A-Z]+", c.get("r")).group(0)
+            v = c.find("x:v", ns)
+            if c.get("t") == "s" and v is not None:
+                val = shared[int(v.text)]
+            elif c.get("t") == "inlineStr":
+                val = "".join(t.text or "" for t in c.iter("{%s}t" % ns["x"]))
+            else:
+                val = v.text if v is not None else ""
+            vals[col] = val
+        if header is None:
+            header = vals
+        else:
+            out.append({header[k]: v for k, v in vals.items() if k in header})
+    return out
+
+
+def sars(month):
+    y, m = month.split("-")
+    chapters = sorted({h[:2] for h in HS4})
+    acc = {}
+    for flow, radio in (("X", "rdbExports"), ("M", "rdbImports")):
+        form = SarsForm()
+        form.sel[SARS_P + "tradeType"] = radio
+        form.post(SARS_P + radio)
+        form.sel[SARS_P + "focusArea"] = "rdbTariffs"
+        form.post(SARS_P + "rdbTariffs")
+        form.choose("ddlChapters", lambda t: t.split(" ")[0].zfill(2) in chapters)
+        form.choose("ddlTariffs", lambda t: t.startswith(tuple(HS4)))
+        form.choose("ddlCountries", lambda t: True)
+        years = form.options("ddlYears")
+        if y not in years.values():
+            return []
+        form.choose("ddlYears", lambda t: t == y)
+        if MONTH_FULL[int(m) - 1] not in form.options("ddlMonths").values():
+            return []
+        form.choose("ddlMonths", lambda t: t == MONTH_FULL[int(m) - 1])
+        sars_rows(acc, xlsx_rows(form.download()), flow, f"{y}{m}")
+    return rows_from(acc)
+
+
+def sars_rows(acc, items, flow, period):
+    """Exports by country of destination, imports by country of origin. Quantity counts only
+    where the statistical unit is kilograms."""
+    side = "CountryOfDestination" if flow == "X" else "CountryOfOrigin"
+    for it in items:
+        if str(it.get("YearMonth")) != period or not str(it.get("Tariff", "")).startswith(tuple(HS4)):
+            continue
+        qty, value = _num(it.get("StatisticalQuantity")), _num(it.get("CustomsValue"))
+        if not (qty or value):
+            continue
+        par = (it.get(side) or "").strip()
+        add(acc, "sars", "ZAF", iso3_from_iso2(par), it.get(side + "Name") or par, flow, it["Tariff"], period,
+            qty if it.get("StatisticalUnit") == "KG" else 0, value, "ZAR")
+
+
+# ---------- Singapore, SingStat Table Builder (Enterprise Singapore detailed trade) ----------
+SINGSTAT = "https://tablebuilder.singstat.gov.sg/api/table/tabledata/"
+SINGSTAT_TABLES = (("T010001", "value"), ("T010002", "quantity"))   # S$ thousand; tonnes
+SINGSTAT_FLOWS = {"EXPORTS": "X", "IMPORTS": "M"}   # EXPORTS = domestic exports plus re-exports
+# Groups of markets, not countries. Other markets with no ISO code are kept by name.
+SINGSTAT_GROUPS = {"WORLD", "APEC", "ASEAN", "CARRIBBEAN", "CENTRAL ASIA", "CLMV", "EAST ASIA + TAIWAN",
+                   "EUROPEAN UNION", "GCC", "LATIN AMERICA", "MIDDLE EAST", "NAFTA", "SOUTH ASIA"}
+SINGSTAT_ISO = CODES.get("singstat_iso", {})
+SINGSTAT_KG = {"TNE": 1000.0, "KGM": 1.0}
+MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def singstat_rows_for(table, period, search):
+    out, cursor = [], None
+    while True:
+        q = {"timeFilter": period, "search": search, "limit": 5000}
+        if cursor:
+            q["cursor"] = cursor
+        res = get(SINGSTAT + table + "?" + urllib.parse.urlencode(q, quote_via=urllib.parse.quote),
+                  headers={"Accept": "*/*"})
+        data = res.get("Data") or {}
+        if res.get("StatusCode") not in (None, 200):
+            raise RuntimeError(f"SingStat {table}: {res.get('Message') or data.get('error')}")
+        out += data.get("rows") or []
+        if not data.get("isMore"):
+            return out
+        cursor = data["nextCursor"]
+
+
+def singstat(month):
+    y, m = month.split("-")
+    period = f"{y} {MONTH_ABBR[int(m) - 1]}"
+    acc = {}
+    for hs in HS4:
+        for table, measure in SINGSTAT_TABLES:
+            singstat_rows(acc, singstat_rows_for(table, period, hs), measure, hs, f"{y}{m}")
+            time.sleep(0.3)
+    return rows_from(acc)
+
+
+def singstat_rows(acc, items, measure, hs, period):
+    """Eight-digit lines only, so subtotals are not counted twice. Quantity counts only for
+    lines measured in tonnes or kilograms."""
+    for it in items:
+        line = it.get("hs8Products") or ""
+        code, _, desc = line.partition(" - ")
+        flow = SINGSTAT_FLOWS.get(it.get("tradeType"))
+        market = (it.get("market") or "").strip()
+        if not code.startswith(hs) or not flow or market in SINGSTAT_GROUPS:
+            continue
+        num = _num(it.get(measure))
+        if not num:
+            continue
+        unit = desc.rstrip(")").rsplit("(", 1)[-1] if desc.endswith(")") else ""
+        if measure == "quantity":
+            if unit not in SINGSTAT_KG:
+                continue
+            kg, value = num * SINGSTAT_KG[unit], 0
+        else:
+            kg, value = 0, num * 1000
+        add(acc, "singstat", "SGP", SINGSTAT_ISO.get(market) or iso3_from_name(market), market.title(),
+            flow, code, period, kg, value, "SGD")
+
+
 # ---------- Philippines, Philippine Statistics Authority (OpenSTAT PXWeb API) ----------
 PSA = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2L/IMT/"
 # One table a year for each measure. Values are US$ (FOB for exports, CIF for imports);
@@ -815,6 +1125,9 @@ SOURCES = {
     "hkcsd": hkcsd,
     "moc": moc,
     "psa": psa,
+    "singstat": singstat,
+    "sars": sars,
+    "sunat": sunat,
     "tuik": tuik,
 }
 

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 CONTENT = SITE / "content"
 PAGES = {"index.html": "landing", "overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
-         "textiles.html": "textiles", "about.html": "about"}
+         "textiles.html": "textiles", "slag.html": "slag", "about.html": "about"}
 
 
 def load(name):
@@ -41,13 +41,15 @@ class Content(unittest.TestCase):
         for page, name in PAGES.items():
             html = (SITE / page).read_text(encoding="utf-8")
             C = load(name)
-            slots = re.findall(r'data-(?:t|text|md)="([^"]+)"', html)
+            # a slot marked data-opt (text Ed may add later) must exist but may be empty
+            slots = re.findall(r'data-(?:t|text|md)="([^"]+)"((?:\s+data-opt)?)', html)
             self.assertTrue(slots, page)
-            for key in slots:
+            for key, opt in slots:
                 with self.subTest(page=page, key=key):
                     v = pick(C, key)
                     self.assertIsInstance(v, str)
-                    self.assertTrue(v.strip())
+                    if not opt:
+                        self.assertTrue(v.strip())
             pos = html.find('src="text.js')
             self.assertGreater(pos, 0, page)
             self.assertLess(pos, html.find({"about": 'src="about.js', "landing": 'src="landing.js'}.get(name, 'src="stories.js')), page)
@@ -60,7 +62,7 @@ class Content(unittest.TestCase):
             self.assertRegex(s["key"], r"^\w+$")
             self.assertTrue(s["reference"].strip(), s["key"])
         used = set()
-        for name in ("home", "plastics", "tyres", "ewaste", "textiles"):
+        for name in ("home", "plastics", "tyres", "ewaste", "textiles", "slag"):
             for txt in strings(load(name)):
                 used |= set(re.findall(r"\[\[(\w+)", txt))
         # commentary written in stories.js, such as [[china2017]]
@@ -101,7 +103,7 @@ class Content(unittest.TestCase):
         self.assertEqual(dict(zip(cases, got)), cases)
 
     def test_author_year_citations_in_page_text_match_a_source(self):
-        texts = [t for name in ("home", "plastics", "tyres", "ewaste", "textiles") for t in strings(load(name))]
+        texts = [t for name in ("home", "plastics", "tyres", "ewaste", "textiles", "slag") for t in strings(load(name))]
         res = self.harvard(texts)
         # anything still shaped like "(Name, 2022)" after matching names no source, or more than one
         left = [m for t in res["out"] for m in re.findall(r"\((?:[^()]*;\s*)?[A-Z][^()\d;]*,\s*(?:19|20)\d\d\b[^()]*\)", t)]
@@ -113,7 +115,7 @@ class Content(unittest.TestCase):
         for s in A["sources"]:
             self.assertTrue(s["reference"].strip())
         anchors = {s["anchor"] for s in A["sources"] if s.get("anchor")}
-        anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"]))
+        anchors |= set(re.findall(r"\{#([\w-]+)\}", A["method"] + A.get("definitions", "")))
         # anchors other pages link to
         for a in ("src-comtrade", "src-wb-income", "embedded-plastic", "resolved"):
             self.assertIn(a, anchors)
@@ -128,6 +130,19 @@ class Content(unittest.TestCase):
                 if "data-def=" in html or 'src="stories.js' in html:
                     self.assertIn('src="glossary.js', html)
         self.assertIn("about.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
+
+    def test_embedded_plastic_is_one_term(self):
+        # Ed (2026-12-11): plastic inside other materials' shipments is 'embedded plastic' everywhere,
+        # with the shared pop-out (glossary.js, data-def="emb") linking to its definition on About
+        old = r"carry plastic|carrying plastic|hidden or embedded|Found in other shipments|plastic in other materials|plastic fraction|plastic contamination|Other and embedded"
+        files = [p for p in SITE.glob("*.html")] + [p for p in SITE.glob("*.js")] + [p for p in (SITE / "content").glob("*.json")]
+        files += [SITE / "llms.txt", SITE / "api" / "v1" / "shares.csv"]
+        for p in files:
+            with self.subTest(file=p.name):
+                self.assertNotRegex(p.read_text(encoding="utf-8"), re.compile(old, re.I))
+        g = (SITE / "glossary.js").read_text(encoding="utf-8")
+        self.assertIn("about.html#embedded-plastic", g)
+        self.assertIn("{#embedded-plastic}", load("about").get("definitions", ""))
 
     def test_landing_words_are_filled_from_the_data(self):
         # every {word} in the Home text is one landing.js fills, from data it finds in stories_landing.json
@@ -171,6 +186,18 @@ class Content(unittest.TestCase):
                         self.assertIsInstance(v, str, f"{where}.{f['name']}")
             check(entry["fields"], data, entry["path"])
         self.assertEqual(names, {p.name for p in CONTENT.glob("*.json")})
+
+    def test_text_editor_field_list_is_current(self):
+        """site/admin/fields.json (read by /admin/text.html) is built from .pages.yml and the pages."""
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML not installed")
+        import sys
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        import build_admin_fields
+        self.assertEqual((SITE / "admin" / "fields.json").read_text(encoding="utf-8"), build_admin_fields.text(),
+                         "run python pipeline/build_admin_fields.py")
 
 
 if __name__ == "__main__":

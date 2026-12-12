@@ -79,7 +79,7 @@ window.GWTShare=(function(){
     const col=c=>{if(!c)return "none";const m=/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)$/.exec(c);if(m)return `rgba(${Math.round(m[1]*255)},${Math.round(m[2]*255)},${Math.round(m[3]*255)},${m[4]??1})`;return c};
     const clear=c=>!c||c==="transparent"||/rgba\(.*,\s*0\)$/.test(c);
     const fam=f=>esc(f.replace(/"/g,"'"));
-    const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility"];
+    const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility","shape-rendering"];
     const walk=(node,clipR)=>{
       if(node.nodeType===3){const t=node.textContent;if(!t.trim())return;const pe=node.parentElement,cs=getComputedStyle(pe);if(cs.visibility==="hidden"||+cs.opacity===0)return;
         const up=cs.textTransform==="uppercase",fs=parseFloat(cs.fontSize),ls=parseFloat(cs.letterSpacing)||0,rg=document.createRange(),re=/[^\s-]+-?|-/g;let m,run=null,cut=false;
@@ -186,18 +186,15 @@ window.GWTShare=(function(){
     try{const [n,d]=await P.file(b.dataset.gsave,b.dataset.fmt);download(n,d)}catch(err){console.error(err);note("Couldn't build that file. Try another format.")}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
-  // ---------- share this page: a band at the foot of every page ----------
+  // ---------- share this page: a row in the site footer (footer.js) ----------
   const pageURL=()=>{const u=new URL(location.href);u.hash="";return u.toString()};
   const shareText=t=>{t=(t||document.title).replace(/\s+/g," ").trim();return /Global Waste Trade/i.test(t)?t:`${t} | ${SITE}`};
   function pageBand(){
-    if(document.querySelector(".gwt-pageshare"))return;
-    const mains=document.querySelectorAll("main"),last=mains[mains.length-1];if(!last)return;
-    const d=document.createElement("section");d.className="gwt-pageshare";d.setAttribute("aria-label","Share this page");
-    d.innerHTML=`<div class="gps-in"><h2>Share this page</h2><div class="gps-row">
+    const d=document.querySelector("footer.gf .gwt-pageshare");if(!d||d.querySelector(".gps-row"))return;
+    d.insertAdjacentHTML("beforeend",`<div class="gps-row">
       <button type="button" class="gps-copy">${LINK_ICON}<span>Copy link</span></button>
       ${NETS.map(([n,f])=>f?`<a class="gps-net" data-net="${n}" href="#" target="_blank" rel="noopener noreferrer" aria-label="${n}" title="${n}">${netIcon(n)}</a>`:`<button type="button" class="gps-net" data-net="${n}" data-share="page" aria-label="${n}" title="${n}">${netIcon(n)}</button>`).join("")}
-      <button type="button" class="gps-more" data-share="page" aria-label="More ways to share" title="More">${ICON}</button></div></div>`;
-    last.after(d);
+      <button type="button" class="gps-more" data-share="page" aria-label="More ways to share" title="More">${ICON}</button></div>`);
     // links are built when used, so they carry the view as it is then
     d.addEventListener("click",e=>{const a=e.target.closest("a.gps-net");if(!a)return;const f=NETS.find(n=>n[0]===a.dataset.net)[1];a.href=f(pageURL(),shareText(document.title))},true);
     d.querySelector(".gps-copy").onclick=async e=>{const b=e.currentTarget,l=b.querySelector("span"),u=pageURL();let ok=false;

@@ -1,4 +1,4 @@
-"""Build site/data/stories_<page>.json for the Home, Plastics, Tyres, E-waste and Textiles pages.
+"""Build site/data/stories_<page>.json for the Home, Plastics, Tyres, E-waste, Textiles and Slag and ash pages.
 
 Reads the per-stream flow files written by build_site_data.py (site/data/flows*.json and the
 country files) and pre-computes every series those pages draw, for each reporter type:
@@ -18,14 +18,15 @@ OUT = D + "stories_{}.json"
 
 # Each page downloads only the series it draws (site/stories.js). A key not listed here goes to
 # every page; an empty tuple means no page draws it (computed for the record, not published).
-PAGES = ("home", "plastics", "tyres", "ewaste", "textiles", "landing")
+PAGES = ("home", "plastics", "tyres", "ewaste", "textiles", "slag", "landing")
 ONLY = {
     "landing": ("landing",),
     "homeMat": ("home",), "paper": ("home",), "steel": ("home",),
     "dest": ("home", "plastics"), "destAll": ("home", "plastics"), "streams": ("home", "plastics"),
     "countries": ("plastics", "tyres"),
     "csel": ("plastics",), "hicX": ("plastics",), "rcTot": ("plastics",), "hicCN": ("plastics",),
-    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",), "textiles": ("textiles",),
+    "tyreRoutes": ("tyres",), "tyresIndia": ("tyres",), "ewaste": ("ewaste",), "textiles": ("textiles",), "slag": ("slag",),
+    "valPl": ("plastics",), "valTy": ("tyres",), "valEw": ("ewaste",),
     "routes": (), "routesAll": (), "hic": (), "hicNoHK": (), "hicAll": (), "recv": (), "indiaFrom": (),
     "materials": (), "world_trade_2023": (),
 }
@@ -38,10 +39,10 @@ def pages(store):
 # Plastic share of each stream, as the Explorer's defaults (each one's source is named in the
 # Explorer's Plastics pop-outs and on the About page, #embedded-plastic).
 F = {'flows': 1, 'clothing': .65, 'rags': .65, 'fibre': 1, 'weee': .247, 'weeeo': .247, 'rdf': .3325,
-     'tyres': 1, 'rubber': 1, 'hardrubber': 1, 'paper': .02}
+     'tyres': 1, 'rubber': 1, 'paper': .02}
 GROUP = {'flows': 'Plastic scrap', 'clothing': 'Textiles', 'rags': 'Textiles', 'fibre': 'Textiles',
          'weee': 'E-waste', 'weeeo': 'E-waste', 'rdf': 'Refuse-derived fuel', 'tyres': 'Rubber and tyres',
-         'rubber': 'Rubber and tyres', 'hardrubber': 'Rubber and tyres', 'paper': 'Paper and card'}
+         'rubber': 'Rubber and tyres', 'paper': 'Paper and card'}
 
 
 # Reliability-weighted mean (see build_reliability.py): weights from each country's agreement score.
@@ -94,7 +95,7 @@ def stage1(store):
         hic[v]=[[round(x) for x in r] for r in hh]; routes[v]=rr
     out['dest']=dest; out['hic']=hic; out['routes']=routes
     G={'Metals':['fe','ss','al','cu','pb','zn','ni','sn','pm','om'],'Paper and card':['pkraft','pbleach','pmech','pmixed'],
-    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber','hardrubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
+    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
     mat={'0':{},'1':{}}
     paper={}
     cache={}
@@ -168,7 +169,7 @@ def stage2(store):
                             hh[g][i][gi]+=p
                             if ex!='344': hx[g][i][gi]+=p
                     cs.setdefault(rc,{}).setdefault(g,[0]*n)[i]+=p
-                    if s in('tyres','rubber','hardrubber'):
+                    if s in('tyres','rubber'):
                         tworld[i]+=t
                         if rc=='699': ti[i]+=t; ifrom[i][ex]=ifrom[i].get(ex,0)+t
             top=sorted(agg.items(),key=lambda x:-x[1])[:220]
@@ -215,7 +216,7 @@ def stage3(store):
             u=wmean(r[2],r[3],key[0],key[1],i)
             yield key[0],key[1],t,u
     G={'Metals':['fe','ss','al','cu','pb','zn','ni','sn','pm','om'],'Paper and card':['pkraft','pbleach','pmech','pmixed'],
-    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber','hardrubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
+    'Textiles':['clothing','rags','fibre','tartif','tcotton','twool','tsilk'],'Plastic':['flows'],'Rubber and tyres':['tyres','rubber'],'E-waste':['weee','weeeo','eprec','epcb'],'Batteries':['bpba','bpbo','bsort','bunsort','both','ball']}
     mat={}
     for g,ss in G.items():
         T=[0]*n;U=[0]*n
@@ -271,7 +272,7 @@ def stage4(store):
                         hh[g][i][gi]+=p
                         if ex!='344': hx[g][i][gi]+=p
                 cs.setdefault(rc,{}).setdefault(g,[0]*n)[i]+=p
-                if s in('tyres','rubber','hardrubber'):
+                if s in('tyres','rubber'):
                     tworld[i]+=t
                     if rc=='699': ti[i]+=t; ifrom[i][ex]=ifrom[i].get(ex,0)+t
         rr.append([[a,b,round(t)] for (a,b),t in sorted(agg.items(),key=lambda x:-x[1])[:220]])
@@ -413,8 +414,8 @@ def stage7(store):
 
 
 def stage8(store):
-    # Tyre and rubber routes (HS 4012.20, 4004, 4017) for the tyres map: every view, every year, top routes worldwide.
-    S=['tyres','rubber','hardrubber']
+    # Tyre and rubber routes (HS 4012.20, 4004) for the tyres map: every view, every year, top routes worldwide.
+    S=['tyres','rubber']
     cache={s:json.load(open(D+f'flows_{s}.json')) for s in S}
     ys=cache['tyres']['years']; n=len(ys)
     inc={}; names={}
@@ -464,10 +465,10 @@ HOME_GROUPS = [
     ('Slag and ash', ['sgran', 'sslag', 'sash', 'sinc', 'sother', 'smac', 'smica']),
     ('Paper and card', ['pkraft', 'pbleach', 'pmech', 'pmixed']),
     ('Wood', ['wsaw', 'wpellet', 'wagglo', 'wcork']),
-    ('Textiles', ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']),
+    ('Textiles', ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk']),
     ('Plastic scrap', ['flows']),
     ('Glass', ['gcullet']),
-    ('Rubber and tyres', ['tyres', 'rubber', 'hardrubber']),
+    ('Rubber and tyres', ['tyres', 'rubber']),
     ('Animal and organic', ['ohair', 'ofeath', 'obone', 'oanim', 'odegras', 'oleather']),
     ('Refuse-derived fuel', ['rdf']),
     ('E-waste', ['weee', 'weeeo', 'eprec', 'epcb']),
@@ -598,7 +599,7 @@ def stage10(store):
 
 
 # Textiles page streams: used clothing, rags, and textile fibre waste (the Textiles group's own streams).
-TX = ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk', 'tplant']
+TX = ['clothing', 'rags', 'fibre', 'tartif', 'tcotton', 'twool', 'tsilk']
 
 
 def stage11(store):
@@ -665,10 +666,136 @@ def stage11(store):
     store['textiles'] = tx
 
 
+# Slag and ash page streams (the Slag and ash group's own streams), and the two uses the page follows.
+SL = ['sgran', 'sslag', 'sash', 'sinc', 'sother', 'smac', 'smica']
+SL_USE = {'cement': ('sgran', 'sother'), 'metal': ('sash',)}
+
+
+def stage13(store):
+    # Slag and ash page: every stream by year with its value; the whole group by the receiver's income
+    # group; largest senders, receivers and routes for the whole group and for each use, every view.
+    # Hong Kong is counted with mainland China, as across the site by default.
+    cache = {s: json.load(open(D + f'flows_{s}.json')) for s in SL if os.path.exists(D + f'flows_{s}.json')}
+    if 'sgran' not in cache:
+        return
+    n = len(cache['sgran']['years'])
+    inc, names = {}, {}
+    for d in cache.values():
+        for c, ii, nm in zip(d['codes'], d['inc'], d['names']):
+            inc[c] = ii; names[c] = nm[1]
+    hk = lambda c: '156' if c == '344' else c
+    def view(d, v, i):
+        out = {}
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (hk(d['codes'][A[k]]), hk(d['codes'][A[k + 1]]))
+                if key[0] == key[1]:
+                    continue
+                t, u = out.get(key, (0, 0)); out[key] = (t + A[k + 2], u + A[k + 3])
+        return out
+    def routes(s, v, i):
+        if v != '2':
+            return view(cache[s], v, i)
+        x = view(cache[s], '0', i); m = view(cache[s], '1', i)
+        return {k: ((wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
+                    if k in x and k in m else x.get(k, m.get(k))) for k in set(x) | set(m)}
+    top = lambda dd, m=15: [[c, round(t)] for c, t in sorted(dd.items(), key=lambda kv: -kv[1])[:m] if t >= 500]
+    r = lambda a: [round(x) for x in a]
+    sl = {'streams': {}, 'usd': {}, 'toInc': {}, 'hm': {}, 'from': {}, 'to': {}, 'use': {}}
+    for v in '012':
+        st = {s: [0] * n for s in cache}; us = {s: [0] * n for s in cache}
+        ti = {g: [0] * n for g in 'HUML'}; hm = [0] * n
+        fr = [dict() for _ in range(n)]; to = [dict() for _ in range(n)]
+        uf = {u: [dict() for _ in range(n)] for u in SL_USE}; ut = {u: [dict() for _ in range(n)] for u in SL_USE}
+        ur = {u: [dict() for _ in range(n)] for u in SL_USE}
+        for i in range(n):
+            for s in cache:
+                for (a, b), (t, u) in routes(s, v, i).items():
+                    st[s][i] += t; us[s][i] += u
+                    g = (inc.get(b) or 'N' * n)[i]
+                    if g in ti: ti[g][i] += t
+                    if (inc.get(a) or 'N' * n)[i] == 'H' and g in 'UML': hm[i] += t
+                    fr[i][a] = fr[i].get(a, 0) + t; to[i][b] = to[i].get(b, 0) + t
+                    for use, ss in SL_USE.items():
+                        if s in ss:
+                            uf[use][i][a] = uf[use][i].get(a, 0) + t; ut[use][i][b] = ut[use][i].get(b, 0) + t
+                            ur[use][i][(a, b)] = ur[use][i].get((a, b), 0) + t
+        sl['streams'][v] = {s: r(a) for s, a in st.items()}
+        sl['usd'][v] = {s: r(a) for s, a in us.items()}  # thousand US$, as reported (exporters FOB, importers CIF)
+        sl['toInc'][v] = {g: r(a) for g, a in ti.items()}
+        sl['hm'][v] = r(hm)
+        sl['from'][v] = [top(dd) for dd in fr]; sl['to'][v] = [top(dd) for dd in to]
+        sl['use'][v] = {u: {'from': [top(dd, 12) for dd in uf[u]], 'to': [top(dd, 12) for dd in ut[u]],
+                            'routes': [[[a, b, round(t)] for (a, b), t in sorted(dd.items(), key=lambda kv: -kv[1])[:12]] for dd in ur[u]]}
+                        for u in SL_USE}
+    sl['names'] = {c: ('China' if c == '156' else nm) for c, nm in names.items() if c != '344'}
+    # every material group together, each stream counted once as whole shipments (as Home's By material)
+    hm_all = store.get('homeMat', {})
+    sl['allT'] = {v: [round(sum(g['t'][i] for g in hm_all[v].values())) for i in range(n)] for v in hm_all}
+    store['slag'] = sl
+
+
+# Weight and value by stream, for the 'Share of the weight and of the value' chart on each story page (site/valuebars.js).
+# Slag and ash and Textiles already carry their streams' tonnes and values (stage11, stage13).
+VALUE = {
+    'valPl': ['pe', 'ps', 'pvc', 'pother', 'tyres', 'rubber'],
+    'valTy': ['tyres', 'rubber'],
+    'valEw': ['epcb', 'eprec', 'weee', 'weeeo', 'ball', 'bpba', 'bpbo', 'bsort', 'bunsort', 'both'],
+}
+
+
+def stream_totals(streams):
+    """{'streams': {view: {stream: tonnes by year}}, 'usd': {view: {stream: thousand US$ by year}}}.
+
+    Every route between two countries once (Hong Kong counted with mainland China, so trade between
+    them is left out); imputed reports included; resolved is the reliability-weighted mean of the two
+    reports on a route, tonnes and value each, where both exist. Values in thousand US$, free on board
+    (importers' values put on that basis by build_site_data.py)."""
+    cache = {s: L(s) for s in streams if os.path.exists(D + f'flows_{s}.json')}
+    if not cache:
+        return None
+    n = len(next(iter(cache.values()))['years'])
+    hk = lambda c: '156' if c == '344' else c
+    def view(d, v, i):
+        out = {}
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (hk(d['codes'][A[k]]), hk(d['codes'][A[k + 1]]))
+                if key[0] == key[1]:
+                    continue
+                t, u = out.get(key, (0, 0)); out[key] = (t + A[k + 2], u + A[k + 3])
+        return out
+    out = {'streams': {}, 'usd': {}}
+    for v in '012':
+        st = {s: [0] * n for s in cache}; us = {s: [0] * n for s in cache}
+        for s, d in cache.items():
+            for i in range(n):
+                if v == '2':
+                    x = view(d, '0', i); m = view(d, '1', i)
+                    rs = {k: ((wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
+                              if k in x and k in m else x.get(k, m.get(k))) for k in set(x) | set(m)}
+                else:
+                    rs = view(d, v, i)
+                for t, u in rs.values():
+                    st[s][i] += t; us[s][i] += u
+        out['streams'][v] = {s: [round(x) for x in a] for s, a in st.items()}
+        out['usd'][v] = {s: [round(x) for x in a] for s, a in us.items()}
+    return out
+
+
+def stage14(store):
+    for key, ss in VALUE.items():
+        r = stream_totals(ss)
+        if r:
+            store[key] = r
+
+
 # Plastic-bearing streams for the Monte Carlo band on the landing Home: whole-shipment tonnes per year, stream and
 # Resolve by method. The page draws a method and each stream's share of plastic in every run (landing.js).
 MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 'weeeo', 'rdf', 'paper',
-              'tyres', 'rubber', 'hardrubber', 'fe', 'al', 'cu', 'gcullet', 'wsaw', 'bpba', 'vship']
+              'tyres', 'rubber', 'fe', 'al', 'cu', 'gcullet', 'wsaw', 'bpba', 'vship']
 MC_METHODS = ['rel', 'mean', 'exp', 'imp', 'high', 'max']
 
 
@@ -711,7 +838,9 @@ def monte_carlo_input(ys):
 # Countries each national source reports for, by the source names model_part_year.py writes in the data notes
 NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan Customs (e-Stat)": 1,
             "Korea Customs Service": 1, "Hong Kong Census and Statistics Department": 1,
-            "Thailand Ministry of Commerce": 1, "Philippine Statistics Authority": 1, "TurkStat": 1}
+            "Thailand Ministry of Commerce": 1, "Philippine Statistics Authority": 1,
+            "Singapore Department of Statistics": 1,
+            "South African Revenue Service": 1, "SUNAT (Peru customs)": 1, "TurkStat": 1}
 MAP_ROUTES = 70
 
 
@@ -723,7 +852,7 @@ def stage12(store):
            'modelled': man.get('modelled', []), 'part': man.get('part_modelled', [])}
     # Streams, groups and HS codes as the pipeline selects them (Plastics counts its polymers, tyres and rubber)
     from polymers import KEYS
-    streams = {'plastic': list(KEYS) + ['tyres', 'rubber', 'hardrubber']}
+    streams = {'plastic': list(KEYS) + ['tyres', 'rubber']}
     for g, m in bsd.MATERIALS.items():
         streams[g] = list(m['streams'])
     for k, g in (('clothing', 'textiles'), ('rags', 'textiles'), ('fibre', 'textiles'), ('weee', 'ewaste'),
@@ -815,7 +944,7 @@ def stage12(store):
 
 def build():
     store = {}
-    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12):
+    for stage in (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14):
         stage(store)
     store["built"] = datetime.date.today().isoformat()
     return store

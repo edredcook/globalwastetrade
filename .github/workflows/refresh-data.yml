@@ -22,6 +22,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 concurrency:
   group: refresh-data
   cancel-in-progress: false
@@ -50,7 +51,7 @@ jobs:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-          MIXED: 550510,6309,6310,854931,854939,854991,854999,382510,4707,401220,4004,401700
+          MIXED: 550510,6309,6310,854931,854939,854991,854999,382510,4707,401220,4004
           MATERIALS: paper metals textiles ewaste batteries glass wood slag hazardous organic ships rdf
           POLY: 391510,391520,391530,391590
         run: |
@@ -197,6 +198,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0 \
             && npx playwright install --with-deps chromium \
             && node pipeline/social_cards.js \
+            && node pipeline/page_previews.js \
             || echo "::warning::Link preview pictures not redrawn; the old ones stay."
       - name: Open a pull request with the new data
         env:
@@ -212,15 +214,42 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          git add site/data pipeline/reports site/img/share site/s
+          git add -A site/data pipeline/reports site/img/share site/img/preview site/s site/*.html
           git commit -m "Refresh waste trade data from UN Comtrade (${YEARS})"
           git push -u origin "$BR"
-          gh pr create --draft --base main --head "$BR" \
+          RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if ! gh pr create --draft --base main --head "$BR" \
             --title "Data refresh: plastics and other materials, ${YEARS}" \
-            --body-file pr-body.md \
-            || echo "::warning::Branch $BR pushed, but the PR could not be opened. Allow Actions to create pull requests in Settings > Actions > General, or open it by hand."
-                      # Merge the data PR at once when nothing failed (tests passed above).
-          if [ ! -s failed.txt ]; then
-            gh pr ready "$BR" && gh pr merge "$BR" --squash --delete-branch \
-              || echo "::warning::The data PR could not be merged automatically; merge it by hand."
+            --body-file pr-body.md; then
+            echo "::warning::Branch $BR pushed, but the PR could not be opened."
+            { echo "The refresh built new data on branch \`$BR\` but could not open a pull request, so the site still shows the old data."
+              echo; echo "Open one from the branch and merge it, or allow Actions to create pull requests in Settings > Actions > General."
+              echo; echo "Run: $RUN"; } > alert.md
+            .github/scripts/alert.sh "data refresh of $(date -u +%Y-%m-%d)" alert.md
+            exit 0
           fi
+          PR=$(gh pr view "$BR" --json url --jq .url)
+          # Merge the data PR at once when nothing failed (tests passed above). When something
+          # failed, the PR waits for a person and Ed is told, so stale data never goes unnoticed.
+          if [ ! -s failed.txt ]; then
+            if ! { gh pr ready "$BR" && gh pr merge "$BR" --squash --delete-branch; }; then
+              echo "::warning::The data PR could not be merged automatically; merge it by hand."
+              { echo "The refresh finished and its tests passed, but its pull request could not be merged automatically, so the site still shows the old data."
+                echo; echo "Pull request: $PR"; echo "Run: $RUN"; } > alert.md
+              .github/scripts/alert.sh "data refresh of $(date -u +%Y-%m-%d)" alert.md
+            fi
+          else
+            { echo "The refresh finished, but these parts were not updated, so its pull request was left unmerged and the site still shows the old data:"
+              echo; sed 's/^/- /' failed.txt
+              echo; echo "Pull request: $PR"; echo "Run: $RUN"
+              echo; echo "Merge the pull request if the rest should go live now, or run the refresh again (Actions > Refresh Comtrade data > Run workflow)."; } > alert.md
+            .github/scripts/alert.sh "data refresh of $(date -u +%Y-%m-%d)" alert.md
+          fi
+      - name: Tell Ed the refresh failed
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "The data refresh stopped before it could publish new data, so the site still shows the old data."
+            echo; echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; } > alert.md
+          .github/scripts/alert.sh "${{ github.workflow }} run ${{ github.run_id }} ${{ job.status }}" alert.md

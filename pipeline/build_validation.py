@@ -55,8 +55,9 @@ def member(spec, d):
 
 
 def routes_of(d, stream=None):
+    """Routes of HS 3915, of one carried stream, or of a list of them ("3915" in a list is HS 3915)."""
     if isinstance(stream, list):
-        rs = [r for k in stream for r in d["hidden"].get(k, [])]
+        rs = [r for k in stream for r in (d["routes"] if k == "3915" else d["hidden"].get(k, []))]
     else:
         rs = d["hidden"].get(stream, []) if stream else d["routes"]
     return [r for r in rs if r[1] != r[2]]
@@ -189,7 +190,7 @@ def build():
                 row[k] = round(row[k], 3)
         checks.append(row)
 
-    # Wastes that carry plastic amongst other materials, against BACI.
+    # Wastes with embedded plastic (plastic inside other materials), against BACI.
     bs = ref["baci_streams"]
     with open(REFERENCE / "baci_mixed_streams_2023.json", encoding="utf-8") as f:
         baci = json.load(f)

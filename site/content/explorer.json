@@ -1,0 +1,64 @@
+{
+  "columns": [
+    {
+      "key": "inc",
+      "name": "Income",
+      "what": "World Bank income group in the year selected: HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income. NS: not classified."
+    },
+    {
+      "key": "own_ex",
+      "name": "Exports, own report",
+      "what": "Quantity of material exported according to the country's own (exporter's) report. A dash means nothing was reported.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
+    },
+    {
+      "key": "own_im",
+      "name": "Imports, own report",
+      "what": "Quantity of material imported according to the country's own (importer's) report. A dash means nothing was reported.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
+    },
+    {
+      "key": "mir_ex",
+      "name": "Partners' reports",
+      "what": "Quantity of material the country's partners (the importers) reported importing from it. A dash means no partner reported any.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
+    },
+    {
+      "key": "mir_im",
+      "name": "Partners' reports",
+      "what": "Quantity of material the country's partners (the exporters) reported exporting to it. A dash means no partner reported any.\n\nIncludes only shipments under the material's own codes, and excludes embedded material, such as embedded plastic in used clothing."
+    },
+    {
+      "key": "ratio",
+      "name": "Mirror ratio",
+      "what": "Partners' reports divided by the country's own report. 1.00 means both sides report the same quantity.\n\n- Above 1: partners report more than the country does.\n- Below 1: partners report less than the country does.\n- Orange bold: below 0.67 or above 1.5, where one side reports at least half as much again as the other.\n- A dash: one side reported nothing.\n\nThe two sides can report differently because:\n\n- a shipment sent late in one year may be recorded by the importer in the next\n- the two countries may record the same goods under different codes\n- goods shipped through a third country may be recorded as trade with that country"
+    },
+    {
+      "key": "hid",
+      "name": "Of which embedded",
+      "what": "The part of the resolved quantity that is embedded material: material traded inside wastes of other materials, such as plastic in used clothing or metal in e-waste.\n\nThe quantity of embedded material was estimated by multiplying the resolved quantity of each waste by the percentage of the material in that waste. For example, 24.7% of the resolved quantity of electronic waste (HS 8549.31, 8549.39) was counted as embedded plastic."
+    },
+    {
+      "key": "usd",
+      "name": "Value (resolved)",
+      "what": "The value of the resolved trade in US dollars, not adjusted for inflation. Values are 'free on board': the value of the goods as they leave the exporting country, without shipping and insurance.\n\nImporters usually report values that include shipping and insurance. To match exporters' reports, importers' values were divided by the median ratio of the two kinds of value, among importers that reported both for the same code in the same year. For plastic scrap in 2023, values with shipping and insurance were a median 12% higher, so importers' values were divided by 1.12."
+    },
+    {
+      "key": "ppt",
+      "name": "US$ per tonne",
+      "what": "Value (resolved) divided by quantity (resolved). A dash where the resolved trade is under 50 tonnes."
+    },
+    {
+      "key": "np_ex",
+      "name": "Destinations",
+      "what": "Number of countries and territories the country exported to, in the resolved trade."
+    },
+    {
+      "key": "np_im",
+      "name": "Origins",
+      "what": "Number of countries and territories the country imported from, in the resolved trade."
+    },
+    {
+      "key": "est",
+      "name": "Proportion of weight estimated",
+      "what": "The percentage of the country's own reported weight that was estimated.\n\nWeights were estimated where:\n\n- no weight was reported\n- the price per tonne (US dollar value divided by weight) was more than 10 times above or below the median price per tonne across all countries' reports of the same code, year and direction of trade (exports or imports), and the partner's price per tonne for the same trade was within 10 times of that median\n- the price per tonne was more than 100 times above or below the median price per tonne across all countries' reports of the same code, year and direction of trade (exports or imports)\n- the reported weight was incorrect\n\nEstimates were:\n\n- made by the country itself or by UN Comtrade\n- taken from the partner's report of the same trade\n- worked out by dividing the US dollar value in the country's own report by the median price per tonne across all countries' reports of the same code, year and direction of trade (exports or imports)"
+    }
+  ]
+}

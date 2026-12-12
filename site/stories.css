@@ -66,7 +66,6 @@ h1,h2,h3{font-family:var(--display);font-stretch:85%;font-weight:800;line-height
 .legend li span{line-height:1.25}
 .legend li small{display:block;font-size:14.5px}
 svg text{font-family:var(--body);fill:var(--muted)}
-svg .ax line,svg .ax path{stroke:var(--border)}
 svg .ax text{font-size:15px;font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 .chart{width:100%;display:block}
@@ -84,17 +83,6 @@ svg .ax text{font-size:15px;font-variant-numeric:tabular-nums}
 #pop .n{font:600 12px var(--mono);color:var(--muted);margin-bottom:4px}
 #pop .note{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--muted);font-size:14.5px}
 #pop a{display:inline-block;margin-top:8px;font-weight:600;word-break:break-all}
-.pfoot{border-top:1px solid var(--border);padding-block:28px 56px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:24px 48px}
-.pfoot h2{font:700 11px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-.pfoot .upd{font:600 20px/1.3 var(--display);margin:0 0 22px}
-.pfoot .cite{background:transparent;border:1px solid var(--line2,var(--border));border-radius:6px;padding:12px 14px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
-.pfoot .cite i{font-style:italic}
-.pfoot .copy{margin-top:10px;font:500 13px var(--body);border:1px solid var(--line2,var(--border));background:transparent;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
-.pfoot dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px 24px}
-.pfoot dt{font:700 11px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.pfoot dd{margin:0;font-size:15.5px}
-.pfoot a{color:inherit}
-@media (max-width:760px){.pfoot{grid-template-columns:1fr}}
 .refs{padding-block:28px 40px;border-top:1px solid var(--border);margin-top:28px}
 .refs summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;width:max-content;max-width:100%}
 .refs summary::-webkit-details-marker{display:none}
@@ -201,7 +189,7 @@ svg text.ytitle{font-size:14.5px;font-weight:600;letter-spacing:.04em}
   --panel:#1c2a33; --raise:#26363f; background:var(--panel); color:var(--ink); border-color:transparent}
 .page.dk .p-tiles{background:#3a4c57}
 .page.dk .card,.page.dk .p-card{--seg-off:#b4c3ca; --line2:#4a5f6b}
-.ty-card{--hero:#1c2a33; --hero-land:#30434e; --hero-line:#4a5f6b; --hero-ink:#f6f8f9; --hero-muted:#d0dbe0}
+.ty-card{--hero:#1c2a33; --hero-land:#30434e; --hero-line:#4a5f6b; --hero-ink:#f6f8f9; --hero-muted:#d0dbe0; --ch-ink:var(--hero-ink); --ch-text:var(--hero-muted); --ch-surface:var(--hero)}
 .page.dk svg .ax text,.page.dk svg .tick text,.ty-card svg .tick text{fill:#eef3f5!important}
 .ty-sum b small{font:600 16px/1 var(--body);color:var(--hero-muted);margin-left:8px;white-space:nowrap}
 @media (max-width:600px){.ty-sum b small{font-size:13px;margin-left:6px}}
