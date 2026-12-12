@@ -848,7 +848,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="mshd"><b>Chart controls</b><button class="ctlbtn" id="breset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" id="bclose" type="button" aria-controls="bopts" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
         <div class="ctl" data-for="sankey"><span class="hint" tabindex="0" data-tip="Up to five levels, left to right. Each level groups the trade by the exporter, the material or the importer.">Levels</span><div class="lvs" id="blevels"></div><button class="ctlbtn lvadd" id="blvadd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add a level</button></div>
         <div class="ctl" data-for="bars treemap scatter stack"><span>Show</span><div class="seg" id="bside"><button data-v="ex" aria-pressed="true">Exporters</button><button data-v="rc" aria-pressed="false">Importers</button><button data-v="rt" aria-pressed="false" data-only="bars">Routes</button><button data-v="mt" aria-pressed="false" data-only="bars">Materials</button></div></div>
-        <div class="ctl" data-for="bars" data-side="mt"><span>Each bar</span><div class="seg" id="bmsplit"><button data-v="g" aria-pressed="true">Material group</button><button data-v="s" aria-pressed="false">Stream</button></div></div>
+        <div class="ctl" data-for="bars" data-side="mt"><span>Each bar</span><div class="seg" id="bmsplit"><button data-v="g" aria-pressed="true">Material group</button><button data-v="s" aria-pressed="false">Stream</button><button data-v="sp" aria-pressed="false">Polymers as one stream</button></div></div>
         <div class="ctl" data-for="bars" data-side="mt"><span>Direction</span><div class="seg" id="bmdir"><button data-v="both" aria-pressed="true">Exports and imports</button><button data-v="ex" aria-pressed="false">Exports</button><button data-v="im" aria-pressed="false">Imports</button></div></div>
         <div class="ctl" data-for="bars treemap stack" data-noside="mt"><span>Group by</span><div class="seg" id="bgroup"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">Regions</button><button data-v="g" aria-pressed="false">Income groups</button></div></div>
         <div class="ctl" data-for="stack"><span class="hint" tabindex="0" data-tip="Each bar is divided by where its trade goes to (for exporters) or comes from (for importers).">Split by partner</span><div class="seg" id="bsplit"><button data-v="r" aria-pressed="true">Region</button><button data-v="g" aria-pressed="false">Income group</button></div></div>
@@ -1914,10 +1914,11 @@ function topBy(rs,key,m,n){const g=d3.rollups(rs,v=>agg(v),r=>r[key]).map(([k,a]
 function ledger(){const v=S.view;if(v===2){const rs=routes(2);const b=d3.rollup(rs,x=>d3.sum(x,r=>r.t),r=>r.basis);const t=d3.sum(rs,r=>r.t)||1;
   return `<span data-def="res">Resolved</span> by ${RMETH[S.resolve]}. ${d3.format(".0%")((b.get("both reported")||0)/t)} of the tonnage is reported by both sides, ${d3.format(".0%")((b.get("exporter only")||0)/t)} by the exporter only and ${d3.format(".0%")((b.get("importer only")||0)/t)} by the importer only.`}
   const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. <span data-def="res">Resolved</span>: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
-// The summary's breakdown: one bar per selected material, then one per stream.
-function hidBars(rs,lab="By stream"){let out="";if(GROUPS.length>1){const A=new Map(GROUPS.map(g=>[g,0]));for(const r of rs){if(S.scrap&&A.has("plastic"))A.set("plastic",A.get("plastic")+d3.sum(scrapParts(r),x=>x[1]));if(r.hs)for(const k in r.hs)A.set(HS[k].own,A.get(HS[k].own)+r.hs[k])}
-    out=`<div><h4>By material</h4><div class="bars">${bars([...A].sort((a,b)=>b[1]-a[1]),g=>GWTC.gcol(g),"t",g=>MCFG[g].n)}</div></div>`}
-  if(!hidOn().length&&!(HASP&&S.scrap&&polyOn().length>1))return out;const sums=[];if(S.scrap){const m=new Map();for(const r of rs)for(const [k,t] of scrapParts(r))m.set(k,(m.get(k)||0)+t);sums.push(...m)}for(const k of hidOn())sums.push([k,d3.sum(rs,r=>r.hs&&r.hs[k]||0)]);sums.sort((a,b)=>b[1]-a[1]);
+// The summary's breakdown: one bar per selected material, then one per stream. For one country's exports or imports
+// (one=true) the plastic scrap polymers count as one stream, Plastic scrap, and the ten largest streams are listed.
+function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(GROUPS.length>1){const A=new Map(GROUPS.map(g=>[g,0]));for(const r of rs){if(S.scrap&&A.has("plastic"))A.set("plastic",A.get("plastic")+d3.sum(scrapParts(r),x=>x[1]));if(r.hs)for(const k in r.hs)A.set(HS[k].own,A.get(HS[k].own)+r.hs[k])}
+    out=`<div><h4>${mlab}</h4><div class="bars">${bars([...A].filter(d=>d[1]>0).sort((a,b)=>b[1]-a[1]),g=>GWTC.gcol(g),"t",g=>MCFG[g].n)}</div></div>`}
+  if(!hidOn().length&&!(HASP&&S.scrap&&polyOn().length>1))return out;const sums=[];if(S.scrap){const m=new Map();for(const r of rs)for(const [k,t] of scrapParts(r)){const kk=one&&polyAll()?"scrap":k;m.set(kk,(m.get(kk)||0)+t)}sums.push(...m)}for(const k of hidOn())sums.push([k,d3.sum(rs,r=>r.hs&&r.hs[k]||0)]);sums.sort((a,b)=>b[1]-a[1]);while(sums.length&&!(sums[sums.length-1][1]>0))sums.pop();if(one)sums.splice(10);if(!sums.length)return out;
   return out+`<div><h4>${lab}</h4><div class="bars">${bars(sums,k=>HSCOL[k],"t",k=>klabel("s:"+k))}</div></div>`}
 // The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
 // in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
@@ -1967,11 +1968,12 @@ function side(){
       <div class="bar2"><span data-def="res">Resolved</span><span class="track"><i style="width:${rv/mx*100}%;background:var(--res)"></i></span><span>${fmt(rv,mm)}</span></div>
       ${(PLAS?hidOn():embOn()).length?`<div class="note" style="margin-top:6px">These three bars compare ${MC.core.toLowerCase()} only. ${PLAS?"Embedded plastic":MC.emb} adds ${fT(d3.sum(rs.filter(r=>r.ex===c),r=>(PLAS?r.hid:r.emb)||0))} to exports in this view.</div>`:""}
       ${self.t>0&&self.est/self.t>0.005?`<div class="note" style="margin-top:6px">${d3.format(".0%")(self.est/self.t)} of ${esc(me[0])}'s reported export weight is estimated.</div>`:""}</div></div>
-    <div><h4>Where it goes${byReg?" (by region)":""}</h4><div class="bars">${outP.length?bars(outP.slice(0,10),byReg?k=>rcol(k):css("--out"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No exports recorded in this view.</div>'}</div></div>
-    <div><h4>Where it comes from${byReg?" (by region)":""}</h4><div class="bars">${inP.length?bars(inP.slice(0,10),byReg?k=>rcol(k):css("--in"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No imports recorded in this view.</div>'}</div>
-    <div class="actions" style="margin-top:12px"><button class="btn ghost sm" id="sidechart">Chart ${esc(me[0])}'s flows</button><button class="btn ghost sm" id="sidedl">Get ${esc(me[0])}'s data</button></div></div>`;
+    <div class="col"><div><h4>Where it goes${byReg?" (by region)":""}</h4><div class="bars">${outP.length?bars(outP.slice(0,10),byReg?k=>rcol(k):css("--out"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No exports recorded in this view.</div>'}</div></div>${S.fdir!=="in"?hidBars(rs.filter(r=>r.ex===c),"Exports by stream","Exports by material",true):""}</div>
+    <div class="col"><div><h4>Where it comes from${byReg?" (by region)":""}</h4><div class="bars">${inP.length?bars(inP.slice(0,10),byReg?k=>rcol(k):css("--in"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No imports recorded in this view.</div>'}</div></div>${S.fdir!=="out"?hidBars(rs.filter(r=>r.rc===c),"Imports by stream","Imports by material",true):""}
+    <div class="actions" style="margin-top:12px"><button class="btn ghost sm" id="sidechart">Chart ${esc(me[0])}'s flows</button><button class="btn ghost sm" id="siderank">Rank ${esc(me[0])}'s streams</button><button class="btn ghost sm" id="sidedl">Get ${esc(me[0])}'s data</button></div></div>`;
     $("#sidedl").onclick=()=>{DLC=S.sel;dlOwnC=true;$("#dlc-sel").checked=true;setTab("data")};
     $("#sidechart").onclick=()=>{B.focus=true;$("#bfocus").checked=true;setType("sankey");setTab("single")};
+    $("#siderank").onclick=()=>{B.focus=true;$("#bfocus").checked=true;B.side="mt";pressed("#bside","v","mt");B.msplit="s";pressed("#bmsplit","v","s");setType("bars");setTab("single")};
   }
   el.querySelectorAll(".row[data-c]").forEach(r=>r.onclick=()=>{if(C[r.dataset.c])select(r.dataset.c)});
   drawTrend();
@@ -2347,7 +2349,7 @@ function barCompare(m,who,scope){
 // are kept apart (side by side, or one of them); never added together for the bars.
 const matDir=()=>B.focus&&FOC()?(B.view===3&&B.mdir==="both"?"ex":B.mdir):"all";
 function matAgg(rs,dir){const A=new Map(),G=B.msplit==="g",F=FOC(),
-  add=(k,t,u)=>{if(!(t>0||u>0))return;const kk=G?"m:"+streamGroup(k):"s:"+k,a=A.get(kk)||{t:0,usd:0,est:0,n:0};a.t+=t;a.usd+=u;a.n++;A.set(kk,a)};
+  add=(k,t,u)=>{if(!(t>0||u>0))return;const kk=G?"m:"+streamGroup(k):"s:"+(B.msplit==="sp"&&POLY[k]?"scrap":k),a=A.get(kk)||{t:0,usd:0,est:0,n:0};a.t+=t;a.usd+=u;a.n++;A.set(kk,a)};
   for(const r of rs){if(dir==="ex"&&!F.has(r.ex)||dir==="im"&&!F.has(r.rc))continue;
     if(S.scrap)for(const [k,t,u] of scrapParts(r))add(k,t,u);
     if(r.hs)for(const k in r.hs){const v=r.hs[k];add(k,v,r.hsu?r.hsu[k]||0:r.t>0?r.usd*v/r.t:0)}}
@@ -2975,7 +2977,8 @@ $("#find").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCa
   if(hit){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes")}select(hit[0]);zoomToPts([pos[hit[0]]],3)}else toast(`No country matches "${e.target.value}".`)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
-function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c){partnerVals=new Map();B.focus=!!S.region;$("#bfocus").checked=B.focus}render()}
+// Picking a country ticks 'Only trade involving' it, as picking a region or group does, so Single year charts it at once.
+function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;B.focus=!!(c||S.region);$("#bfocus").checked=B.focus;if(!c)partnerVals=new Map();render()}
 // Nothing ticked, at either level (Clear all on the materials, or every stream unticked under Details): the charts,
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
@@ -3035,7 +3038,7 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   for(const k in V){if(V[k]!==VDEF[k])p.set(k,V[k]);else p.delete(k)}
   if(S.sel)p.set("c",S.sel);else p.delete("c");
   if(GRP)p.set("grp",GRP.name+"~"+GRP.members.map(iso).join(","));else p.delete("grp");
-  if(S.region&&!S.sel&&!B.focus)p.set("bf","0");
+  if((S.region||S.sel)&&!B.focus)p.set("bf","0");
   if(full){p.set("year",YEAR);p.set("hk",HKM)}
   if(hash!==undefined)u.hash=hash;return u.toString()}
 {const q=new URLSearchParams(location.search);
@@ -3052,7 +3055,7 @@ GWTShare.page={
   title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:k==="table"?`${S.rank==="exp"?"Exporters":"Importers"} of ${PW()}, ${YL}`:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
   link:k=>TSK(k)?GWTTS.page.link(k):viewURL(k==="chart"?"#single-year":k==="table"?"#rankings":"",true),
   file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):makeFile(k,f)};
-{let qc=new URLSearchParams(location.search).get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
+{const q=new URLSearchParams(location.search);let qc=q.get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc]){select(qc);if(q.get("bf")==="0"){B.focus=false;$("#bfocus").checked=false;drawChart()}}}
 {const [t,sub,id]=routeOf(location.hash);if(t!=="map"||id)setTab(t,sub,!id);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())}
 // The trend files arrive after the map is drawn.
 if(TRWAIT)TRWAIT.then(T=>{TRWAIT=null;TR=hkTR(T);TRCORE=hkTR(TRCORE);TR0=undefined;drawTrend();polyTR()});
