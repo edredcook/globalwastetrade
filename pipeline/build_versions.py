@@ -1,18 +1,26 @@
-"""Add a content hash for every file in site/data to site/data/manifest.json, under "v".
+"""Content hashes, so browsers can keep files for a year and still get a new one as soon as it changes.
 
-The pages fetch each data file with its hash (site/gwtdata.js), so browsers can keep a file for a
-year and still get the new one as soon as it changes. Run last, after every other build step;
-the monthly refresh workflow does this, and pipeline/tests/test_versions.py fails until it has
-been run on changed data.
+1. Every file in site/data goes into site/data/manifest.json, under "v". The pages fetch each data
+   file with its hash (site/gwtdata.js).
+2. Every script and style sheet a page loads from this site (src="x.js?v=..." and
+   href="x.css?v=...") gets the file's own hash in ?v=. render.yaml keeps .js and .css for a year,
+   so a new tab needs only the page itself, its text and its data from the network.
+
+Run last, after every other build step and after any change to a .js or .css file in site/; the
+monthly refresh workflow does this, and pipeline/tests/test_versions.py fails until it has been run.
 
     python pipeline/build_versions.py
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 
-SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
+SITE = Path(__file__).resolve().parent.parent / "site"
+SITE_DATA = SITE / "data"
 MANIFEST = SITE_DATA / "manifest.json"
+# A script or style sheet on this site, with or without ?v=: src="landing.js?v=20", href="/vendor/fonts/fonts.css?v=1".
+ASSET = re.compile(r'\b(src|href)="(?!https?:|//|data:)([^"?#]+\.(?:js|css))(?:\?v=[^"]*)?"')
 
 
 def digest(path):
@@ -24,11 +32,48 @@ def versions():
             for p in sorted(SITE_DATA.rglob("*")) if p.is_file() and p != MANIFEST}
 
 
+BASE = re.compile(r'<base\s+href="(/[^"]*)"')
+
+
+def asset_file(page, html, ref):
+    """The file a page's src/href points at: from the site root if it starts with /, else from the
+    page's <base href="/..."> if it has one, else beside the page."""
+    if ref.startswith("/"):
+        return SITE / ref.lstrip("/")
+    base = BASE.search(html)
+    return (SITE / base.group(1).lstrip("/") if base else page.parent) / ref
+
+
+def assets(page, html):
+    """(reference, file) for each script and style sheet the page loads from this site."""
+    return [(m.group(2), asset_file(page, html, m.group(2))) for m in ASSET.finditer(html)]
+
+
+def stamp(page, html):
+    """The page with each of its scripts and style sheets carrying the file's hash in ?v=."""
+    def one(m):
+        f = asset_file(page, html, m.group(2))
+        return f'{m.group(1)}="{m.group(2)}?v={digest(f)}"' if f.is_file() else m.group(0)
+    return ASSET.sub(one, html)
+
+
+def pages():
+    return sorted(p for p in SITE.rglob("*.html") if SITE_DATA not in p.parents)
+
+
 def main():
     man = json.loads(MANIFEST.read_text(encoding="utf-8"))
     man["v"] = versions()
     MANIFEST.write_text(json.dumps(man, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {len(man['v'])} file hashes to {MANIFEST.name}")
+    changed = 0
+    for p in pages():
+        html = p.read_text(encoding="utf-8")
+        new = stamp(p, html)
+        if new != html:
+            p.write_text(new, encoding="utf-8")
+            changed += 1
+    print(f"Stamped script and style hashes in {changed} of {len(pages())} pages")
 
 
 if __name__ == "__main__":
