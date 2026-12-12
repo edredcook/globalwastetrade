@@ -1,19 +1,19 @@
 // What 'resolved' and 'embedded plastic' mean, the same on every page. Any element with data-def="res"
 // or data-def="emb" gets a pop-out (other terms a page registers with GWTDef.add get the same pop-out,
 // under their own data-def) on hover or keyboard focus with a mouse, on tap with a touch screen. Each links
-// to the fuller account on the About page (about.html#resolved, about.html#embedded-plastic).
+// to the fuller account on the About page (about.html#resolved, about.html#embedded-materials).
 // data-def="emb" with data-noun="paper" (or metal, textiles, wood) defines embedded paper and so on.
 // GWTDef.wrap(html) marks each 'resolved' and 'embedded plastic' in page text, so text edited at /admin
 // needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
 window.GWTDef=(function(){
-  const LINK="about.html#resolved",EMB="about.html#embedded-plastic";
+  const LINK="about.html#resolved",EMB="about.html#embedded-materials";
   const NAME={rel:"Reliability-weighted mean",mean:"Mean of export and import reports",imp:"Importer report preferred",exp:"Exporter report preferred",high:"High case: mean plus persistent one-way gaps",max:"Larger report (ceiling)"};
   const HOW={rel:"a weighted mean that gives more weight to the report of the country whose reports agree more closely with its partners' reports",
     mean:"the mean of the two reports",imp:"the importer's report wherever the importer reports",exp:"the exporter's report wherever the exporter reports",
     high:"the mean of the two reports, plus any gap that points the same way on that route year after year",max:"the larger of the two reports, which gives a ceiling"};
   // Other terms: GWTDef.add("key", () => html) and data-def="key" on the element.
   const DEFS={emb:embHtml};
-  // Embedded plastic (Ed, 11 Dec 2026: one term everywhere, defined in the same words as About#embedded-plastic)
+  // Embedded plastic (Ed, 11 Dec 2026: one term everywhere, defined in the same words as About#embedded-materials)
   function embHtml(t){
     const n=(t&&t.dataset&&t.dataset.noun)||"plastic";
     if(n==="plastic")return `<b>Embedded plastic</b><p>Plastic traded inside wastes of other materials, such as used clothing, e-waste, refuse-derived fuel and bales of paper. The weight of embedded plastic was estimated by multiplying each waste's traded weight by the percentage of plastic in that waste, for example 24.7% for electronic waste (HS 8549.31, 8549.39).</p><p>Plastic scrap (HS 3915), used tyres (HS 4012.20) and rubber waste (HS 4004) are not embedded plastic, because they are traded under their own codes for plastic and rubber.</p><a href="${EMB}">Percentages and sources</a>`;

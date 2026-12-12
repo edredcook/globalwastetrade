@@ -104,7 +104,12 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .refs{list-style:none;padding:0!important;margin:0}
 .refs li{overflow-wrap:anywhere;margin:0 0 14px;padding-left:24px;text-indent:-24px}
 .refs .use{display:block;text-indent:0;color:var(--muted);font-size:14px;margin-top:2px}
-#embedded-plastic,#embedded-method,#resolved{scroll-margin-top:80px}
+#embedded-materials,#resolved{scroll-margin-top:80px}
+.shares.emb td:nth-child(2){font-family:inherit;white-space:normal;width:26%}
+.shares.emb td:nth-child(2) div{white-space:nowrap}
+.shares.emb td:nth-child(2) b{font-family:var(--mono);font-weight:500}
+.shares.emb td:last-child p{margin:0 0 4px}
+.shares.emb td:first-child small{display:block;color:var(--muted)}
 .refs li{scroll-margin-top:80px;border-radius:6px;transition:background .3s}
 .refs li:target{background:color-mix(in srgb,var(--out) 12%,transparent)}
 .shares{border-collapse:collapse;font-size:14px;margin:6px 0 4px;width:100%;max-width:860px}
@@ -170,6 +175,11 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   <section class="card sec method" id="definitions">
     <h2 data-t="definitions_title">Definitions</h2>
     <div class="md" data-md="definitions"></div>
+    <h3>Embedded materials, by waste</h3>
+    <div class="tw"><table class="shares emb">
+      <thead><tr><th>Waste</th><th>Contents (per cent of traded weight)</th><th>Basis</th></tr></thead>
+      <tbody id="emb-rows"></tbody>
+    </table></div>
   </section>
 
   <section class="card sec method" id="method">
@@ -178,31 +188,10 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
     <div class="md" data-md="method"></div>
 
 
-    <h3>Percentage of plastic, by waste</h3>
+    <h3>Codes counted as waste</h3>
     <div class="tw"><table class="shares">
-      <thead><tr><th>Waste</th><th>Plastic</th><th>Basis</th></tr></thead>
+      <thead><tr><th>Material group</th><th>Waste</th><th>Counted</th><th>Basis</th></tr></thead>
       <tbody>
-        <tr><td>Used clothing (HS 6309)</td><td>65%</td><td>Synthetic share of global fibre production in 2022 (Textile Exchange, 2023, p. 10)</td></tr>
-        <tr><td>Rags, twine and rope (HS 6310)</td><td>65%</td><td>Assumption, using the same synthetic share (Textile Exchange, 2023, p. 10)</td></tr>
-        <tr><td>Synthetic fibres (HS 5505.10)</td><td>100%</td><td>Assumption: synthetic fibre is plastic</td></tr>
-        <tr><td>Electronic waste (HS 8549.31, 8549.39)</td><td>24.7%</td><td>15.30 Mt of plastic in e-waste in 2022 (OECD, 2022) divided by 61.9 Mt of e-waste in 2022 (Baldé <i>et al.</i>, 2024, Table A2.2)</td></tr>
-        <tr><td>Electrical waste (HS 8549.91, 8549.99)</td><td>24.7%</td><td>Assumption, using the same share (OECD, 2022; Baldé <i>et al.</i>, 2024)</td></tr>
-        <tr><td>Refuse-derived fuel (HS 3825.10)</td><td>33.25%</td><td>30% plastic plus 5% textiles at 65% synthetic (Gerassimidou <i>et al.</i>, 2020, Table 1)</td></tr>
-        <tr><td>Used tyres (HS 4012.20)</td><td>100%</td><td>Assumption: the whole tyre, including natural and synthetic rubber, fillers, additives and cords, is counted in the plastics family</td></tr>
-        <tr><td>Rubber waste and scrap (HS 4004)</td><td>100%</td><td>Assumption: all rubber, natural and synthetic, is counted in the plastics family</td></tr>
-        <tr><td>Paper and card (HS 4707)</td><td>2%</td><td>Assumption, for illustration</td></tr>
-      </tbody>
-    </table></div>
-
-    <h3>Percentage of other materials, by waste</h3>
-    <div class="tw"><table class="shares">
-      <thead><tr><th>Material group</th><th>Waste</th><th>Percentage</th><th>Basis</th></tr></thead>
-      <tbody>
-        <tr><td>Metals</td><td>Electronic assemblies and boards (HS 8549.31, 8549.39)</td><td>50%</td><td>31 of the 62 Mt of e-waste generated in 2022 were metals (Baldé <i>et al.</i>, 2024, p. 11)</td></tr>
-        <tr><td>Metals</td><td>Other electrical scrap (HS 8549.91, 8549.99)</td><td>50%</td><td>Assumption, using the same share (Baldé <i>et al.</i>, 2024, p. 11)</td></tr>
-        <tr><td>Paper and card</td><td>Refuse-derived fuel (HS 3825.10)</td><td>50%</td><td>Gerassimidou <i>et al.</i>, 2020, Table 1</td></tr>
-        <tr><td>Textiles</td><td>Refuse-derived fuel (HS 3825.10)</td><td>5%</td><td>Gerassimidou <i>et al.</i>, 2020, Table 1</td></tr>
-        <tr><td>Wood</td><td>Refuse-derived fuel (HS 3825.10)</td><td>5%</td><td>Gerassimidou <i>et al.</i>, 2020, Table 1</td></tr>
         <tr><td>Animal and organic</td><td>Human hair, feathers and down, bones and horn, other animal products (HS 0501, 0505.90, 0506.90, 0511.99)</td><td>80%</td><td>Assumption: each code holds products as well as waste</td></tr>
         <tr><td>Metals</td><td>Minor metals with unwrought metal and articles (HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113)</td><td>100%</td><td>Assumption: the whole code is counted, although it includes products</td></tr>
         <tr><td>Wood</td><td>Wood pellets, briquettes and logs (HS 4401.31, 4401.32, 4401.39)</td><td>100%</td><td>Assumption: fuel made from sawdust and wood scrap is counted as waste</td></tr>
@@ -235,7 +224,8 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 <script src="footer.js?v=e6a6941686"></script>
 <script src="share.js?v=2a35f4991e"></script>
 <script src="text.js?v=18bda190f7"></script>
-<script src="about.js?v=732a5b4456"></script>
+<script src="controls.js?v=edea060778"></script>
+<script src="about.js?v=026c0b7ae4"></script>
 <script>GWTCite.mount(document.querySelector("#cite .cite"),{url:"https://globalwastetrade.org/",updated:document.querySelector("footer.gf").dataset.updated});</script>
 </body>
 </html>

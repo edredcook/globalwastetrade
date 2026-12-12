@@ -37,7 +37,7 @@ def pages(store):
     return {p: {k: v for k, v in store.items() if p in ONLY.get(k, PAGES)} for p in PAGES}
 
 # Plastic share of each stream, as the Explorer's defaults (each one's source is named in the
-# Explorer's Plastics pop-outs and on the About page, #embedded-plastic).
+# Explorer's Plastics pop-outs and on the About page, #embedded-materials).
 F = {'flows': 1, 'clothing': .65, 'rags': .65, 'fibre': 1, 'weee': .247, 'weeeo': .247, 'rdf': .3325,
      'tyres': 1, 'rubber': 1, 'paper': .02}
 GROUP = {'flows': 'Plastic scrap', 'clothing': 'Textiles', 'rags': 'Textiles', 'fibre': 'Textiles',
