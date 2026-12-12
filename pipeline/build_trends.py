@@ -15,8 +15,8 @@ count Hong Kong as part of China.
 It also writes site/data/completeness.json and completeness.csv: for HS 3915, who
 reported exports and imports each year, and what partners recorded with those who did not;
 and how each year's tonnes were built (annual returns, monthly returns scaled to a year,
-imputed by method) with the national sources used. completeness_<group>.json and .csv
-do the same for each other material group, over the group's own streams.
+imputed by method) with the national sources used. completeness_hs_<stream>.json and .csv
+do the same for every other stream (its HS codes, at whole tonnes); completeness_hs.json lists them.
 
 It also writes site/data/flows.json and flows_<stream>.json: every route for every
 year, per view, so the Trends page can filter by country, region and income group,
@@ -257,36 +257,44 @@ def built(years, data, imp):
     return out, src, SOURCE_NAMES
 
 
-def group_coverage(mat, years, mdata, mimp):
-    """completeness_<group>.json and .csv for one material group, like completeness.json for
-    HS 3915: the group's own streams (not those it carries for other groups) taken together.
-    An economy reported a direction if it reported that direction for any of them."""
-    data, imp = [], []
-    for d, mi in zip(mdata, mimp):
-        if not d:
+def code_coverage(key, years, srcs, routes, imp, own_meta=True, scale=1.0):
+    """completeness_hs_<key>.json and .csv for one stream (a set of HS codes), like
+    completeness.json for HS 3915. Reporting is about the codes as traded, so a stream
+    the site counts at a share is put back to whole tonnes (scale = 1 / share).
+    srcs[i] is the site file the stream sits in that year (or None): it gives the
+    reporting universe, names and income groups. own_meta: that file's modelling notes
+    belong to this stream's download."""
+    data, ims = [], []
+    up = lambda rs: [[r[0], r[1], r[2], r[3] * scale, r[4] * scale, r[5]] for r in rs] if scale != 1 else rs
+    for d, rs, ir in zip(srcs, routes, imp):
+        if not d or not rs:
             data.append({"routes": [], "reporting": None, "countries": {}, "meta": {}})
-            imp.append([])
+            ims.append([])
             continue
-        home = [k for k in d.get("hidden", {}) if not sitefiles.is_claim(mat, k)]
-        routes = [r for k in home for r in d["hidden"][k]]
-        X = sorted({str(r[1]) for r in routes if r[0] == 0 and str(r[1]) != str(r[2])})
-        M = sorted({str(r[2]) for r in routes if r[0] == 1 and str(r[1]) != str(r[2])})
+        rs = up(rs)
+        X = sorted({str(r[1]) for r in rs if r[0] == 0 and str(r[1]) != str(r[2])})
+        M = sorted({str(r[2]) for r in rs if r[0] == 1 and str(r[1]) != str(r[2])})
         U = dict((d.get("reporting") or {}).get("universe", {}))
         for c in X + M:                       # a reporter outside the universe still counts
             if c not in U and c in d["countries"]:
                 U[c] = list(d["countries"][c][:2]) + [c]
-        rp = {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]}
-        data.append({"routes": routes, "reporting": rp, "countries": d["countries"],
-                     "schemes": d.get("schemes", {}), "meta": d.get("meta", {})})
-        imp.append([r for k in home for r in mi.get(k, [])])
+        meta = d.get("meta", {})
+        if not own_meta:   # a stream from another download: only what the year as a whole says
+            meta = {k: meta[k] for k in ("modelled", "months", "modelled_share") if k in meta}
+        data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
+                     "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
+        ims.append(up(ir or []))
     comp, rows = completeness(years, data)
-    comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in imp] for v in (0, 1)}
-    comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, imp)
-    write(f"completeness_{mat}.json", comp)
-    with open(SITE_DATA / f"completeness_{mat}.csv", "w", encoding="utf-8", newline="") as f:
+    del comp["nonreporters"]
+    comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in ims] for v in (0, 1)}
+    comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, ims)
+    write(f"completeness_hs_{key}.json", comp)
+    with open(SITE_DATA / f"completeness_hs_{key}.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(CSV_HEAD)
-        w.writerows(rows)
+        # economies with no trade of these codes at all that year are left out
+        w.writerows(r for r in rows if r[5] == "yes" or r[6] == "yes" or any(r[7:]))
+    return key
 
 
 CSV_HEAD = ["year", "comtrade_code", "iso3", "country", "income_group", "reported_exports", "reported_imports",
@@ -351,10 +359,12 @@ def main():
             per = [(r[k], d["countries"]) for r, d in zip(rep, data)]
             write(f"trends_{k}.json", summarise(years, per))
             write(f"flows_{k}.json", flows(years, per, schemes, [m[k] for m in pim], modelled))
+    cov = {}   # stream -> (site files, routes, imputed routes, own download) for its reporting coverage
     streams = sorted({k for d in data for k in d.get("hidden", {})})
     for k in streams:
         per = [(d.get("hidden", {}).get(k, []), d["countries"]) for d in data]
         imk = in_use(per, impute(years, [r for r, _ in per], universes))
+        cov[k] = (data, [r for r, _ in per], imk, False)
         write(f"trends_{k}.json", summarise(years, per))
         write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled))
         for i, rs in enumerate(imk):
@@ -381,6 +391,7 @@ def main():
                 continue
             per = [((d or {}).get("hidden", {}).get(k, []), (d or data[i])["countries"]) for i, d in enumerate(mdata)]
             imk = in_use(per, impute(years, [r for r, _ in per], munis))
+            cov[k] = (mdata, [r for r, _ in per], imk, True)
             write(f"trends_{k}.json", summarise(years, per))
             write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled))
             done.add(k)
@@ -390,9 +401,18 @@ def main():
         for y, d, mi in zip(years, mdata, mimp):
             if d:
                 write(f"imputed_{mat}_{y}.json", mi)
-        group_coverage(mat, years, mdata, mimp)
     for y, d in zip(years, by_year):
         write(f"imputed_{y}.json", d)
+    # Reporting coverage by HS code: every stream in its home group, at whole tonnes. HS 7112.99 is
+    # split between precious metals and circuit boards by price, so the two are shown together.
+    shares = {k: f for cfg in MATERIALS.values() for k, f in cfg.get("shares", {}).items()}
+    if "pm" in cov and "epcb" in cov:
+        a, b = cov.pop("pm"), cov.pop("epcb")
+        cov["prec"] = ([x or y for x, y in zip(a[0], b[0])], [x + y for x, y in zip(a[1], b[1])],
+                       [x + y for x, y in zip(a[2], b[2])], False)
+    keys = [code_coverage(k, years, *v[:3], own_meta=v[3], scale=1 / shares.get(k, 1))
+            for k, v in sorted(cov.items()) if k != "paper"]   # paper: HS 4707 whole, shown by grade in the paper group
+    write("completeness_hs.json", {"keys": keys})
     print(f"Wrote trends for {len(years)} years: plastic ({sum(1 for x in pidx if x)} years by polymer) and "
           f"{len(streams)} mixed streams ({', '.join(streams)}); "
           f"other groups: {', '.join(mats) or 'none'}.")

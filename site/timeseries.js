@@ -433,12 +433,25 @@ function chartE(){const el=$("#cE");el.innerHTML="";const P=PPT(),ramp=dark()?RA
 // ---------- reporting coverage (HS 3915) ----------
 // One coverage file per material group: completeness.json for plastic scrap (HS 3915), completeness_<group>.json
 // for the others (the group's own streams). The tab shows one ticked group at a time.
-let WR=null,WY=null,REC=null,WG="plastic";const WRS={};
-const wGroup=()=>S.groups.includes(WG)?WG:(S.groups[0]||"plastic");
-const wFile=g=>g==="plastic"?"completeness":"completeness_"+g;
-const wNoun=g=>g==="plastic"?"plastic scrap":MCFG[g].n.toLowerCase();
-const wMat=g=>g==="plastic"?"Plastic scrap (HS 3915).":`${MCFG[g].n}, whole shipments of the group's own streams.`;
-async function loadWR(){const g=wGroup();WG=g;if(WRS[g])return WR=WRS[g];const [r]=await Promise.all([GWTData.fetch(wFile(g)+".json"),loadREC()]);if(!r.ok)throw new Error(r.status);WRS[g]=await r.json();if(wGroup()===g)WR=WRS[g];return WRS[g]}
+// Coverage is about reporting, so it is shown by HS code as traded: one stream (a set of codes) at a time, at whole
+// tonnes. completeness.json holds plastic scrap (HS 3915); completeness_hs_<stream>.json every other stream, listed
+// in completeness_hs.json. The menu offers the streams of the ticked material groups.
+let WR=null,WY=null,REC=null,WK="scrap",WIDX=null;const WRS={};
+const WX={scrap:{g:"plastic",n:"Plastic scrap",c:"HS 3915"},prec:{g:["metals","ewaste"],n:"Precious metals and circuit-board scrap",c:"HS 7112 (not 7112.30)"}};
+const wHs=k=>{const g=HOME[k];return g&&MCFG[g]&&MCFG[g].hs[k]};
+function wList(){const out=[];for(const g of S.groups){if(!MCFG[g])continue;const L=[];
+    if(g==="plastic")L.push("scrap");
+    for(const k of (WIDX&&WIDX.keys)||[]){if(WX[k]?[].concat(WX[k].g).includes(g):HOME[k]===g&&wHs(k))L.push(k)}
+    if(L.length)out.push([g,L.sort((a,b)=>a==="scrap"?-1:b==="scrap"?1:wInfo(a).n.localeCompare(wInfo(b).n))])}
+  return out.length?out:[["plastic",["scrap"]]]}
+const wKey=()=>{const all=wList().flatMap(([,L])=>L);return all.includes(WK)?WK:all[0]};
+const wInfo=k=>WX[k]||{n:wHs(k).n,c:wHs(k).codes.replace(/, \d+% counted.*$/,"")};
+const wFile=k=>k==="scrap"?"completeness":"completeness_hs_"+k;
+const wNoun=k=>wInfo(k).n.toLowerCase();
+const wMat=k=>`${wInfo(k).n}, ${wInfo(k).c}. Whole shipments as reported.`;
+const wName=k=>`${wInfo(k).n}, ${wInfo(k).c}`;
+async function loadIDX(){if(WIDX)return WIDX;try{const r=await GWTData.fetch("completeness_hs.json");WIDX=r.ok?await r.json():{keys:[]}}catch(e){WIDX={keys:[]}}return WIDX}
+async function loadWR(){await loadIDX();const k=wKey();WK=k;if(WRS[k])return WR=WRS[k];const [r]=await Promise.all([GWTData.fetch(wFile(k)+".json"),loadREC()]);if(!r.ok)throw new Error(r.status);WRS[k]=await r.json();if(wKey()===k)WR=WRS[k];return WRS[k]}
 // Labels, pop-outs, methods and sources of the Reporting coverage tab: content/records.json, edited at /admin.
 async function loadREC(){if(REC)return REC;let j={};try{const r=await fetch("content/records.json",{cache:"no-cache"});if(r.ok)j=await r.json()}catch(e){}
   REC={j,term:{},method:{}};for(const t of j.terms||[])REC.term[t.key]=t;for(const t of j.methods||[])REC.method[t.key]=t;
@@ -448,7 +461,7 @@ const WTERM={both:"Reported both exports and imports",one:"Reported exports or i
 const tName=k=>(REC&&REC.term[k]&&REC.term[k].name)||WTERM[k];
 const tChip=(k,sw)=>`<span><i style="${sw}"></i><span${REC&&REC.term[k]?` data-def="rec-t-${k}" tabindex="0"`:""}>${esc(tName(k))}</span></span>`;
 const oneSide=()=>WV()?"exporter_only":"importer_only";
-function chartW(){const el=$("#cW"),g=wGroup();wPick();
+function chartW(){const el=$("#cW");if(!WIDX){loadIDX().then(()=>VISIBLE&&S.tab==="coverage"&&chartW());return}const g=wKey();wPick();
   if(WRS[g])WR=WRS[g];if(!WR||WR!==WRS[g]){loadWR().then(()=>VISIBLE&&S.tab==="coverage"&&chartW()).catch(()=>empty(el));return}
   $("#hW").textContent=TITLE.W();
   const W0=WR,yrs=W0.years.filter((y,i)=>W0.universe[i]!=null&&inYrs(y)),ix=y=>W0.years.indexOf(y);
@@ -493,7 +506,7 @@ function inkOn(c,op,bg){const a=d3.rgb(c),b=d3.rgb(bg),L=r=>{const f=v=>(v/=255)
 // The share of all tonnes known only from the partner's report: importers' reports with no matching export report (or
 // the other way round when exporters' reports are showing).
 const oneShare=(W0,i)=>{const v=String(WV()),o=WV()?"0":"1",t=W0.total_t[o][i];return t?W0.partner_only_t[v][i]/t:null};
-const sTitle=()=>`${tName(oneSide())}, as a share of all ${wNoun(wGroup())} trade`;
+const sTitle=()=>`${tName(oneSide())}, as a share of all trade: ${wName(wKey())}`;
 function chartS(){const el=$("#cS");if(!el)return;$("#hS").textContent=sTitle();
   const W0=WR,pts=W0.years.map((y,i)=>[y,W0.universe[i]!=null&&inYrs(y)?oneShare(W0,i):null]).filter(d=>d[1]!=null);el.innerHTML="";
   if(!pts.length)return empty(el);
@@ -519,15 +532,16 @@ const BNAME={annual:"Annual returns",monthly:"Monthly returns scaled to a full y
 const bName=k=>(REC&&REC.method[k]&&REC.method[k].name)||BNAME[k];
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const srcName=k=>{const s=REC&&(REC.j.sources||[]).find(o=>o.key===k);return s?s.name:(WR&&WR.source_names&&WR.source_names[k])||k};
-// With several groups ticked, buttons pick the one the coverage charts show.
-function wPick(){const el=$("#wgrp");if(!el)return;const gs=S.groups.filter(g=>MCFG[g]);el.hidden=gs.length<2;
-  el.innerHTML=gs.length<2?"":gs.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===wGroup()}">${esc(MCFG[g].n)}</button>`).join("");
-  el.onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;WG=b.dataset.g;chartW()}}
+// The HS codes shown: a menu of the ticked groups' streams.
+function wPick(){const el=$("#wgrp");if(!el)return;const L=wList(),n=L.flatMap(([,x])=>x).length,cur=wKey();el.hidden=n<2;if(n<2){el.innerHTML="";return}
+  const opt=k=>`<option value="${k}"${k===cur?" selected":""}>${esc(wName(k))}</option>`;
+  el.innerHTML=`<select id="wkey" aria-label="HS codes">${L.length>1?L.map(([g,ks])=>`<optgroup label="${esc(MCFG[g].n)}">${ks.map(opt).join("")}</optgroup>`).join(""):L[0][1].map(opt).join("")}</select>`;
+  el.querySelector("select").onchange=e=>{WK=e.target.value;chartW()}}
 // Reporting coverage follows the years chosen in the Explorer's bar.
 const inYrs=y=>!N||y>=Y[0]&&y<=LAST;
 function vRows(){const W0=WR,v=String(WV()),B=W0.built_t[v];
   return W0.years.map((y,i)=>{const o={year:y,i,src:(W0.sources||[])[i]||{}};BK.forEach(k=>o[k]=B[k][i]||0);o.imp=o.partner+o.line+o.trend;o.tot=o.annual+o.monthly+o.imp;return o}).filter(o=>o.tot>0&&inYrs(o.year))}
-const vTitle=()=>`Reported, modelled and imputed ${wNoun(wGroup())} trade, ${VN[WV()]}`;
+const vTitle=()=>`Reported, modelled and imputed trade: ${wName(wKey())}, ${VN[WV()]}`;
 function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   if(!WR||!WR.built_t){card.hidden=true;return}card.hidden=false;
   const rows=vRows();$("#hV").textContent=vTitle();el.innerHTML="";if(!rows.length)return empty(el,$("#lV"));
@@ -697,8 +711,8 @@ function matDesc(){const seen=new Set(),parts=matList().filter(([id])=>!seen.has
   return `${matShort()}${S.content?"":" (whole shipments)"}: ${parts.join(", ")||"nothing ticked"}`}
 const focusNote=()=>S.focus?(S.fdir==="out"?`Exports from ${S.focus.name}`:S.fdir==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`):"";
 function caption(c){const p=[];
-  if(c==="S")p.push(wMat(wGroup()));
-  else if(c==="W"||c==="V")p.push(`${wMat(wGroup())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
+  if(c==="S")p.push(wMat(wKey()));
+  else if(c==="W"||c==="V")p.push(`${wMat(wKey())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
   else{p.push(matDesc()+".",(S.v===2?`Resolved reports (${RMETH[S.res]}).`:`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":PPT()?`US$ per tonne: value ÷ net weight, where at least ${MINT} t were traded.`:"Tonnes.");
     if(S.focus)p.push(focusNote()+".");
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
@@ -708,7 +722,7 @@ function caption(c){const p=[];
     if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]}).`);if(S.lo.includes("i"))p.push("Trade within an income group excluded.");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded.");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year).");if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
     const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" modelled.")}
   p.push(`Source: UN Comtrade${c==="V"?" and national statistics offices":c==="W"||c==="S"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
-const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage of ${wNoun(wGroup())} trade`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
+const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage: ${wName(wKey())}`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
 const LEG={T:"#lT",E:"#lE",W:"#lW",S:null,V:"#lV",F:null,G:"#lG"};
 const mctx=document.createElement("canvas").getContext("2d");
 const tw=(t,px,w)=>{mctx.font=`${w||400} ${px}px "IBM Plex Sans", Arial, sans-serif`;return mctx.measureText(t).width};
@@ -775,8 +789,8 @@ async function makeFile(c,f){
   const cov=c==="W"||c==="S"||c==="V";
   if(!cov&&KEYSUB[c]!==S.tab)try{({T:chartT,E:chartE,F:chartF,G:chartG})[c]()}catch(e){console.error(e)}// a chart on another sub-tab is drawn first
   if(cov&&!WR){try{await loadWR();chartW()}catch(e){toast("The chart is still loading.");return null}}
-  const wb=wGroup()==="plastic"?"hs3915":wGroup(),title=TITLE[c](),base=c==="W"?`gwt-reporting-coverage-${wb}`:c==="S"?`gwt-${oneSide().replace("_","-")}-share-${wb}`:c==="V"?`gwt-reported-modelled-imputed-${wb}`:c==="G"?`gwt-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-${slug(title)}-${Y[0]}-${LAST}`;
-  if(f==="csv"||f==="json"||f==="xlsx"){if(c==="W"||c==="S")return GWTDown.make(await GWTDown.whoSpec(()=>page.link(c),{file:wFile(wGroup())+".csv",noun:wNoun(wGroup()),materials:wMat(wGroup())}),f);
+  const wb=wKey()==="scrap"?"hs3915":slug(wInfo(wKey()).c),title=TITLE[c](),base=c==="W"?`gwt-reporting-coverage-${wb}`:c==="S"?`gwt-${oneSide().replace("_","-")}-share-${wb}`:c==="V"?`gwt-reported-modelled-imputed-${wb}`:c==="G"?`gwt-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-${slug(title)}-${Y[0]}-${LAST}`;
+  if(f==="csv"||f==="json"||f==="xlsx"){if(c==="W"||c==="S")return GWTDown.make(await GWTDown.whoSpec(()=>page.link(c),{file:wFile(wKey())+".csv",noun:wNoun(wKey()),materials:wMat(wKey())}),f);
     if(c==="V")return GWTDown.make(vSpec(),f);
     if(!ROWS[c]){toast("Nothing to save for this selection.");return null}
     return GWTDown.make(dlSpec(c),f)}
@@ -816,8 +830,8 @@ function vSpec(){const rows=vRows(),v=WV(),what=k=>(REC&&REC.method[k]&&REC.meth
   const cols=[["year","Year","year"],...BK.map(k=>[k+"_t",bName(k)+" (tonnes)","t",{annual:"annual_returns_t",monthly:"monthly_returns_scaled_t",partner:"imputed_partner_reports_t",line:"imputed_straight_line_t",trend:"imputed_trend_t"}[k],what(k)]),
     ["total_t","Total (tonnes)","t","total_t"],["imputed_share","Imputed share (%)","share","imputed_share_pct","Tonnes imputed by any method, as a share of the year's total"],
     ["months_filed","Months filed (modelled years)","text","months_filed","In a year modelled from monthly returns, the months filed so far"],["national_sources","National sources","text","national_sources","National statistics offices whose months were used where UN Comtrade did not yet have them"]];
-  return {name:[wNoun(wGroup()),"reported modelled and imputed","world",`${rows[0].year}-${rows.at(-1).year}`,GWTDown.VIEW[v]],title:vTitle(),eachRow:"One year",
-    materials:wMat(wGroup()),reporter:GWTDown.reporter(v),filters:"None",years:`${rows[0].year} to ${rows.at(-1).year}`,
+  return {name:[wNoun(wKey()),"reported modelled and imputed","world",`${rows[0].year}-${rows.at(-1).year}`,GWTDown.VIEW[v]],title:vTitle(),eachRow:"One year",
+    materials:wMat(wKey()),reporter:GWTDown.reporter(v),filters:"None",years:`${rows[0].year} to ${rows.at(-1).year}`,
     source:"UN Comtrade; national statistics offices for months not yet in UN Comtrade",link:()=>page.link("V"),cols,
     rows:rows.map(d=>{const o={year:d.year,total_t:d.tot,imputed_share:d.tot?d.imp/d.tot:0};BK.forEach(k=>o[k+"_t"]=d[k]);
       const ms=d.src.modelled?(d.src.months||[]).map(x=>MON[x-1]):[];o.months_filed=ms.length?ms.join(" "):"";
