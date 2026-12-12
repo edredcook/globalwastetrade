@@ -309,7 +309,9 @@ function lgGrid(ser,avail){if(!ser.length)return "";const {rows,cols}=lgFit(ser.
 // stacked bars or shares, with the high-income to middle- and low-income share on the right axis and dated events.
 const matShort=()=>S.groups.map(g=>MCFG[g].n).join(" + ")+(S.content?" (material content)":"");
 // the materials in a sentence: "plastics", "plastics and paper and card", "5 materials"
-const matLow=()=>(S.groups.length>3?S.groups.length+" materials":andList(S.groups.map(g=>MCFG[g].n.toLowerCase())))+(S.content?" (material content)":"");
+// A group narrowed to some of its streams is named by those streams (GWTC.matPhrase): "used tyres", "12 materials and used tyres".
+const matLow=()=>GWTC.matPhrase({groups:S.groups,full:g=>MCFG[g].n.toLowerCase(),has:()=>true,on:k=>!!(HON[k]&&HON[k].on),
+  scrap:hasPlastic()?SCRAP:null,poly:polyAll()?true:polyOn(),content:S.content,claims:g=>Object.keys(HS).some(vk=>HS[vk].claim&&HS[vk].own===g&&HON[vk].on),many:3}).t+(S.content?" (material content)":"");
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const focusTxt=()=>{const F=S.focus;if(!F)return "";return S.fdir==="out"?` from ${F.name}`:S.fdir==="in"?` to ${F.name}`:` to and from ${F.name}`};
 const HLF=()=>S.from.join()==="g:H"&&[...S.to].sort().join()==="g:L,g:M,g:U";
