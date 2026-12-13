@@ -171,4 +171,65 @@ function drawWorld(v){
   srcs.forEach(function(k){items+='<li><svg width="14" height="14" viewBox="-7 -7 14 14"><path d="'+sym(k)+'" fill="'+ink+'"/></svg>'+esc(S[k].short)+"</li>"});
   lg.innerHTML=items;
 }
+
+// Packaging reported as sent abroad (Eurostat env_waspac, UK NPWD) against customs exports of the same material
+// (pipeline/build_packaging.py, packaging_check.json). Exporters' and importers' reports are separate views.
+GWTData.fetch("packaging_check.json").then(function(r){return r.json()}).then(function(P){
+  var sec=document.getElementById("packaging");if(!sec)return;
+  var MATS=[["paper","Paper"],["plastic","Plastic"],["glass","Glass"],["aluminium","Aluminium"],["steel","Steel"]],
+      DEST=[["all","All destinations"],["eu","To other EU countries"],["other","Outside the EU"]],
+      VIEW=[["x","Exporter's report"],["m","Importers' reports"]],
+      SRC={eurostat:"Eurostat, env_waspac",npwd:"Environment Agency, National Packaging Waste Database"},
+      st={mat:"plastic",dest:"all",view:"x"};
+  function seg(id,opts,key){var el=document.getElementById(id);
+    el.innerHTML=opts.map(function(o){var lab=key==="mat"?o[1]+" ("+P.materials[o[0]].code.replace(/ \(.*\)/,"")+")":o[1];
+      return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(st[key]===o[0])+'">'+esc(lab)+"</button>"}).join("");
+    el.onclick=function(e){var b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;
+      [].forEach.call(el.children,function(c){c.setAttribute("aria-pressed",c===b)});draw()}}
+  function parts(r,dest){ // packaging, exporter's report, importers' reports, for one destination
+    if(dest==="all")return [r.pk,r.x_eu+r.x_other,r.m_eu+r.m_other];
+    if(r.source==="npwd")return [null,null,null];
+    return dest==="eu"?[r.pk_eu,r.x_eu,r.m_eu]:[r.pk_other,r.x_other,r.m_other]}
+  var DL={eu:"to other EU countries",other:"outside the EU",all:"abroad"};
+  function draw(){
+    var rows=P.materials[st.mat].rows,yrs=[],by={};
+    rows.forEach(function(r){if(yrs.indexOf(r.year)<0)yrs.push(r.year);(by[r.iso]=by[r.iso]||{})[r.year]=r});yrs.sort();
+    var isos=Object.keys(by).sort(function(a,b){return P.names[a].localeCompare(P.names[b])});
+    var tb=document.querySelector("#pktable");
+    tb.tHead.innerHTML="<tr><th>Country</th>"+yrs.map(function(y){return "<th>"+y+"</th>"}).join("")+"</tr>";
+    tb.tBodies[0].innerHTML=isos.map(function(iso){
+      return "<tr><td>"+esc(P.names[iso])+"</td>"+yrs.map(function(y){var r=by[iso][y];if(!r)return "<td></td>";
+        var p=parts(r,st.dest),ex=st.view==="x"?p[1]:p[2],ot=st.view==="x"?p[2]:p[1];
+        if(p[0]==null)return '<td title="No destination reported">·</td>';
+        if(!ex)return '<td data-i="'+iso+'" data-y="'+y+'">'+(p[0]?"No exports":"–")+"</td>";
+        var pc=p[0]/ex*100,hi=pc>100,both=hi&&ot&&p[0]/ot>1;
+        return '<td class="'+(hi?"hi":"v")+(both?" hi2":"")+'" style="--p:'+Math.min(pc,100)/100+'" data-i="'+iso+'" data-y="'+y+'">'+rnd(pc)+"%</td>"}).join("")+"</tr>"}).join("");
+    tb.tBodies[0].onmousemove=function(e){var td=e.target.closest("td[data-i]");if(!td){hideTip();return}
+      var r=by[td.dataset.i][+td.dataset.y],p=parts(r,st.dest);
+      showTip(e,"<b>"+esc(P.names[r.iso])+", "+r.year+"</b><br>Packaging reported as sent "+DL[st.dest]+" for recycling: "+fmt(p[0],"t")+
+        "<br>Customs exports, exporter's report: "+fmt(p[1],"t")+"<br>Customs exports, importers' reports: "+fmt(p[2],"t")+
+        '<br><span style="color:var(--muted)">'+esc(SRC[r.source])+"</span>")};
+    tb.tBodies[0].onmouseleave=hideTip;
+    document.getElementById("pkkey").innerHTML='<li><i style="background:color-mix(in srgb,var(--in) 45%,transparent)"></i>Packaging reported, per cent of customs exports ('+(st.view==="x"?"exporter's report":"importers' reports")+")</li>"+
+      '<li><i style="background:color-mix(in srgb,var(--g-hic) 22%,transparent)"></i>Above 100%</li>'+
+      '<li><i style="box-shadow:inset 0 0 0 2px var(--g-hic)"></i>Above 100% of both reports</li><li>· No destination reported</li>';
+  }
+  seg("pkmat",MATS,"mat");seg("pkdest",DEST,"dest");seg("pkview",VIEW,"view");draw();sec.hidden=false;
+  document.querySelectorAll("[data-pkdl]").forEach(function(b){b.addEventListener("click",function(){
+    var rows=[],ys=[];
+    MATS.forEach(function(m){P.materials[m[0]].rows.forEach(function(r){ys.push(r.year);
+      DEST.forEach(function(d){var p=parts(r,d[0]);if(p[0]==null)return;
+        rows.push({material:m[1],code:P.materials[m[0]].code,country:P.names[r.iso],year:r.year,source:SRC[r.source],dest:d[1],pk:p[0],x:p[1],m:p[2],
+          px:p[1]?p[0]/p[1]*100:"",pm:p[2]?p[0]/p[2]*100:""})})})});
+    ys.sort();
+    GWTDown.make({name:["packaging","reported against customs exports","europe",ys[0]+"-"+ys[ys.length-1]],title:"Packaging reported as sent abroad, against customs exports",
+      eachRow:"One country, material, year and destination: packaging reported as sent abroad for recycling, beside customs exports of the same material",
+      materials:"Paper (HS 4707), plastic (HS 3915), glass (HS 7001), aluminium (HS 7602) and steel (HS 7204, not 7204.21).",
+      reporter:"Exporter's report and importers' reports as separate columns: never add them together",filters:"Countries that publish packaging sent abroad: EU-27, Norway, Iceland, Liechtenstein (Eurostat) and the UK (NPWD, no destination). 'Other EU countries' includes the UK to 2020.",
+      years:ys[0]+" to "+ys[ys.length-1],source:"Eurostat, env_waspac; Environment Agency, National Packaging Waste Database; UN Comtrade",link:location.href.split("#")[0]+"#packaging",
+      cols:[["material","Material","text"],["code","HS code","text"],["country","Country","text"],["year","Year","year"],["source","Packaging source","text"],["dest","Destination","text"],
+        ["pk","Packaging reported as sent abroad (tonnes)","t","packaging_reported_t"],["x","Customs exports, exporter's report (tonnes)","t","exporter_report_t"],["m","Customs exports, importers' reports (tonnes)","t","importers_reports_t"],
+        ["px","Packaging, per cent of exporter's report","pct","packaging_pct_of_exporter_report"],["pm","Packaging, per cent of importers' reports","pct","packaging_pct_of_importers_reports"]],rows:rows},b.dataset.pkdl)
+      .then(function(r){GWTShare.download(r[0],r[1])})})});
+}).catch(function(e){console.error(e)});
 })();

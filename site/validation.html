@@ -99,6 +99,21 @@ a.copy{text-decoration:none;display:inline-block}
 .tw{overflow:visible}
 
 .sec{max-width:1200px}
+/* Packaging reported against customs exports */
+.pkctl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 14px}
+.pkseg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.pkseg button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:999px;cursor:pointer}
+.pkseg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.pkt{border-collapse:separate;border-spacing:2px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.pkt th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right;padding:4px 8px}
+.pkt th:first-child,.pkt td:first-child{text-align:left;padding-right:14px;white-space:nowrap}
+.pkt td{text-align:right;padding:5px 8px;border-radius:3px;min-width:52px}
+.pkt td.v{background:color-mix(in srgb,var(--in) calc(var(--p)*45%),transparent)}
+.pkt td.hi{background:color-mix(in srgb,var(--g-hic) 22%,transparent);color:var(--g-hic);font-weight:700}
+.pkt td.hi2{box-shadow:inset 0 0 0 2px var(--g-hic)}
+.pkkey{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.pkkey i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:middle;margin:-2px 6px 0 0}
+.pkwrap{overflow-x:auto}
 /* Validation page */
 .vhead{max-width:1200px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:18px}
 .vhead h1{margin:0}
@@ -197,7 +212,7 @@ a.copy{text-decoration:none;display:inline-block}
 <main class="wrap">
   <div class="vhead">
     <h1>Validation</h1>
-    <ul class="jump" aria-label="Sections"><li><a href="#world">World trade</a></li><li><a href="#checks">Comparisons</a></li><li><a href="#streams">Against BACI</a></li><li><a href="#issues">Issues found</a></li><li id="jumpcorr" hidden><a href="#corrections">Corrections</a></li><li><a href="#sources">Sources</a></li></ul>
+    <ul class="jump" aria-label="Sections"><li><a href="#world">World trade</a></li><li><a href="#checks">Comparisons</a></li><li><a href="#streams">Against BACI</a></li><li><a href="#packaging">Packaging</a></li><li><a href="#issues">Issues found</a></li><li id="jumpcorr" hidden><a href="#corrections">Corrections</a></li><li><a href="#sources">Sources</a></li></ul>
   </div>
   <section class="card summary" id="summary" aria-label="Comparisons in numbers" hidden></section>
 
@@ -221,6 +236,17 @@ a.copy{text-decoration:none;display:inline-block}
       <thead><tr><th>Waste</th><th class="n">BACI</th><th class="n x"><i class="sw out"></i>Exporters' reports</th><th class="n m"><i class="sw in"></i>Importers' reports</th><th>Finding</th></tr></thead>
       <tbody></tbody>
     </table></div>
+  </section>
+
+  <section class="card sec" id="packaging" hidden>
+    <div class="bar"><h2>Packaging reported as sent abroad, against customs exports</h2><span><button class="copy" data-pkdl="csv">Download CSV</button> <button class="copy" data-pkdl="xlsx">Download Excel</button></span></div>
+    <div class="pkctl">
+      <div class="pkseg" id="pkmat" role="group" aria-label="Material"></div>
+      <div class="pkseg" id="pkdest" role="group" aria-label="Destination"></div>
+      <div class="pkseg" id="pkview" role="group" aria-label="Customs exports from"></div>
+    </div>
+    <div class="pkwrap"><table class="pkt" id="pktable"><thead></thead><tbody></tbody></table></div>
+    <ul class="pkkey" id="pkkey"></ul>
   </section>
 
   <section class="card sec" id="issues">
@@ -261,6 +287,6 @@ a.copy{text-decoration:none;display:inline-block}
 <script src="download.js?v=e6c1a9ad73"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="glossary.js?v=8d099042a5"></script>
-<script src="validation.js?v=f507a88ef7"></script>
+<script src="validation.js?v=db462c71c8"></script>
 </body>
 </html>

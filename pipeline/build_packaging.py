@@ -246,12 +246,18 @@ def main():
     (SITE_DATA / "packaging_percentages.json").write_text(
         json.dumps({"first_year": FIRST_YEAR, "sources": [eu["source"], uk["source"]], "years": table},
                    separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    names = {}
+    for y in years:
+        for g in groups:
+            if y in groups[g]:
+                names.update({v[0]: v[1] for v in groups[g][y]["countries"].values()})
     check = {"from": CHECK_FROM, "sources": {"eurostat": eu["source"], "npwd": uk["source"]},
              "eurostat_updated": eu.get("updated"), "materials": {}}
     for mat, cfg in CHECKED.items():
         docs = groups[cfg["group"]]
         routes = {y: group_routes(d, cfg["hidden"]) for y, d in docs.items()}
         check["materials"][mat] = {"code": cfg["code"], "rows": check_rows(mat, routes, iso_by_year, held[mat])}
+    check["names"] = {r["iso"]: names.get(r["iso"], r["iso"]) for m in check["materials"].values() for r in m["rows"]}
     (SITE_DATA / "packaging_check.json").write_text(
         json.dumps(check, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     print(f"Wrote packaging_<year>.json for {years[0]} to {years[-1]}")
