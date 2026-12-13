@@ -56,8 +56,13 @@ class PercentagesTest(unittest.TestCase):
         self.assertAlmostEqual(p[DEU]["eu"], 0.5)
         self.assertAlmostEqual(p[DEU]["other"], 0.2)
 
-    def test_before_first_year_nothing(self):
-        self.assertEqual(bp.percentages(2020, self.routes, self.iso_of, self.held), {})
+    def test_nothing_before_an_exporters_first_report(self):
+        self.assertEqual(bp.percentages(2019, self.routes, self.iso_of, self.held), {})
+
+    def test_overshoot_kept(self):
+        p = bp.percentages(2022, self.routes, self.iso_of, self.held)
+        self.assertAlmostEqual(p[GBR]["raw_eu"], 1.5)
+        self.assertEqual(p[GBR]["eu"], 1.0)
 
     def test_importer_reports_only_when_exporter_reported_nothing(self):
         p = bp.percentages(2023, self.routes, self.iso_of, self.held)

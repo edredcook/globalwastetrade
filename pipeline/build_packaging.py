@@ -41,10 +41,12 @@ import sitefiles
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REF = Path(__file__).resolve().parent / "reference"
 
-# Percentages start in 2021, the first year every EU and EFTA country reported packaging
-# recycled abroad by destination group (22 countries in 2019, 25 in 2020, 27 to 30 from 2021).
-FIRST_YEAR = 2021
-CHECK_FROM = 2019
+# Percentages run from each exporter's first report with the destination split: Eurostat holds
+# one or two countries from 2010, 22 from 2018, 25 in 2020 and 27 to 30 from 2021 (Ed, 13 Dec
+# 2026: 'go back as far as we can'). Before reference year 2020 the EU counted recycling at an
+# earlier point (material sent for recycling); from 2020 at the input to the recycling process.
+FIRST_YEAR = 2010
+CHECK_FROM = 2010
 
 # EU-27 (Comtrade codes): the destination group 'other Member States of the EU'
 EU27 = {40, 56, 100, 191, 196, 203, 208, 233, 246, 250, 276, 300, 348, 372, 380, 428, 440,
@@ -62,7 +64,6 @@ CHECKED = {
     "plastic": {"group": "plastic", "hidden": None, "code": "HS 3915"},
     "glass": {"group": "glass", "hidden": ["gcullet"], "code": "HS 7001"},
     "aluminium": {"group": "metals", "hidden": ["al"], "code": "HS 7602"},
-    "steel": {"group": "metals", "hidden": ["fe"], "code": "HS 7204 (not 7204.21)"},
 }
 
 
@@ -94,11 +95,11 @@ def flows(routes, code, view, eu=EU27):
     return to_eu, other
 
 
-def exports(routes, code):
-    """(tonnes to EU-27 partners, tonnes to other partners, view) for one exporter, from its own
+def exports(routes, code, eu=EU27):
+    """(tonnes to EU partners, tonnes to other partners, view) for one exporter, from its own
     report, or from its partners' reports when it reported nothing."""
     for view in (0, 1):
-        to_eu, other = flows(routes, code, view)
+        to_eu, other = flows(routes, code, view, eu)
         if to_eu + other > 0:
             return to_eu, other, view
     return 0.0, 0.0, None
@@ -146,29 +147,31 @@ def percentages(year, routes, iso_of, held):
         pk_eu, pk_other, source = years[src_year]
         # the percentage comes from the year it was reported, applied to this year's routes
         src_routes = routes[src_year] if src_year in routes else routes[year]
-        t_eu, t_other, view = exports(src_routes, code)
+        t_eu, t_other, view = exports(src_routes, code, eu_members(src_year))
         if source == "npwd":       # no destination: one percentage for every route
             if t_eu + t_other <= 0:
                 continue
-            f = min(pk_other / (t_eu + t_other), 1.0)
-            s = {"eu": f, "other": f, "pooled": True}
+            raw = pk_other / (t_eu + t_other)
+            s = {"eu": min(raw, 1.0), "other": min(raw, 1.0), "pooled": True, "raw_eu": raw, "raw_other": raw}
         else:
             s = split(pk_eu, pk_other, t_eu, t_other)
             if s is None:
                 continue
+            # the reported percentages before any cap or pooling, to show the overshoot
+            s.update(raw_eu=pk_eu / t_eu if t_eu > 0 else None, raw_other=pk_other / t_other if t_other > 0 else None)
         s.update(year=src_year, source=source, view=view, pk_eu=pk_eu, pk_other=pk_other,
                  t_eu=round(t_eu, 1), t_other=round(t_other, 1))
         out[code] = s
     return out
 
 
-def scale(routes, pct):
+def scale(routes, pct, eu=EU27):
     out = []
     for v, ex, rc, t, usd, est in routes:
         s = pct.get(ex)
         if not s:
             continue
-        f = s["eu"] if rc in EU27 else s["other"]
+        f = s["eu"] if rc in eu else s["other"]
         if f <= 0:
             continue
         out.append([v, ex, rc, round(t * f, 2), round(usd * f), est])
@@ -229,8 +232,8 @@ def main():
                 continue
             routes = {yy: group_routes(d, cfg["hidden"]) for yy, d in docs.items()}
             pct = percentages(y, routes, iso_by_year[y], held[mat])
-            hidden[cfg["stream"]] = scale(routes[y], pct)
-            year_pct[mat] = {iso_by_year[y].get(c, str(c)): {k: (round(v * 100, 1) if k in ("eu", "other") else v)
+            hidden[cfg["stream"]] = scale(routes[y], pct, eu_members(y))
+            year_pct[mat] = {iso_by_year[y].get(c, str(c)): {k: (round(v * 100, 1) if k in ("eu", "other", "raw_eu", "raw_other") and v is not None else v)
                                                             for k, v in s.items()} for c, s in sorted(pct.items())}
         meta = dict(paper["meta"])
         meta.update(material="packaging", name="Packaging", code="HS 4707.10; HS 3915, 7001, 7602 (part)",

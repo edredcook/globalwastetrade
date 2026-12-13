@@ -485,7 +485,7 @@ tbody tr:hover td{background:var(--raise)}
 <link rel="stylesheet" href="controls.css?v=97edf98364">
 <style>
 .count{font-family:var(--mono);font-size:13px}
-.packlab{display:none}body.pack #mgroups,body.pack .mall{display:none}body.pack .packlab{display:flex}
+.pkov{color:var(--g-hic,#c0392b);font-weight:700}.packlab{display:none}body.pack #mgroups,body.pack .mall{display:none}body.pack .packlab{display:flex}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -1014,7 +1014,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=5f4de7b2e1"></script>
+<script src="controls.js?v=d33ddf311b"></script>
 <script src="timeseries.js?v=de196f57d6"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
@@ -2775,10 +2775,11 @@ let PKPCT=null;if(PACK)GWTData.fetch("packaging_percentages.json").then(r=>r.ok?
 function pkPop(){const hs=MCFG.packaging.hs,y=PKPCT&&PKPCT.years[String(YEAR)],nm=iso=>{const c=Object.values(data.countries).find(c=>c[0]===iso);return c?c[1]:iso},
     pc=x=>x==null?"":String(Math.round(x))+"%",mats=[["plastic","Plastic","HS 3915"],["glass","Glass","HS 7001"],["aluminium","Aluminium","HS 7602"]],
     isos=y?[...new Set(mats.flatMap(([m])=>Object.keys(y[m]||{})))].sort((a,b)=>nm(a).localeCompare(nm(b))):[],
-    cell=r=>r?`<td>${pc(r.eu)}${r.pooled?" *":""}</td><td>${r.pooled?"":pc(r.other)}</td>`:"<td></td><td></td>";
+    ov=x=>x!=null&&x>100.5?` <b class="pkov" title="Reported, before the cap">${pc(x)}</b>`:"",npwd=r=>r.source==="npwd",
+    cell=r=>r?`<td>${pc(r.eu)}${r.pooled?" *":""}${ov(r.raw_eu)}</td><td>${r.pooled?"":pc(r.other)}${npwd(r)?"":ov(r.raw_other)}</td>`:"<td></td><td></td>";
   return `<div class="ph"><b>Packaging</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
     ${Object.values(hs).map(h=>`<small><b>${esc(h.n)}</b> · ${esc(h.codes)}</small><small class="src">${esc(h.src)}</small>`).join("")}
-    ${isos.length?`<small>Packaging percentages, ${YEAR}: per cent of exports to EU-27 partners and to other partners</small><table class="nptab"><thead><tr><th rowspan="2">Exporter</th>${mats.map(([,n,c])=>`<th colspan="2">${n} (${c})</th>`).join("")}</tr><tr>${mats.map(()=>"<th>EU-27</th><th>Others</th>").join("")}</tr></thead><tbody>${isos.map(iso=>`<tr><td>${esc(nm(iso))}</td>${mats.map(([m])=>cell((y[m]||{})[iso])).join("")}</tr>`).join("")}</tbody></table><small class="src">* One percentage for all destinations, because a destination percentage was missing or above 100%, or the source gives no destination. Percentages come from the exporter's latest report up to ${YEAR}.</small>`:`<small>No packaging percentages for ${YEAR}.</small>`}`}
+    ${isos.length?`<small>Packaging percentages, ${YEAR}: per cent of exports to EU-27 partners and to other partners</small><table class="nptab"><thead><tr><th rowspan="2">Exporter</th>${mats.map(([,n,c])=>`<th colspan="2">${n} (${c})</th>`).join("")}</tr><tr>${mats.map(()=>"<th>EU-27</th><th>Others</th>").join("")}</tr></thead><tbody>${isos.map(iso=>`<tr><td>${esc(nm(iso))}</td>${mats.map(([m])=>cell((y[m]||{})[iso])).join("")}</tr>`).join("")}</tbody></table><small class="src">* One percentage for all destinations, because a destination percentage was missing or above 100%, or the source gives no destination. Percentages come from the exporter's latest report up to ${YEAR}. <b class="pkov">Red</b>: the reported percentage, above 100%, before we capped it.</small>`:`<small>No packaging percentages for ${YEAR}.</small>`}`}
 function popUI(k){if(k==="pk"){hpop.dataset.k=k;hpop.setAttribute("aria-label","Packaging percentages and sources");hpop.innerHTML=pkPop();return}
   if(k==="np"){hpop.dataset.k=k;hpop.setAttribute("aria-label","Non-plastic in plastic scrap");const ks=homesOf("plastic");hpop.innerHTML=GWTC.npPop(YEAR)+(GWTC.inRows("plastic",ks).length?GWTC.inPop("plastic",ks).replace(/^<div class="ph">[\s\S]*?<\/div>/,""):"");return}
   if(k.startsWith("in-")){const g=k.slice(3);hpop.dataset.k=k;hpop.setAttribute("aria-label","Inside "+MCFG[g].n.toLowerCase()+" shipments");hpop.innerHTML=GWTC.inPop(g,homesOf(g));return}const h=HS[k];hpop.dataset.k=k;hpop.setAttribute("aria-label","Share for "+h.n);hpop.innerHTML=GWTC.sharePop(k,h,MCFG[h.own].noun,HON[k].on);popRefresh()}

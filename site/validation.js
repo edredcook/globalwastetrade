@@ -176,7 +176,7 @@ function drawWorld(v){
 // (pipeline/build_packaging.py, packaging_check.json). Exporters' and importers' reports are separate views.
 GWTData.fetch("packaging_check.json").then(function(r){return r.json()}).then(function(P){
   var sec=document.getElementById("packaging");if(!sec)return;
-  var MATS=[["paper","Paper"],["plastic","Plastic"],["glass","Glass"],["aluminium","Aluminium"],["steel","Steel"]],
+  var MATS=[["paper","Paper"],["plastic","Plastic"],["glass","Glass"],["aluminium","Aluminium"]],
       DEST=[["all","All destinations"],["eu","To other EU countries"],["other","Outside the EU"]],
       VIEW=[["x","Exporter's report"],["m","Importers' reports"]],
       SRC={eurostat:"Eurostat, env_waspac",npwd:"Environment Agency, National Packaging Waste Database"},
@@ -224,7 +224,7 @@ GWTData.fetch("packaging_check.json").then(function(r){return r.json()}).then(fu
     ys.sort();
     GWTDown.make({name:["packaging","reported against customs exports","europe",ys[0]+"-"+ys[ys.length-1]],title:"Packaging reported as sent abroad, against customs exports",
       eachRow:"One country, material, year and destination: packaging reported as sent abroad for recycling, beside customs exports of the same material",
-      materials:"Paper (HS 4707), plastic (HS 3915), glass (HS 7001), aluminium (HS 7602) and steel (HS 7204, not 7204.21).",
+      materials:"Paper (HS 4707), plastic (HS 3915), glass (HS 7001) and aluminium (HS 7602).",
       reporter:"Exporter's report and importers' reports as separate columns: never add them together",filters:"Countries that publish packaging sent abroad: EU-27, Norway, Iceland, Liechtenstein (Eurostat) and the UK (NPWD, no destination). 'Other EU countries' includes the UK to 2020.",
       years:ys[0]+" to "+ys[ys.length-1],source:"Eurostat, env_waspac; Environment Agency, National Packaging Waste Database; UN Comtrade",link:location.href.split("#")[0]+"#packaging",
       cols:[["material","Material","text"],["code","HS code","text"],["country","Country","text"],["year","Year","year"],["source","Packaging source","text"],["dest","Destination","text"],
