@@ -163,6 +163,7 @@ jobs:
               || echo "$y: no download of used electrical goods" >> failed.txt
           done
           python pipeline/build_grey_ewaste.py || echo "used electrical goods: not built" >> failed.txt
+          python pipeline/fetch_packaging.py || echo "packaging: Eurostat env_waspac not fetched, kept the last copy" >> failed.txt
           python pipeline/build_packaging.py || echo "packaging: not built" >> failed.txt
           python pipeline/build_trends.py
           python pipeline/build_reliability.py
@@ -215,7 +216,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          git add -A site/data pipeline/reports site/img/share site/img/preview site/s site/*.html
+          git add -A site/data pipeline/reports pipeline/reference/packaging_eurostat.json site/img/share site/img/preview site/s site/*.html
           git commit -m "Refresh waste trade data from UN Comtrade (${YEARS})"
           git push -u origin "$BR"
           RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

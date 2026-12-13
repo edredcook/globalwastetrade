@@ -80,6 +80,8 @@ def compact(js):
 def main():
     js = fetch()
     data = compact(js)
+    if len(data) < 25:  # a partial download: keep the last good copy
+        raise SystemExit(f"env_waspac: only {len(data)} countries, not written")
     doc = {"source": "Eurostat, Packaging waste by waste management operations (env_waspac), tonnes; "
                      "https://ec.europa.eu/eurostat/databrowser/view/env_waspac/default/table",
            "updated": js.get("updated"),
