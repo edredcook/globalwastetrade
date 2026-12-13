@@ -123,6 +123,11 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);bord
 .dl h2{margin:0 0 6px;font-size:16px}
 .dl p{margin:0 0 12px;font-size:14px;color:var(--muted)}
 .copy{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:6px;cursor:pointer}
+.pct{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;width:100%}
+.pct th,.pct td{padding:6px 10px 6px 0;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.pct th{font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:600;vertical-align:bottom}
+.pct th:first-child,.pct td:first-child,.pct td.l{text-align:left}
+.pct td.over{color:var(--g-hic);font-weight:700}
 .tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:30;max-width:300px}
 </style>
 <link rel="stylesheet" href="share.css?v=a71cede1bf">
@@ -138,7 +143,7 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);bord
   </nav>
 </div>
 <div class="subbar"><div class="wrap">
-  <nav class="sub xtabs" role="tablist" aria-label="Packaging views"><a role="tab" href="#reported" data-tab="reported" aria-selected="true">Reported</a><a role="tab" href="#against-customs" data-tab="customs" aria-selected="false">Against customs</a><a role="tab" href="#get-the-data" data-tab="data" aria-selected="false">Get the data</a></nav>
+  <nav class="sub xtabs" role="tablist" aria-label="Packaging views"><a role="tab" href="#reported" data-tab="reported" aria-selected="true">Reported</a><a role="tab" href="#against-customs" data-tab="customs" aria-selected="false">Against customs</a><a role="tab" href="#destinations" data-tab="dest" aria-selected="false">Destinations (modelled)</a><a role="tab" href="#get-the-data" data-tab="data" aria-selected="false">Get the data</a></nav>
 </div></div></header>
 
 <main class="wrap">
@@ -178,12 +183,35 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);bord
     </div>
   </section>
 
+  <section data-panel="dest" aria-label="Destinations (modelled)" hidden>
+    <div class="lay">
+      <aside class="card ctlp" aria-label="Chart settings">
+        <div class="ctl"><span>Chart</span><div class="seg" id="d-chart"></div></div>
+        <div class="ctl"><span>Material</span><div class="seg" id="d-mat"></div></div>
+        <div class="ctl" id="d-ex-c"><span>Exporter</span><select id="d-ex" aria-label="Exporter"></select></div>
+        <div class="ctl" id="d-year-c"><span>Year</span><select id="d-year" aria-label="Year"></select></div>
+        <div class="ctl" id="d-view-c"><span>Reporter type</span><div class="seg" id="d-view"></div></div>
+      </aside>
+      <div class="card chartc" id="dst">
+        <h2 id="dst-title"></h2>
+        <p class="sub" id="dst-cov"></p>
+        <div class="chart" id="dst-chart"></div>
+        <ul class="legend" id="dst-leg"></ul>
+        <p class="srcs" id="dst-src"></p>
+      </div>
+    </div>
+  </section>
+
   <section data-panel="data" aria-label="Get the data" hidden>
     <div class="dl">
       <div class="card"><h2>Packaging statistics as published</h2><p>Eurostat env_waspac and UK National Packaging Waste Database, by country, material, operation and year.</p>
         <button class="copy" type="button" data-dl="reported" data-fmt="csv">CSV</button> <button class="copy" type="button" data-dl="reported" data-fmt="xlsx">Excel</button> <button class="copy" type="button" data-dl="reported" data-fmt="json">JSON</button></div>
       <div class="card"><h2>Packaging against customs exports</h2><p>Packaging reported as sent abroad, beside customs exports of the same material, exporter's and importers' reports.</p>
         <button class="copy" type="button" data-dl="customs" data-fmt="csv">CSV</button> <button class="copy" type="button" data-dl="customs" data-fmt="xlsx">Excel</button> <button class="copy" type="button" data-dl="customs" data-fmt="json">JSON</button></div>
+      <div class="card"><h2>Packaging by exporter and year (modelled)</h2><p>Customs exports times each exporter's packaging percentage, to EU partners and to others, exporters' and importers' reports.</p>
+        <button class="copy" type="button" data-dl="series" data-fmt="csv">CSV</button> <button class="copy" type="button" data-dl="series" data-fmt="xlsx">Excel</button> <button class="copy" type="button" data-dl="series" data-fmt="json">JSON</button></div>
+      <div class="card"><h2>Packaging percentages</h2><p>Each exporter's packaging percentage by year, material and destination group, as used and as reported.</p>
+        <button class="copy" type="button" data-dl="pct" data-fmt="csv">CSV</button> <button class="copy" type="button" data-dl="pct" data-fmt="xlsx">Excel</button> <button class="copy" type="button" data-dl="pct" data-fmt="json">JSON</button></div>
     </div>
   </section>
 </main>
@@ -204,6 +232,6 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);bord
 <script src="gwtdata.js?v=6e3916862f"></script>
 <script src="share.js?v=2a35f4991e"></script>
 <script src="download.js?v=e6c1a9ad73"></script>
-<script src="packaging.js?v=df960594b6"></script>
+<script src="packaging.js?v=efd1789862"></script>
 </body>
 </html>

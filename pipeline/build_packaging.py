@@ -34,6 +34,8 @@ Also writes, for the Packaging page (site/packaging.html):
                               modelling: Eurostat env_waspac by country, material, operation and year,
                               and the UK's net and gross tonnes exported (NPWD)
   packaging_percentages.json  every packaging percentage with its parts (Destinations tab)
+  packaging_series.json       modelled packaging by exporter, year and destination group (to EU
+                              partners, to others), by view, with coverage (Destinations tab)
   packaging_check.json        packaging reported as sent abroad beside customs exports, exporters'
                               and importers' reports kept apart (Against customs tab)
 """
@@ -207,6 +209,17 @@ def reported_doc(eu, uk, names):
             "eurostat": data, "uk": uk_doc, "names": nm}
 
 
+def coverage(routes, pct):
+    """{view: [customs exports from every exporter, from exporters with a packaging percentage]}
+    (pct None: every exporter is covered)."""
+    out = {}
+    for v in (0, 1):
+        world = sum(r[3] for r in routes if r[0] == v)
+        cov = world if pct is None else sum(r[3] for r in routes if r[0] == v and r[1] in pct)
+        out[str(v)] = [round(world), round(cov)]
+    return out
+
+
 def check_rows(material, routes_by_year, iso_by_year, held, gross=None):
     """Packaging reported as sent abroad beside customs exports, one row per country and year."""
     rows = []
@@ -248,6 +261,7 @@ def main():
         iso_by_year[y] = m
     held = {mat: reported_years(eu, uk, mat) for mat in set(SCALED) | set(CHECKED)}
     table = {}
+    series = {"streams": {}, "coverage": {}}
     for y in years:
         paper = groups["paper"][y]
         hidden = {"pkpap": paper["hidden"].get("pkraft", [])}
@@ -256,6 +270,9 @@ def main():
             if y in groups[g]:
                 countries.update(groups[g][y]["countries"])
         year_pct = {}
+        # customs exports of each material, all exporters and exporters with a packaging percentage,
+        # by view (0 exporters' reports, 1 importers' reports): the coverage of each modelled stream
+        cover = {"pkpap": coverage(hidden["pkpap"], None)}
         for mat, cfg in SCALED.items():
             docs = groups[cfg["group"]]
             if y not in docs:
@@ -264,27 +281,44 @@ def main():
             routes = {yy: group_routes(d, cfg["hidden"]) for yy, d in docs.items()}
             pct = percentages(y, routes, iso_by_year[y], held[mat])
             hidden[cfg["stream"]] = scale(routes[y], pct, eu_members(y))
+            cover[cfg["stream"]] = coverage(routes[y], pct)
             year_pct[mat] = {iso_by_year[y].get(c, str(c)): {k: (round(v * 100, 1) if k in ("eu", "other", "raw_eu", "raw_other") and v is not None else v)
                                                             for k, v in s.items()} for c, s in sorted(pct.items())}
         meta = dict(paper["meta"])
         meta.update(material="packaging", name="Packaging", code="HS 4707.10; HS 3915, 7001, 7602 (part)",
                     desc="Packaging waste: paper and card packaging (HS 4707.10), and plastic (HS 3915), glass "
                          "(HS 7001) and aluminium (HS 7602) packaging from exporters with packaging statistics",
-                    packaging_source=f"{eu['source']}, downloaded {eu['downloaded']}; {uk['source']}")
+                    packaging_source=f"{eu['source']}, downloaded {eu['downloaded']}; {uk['source']}",
+                    coverage=cover)
         pl = groups["plastic"].get(y)
         doc = {"meta": meta, "countries": countries, "routes": [], "schemes": paper["schemes"],
                "aliases": paper.get("aliases", {}), "hidden": hidden,
                "reporting": (pl or paper).get("reporting", {})}
         sitefiles.write(SITE_DATA / f"packaging_{y}.json", doc)
+        iso = {int(k): v[0] for k, v in countries.items()}
+        for stream, rows in hidden.items():
+            for v, ex, rc, t, _usd, _est in rows:
+                cell = (series["streams"].setdefault(stream, {}).setdefault(str(v), {})
+                        .setdefault(iso.get(ex, str(ex)), {}).setdefault(str(y), [0.0, 0.0]))
+                cell[0 if rc in eu_members(y) else 1] += t
+            series["coverage"].setdefault(stream, {})[str(y)] = cover.get(stream)
         table[str(y)] = year_pct
     (SITE_DATA / "packaging_percentages.json").write_text(
         json.dumps({"first_year": FIRST_YEAR, "sources": [eu["source"], uk["source"]], "years": table},
                    separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    for st in series["streams"].values():
+        for v in st.values():
+            for ex in v.values():
+                for y, c in ex.items():
+                    ex[y] = [round(c[0]), round(c[1])]
     names = {}
     for y in years:
         for g in groups:
             if y in groups[g]:
                 names.update({v[0]: v[1] for v in groups[g][y]["countries"].values()})
+    series["names"] = {i: names.get(i) or EXTRA_NAMES.get(i, i)
+                       for st in series["streams"].values() for v in st.values() for i in v}
+    (SITE_DATA / "packaging_series.json").write_text(json.dumps(series, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     check = {"from": CHECK_FROM, "sources": {"eurostat": eu["source"], "npwd": uk["source"]},
              "eurostat_updated": eu.get("updated"), "materials": {}}
     for mat, cfg in CHECKED.items():

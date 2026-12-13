@@ -25,12 +25,12 @@ function seg(el,opts,cur,on){
 var css=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
 
 // ---------- tabs ----------
-var TABS={reported:"reported",customs:"against-customs",data:"get-the-data"};
+var TABS={reported:"reported",customs:"against-customs",dest:"destinations",data:"get-the-data"};
 function setTab(t,push){
   document.querySelectorAll(".xtabs [data-tab]").forEach(function(a){a.setAttribute("aria-selected",String(a.dataset.tab===t))});
   document.querySelectorAll("[data-panel]").forEach(function(p){p.hidden=p.dataset.panel!==t});
   if(push)history.replaceState(history.state,"","#"+TABS[t]);
-  if(t==="reported"&&R.draw)R.draw()}
+  if(t==="reported"&&R.draw)R.draw();if(t==="dest"&&D.draw)D.draw()}
 function fromHash(){var h=location.hash.slice(1);for(var k in TABS)if(TABS[k]===h)return k;return "reported"}
 document.querySelector(".xtabs").addEventListener("click",function(e){var a=e.target.closest("[data-tab]");if(!a)return;e.preventDefault();setTab(a.dataset.tab,true)});
 addEventListener("hashchange",function(){setTab(fromHash())});
@@ -232,21 +232,164 @@ function customsSpec(K){
       ["x","Customs exports, exporter's report (tonnes)","t","exporter_report_t"],["m","Customs exports, importers' reports (tonnes)","t","importers_reports_t"],
       ["px","Packaging, per cent of exporter's report","pct","packaging_pct_of_exporter_report"],["pm","Packaging, per cent of importers' reports","pct","packaging_pct_of_importers_reports"]],rows:rows}}
 
+// ---------- Destinations (modelled) ----------
+// Customs routes of each material times the exporter's packaging percentage (pipeline/build_packaging.py).
+// Paper and card is every HS 4707.10 route, counted whole, for every exporter.
+var D={st:{chart:"rank",mat:"pkpla",ex:"all",year:null,view:"0"},files:{}};
+var DMATS=[["pkpap","Paper and card","HS 4707.10","paper"],["pkpla","Plastic","HS 3915","plastic"],["pkgla","Glass","HS 7001","glass"],["pkalu","Aluminium","HS 7602","aluminium"]];
+var DM={};DMATS.forEach(function(m){DM[m[0]]={name:m[1],code:m[2],key:m[3]}});
+var EU27=[40,56,100,191,196,203,208,233,246,250,276,300,348,372,380,428,440,442,470,528,616,620,642,703,705,724,752];
+var EUISO=["AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD","POL","PRT","ROU","SVK","SVN","ESP","SWE"];
+function euPartner(code,year){return EU27.indexOf(code)>=0||(code===826&&year<=2020)}
+var VIEWN={"0":"exporters' reports","1":"importers' reports"};
+function yearFile(y){if(!D.files[y])D.files[y]=GWTData.fetch("packaging_"+y+".json").then(function(r){return r.json()});return D.files[y]}
+function inSet(iso,ex){return ex==="all"||(ex==="EU27"?EUISO.indexOf(iso)>=0:iso===ex)}
+function dYears(S){var c=S.streams[D.st.mat]||{},ys={};Object.keys(c).forEach(function(v){Object.keys(c[v]).forEach(function(i){Object.keys(c[v][i]).forEach(function(y){ys[y]=1})})});
+  return Object.keys(ys).map(Number).sort()}
+function exName(S,ex){return ex==="all"?(D.st.mat==="pkpap"?"all exporters":"all exporters with packaging statistics"):ex==="EU27"?"EU-27 countries":(S.names[ex]||ex)}
+function initDest(S,PCT){
+  D._pct=PCT;var st=D.st,el=document.getElementById("dst-chart"),exSel=document.getElementById("d-ex"),yrSel=document.getElementById("d-year");
+  function exporters(){var c=((S.streams[st.mat]||{})[st.view])||{},tot={};
+    Object.keys(c).forEach(function(i){var s=0;Object.keys(c[i]).forEach(function(y){s+=c[i][y][0]+c[i][y][1]});tot[i]=s});
+    var isos=Object.keys(tot).filter(function(i){return tot[i]>0}).sort(function(a,b){return (S.names[a]||a).localeCompare(S.names[b]||b)});
+    exSel.innerHTML='<option value="all">'+(st.mat==="pkpap"?"All exporters":"All exporters with packaging statistics")+'</option><option value="EU27">EU-27</option>'+
+      isos.map(function(i){return '<option value="'+i+'">'+esc(S.names[i]||i)+"</option>"}).join("");
+    if(st.ex!=="all"&&st.ex!=="EU27"&&isos.indexOf(st.ex)<0)st.ex="all";exSel.value=st.ex}
+  function years(){var ys=dYears(S);if(st.year==null||ys.indexOf(+st.year)<0)st.year=ys.filter(function(y){return y<=2024}).pop()||ys[ys.length-1];
+    yrSel.innerHTML=ys.slice().reverse().map(function(y){return "<option>"+y+"</option>"}).join("");yrSel.value=st.year}
+  function cov(y){var c=((S.coverage[st.mat]||{})[y]||{})[st.view];if(!c||!c[0])return "";
+    if(st.mat==="pkpap")return "Every exporter's HS 4707.10 routes, counted whole ("+VIEWN[st.view]+").";
+    return "Exporters with packaging statistics sent "+rnd(c[1]/c[0]*100)+"% of world customs exports of "+DM[st.mat].code+" in "+y+" ("+VIEWN[st.view]+"). Other exporters are excluded."}
+  D.draw=function(){if(document.querySelector('[data-panel="dest"]').hidden)return;
+    document.getElementById("d-year-c").hidden=st.chart==="time";document.getElementById("d-ex-c").hidden=st.chart==="pct";
+    document.getElementById("d-view-c").hidden=st.chart==="pct";
+    [].forEach.call(document.querySelectorAll("#d-chart button"),function(b){if(b.dataset.v==="pct"){b.disabled=st.mat==="pkpap";if(b.disabled&&st.chart==="pct"){st.chart="rank";b.setAttribute("aria-pressed","false");document.querySelector('#d-chart [data-v="rank"]').setAttribute("aria-pressed","true")}}});
+    exporters();years();
+    document.getElementById("dst-src").textContent="Sources: UN Comtrade; "+EUROSTAT+"; "+NPWD+".";
+    if(st.chart==="rank")drawDRank(S);else if(st.chart==="time")drawDTime(S);else drawPct(PCT)};
+  function drawDRank(S){var y=+st.year,m=DM[st.mat];
+    var ttl=m.name+" packaging sent abroad from "+exName(S,st.ex)+", by destination, "+y+", tonnes (modelled)";
+    document.getElementById("dst-title").textContent=ttl;D.title=ttl;document.getElementById("dst-cov").textContent=cov(y);
+    el.innerHTML='<p class="empty">Loading</p>';
+    yearFile(y).then(function(doc){if(+st.year!==y||st.chart!=="rank")return;
+      var C=doc.countries,by={};(doc.hidden[st.mat]||[]).forEach(function(r){if(String(r[0])!==st.view)return;var ex=C[r[1]],im=C[r[2]];if(!ex||!inSet(ex[0],st.ex))return;
+        var k=r[2];by[k]=by[k]||{code:k,iso:im?im[0]:String(k),name:im?im[1]:String(k),t:0,eu:euPartner(r[2],y)};by[k].t+=r[3]});
+      var rows=Object.keys(by).map(function(k){return by[k]}).filter(function(r){return r.t>=0.5}).sort(function(a,b){return b.t-a.t});
+      D.rows=rows;D.kind="rank";
+      if(!rows.length){el.innerHTML='<p class="empty">No routes.</p>';dLegend([]);return}
+      var top=rows.slice(0,25),rest=rows.slice(25).reduce(function(a,r){return a+r.t},0);
+      if(rest>0)top.push({iso:"_rest",name:"Other destinations ("+(rows.length-25)+")",t:rest,eu:null});
+      var total=rows.reduce(function(a,r){return a+r.t},0);
+      var W=Math.max(320,el.clientWidth||800),bh=18,mg={t:6,r:110,b:26,l:150},H=mg.t+mg.b+top.length*(bh+6);
+      var x=d3.scaleLinear().domain([0,d3.max(top,function(r){return r.t})]).nice().range([mg.l,W-mg.r]);
+      var yb=d3.scaleBand().domain(top.map(function(r){return r.iso})).range([mg.t,H-mg.b]).padding(.22);
+      var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
+      svg.append("g").attr("class","grid").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickSize(-(H-mg.t-mg.b)).tickFormat(""));
+      svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(fmt));
+      top.forEach(function(r){var col=r.eu==null?"var(--g-ns)":r.eu?"var(--res)":"var(--out)";
+        svg.append("text").attr("class","lab").attr("x",mg.l-8).attr("y",yb(r.iso)+yb.bandwidth()/2).attr("dy",".35em").attr("text-anchor","end").text(r.name.length>24?r.name.slice(0,23)+"…":r.name);
+        svg.append("rect").attr("x",x(0)).attr("width",Math.max(0,x(r.t)-x(0))).attr("y",yb(r.iso)).attr("height",yb.bandwidth()).attr("fill",col);
+        svg.append("text").attr("class","val").attr("x",x(r.t)+6).attr("y",yb(r.iso)+yb.bandwidth()/2).attr("dy",".35em").text(fmt(r.t)+" · "+rnd(r.t/total*100)+"%");
+        svg.append("rect").attr("x",0).attr("width",W).attr("y",yb(r.iso)-yb.step()*yb.paddingInner()/2).attr("height",yb.step()).attr("fill","transparent")
+          .on("mousemove",function(e){showTip(e,"<b>"+esc(r.name)+", "+y+"</b><br>"+esc(m.name)+" packaging received, modelled: "+fmt(r.t)+"<br>"+rnd(r.t/total*100)+"% of the total from "+esc(exName(S,st.ex)))}).on("mouseleave",hideTip)});
+      dLegend([["EU partner"+(y<=2020?" (with the UK)":""),"var(--res)"],["Outside the EU","var(--out)"]].concat(rest>0?[["Other destinations","var(--g-ns)"]]:[]))})}
+  function drawDTime(S){var m=DM[st.mat],c=((S.streams[st.mat]||{})[st.view])||{},ys=dYears(S);
+    var ttl=m.name+" packaging sent abroad from "+exName(S,st.ex)+", by year, tonnes (modelled)";
+    document.getElementById("dst-title").textContent=ttl;D.title=ttl;
+    var rows=ys.map(function(y){var a=0,b=0;Object.keys(c).forEach(function(i){if(!inSet(i,st.ex))return;var v=c[i][y];if(v){a+=v[0];b+=v[1]}});return {year:y,eu:a,other:b}});
+    D.rows=rows;D.kind="time";var last=ys.filter(function(y){return y<=2024}).pop();document.getElementById("dst-cov").textContent=cov(last);
+    var W=Math.max(320,el.clientWidth||800),H=Math.round(Math.min(420,Math.max(260,W*.45))),mg={t:12,r:12,b:28,l:58};
+    var x=d3.scaleBand().domain(ys).range([mg.l,W-mg.r]).padding(.22),
+        y=d3.scaleLinear().domain([0,d3.max(rows,function(r){return r.eu+r.other})||1]).nice().range([H-mg.b,mg.t]);
+    var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
+    svg.append("g").attr("class","grid").attr("transform","translate("+mg.l+",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(W-mg.l-mg.r)).tickFormat(""));
+    svg.append("g").attr("class","axis").attr("transform","translate("+mg.l+",0)").call(d3.axisLeft(y).ticks(5).tickFormat(fmt));
+    var every=Math.ceil(ys.length/Math.max(4,Math.floor((W-mg.l)/46)));
+    svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).tickValues(ys.filter(function(d,i){return i%every===0})).tickSizeOuter(0));
+    rows.forEach(function(r){svg.append("rect").attr("x",x(r.year)).attr("width",x.bandwidth()).attr("y",y(r.eu)).attr("height",y(0)-y(r.eu)).attr("fill","var(--res)");
+      svg.append("rect").attr("x",x(r.year)).attr("width",x.bandwidth()).attr("y",y(r.eu+r.other)).attr("height",y(r.eu)-y(r.eu+r.other)).attr("fill","var(--out)");
+      svg.append("rect").attr("x",x(r.year)-x.step()*x.paddingInner()/2).attr("width",x.step()).attr("y",mg.t).attr("height",H-mg.t-mg.b).attr("fill","transparent")
+        .on("mousemove",function(e){var cv=((S.coverage[st.mat]||{})[r.year]||{})[st.view];
+          showTip(e,"<b>"+r.year+"</b><br>To EU partners: "+fmt(r.eu)+"<br>Outside the EU: "+fmt(r.other)+(cv&&cv[0]&&st.mat!=="pkpap"?'<br><span style="color:var(--muted)">Coverage: '+rnd(cv[1]/cv[0]*100)+"% of world customs exports</span>":""))}).on("mouseleave",hideTip)});
+    dLegend([["EU partner (with the UK to 2020)","var(--res)"],["Outside the EU","var(--out)"]])}
+  function drawPct(PCT){var y=String(st.year),m=DM[st.mat],T=((PCT.years[y]||{})[m.key])||{};
+    var ttl=m.name+" packaging percentages, by exporter, "+y;document.getElementById("dst-title").textContent=ttl;D.title=ttl;
+    document.getElementById("dst-cov").textContent="Packaging reported as sent abroad, per cent of the exporter's customs exports of "+m.code+". Above 100%: the exporter's percentage for both destination groups together, capped at 100%, was used.";
+    var isos=Object.keys(T).sort(function(a,b){return (S.names[a]||a).localeCompare(S.names[b]||b)});D.rows=isos.map(function(i){var r=T[i];r.iso=i;return r});D.kind="pct";
+    if(!isos.length){el.innerHTML='<p class="empty">No percentages.</p>';dLegend([]);return}
+    var p=function(v){return v==null?"–":rnd(v)+"%"},o=function(v){return v!=null&&v>100?' class="over"':""};
+    el.innerHTML='<div class="pkwrap"><table class="pct"><thead><tr><th>Exporter</th><th>Report year</th><th>Source</th><th>To EU partners, used</th><th>To EU partners, reported</th><th>Outside the EU, used</th><th>Outside the EU, reported</th></tr></thead><tbody>'+
+      isos.map(function(i){var r=T[i],uk=r.source==="npwd";return "<tr><td>"+esc(S.names[i]||i)+"</td><td>"+r.year+'</td><td class="l">'+(uk?"NPWD":"Eurostat")+"</td><td>"+p(r.eu)+"</td><td"+o(r.raw_eu)+">"+(uk?"–":p(r.raw_eu))+"</td><td>"+p(r.other)+"</td><td"+o(r.raw_other)+">"+p(r.raw_other)+"</td></tr>"}).join("")+"</tbody></table></div>";
+    dLegend([["Reported above 100%","var(--g-hic)"]]);
+    document.getElementById("dst-leg").insertAdjacentHTML("beforeend","<li>UK: one percentage for every destination (no destination published)</li>")}
+  function dLegend(items){document.getElementById("dst-leg").innerHTML=items.map(function(i){return '<li><i style="background:'+i[1]+'"></i>'+esc(i[0])+"</li>"}).join("")}
+  seg(document.getElementById("d-chart"),[["rank","Destinations"],["time","By year"],["pct","Percentages"]],st.chart,function(v){st.chart=v;D.draw()});
+  seg(document.getElementById("d-mat"),DMATS.map(function(m){return [m[0],m[1]+" ("+m[2]+")"]}),st.mat,function(v){st.mat=v;D.draw()});
+  seg(document.getElementById("d-view"),[["0","Exporters' reports"],["1","Importers' reports"]],st.view,function(v){st.view=v;D.draw()});
+  exSel.onchange=function(){st.ex=exSel.value;D.draw()};yrSel.onchange=function(){st.year=+yrSel.value;D.draw()};
+  var t;addEventListener("resize",function(){clearTimeout(t);t=setTimeout(D.draw,150)});
+  D.draw()}
+function seriesSpec(S){var rows=[],ys=[];
+  DMATS.forEach(function(m){var c=S.streams[m[0]]||{};Object.keys(c).forEach(function(v){Object.keys(c[v]).forEach(function(i){Object.keys(c[v][i]).forEach(function(y){var a=c[v][i][y];ys.push(+y);
+    rows.push({material:m[1],code:m[2],exporter:S.names[i]||i,iso:i,year:+y,view:v==="0"?"Exporters' reports":"Importers' reports",eu:a[0],other:a[1]})})})})});
+  ys.sort(function(a,b){return a-b});
+  return {name:["packaging","modelled by exporter","world",ys[0]+"-"+ys[ys.length-1]],title:"Packaging sent abroad, modelled, by exporter and year",
+    eachRow:"One material, exporter, year and reporter type: modelled packaging sent to EU partners and to others",
+    materials:"Paper and card packaging (every HS 4707.10 route, counted whole), and plastic (HS 3915), glass (HS 7001) and aluminium (HS 7602) packaging from exporters with packaging statistics.",
+    reporter:"Exporters' reports and importers' reports as separate rows: never add them together",filters:"Plastic, glass and aluminium: exporters with packaging statistics only (EU-27 countries, Norway, Iceland, Liechtenstein and the UK).",
+    notes:[["Method","Each customs route of the material times the exporter's packaging percentage for the year and destination group (EU partners, others). The UK has one percentage for every destination. A percentage above 100% is replaced by the exporter's percentage for both groups together, capped at 100%. Years after an exporter's last report use that report's percentage."],["Modelled","These are estimates, not reported values."]],
+    years:ys[0]+" to "+ys[ys.length-1],source:"UN Comtrade; "+EUROSTAT+"; "+NPWD,link:location.href.split("#")[0]+"#destinations",
+    cols:[["material","Material","text"],["code","HS code","text"],["exporter","Exporter","text"],["iso","ISO code","text","iso3"],["year","Year","year"],["view","Reporter type","text"],
+      ["eu","Packaging to EU partners, modelled (tonnes)","t","packaging_to_eu_t"],["other","Packaging to others, modelled (tonnes)","t","packaging_to_others_t"]],rows:rows}}
+function pctSpec(S,PCT){var rows=[],ys=Object.keys(PCT.years).sort();
+  ys.forEach(function(y){DMATS.slice(1).forEach(function(m){var T=(PCT.years[y]||{})[m[3]]||{};Object.keys(T).forEach(function(i){var r=T[i];
+    rows.push({year:+y,material:m[1],code:m[2],exporter:S.names[i]||i,iso:i,ry:r.year,source:r.source==="npwd"?NPWD:EUROSTAT,eu:r.eu,other:r.other,
+      reu:r.raw_eu==null?"":r.raw_eu,rot:r.raw_other==null?"":r.raw_other,pooled:r.pooled?"Yes":"No",pkeu:r.pk_eu==null?"":r.pk_eu,pkot:r.pk_other,teu:r.t_eu,tot:r.t_other})})})});
+  return {name:["packaging","packaging percentages","europe",ys[0]+"-"+ys[ys.length-1]],title:"Packaging percentages by exporter",
+    eachRow:"One year, material and exporter: the packaging percentage used for routes to EU partners and to others, with the reported values behind it",
+    materials:"Plastic (HS 3915), glass (HS 7001) and aluminium (HS 7602).",reporter:"Exporter's own customs report; its partners' reports only where it reported nothing",
+    filters:"Exporters with packaging statistics",years:ys[0]+" to "+ys[ys.length-1],source:EUROSTAT+"; "+NPWD+"; UN Comtrade",link:location.href.split("#")[0]+"#destinations",
+    cols:[["year","Year","year"],["material","Material","text"],["code","HS code","text"],["exporter","Exporter","text"],["iso","ISO code","text","iso3"],["ry","Report year used","year","report_year"],["source","Packaging source","text"],
+      ["eu","Packaging percentage used, to EU partners (%)","pct","pct_used_eu"],["other","Packaging percentage used, to others (%)","pct","pct_used_others"],
+      ["reu","Packaging percentage reported, to EU partners (%)","pct","pct_reported_eu"],["rot","Packaging percentage reported, to others (%)","pct","pct_reported_others"],["pooled","Pooled","text"],
+      ["pkeu","Packaging reported, to other EU countries (tonnes)","t","packaging_reported_eu_t"],["pkot","Packaging reported, outside the EU (tonnes)","t","packaging_reported_others_t"],
+      ["teu","Customs exports to EU partners (tonnes)","t","exports_eu_t"],["tot","Customs exports to others (tonnes)","t","exports_others_t"]],rows:rows}}
+
+function destFile(S,f){var st=D.st,m=DM[st.mat];
+  if(f==="csv"||f==="xlsx"){var spec;
+    if(D.kind==="pct")spec=pctSpec(S,{years:(function(){var o={};o[st.year]=D._pct.years[st.year];return o})()});
+    else{var rows,cols,ys;
+      if(D.kind==="rank"){rows=D.rows.map(function(r){return {dest:r.name,iso:r.iso,grp:r.eu?"EU partner":"Outside the EU",t:r.t}});ys=[st.year,st.year];
+        cols=[["dest","Destination","text"],["iso","ISO code","text","iso3"],["grp","Destination group","text"],["t","Packaging received, modelled (tonnes)","t","packaging_modelled_t"]]}
+      else{rows=D.rows;ys=[rows[0].year,rows[rows.length-1].year];
+        cols=[["year","Year","year"],["eu","Packaging to EU partners, modelled (tonnes)","t","packaging_to_eu_t"],["other","Packaging to others, modelled (tonnes)","t","packaging_to_others_t"]]}
+      spec={name:["packaging",D.kind==="rank"?"modelled by destination":"modelled by year",exName(S,st.ex),ys[0]===ys[1]?String(ys[0]):ys[0]+"-"+ys[1],VIEWN[st.view]],title:D.title,
+        eachRow:D.kind==="rank"?"One destination: modelled packaging received":"One year: modelled packaging sent abroad",materials:m.name+" packaging ("+m.code+").",
+        reporter:VIEWN[st.view].charAt(0).toUpperCase()+VIEWN[st.view].slice(1),filters:exName(S,st.ex),notes:[["Modelled","These are estimates, not reported values: customs routes times the exporter's packaging percentage."],["Coverage",document.getElementById("dst-cov").textContent]],
+        years:ys[0]===ys[1]?String(ys[0]):ys[0]+" to "+ys[1],source:"UN Comtrade; "+EUROSTAT+"; "+NPWD,link:location.href.split("#")[0]+"#destinations",cols:cols,rows:rows}}
+    return GWTDown.make(spec,f)}
+  var svg=GWTShare.domSVG(document.getElementById("dst"),{note:document.getElementById("dst-src").textContent+" "+SITE_NOTE,collapse:".gwt-bar"});
+  return f==="svg"?Promise.resolve(["gwt-packaging-modelled.svg",svg]):GWTShare.svgToPNG(svg).then(function(b){return ["gwt-packaging-modelled.png",b]})}
+
 // ---------- load, share and downloads ----------
-Promise.all([GWTData.fetch("packaging_reported.json").then(function(r){return r.json()}),GWTData.fetch("packaging_check.json").then(function(r){return r.json()})])
-.then(function(d){var P=d[0],K=d[1];
+var J=function(f){return GWTData.fetch(f).then(function(r){return r.json()})};
+Promise.all([J("packaging_reported.json"),J("packaging_check.json"),J("packaging_series.json"),J("packaging_percentages.json")])
+.then(function(d){var P=d[0],K=d[1],S=d[2],PCT=d[3];
+  S.names=Object.assign({},K.names,P.names,S.names||{});
   setTab(fromHash());
-  initReported(P);initCustoms(K);
-  var SPEC={reported:function(){return reportedSpec(P)},customs:function(){return customsSpec(K)}};
+  initReported(P);initCustoms(K);initDest(S,PCT);
+  var SPEC={reported:function(){return reportedSpec(P)},customs:function(){return customsSpec(K)},series:function(){return seriesSpec(S)},pct:function(){return pctSpec(S,PCT)}};
   document.querySelectorAll("[data-dl]").forEach(function(b){b.addEventListener("click",function(){
     GWTDown.make(SPEC[b.dataset.dl](),b.dataset.fmt).then(function(r){GWTShare.download(r[0],r[1])})})});
   if(!window.GWTShare)return;
   document.getElementById("rep").appendChild(GWTShare.bar("rep"));
   document.getElementById("cus").appendChild(GWTShare.bar("cus",{formats:["csv","xlsx"]}));
-  GWTShare.page={title:function(k){return k==="cus"?document.getElementById("cus-title").textContent:R.title},
-    link:function(k){var u=new URL(location.href);u.hash=k==="cus"?"against-customs":"reported";return u.toString()},
+  document.getElementById("dst").appendChild(GWTShare.bar("dst"));
+  GWTShare.page={title:function(k){return k==="cus"?document.getElementById("cus-title").textContent:k==="dst"?D.title:R.title},
+    link:function(k){var u=new URL(location.href);u.hash=k==="cus"?"against-customs":k==="dst"?"destinations":"reported";return u.toString()},
     file:function(k,f){
       if(k==="cus")return GWTDown.make(customsSpec(K),f);
+      if(k==="dst")return destFile(S,f);
       if(f==="csv"||f==="xlsx"){var st=R.st,rows,cols,ys;
         if(R.kind==="rank"){rows=R.rows.map(function(r){return {country:P.names[r.iso]||r.iso,eu:r.parts.other_eu!=null?r.parts.other_eu:"",other:r.parts.outside_eu!=null?r.parts.outside_eu:"",abroad:r.parts.abroad!=null?r.parts.abroad:"",total:r.total,source:r.src==="npwd"?NPWD:EUROSTAT}});
           cols=[["country","Country","text"],["eu","Recycled in other EU countries (tonnes)","t","other_eu_t"],["outside","Recycled outside the EU (tonnes)","t","outside_eu_t"],["abroad","Exported, destination not published (tonnes)","t","abroad_t"],["total","Sent abroad (tonnes)","t","abroad_total_t"],["source","Source","text"]];
