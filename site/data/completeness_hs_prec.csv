@@ -2828,145 +2828,147 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,8,ALB,Albania,UMC,no,no,0,0,266,0
 2026,12,DZA,Algeria,UMC,no,no,0,0,21,0
 2026,20,AND,Andorra,HIC,no,yes,0,0,0,0
-2026,24,AGO,Angola,LMC,yes,no,0,0,4,3
+2026,24,AGO,Angola,LMC,yes,no,0,0,3,3
 2026,31,AZE,Azerbaijan,UMC,yes,no,10,0,22,0
 2026,32,ARG,Argentina,UMC,no,no,0,0,411,0
-2026,36,AUS,Australia,HIC,yes,yes,2830,58,2050,26
-2026,40,AUT,Austria,HIC,yes,yes,480,922,1796,829
+2026,36,AUS,Australia,HIC,yes,yes,2830,59,2492,26
+2026,40,AUT,Austria,HIC,yes,yes,481,922,1800,828
 2026,44,BHS,Bahamas,HIC,no,no,0,0,42,0
 2026,48,BHR,Bahrain,HIC,no,no,0,0,42,0
 2026,51,ARM,Armenia,UMC,no,yes,0,2,0,0
 2026,52,BRB,Barbados,HIC,yes,no,3,0,1,0
-2026,56,BEL,Belgium,HIC,yes,yes,56655,52850,5997,33780
+2026,56,BEL,Belgium,HIC,yes,yes,56629,52854,6220,34330
 2026,60,BMU,Bermuda,HIC,no,yes,0,0,0,0
 2026,68,BOL,Bolivia,LMC,yes,yes,53,0,54,0
-2026,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,753,650,804,629
-2026,72,BWA,Botswana,UMC,no,no,0,0,7,0
-2026,76,BRA,Brazil,UMC,yes,no,3350,0,2961,3
-2026,100,BGR,Bulgaria,HIC,yes,yes,2850,643,2487,188
-2026,116,KHM,Cambodia,LMC,no,no,0,0,9,1
+2026,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,753,650,821,629
+2026,72,BWA,Botswana,UMC,no,no,0,0,15,0
+2026,76,BRA,Brazil,UMC,yes,no,3347,0,3117,3
+2026,100,BGR,Bulgaria,HIC,yes,yes,2850,643,2856,187
+2026,112,BLR,Belarus,UMC,no,no,0,0,3,0
+2026,116,KHM,Cambodia,LMC,no,no,0,0,18,1
 2026,120,CMR,Cameroon,LMC,no,no,0,0,18,0
-2026,124,CAN,Canada,HIC,yes,yes,6063,7436,5170,7962
+2026,124,CAN,Canada,HIC,yes,yes,6051,7439,5462,7961
 2026,136,CYM,Cayman Islands,HIC,no,no,0,0,1,0
 2026,144,LKA,Sri Lanka,UMC,no,no,0,0,11,0
-2026,152,CHL,Chile,HIC,yes,yes,1145,0,752,0
-2026,156,CHN,China,UMC,no,no,0,0,2023,2606
+2026,152,CHL,Chile,HIC,yes,yes,1144,0,1143,0
+2026,156,CHN,China,UMC,no,no,0,0,2027,2606
 2026,170,COL,Colombia,UMC,yes,no,1,0,41,0
 2026,180,COD,DR Congo,LIC,no,no,0,0,14,0
 2026,188,CRI,Costa Rica,HIC,no,no,0,0,33,0
 2026,191,HRV,Croatia,HIC,yes,yes,35,0,113,0
 2026,196,CYP,Cyprus,HIC,yes,yes,56,0,148,0
-2026,203,CZE,Czechia,HIC,yes,yes,1985,2895,5398,3362
-2026,208,DNK,Denmark,HIC,yes,yes,6351,314,6443,315
+2026,203,CZE,Czechia,HIC,yes,yes,1985,2899,5399,3362
+2026,204,BEN,Benin,LMC,no,no,0,0,1,0
+2026,208,DNK,Denmark,HIC,yes,yes,6351,314,6428,315
 2026,212,DMA,Dominica,UMC,no,no,0,0,1,0
-2026,214,DOM,Dominican Republic,UMC,yes,yes,126,15,96,0
+2026,214,DOM,Dominican Republic,UMC,yes,yes,126,15,97,0
 2026,218,ECU,Ecuador,UMC,yes,no,1215,0,23,0
 2026,222,SLV,El Salvador,UMC,yes,yes,78,0,21,0
-2026,231,ETH,Ethiopia,LIC,no,no,0,0,9,0
+2026,231,ETH,Ethiopia,LIC,no,no,0,0,8,0
 2026,232,ERI,Eritrea,LIC,no,no,0,0,455,0
 2026,233,EST,Estonia,HIC,yes,yes,28,111,179,39
 2026,234,FRO,Faroe Islands,HIC,yes,yes,0,0,0,0
 2026,242,FJI,Fiji,UMC,yes,no,203,0,0,0
-2026,246,FIN,Finland,HIC,yes,yes,2015,3788,566,5149
-2026,251,FRA,France,HIC,yes,yes,4628,10185,14676,4032
+2026,246,FIN,Finland,HIC,yes,yes,2015,3930,568,5155
+2026,251,FRA,France,HIC,yes,yes,4629,10185,14748,4029
 2026,266,GAB,Gabon,UMC,no,no,0,0,1,0
 2026,268,GEO,Georgia,UMC,yes,yes,0,0,0,0
-2026,270,GMB,Gambia,LIC,no,no,0,0,11,0
+2026,270,GMB,Gambia,LIC,no,no,0,0,13,0
 2026,275,PSE,State of Palestine,LMC,no,no,0,0,2,0
-2026,276,DEU,Germany,HIC,yes,yes,65051,53130,56256,53517
-2026,288,GHA,Ghana,LMC,no,no,0,0,12,0
-2026,300,GRC,Greece,HIC,yes,yes,356,440,633,167
+2026,276,DEU,Germany,HIC,yes,yes,65007,54008,56109,54640
+2026,288,GHA,Ghana,LMC,no,no,0,0,17,0
+2026,300,GRC,Greece,HIC,yes,yes,356,440,626,167
 2026,316,GUM,Guam,HIC,no,no,0,0,23,0
 2026,320,GTM,Guatemala,UMC,yes,yes,66,0,59,0
 2026,324,GIN,Guinea,LMC,no,no,0,0,6,0
 2026,328,GUY,Guyana,HIC,yes,yes,0,0,4,2
 2026,332,HTI,Haiti,LMC,no,no,0,0,3,0
 2026,340,HND,Honduras,LMC,no,no,0,0,32,0
-2026,344,HKG,Hong Kong,HIC,yes,yes,487,135,556,131
-2026,348,HUN,Hungary,HIC,yes,yes,247,35,367,38
+2026,344,HKG,Hong Kong,HIC,yes,yes,489,136,577,131
+2026,348,HUN,Hungary,HIC,yes,yes,247,35,511,38
 2026,352,ISL,Iceland,HIC,yes,yes,41,0,63,0
-2026,360,IDN,Indonesia,UMC,yes,yes,443,0,906,0
-2026,364,IRN,Iran,UMC,no,no,0,0,130,0
-2026,368,IRQ,Iraq,UMC,no,no,0,0,6,0
-2026,372,IRL,Ireland,HIC,yes,yes,281,2,2032,1
-2026,376,ISR,Israel,HIC,yes,yes,337,24,267,0
-2026,380,ITA,Italy,HIC,yes,yes,7653,5930,5523,4397
-2026,384,CIV,Côte d'Ivoire,LMC,no,no,0,0,38,0
-2026,388,JAM,Jamaica,UMC,no,no,0,0,25,0
-2026,392,JPN,Japan,HIC,yes,yes,3256,37983,2401,25683
+2026,360,IDN,Indonesia,UMC,yes,yes,443,0,1096,0
+2026,364,IRN,Iran,UMC,no,no,0,0,121,0
+2026,368,IRQ,Iraq,UMC,no,no,0,0,8,0
+2026,372,IRL,Ireland,HIC,yes,yes,258,2,2049,1
+2026,376,ISR,Israel,HIC,yes,yes,339,25,274,0
+2026,380,ITA,Italy,HIC,yes,yes,7647,5930,5517,4446
+2026,384,CIV,Côte d'Ivoire,LMC,no,no,0,0,37,0
+2026,388,JAM,Jamaica,UMC,no,no,0,0,22,0
+2026,392,JPN,Japan,HIC,yes,yes,3256,37983,3644,28656
 2026,398,KAZ,Kazakhstan,UMC,yes,yes,461,2,278,0
-2026,400,JOR,Jordan,UMC,no,no,0,0,645,20
-2026,404,KEN,Kenya,LMC,no,no,0,0,8,0
-2026,410,KOR,South Korea,HIC,no,no,0,0,6772,5816
+2026,400,JOR,Jordan,UMC,no,no,0,0,671,20
+2026,404,KEN,Kenya,LMC,no,no,0,0,9,0
+2026,410,KOR,South Korea,HIC,yes,yes,5369,11304,7812,6110
 2026,414,KWT,Kuwait,HIC,no,no,0,0,392,0
 2026,417,KGZ,Kyrgyzstan,LMC,yes,no,0,0,27,0
 2026,418,LAO,Laos,LMC,no,no,0,0,1,0
-2026,422,LBN,Lebanon,LMC,no,no,0,0,22,0
-2026,428,LVA,Latvia,HIC,yes,yes,58,18,563,451
+2026,422,LBN,Lebanon,LMC,no,no,0,0,21,0
+2026,428,LVA,Latvia,HIC,yes,yes,58,18,564,451
 2026,430,LBR,Liberia,LIC,no,no,0,0,8,0
 2026,434,LBY,Libya,UMC,no,no,0,0,13,0
-2026,440,LTU,Lithuania,HIC,yes,yes,3468,858,1239,420
+2026,440,LTU,Lithuania,HIC,yes,yes,3466,858,1286,419
 2026,442,LUX,Luxembourg,HIC,yes,yes,146,142,16,3
 2026,446,MAC,Macao,HIC,no,no,0,0,3,0
 2026,450,MDG,Madagascar,LIC,no,no,0,0,1,0
-2026,458,MYS,Malaysia,UMC,yes,yes,1725,609,2170,781
+2026,458,MYS,Malaysia,UMC,yes,yes,1822,609,2267,778
 2026,470,MLT,Malta,HIC,yes,yes,0,0,20,0
 2026,480,MUS,Mauritius,UMC,yes,no,3,0,18,0
 2026,484,MEX,Mexico,UMC,yes,no,1375,0,1224,0
-2026,490,S19,Taiwan,HIC,no,no,0,0,12118,29
+2026,490,S19,Taiwan,HIC,no,no,0,0,12245,29
 2026,498,MDA,Moldova,UMC,yes,no,267,0,59,0
 2026,499,MNE,Montenegro,UMC,no,no,0,0,8,0
-2026,504,MAR,Morocco,LMC,no,no,0,0,100,0
+2026,504,MAR,Morocco,LMC,no,no,0,0,486,0
 2026,508,MOZ,Mozambique,LIC,no,no,0,0,5,0
-2026,512,OMN,Oman,HIC,yes,no,0,0,136,0
-2026,528,NLD,Netherlands,HIC,yes,yes,4748,9907,13761,27405
+2026,512,OMN,Oman,HIC,yes,no,0,0,116,0
+2026,528,NLD,Netherlands,HIC,yes,yes,4748,9913,13736,27411
 2026,531,CUW,Curaçao,HIC,no,no,0,0,2,0
 2026,534,SXM,Sint Maarten,HIC,no,no,0,0,5,0
-2026,554,NZL,New Zealand,HIC,yes,yes,273,547,223,475
+2026,554,NZL,New Zealand,HIC,yes,yes,277,548,232,475
 2026,558,NIC,Nicaragua,LMC,no,no,0,0,7,0
 2026,562,NER,Niger,LIC,no,no,0,0,4,0
-2026,566,NGA,Nigeria,LMC,no,no,0,0,521,0
-2026,579,NOR,Norway,HIC,yes,yes,724,1005,549,4338
+2026,566,NGA,Nigeria,LMC,no,no,0,0,542,0
+2026,579,NOR,Norway,HIC,yes,yes,724,994,551,4325
 2026,586,PAK,Pakistan,LMC,no,yes,0,0,200,0
 2026,591,PAN,Panama,HIC,yes,no,368,0,24,169
 2026,598,PNG,Papua New Guinea,LMC,no,no,0,0,16,0
 2026,600,PRY,Paraguay,UMC,yes,yes,62,5,23,0
-2026,604,PER,Peru,UMC,no,no,0,0,248,1046
-2026,608,PHL,Philippines,UMC,yes,yes,1005,2,1353,147
-2026,616,POL,Poland,HIC,yes,yes,3263,4710,5681,2234
-2026,620,PRT,Portugal,HIC,yes,yes,520,276,1059,0
+2026,604,PER,Peru,UMC,no,no,0,0,390,1046
+2026,608,PHL,Philippines,UMC,yes,yes,1005,2,1575,147
+2026,616,POL,Poland,HIC,yes,yes,3263,4710,6563,2234
+2026,620,PRT,Portugal,HIC,yes,yes,521,276,1066,0
 2026,642,ROU,Romania,HIC,yes,yes,41,13,889,34
-2026,643,RUS,Russia,HIC,no,no,0,0,2,472
-2026,682,SAU,Saudi Arabia,HIC,no,no,0,0,1912,0
-2026,686,SEN,Senegal,LMC,no,no,0,0,34,0
+2026,643,RUS,Russia,HIC,no,no,0,0,2,461
+2026,682,SAU,Saudi Arabia,HIC,no,no,0,0,1927,0
+2026,686,SEN,Senegal,LMC,no,no,0,0,37,0
 2026,688,SRB,Serbia,UMC,yes,yes,193,5,202,5
-2026,699,IND,India,LMC,yes,yes,3981,1324,2764,301
-2026,702,SGP,Singapore,HIC,yes,yes,11269,3206,1006,1988
+2026,699,IND,India,LMC,yes,yes,3980,1324,4195,301
+2026,702,SGP,Singapore,HIC,yes,yes,11269,3174,1407,1969
 2026,703,SVK,Slovakia,HIC,yes,yes,359,6,760,140
-2026,704,VNM,Vietnam,UMC,no,no,0,0,405,0
+2026,704,VNM,Vietnam,UMC,no,no,0,0,406,0
 2026,705,SVN,Slovenia,HIC,yes,yes,119,124,147,8
 2026,706,SOM,Somalia,LIC,no,no,0,0,2,0
-2026,710,ZAF,South Africa,UMC,yes,yes,1880,293,19869,352
+2026,710,ZAF,South Africa,UMC,yes,yes,1880,293,19880,351
 2026,716,ZWE,Zimbabwe,LMC,no,no,0,0,4,0
-2026,724,ESP,Spain,HIC,yes,yes,2329,3787,5219,2386
+2026,724,ESP,Spain,HIC,yes,yes,2329,3787,5484,2389
 2026,740,SUR,Suriname,UMC,no,no,0,0,399,0
-2026,752,SWE,Sweden,HIC,yes,yes,566,13247,2932,15539
-2026,757,CHE,Switzerland,HIC,yes,yes,4056,27805,4350,27485
+2026,752,SWE,Sweden,HIC,yes,yes,566,13247,2918,15461
+2026,757,CHE,Switzerland,HIC,yes,yes,4056,27803,4350,27477
 2026,760,SYR,Syria,LIC,no,no,0,0,45,0
-2026,764,THA,Thailand,UMC,yes,yes,1182,19,1619,463
+2026,764,THA,Thailand,UMC,yes,yes,1180,19,1731,463
 2026,780,TTO,Trinidad and Tobago,HIC,no,no,0,0,36,0
-2026,784,ARE,United Arab Emirates,HIC,no,no,0,0,1451,232
+2026,784,ARE,United Arab Emirates,HIC,no,no,0,0,2536,324
 2026,788,TUN,Tunisia,LMC,no,no,0,0,6,0
-2026,792,TUR,Turkey,UMC,yes,yes,1939,19,2996,0
-2026,800,UGA,Uganda,LIC,no,no,0,0,8,0
-2026,804,UKR,Ukraine,UMC,no,no,0,0,69,0
-2026,807,MKD,North Macedonia,UMC,yes,yes,63,0,207,0
-2026,818,EGY,Egypt,LMC,no,no,0,0,166,0
-2026,826,GBR,United Kingdom,HIC,yes,yes,14697,10009,10893,8378
+2026,792,TUR,Turkey,UMC,yes,yes,1991,19,4653,0
+2026,800,UGA,Uganda,LIC,no,no,0,0,7,0
+2026,804,UKR,Ukraine,UMC,no,no,0,0,70,0
+2026,807,MKD,North Macedonia,UMC,yes,yes,63,0,211,0
+2026,818,EGY,Egypt,LMC,no,no,0,0,167,0
+2026,826,GBR,United Kingdom,HIC,yes,yes,14785,10322,11079,8896
 2026,834,TZA,Tanzania,LMC,no,no,0,0,3,0
-2026,842,USA,United States,HIC,yes,yes,22224,7261,32060,8980
+2026,842,USA,United States,HIC,yes,yes,22359,7260,32923,9131
 2026,858,URY,Uruguay,HIC,no,no,0,0,3,0
-2026,860,UZB,Uzbekistan,LMC,yes,no,466,0,7,0
-2026,862,VEN,Venezuela,LMC,no,no,0,0,132,0
+2026,860,UZB,Uzbekistan,LMC,yes,no,455,0,7,0
+2026,862,VEN,Venezuela,LMC,no,no,0,0,133,0
 2026,887,YEM,Yemen,LIC,no,no,0,0,8,0
-2026,894,ZMB,Zambia,LMC,no,no,0,0,75,0
+2026,894,ZMB,Zambia,LMC,no,no,0,0,264,0

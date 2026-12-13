@@ -1,6 +1,6 @@
 # Textiles, 2024: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (16,617 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (16,617 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 

@@ -1,6 +1,6 @@
 # Metals, 2023: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (159,576 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (159,576 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 

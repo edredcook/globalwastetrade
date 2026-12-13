@@ -1,13 +1,13 @@
 # Glass, 2026: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (20,686 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (20,693 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 3,541,447 |  |
-| Importers' reports | 3,968,627 |  |
+| Exporters' reports | 3,541,447 | +0.0% |
+| Importers' reports | 3,968,289 | -0.0% |
 
 Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 
@@ -41,13 +41,13 @@ Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 | gcullet | Switzerland | Germany | 147,743 | 4,777,739 |
 | gcullet | Romania | Poland | 139,776 | 1,605,947 |
 | gcullet | Canada | United States | 119,338 | 15,499,710 |
-| gcullet | Spain | Portugal | 116,515 | 9,434,358 |
+| gcullet | Spain | Portugal | 116,127 | 9,391,555 |
 | gcullet | Ireland | United Kingdom | 104,964 | 7,876,966 |
 | gcullet | Netherlands | Germany | 95,821 | 4,010,675 |
 | gcullet | Germany | Czechia | 87,092 | 12,468,795 |
-| gcullet | Netherlands | Portugal | 75,301 | 4,278,711 |
+| gcullet | Netherlands | Portugal | 75,353 | 4,281,313 |
 | gcullet | Poland | Czechia | 73,685 | 7,380,577 |
-| gcullet | France | Portugal | 71,511 | 4,205,083 |
+| gcullet | France | Portugal | 71,551 | 4,206,950 |
 | gcullet | Switzerland | Italy | 68,564 | 3,929,641 |
 | gcullet | United States | Canada | 66,587 | 4,435,661 |
 
@@ -57,6 +57,6 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| gcullet | 700100 | 3,541,447 | 3,968,627 | 27 / 83 / 86 / 217 |
+| gcullet | 700100 | 3,541,447 | 3,968,289 | 27 / 83 / 86 / 217 |
 
 Importers' values, records: 119 own FOB value, 461 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.

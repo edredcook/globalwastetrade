@@ -1,13 +1,13 @@
 # Metals, 2025: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (164,068 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (164,068 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 109,334,758 | +0.4% |
-| Importers' reports | 104,540,005 | +0.0% |
+| Importers' reports | 104,540,011 | +0.0% |
 
 ## How reporters filed
 
@@ -68,8 +68,8 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | fe | 720410, 720429, 720430, 720441, 720449, 720450 | 83,781,480 | 78,622,603 | 85 / 110 / 93 / 368 |
-| ss | 720421 | 4,522,398 | 4,753,524 | 19 / 38 / 16 / 105 |
-| al | 7602 | 13,037,466 | 13,324,808 | 17 / 27 / 4 / 76 |
+| ss | 720421 | 4,522,398 | 4,753,523 | 18 / 38 / 16 / 105 |
+| al | 7602 | 13,037,466 | 13,324,808 | 16 / 27 / 4 / 76 |
 | cu | 7404 | 5,560,679 | 6,003,008 | 14 / 45 / 4 / 79 |
 | pb | 7802 | 559,157 | 433,314 | 10 / 4 / 5 / 33 |
 | zn | 7902 | 523,855 | 330,230 | 7 / 8 / 4 / 30 |
@@ -77,6 +77,6 @@ Whole stream tonnes, code by code.
 | sn | 8002 | 124,392 | 16,467 | 2 / 2 / 8 / 55 |
 | pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 141,382 | 155,035 | 117 / 282 / 288 / 312 |
 | om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 342,421 | 204,695 | 28 / 34 / 33 / 168 |
-| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 542,351 | 528,355 | 74 / 164 / 60 / 396 |
+| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 542,351 | 528,361 | 73 / 164 / 60 / 397 |
 
 Importers' values, records: 2,712 own FOB value, 13,543 CIF divided by each code's median CIF/FOB ratio, 533 already FOB, 0 left CIF.

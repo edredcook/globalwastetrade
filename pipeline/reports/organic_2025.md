@@ -1,13 +1,13 @@
 # Animal and organic, 2025: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (165,721 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (165,722 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 3,203,738 | +0.1% |
-| Importers' reports | 3,483,067 | +0.1% |
+| Importers' reports | 3,483,037 | +0.1% |
 
 ## How reporters filed
 
@@ -68,7 +68,7 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | ohair | 050100 | 6,541 | 5,064 | 17 / 18 / 19 / 93 |
-| ofeath | 050590 | 205,465 | 127,833 | 72 / 22 / 14 / 120 |
+| ofeath | 050590 | 205,465 | 127,802 | 71 / 22 / 14 / 120 |
 | obone | 050690 | 502,142 | 513,112 | 16 / 75 / 26 / 214 |
 | oanim | 051199 | 1,862,563 | 1,731,130 | 205 / 328 / 206 / 479 |
 | odegras | 152200 | 604,079 | 1,093,637 | 11 / 20 / 11 / 56 |

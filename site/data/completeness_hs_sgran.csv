@@ -2419,7 +2419,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,8,ALB,Albania,UMC,no,no,0,0,25,81
 2025,12,DZA,Algeria,UMC,no,no,0,0,205362,4611
 2025,24,AGO,Angola,LMC,yes,yes,1,668,0,41
-2025,36,AUS,Australia,HIC,yes,yes,502,1410267,110,1229219
+2025,36,AUS,Australia,HIC,yes,yes,502,1410272,111,1229219
 2025,40,AUT,Austria,HIC,yes,yes,639003,10557,794016,22948
 2025,44,BHS,Bahamas,HIC,no,yes,0,190,0,96
 2025,50,BGD,Bangladesh,LMC,no,no,0,0,2550,7564549
@@ -2438,7 +2438,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,124,CAN,Canada,HIC,yes,yes,136807,192806,137063,418057
 2025,144,LKA,Sri Lanka,UMC,no,yes,0,153934,200,137802
 2025,152,CHL,Chile,HIC,yes,yes,703,160,761,315
-2025,156,CHN,China,UMC,yes,no,19200146,0,7492889,44418
+2025,156,CHN,China,UMC,yes,no,19200146,0,7493426,44418
 2025,170,COL,Colombia,UMC,yes,yes,0,338249,25,291267
 2025,178,COG,Congo,LMC,no,no,0,0,0,92
 2025,180,COD,DR Congo,LIC,no,yes,0,269,0,0
@@ -2454,12 +2454,12 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,233,EST,Estonia,HIC,no,yes,0,3533,31,1780
 2025,234,FRO,Faroe Islands,HIC,no,yes,0,1,0,4222
 2025,246,FIN,Finland,HIC,yes,yes,213451,207,133681,632
-2025,251,FRA,France,HIC,yes,yes,139595,932242,139925,895534
+2025,251,FRA,France,HIC,yes,yes,139595,932260,139926,895534
 2025,262,DJI,Djibouti,LMC,no,no,0,0,75,0
 2025,266,GAB,Gabon,UMC,no,no,0,0,14,17734
-2025,276,DEU,Germany,HIC,yes,yes,1448132,718587,1708226,556548
+2025,276,DEU,Germany,HIC,yes,yes,1448132,718723,1708230,556548
 2025,288,GHA,Ghana,LMC,no,yes,0,86006,318,86027
-2025,300,GRC,Greece,HIC,yes,yes,331373,115798,50535,60839
+2025,300,GRC,Greece,HIC,yes,yes,331373,122910,50535,60839
 2025,316,GUM,Guam,HIC,no,no,0,0,0,20
 2025,320,GTM,Guatemala,UMC,yes,yes,6150,44004,6275,44000
 2025,324,GIN,Guinea,LMC,no,no,0,0,0,32048
@@ -2472,10 +2472,10 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,368,IRQ,Iraq,UMC,no,no,0,0,0,2
 2025,372,IRL,Ireland,HIC,yes,yes,49258,431699,48469,358105
 2025,376,ISR,Israel,HIC,no,yes,0,138221,0,101751
-2025,380,ITA,Italy,HIC,yes,yes,147376,774059,986762,691053
+2025,380,ITA,Italy,HIC,yes,yes,147376,774059,993875,691053
 2025,384,CIV,Côte d'Ivoire,LMC,yes,yes,1200,543990,200,543990
 2025,388,JAM,Jamaica,UMC,no,no,0,0,0,26
-2025,392,JPN,Japan,HIC,yes,yes,10155381,15909,5844719,21013
+2025,392,JPN,Japan,HIC,yes,yes,10155381,15909,5844720,21013
 2025,398,KAZ,Kazakhstan,UMC,yes,yes,0,20,0,0
 2025,404,KEN,Kenya,LMC,yes,yes,20561,32230,22,147128
 2025,410,KOR,South Korea,HIC,yes,yes,1499365,90234,44417,187093
@@ -2509,7 +2509,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,540,NCL,New Caledonia,HIC,no,no,0,0,0,5000
 2025,554,NZL,New Zealand,HIC,no,yes,0,39332,81,31546
 2025,558,NIC,Nicaragua,LMC,no,yes,0,33203,1,33203
-2025,566,NGA,Nigeria,LMC,no,yes,0,1083,0,67
+2025,566,NGA,Nigeria,LMC,no,yes,0,1084,0,67
 2025,579,NOR,Norway,HIC,yes,yes,68,20808,74381,16511
 2025,584,MHL,Marshall Islands,UMC,no,no,0,0,0,682
 2025,586,PAK,Pakistan,LMC,no,yes,0,1140,0,0
@@ -2534,7 +2534,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,705,SVN,Slovenia,HIC,no,yes,0,67584,5522,65137
 2025,710,ZAF,South Africa,UMC,yes,yes,352075,119107,110980,60501
 2025,716,ZWE,Zimbabwe,LMC,yes,yes,24238,20,20,20
-2025,724,ESP,Spain,HIC,yes,yes,423250,514294,564860,790102
+2025,724,ESP,Spain,HIC,yes,yes,423250,514676,564860,790102
 2025,748,SWZ,Eswatini,LMC,no,no,0,0,0,18397
 2025,752,SWE,Sweden,HIC,yes,yes,151960,197481,48105,244560
 2025,757,CHE,Switzerland,HIC,yes,yes,0,64316,53830,63205
@@ -2549,9 +2549,9 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,804,UKR,Ukraine,UMC,yes,no,731964,0,594227,22
 2025,807,MKD,North Macedonia,UMC,no,yes,0,381,0,0
 2025,818,EGY,Egypt,LMC,yes,yes,65586,527067,120,527065
-2025,826,GBR,United Kingdom,HIC,yes,yes,4307,1537869,10879,1692332
+2025,826,GBR,United Kingdom,HIC,yes,yes,4307,1537871,10879,1692332
 2025,834,TZA,Tanzania,LMC,yes,yes,52,63914,157,46584
-2025,842,USA,United States,HIC,yes,yes,118077,2963956,183447,3477745
+2025,842,USA,United States,HIC,yes,yes,118077,2963956,183449,3477745
 2025,858,URY,Uruguay,HIC,no,yes,0,169,0,27
 2025,860,UZB,Uzbekistan,LMC,yes,yes,1447,830,0,11
 2025,894,ZMB,Zambia,LMC,no,yes,0,145,0,120

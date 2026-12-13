@@ -1,12 +1,12 @@
 # Hazardous, 2024: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (154,606 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (154,606 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,695,522 | -0.0% |
+| Exporters' reports | 1,695,522 | +0.0% |
 | Importers' reports | 1,734,066 | +0.0% |
 
 ## How reporters filed

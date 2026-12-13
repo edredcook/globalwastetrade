@@ -2167,7 +2167,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,50,BGD,Bangladesh,LMC,no,no,0,0,0,4
 2026,51,ARM,Armenia,UMC,no,yes,0,118,0,5
 2026,52,BRB,Barbados,HIC,no,yes,0,4,0,1
-2026,56,BEL,Belgium,HIC,yes,yes,310,461,575,1486
+2026,56,BEL,Belgium,HIC,yes,yes,310,461,575,1490
 2026,76,BRA,Brazil,UMC,no,yes,0,793,0,983
 2026,100,BGR,Bulgaria,HIC,no,yes,0,0,0,11
 2026,124,CAN,Canada,HIC,yes,yes,31,1,12,1
@@ -2185,8 +2185,8 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,233,EST,Estonia,HIC,no,yes,0,0,0,0
 2026,234,FRO,Faroe Islands,HIC,no,yes,0,0,0,0
 2026,246,FIN,Finland,HIC,yes,yes,0,36,0,17
-2026,251,FRA,France,HIC,no,no,0,0,1633,7479
-2026,276,DEU,Germany,HIC,yes,yes,49,3827,373,4986
+2026,251,FRA,France,HIC,no,no,0,0,1633,7481
+2026,276,DEU,Germany,HIC,yes,yes,49,3827,373,4994
 2026,300,GRC,Greece,HIC,yes,yes,0,33,0,57
 2026,308,GRD,Grenada,UMC,no,yes,0,0,0,0
 2026,320,GTM,Guatemala,UMC,no,yes,0,7,0,0
@@ -2196,7 +2196,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,360,IDN,Indonesia,UMC,no,yes,0,44,5,2
 2026,372,IRL,Ireland,HIC,yes,yes,35,77,0,96
 2026,376,ISR,Israel,HIC,no,yes,0,132,0,109
-2026,380,ITA,Italy,HIC,yes,yes,1232,3176,1715,1776
+2026,380,ITA,Italy,HIC,yes,yes,1232,3176,1723,1777
 2026,392,JPN,Japan,HIC,yes,yes,24,562,5,523
 2026,404,KEN,Kenya,LMC,no,no,0,0,0,1
 2026,410,KOR,South Korea,HIC,no,no,0,0,3,149
@@ -2211,7 +2211,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,512,OMN,Oman,HIC,no,yes,0,0,0,0
 2026,516,NAM,Namibia,LMC,no,no,0,0,0,1
 2026,524,NPL,Nepal,LMC,no,no,0,0,0,11
-2026,528,NLD,Netherlands,HIC,yes,yes,21,1626,231,3236
+2026,528,NLD,Netherlands,HIC,yes,yes,21,1626,231,3237
 2026,554,NZL,New Zealand,HIC,no,yes,0,12,0,4
 2026,566,NGA,Nigeria,LMC,no,no,0,0,0,49
 2026,579,NOR,Norway,HIC,yes,yes,0,274,1,383
@@ -2221,7 +2221,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,604,PER,Peru,UMC,no,no,0,0,0,195
 2026,608,PHL,Philippines,UMC,yes,yes,137,213,76,182
 2026,616,POL,Poland,HIC,yes,yes,1,62,13,193
-2026,620,PRT,Portugal,HIC,yes,yes,46679,33387,35749,8718
+2026,620,PRT,Portugal,HIC,yes,yes,46652,33427,35749,8718
 2026,642,ROU,Romania,HIC,yes,yes,0,4,1,3
 2026,643,RUS,Russia,HIC,no,no,0,0,0,1
 2026,682,SAU,Saudi Arabia,HIC,no,yes,0,40,0,107
@@ -2232,7 +2232,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,704,VNM,Vietnam,UMC,no,no,0,0,0,2
 2026,705,SVN,Slovenia,HIC,no,no,0,0,3,0
 2026,710,ZAF,South Africa,UMC,yes,yes,2,12,0,20
-2026,724,ESP,Spain,HIC,yes,yes,12569,21965,28635,21556
+2026,724,ESP,Spain,HIC,yes,yes,12569,21965,28667,21539
 2026,752,SWE,Sweden,HIC,yes,yes,2,69,16,53
 2026,757,CHE,Switzerland,HIC,no,yes,0,215,0,266
 2026,764,THA,Thailand,UMC,yes,yes,0,702,0,14
@@ -2241,7 +2241,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,792,TUR,Turkey,UMC,yes,yes,506,60,21,207
 2026,818,EGY,Egypt,LMC,no,yes,0,14,0,0
 2026,826,GBR,United Kingdom,HIC,yes,yes,21,333,33,366
-2026,842,USA,United States,HIC,yes,yes,52,6194,17,5377
+2026,842,USA,United States,HIC,yes,yes,52,6194,17,5351
 2026,858,URY,Uruguay,HIC,no,no,0,0,0,20
 2026,860,UZB,Uzbekistan,LMC,no,yes,0,4,0,0
 2026,862,VEN,Venezuela,LMC,no,no,0,0,0,8
