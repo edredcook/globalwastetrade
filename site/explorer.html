@@ -302,6 +302,13 @@ html.fslock,html.fslock body{overflow:hidden}
 }
 .zhint{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 8px;border-radius:6px;pointer-events:none}
 @media (max-width:640px){.zhint{display:none}}
+.mpick{position:absolute;z-index:6;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-width:170px;max-width:min(280px,70vw);padding:4px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.mpick button{display:block;width:100%;min-height:44px;font:inherit;font-size:15px;text-align:left;border:0;border-radius:7px;background:none;color:var(--ink);padding:0 12px;cursor:pointer}
+.mpick button+button{border-top:1px solid var(--border);border-radius:0}
+.mpick button:hover,.mpick button:focus-visible{background:var(--raise);outline:none}
+.mpick button.zin{color:var(--muted);font-size:14px}
+.country.pickhl{stroke:var(--ink);stroke-width:2}
+.tapring{fill:var(--out);fill-opacity:.12;stroke:var(--out);pointer-events:none}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35;z-index:40}
 .tip b{font-weight:600}
 #mapsrc{flex:1 1 320px;min-width:0;font-size:11px;line-height:1.4}
@@ -1588,8 +1595,10 @@ const gC=zg.append("g"),gRel=zg.append("g").attr("pointer-events","none"),gW=zg.
 const gradDefs=svg.append("defs");
 const countries=gC.selectAll("path").data(feats).join("path").attr("class","country").attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null).attr("vector-effect","non-scaling-stroke")
   .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c||stray(e))return;if(S.mapMode==="regions"){const r=regOf(c);if(r){setRegion(r)}}else select(c)})
-  .on("mousemove",(e,f)=>{const c=mapToCode[f.id],u=uCode(f.id),nr=u&&noRep(u)?`<br><span style="opacity:.8">${noRepText()} for ${YL}</span>`:"";showTip(e,c?`<b>${esc(name(c))}</b> <span style="opacity:.7">${INC[inc(c)]} · ${esc(regOf(c)||"")}</span><br>${tipLine(c)}${nr}`:`<b>${esc(f.properties.name)}</b><br>No plastic waste trade recorded${nr}`)})
+  .on("mousemove",(e,f)=>showTip(e,countryTip(f)))
   .on("mouseleave",hideTip);
+function countryTip(f){const c=mapToCode[f.id],u=uCode(f.id),nr=u&&noRep(u)?`<br><span style="opacity:.8">${noRepText()} for ${YL}</span>`:"";return c?codeTip(c,nr):`<b>${esc(f.properties.name)}</b><br>No plastic waste trade recorded${nr}`}
+const codeTip=(c,nr="")=>`<b>${esc(name(c))}</b> <span style="opacity:.7">${INC[inc(c)]} · ${esc(regOf(c)||"")}</span><br>${tipLine(c)}${nr}`;
 // Economies with no plastic waste trade report at all for the year: hatched on the map.
 const RP=()=>data.reporting||null;
 let RPX=null,RPM=null,U2C=null;
@@ -1603,15 +1612,88 @@ function hatch(){gH.selectAll("*").remove();if(!RP()||S.mapMode==="regions"||!S.
 function tipLine(c){const rs=routes();const o=agg(rs.filter(r=>r.ex===c)),i=agg(rs.filter(r=>r.rc===c));return `Sent ${fT(o.t)} · ${fU(o.usd)}<br>Received ${fT(i.t)} · ${fU(i.usd)}`}
 // zoom
 let K=1;
+// Zoomed in, the map can be pulled past its edges by up to half a screen, so places at the edge (the Pacific islands)
+// can come to the middle, clear of the map tools. At the whole-map view it stays put.
 const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[960,500]])
+  .constrain((t,ext,tx)=>{const f=Math.min(1,t.k-1),mx=480/t.k*f,my=250/t.k*f,
+    dx0=t.invertX(ext[0][0])-(tx[0][0]-mx),dx1=t.invertX(ext[1][0])-(tx[1][0]+mx),dy0=t.invertY(ext[0][1])-(tx[0][1]-my),dy1=t.invertY(ext[1][1])-(tx[1][1]+my);
+    return t.translate(dx1>dx0?(dx0+dx1)/2:Math.min(0,dx0)||Math.max(0,dx1),dy1>dy0?(dy0+dy1)/2:Math.min(0,dy0)||Math.max(0,dy1))})
   .filter(e=>e.type==="wheel"?(e.ctrlKey||e.metaKey):!e.button)
-  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;rescale();waterScale()}).on("end",()=>{if(D.look==="relief")reliefSoon()});
+  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;if(e.sourceEvent)closePick();if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;rescale();waterScale()})}).on("end",()=>{if(D.look==="relief")reliefSoon()});
+let zRaf=0; // dots, lines and labels follow the zoom once a frame, however fast a pinch sends its touches
 svg.call(zoom).on("dblclick.zoom",null);
 // A finger that moves the map can still end in a click on the country or route under it (d3's zoom stops that only
 // for a mouse): a touch that moved more than a few pixels, or was held, picks nothing.
 let tap0=null;svg.node().addEventListener("pointerdown",e=>{tap0=e.pointerType==="mouse"?null:{x:e.clientX,y:e.clientY,t:e.timeStamp,n:0}},true);
 svg.node().addEventListener("pointermove",e=>{if(tap0&&Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)>8)tap0.n=1},true);
 const stray=e=>!!tap0&&(tap0.n===1||Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)>8||e.timeStamp-tap0.t>600);
+// ---------- small places ----------
+// A tap reaches any country drawn smaller than 32 px across, and any dot, within 22 px of the finger (8 px with a mouse).
+// A finger on a bigger country still reaches tiny places (under 16 px) and dots beside it. Labels, leader lines and
+// rings never take a tap. Two or more places within reach: a list of their names to pick from.
+const REACH={touch:22,mouse:8},SMALLPX=32,TINYPX=16;
+let lastPT="mouse",shapes=null,shapeProj=null;
+// each country's size on the map (all its parts) and its outline in map units, for measuring how far a tap is from it
+function mapShapes(){if(shapeProj===proj&&shapes)return shapes;shapes={};shapeProj=proj;
+  for(const f of feats){const c=mapToCode[f.id];if(!c)continue;const g=f.geometry,polys=g.type==="MultiPolygon"?g.coordinates:g.type==="Polygon"?[g.coordinates]:[];
+    const o=shapes[c]||(shapes[c]={a:0,rings:[]});o.a+=path.area(f);
+    for(const q of polys)for(const ring of q)o.rings.push(ring.map(pt=>proj(pt)).filter(Boolean))}return shapes}
+function ringDist(rings,x,y){let inside=false,d=Infinity;
+  for(const r of rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const [x1,y1]=r[j],[x2,y2]=r[i];
+    if((y2>y)!==(y1>y)&&x<(x1-x2)*(y-y2)/(y1-y2)+x2)inside=!inside;
+    const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/L)):0;d=Math.min(d,Math.hypot(x-x1-t*dx,y-y1-t*dy))}
+  return inside?0:d}
+function nearPlaces(e,reach){
+  const s=svg.node().getBoundingClientRect().width/960*K,[mx,my]=d3.pointer(e,zg.node()),A=mapShapes(),dotR=new Map(),out=[];
+  gN.selectAll("circle.node").each(d=>{if(d&&d.k)dotR.set(d.k,d.r/Math.sqrt(K))});
+  for(const [c,p] of Object.entries(pos)){if(!p)continue;
+    const sh=A[c],r=dotR.get(c)||0,small=!sh||Math.sqrt(sh.a)*s<SMALLPX;
+    if(!r&&!(sh&&small))continue; // nothing small on the map to tap: a big country takes taps through its own shape
+    let d=r?Math.max(0,Math.hypot(p[0]-mx,p[1]-my)-r)*s:Infinity; // from the edge of its dot
+    if(small&&sh&&d>0)d=Math.min(d,ringDist(sh.rings,mx,my)*s); // from its outline
+    if(small?d<=reach:d===0)out.push({c,d,sz:sh?Math.sqrt(sh.a)*s:0})} // a big country's dot counts only when tapped
+  return out.sort((a,b)=>a.d-b.d)}
+const pickEl=document.createElement("div");pickEl.className="mpick";pickEl.id="mpick";pickEl.setAttribute("role","menu");pickEl.setAttribute("aria-label","Countries here");pickEl.dataset.noswipe="";pickEl.hidden=true;
+svg.node().parentNode.appendChild(pickEl);
+function closePick(){if(pickEl.hidden)return;pickEl.hidden=true;pickEl.innerHTML="";gP.selectAll("circle.tapring").remove();countries.classed("pickhl",false)}
+function openPick(items,e){hideTip();const wrap=svg.node().parentNode,wr=wrap.getBoundingClientRect(),at=d3.pointer(e,svg.node());
+  const add=(label,go,cls,c)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");b.textContent=label;if(cls)b.className=cls;
+    b.onclick=ev=>{ev.stopPropagation();closePick();go()};
+    if(c){const on=()=>countries.classed("pickhl",f=>mapToCode[f.id]===c),off=()=>countries.classed("pickhl",false);
+      b.addEventListener("pointerenter",on);b.addEventListener("focus",on);b.addEventListener("pointerleave",off);b.addEventListener("blur",off)}
+    pickEl.appendChild(b)};
+  // kept inside the map and inside the part of the window not under the page's sticky header; as many names as fit
+  const mast=document.querySelector("header.mast"),vt=Math.max(wr.top,mast&&getComputedStyle(mast).position!=="static"?mast.getBoundingClientRect().bottom:0,0)-wr.top+8,
+    vb=Math.min(wr.bottom,innerHeight)-wr.top-8,room=Math.max(132,vb-vt),zin=K<14,n=Math.max(2,Math.min(6,Math.floor((room-10)/45)-(zin?1:0)));
+  pickEl.innerHTML="";pickEl.style.maxHeight=room+"px";for(const it of items.slice(0,n))add(it.label,it.go,null,it.c);
+  if(zin)add("Zoom in here",()=>svg.transition().duration(500).call(zoom.scaleBy,3,at),"zin");
+  pickEl.hidden=false;
+  const [mx,my]=d3.pointer(e,zg.node()),s=svg.node().getBoundingClientRect().width/960*K;
+  gP.append("circle").attr("class","tapring").attr("cx",mx).attr("cy",my).attr("r",REACH[lastPT==="mouse"?"mouse":"touch"]/s).attr("stroke-width",1.5/K);
+  const w=pickEl.offsetWidth,h=pickEl.offsetHeight,x=e.clientX-wr.left,y=e.clientY-wr.top;
+  let left=x+26,top=y-h/2;if(left+w>wr.width-8)left=x-26-w;left=Math.max(8,Math.min(left,wr.width-w-8));top=Math.max(vt,Math.min(top,vb-h));
+  pickEl.style.left=left+"px";pickEl.style.top=top+"px";
+  if(lastPT==="mouse"){const f=pickEl.querySelector("button");if(f)f.focus({preventScroll:true})}}
+svg.node().addEventListener("pointerdown",e=>{lastPT=e.pointerType||"mouse"},true);
+svg.node().addEventListener("click",e=>{
+  if(TAB!=="map")return;closePick();if(stray(e)){e.stopPropagation();return}
+  const t=e.target,td=t.__data__,touch=lastPT!=="mouse";
+  const cl=t.classList||{contains:()=>false},isDot=cl.contains("node");
+  if(!touch&&t.closest&&t.closest(".arc"))return; // a mouse on a flow line keeps the line's own click
+  if(S.mapMode==="regions"&&isDot)return; // a region's dot keeps its own click
+  const hit=cl.contains("country")?mapToCode[td.id]:isDot&&td&&td.k&&C[td.k]?td.k:null;
+  const hitBig=hit&&mapShapes()[hit]&&Math.sqrt(mapShapes()[hit].a)*svg.node().getBoundingClientRect().width/960*K>=SMALLPX;
+  const near=nearPlaces(e,touch?REACH.touch:REACH.mouse).filter(o=>!hitBig||o.sz<TINYPX||o.d===0).map(o=>o.c);
+  let list;
+  if(touch)list=[...new Set([...(hit?[hit]:[]),...near])];
+  else list=isDot&&hit?[hit]:near.length?[near[0]]:hit?[hit]:[];
+  const items=S.mapMode==="regions"?[...new Set(list.map(regOf).filter(Boolean))].map(r=>({label:r,go:()=>setRegion(r)})):list.map(c=>({label:name(c),c,go:()=>select(c)}));
+  if(!items.length)return;
+  e.stopPropagation();if(touch)hideTip();
+  if(items.length===1)items[0].go();else openPick(items,e)},true);
+document.addEventListener("pointerdown",e=>{if(!pickEl.hidden&&!pickEl.contains(e.target)&&!svg.node().contains(e.target))closePick()});
+pickEl.addEventListener("keydown",e=>{if(e.key==="Escape"){closePick();svg.node().focus&&svg.node().focus()}
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){const bs=[...pickEl.querySelectorAll("button")],i=bs.indexOf(document.activeElement);bs[(i+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length].focus();e.preventDefault()}});
 // ---------- LAYERS ----------
 // The Layers menu (stacked squares on the map): map look (Plain or Relief), map area, country shading, layers on the
 // map and colours. Relief: site/data/relief.webp (pipeline/build_basemap.py), a grey shaded-relief picture in plate
@@ -1858,7 +1940,8 @@ function drawMap(){lineCols();
     .each(function(d){const v=S.sel?(d===S.sel?gmax*1.4:(pv.get(d)||{v:0}).v):LV()==="out"?(outM.get(d)||0)*2:LV()==="in"?(inM.get(d)||0)*2:gross(d);this.__r=(2+Math.sqrt(v/gmax)*(S.sel?5:6))*Math.sqrt(D.line);nodeR.set(d,this.__r)})
     .datum(function(d){return Object.assign(new String(d),{r:this.__r,k:d})}).attr("cx",d=>pos[d.k][0]).attr("cy",d=>pos[d.k][1])
     .attr("fill",d=>{const k=d.k;if(S.sel){if(k===S.sel)return S.fdir==="in"?css("--in"):css("--out");const o=pv.get(k);return o&&o.out>=o.in?css("--out"):css("--in")}return LV()==="in"?css("--in"):LV()==="out"?css("--out"):LV()==="both"?css("--g-ns"):css("--net")})
-    .classed("ring",d=>!S.sel&&LV()==="net"&&D.lab!=="none"&&net(d.k)>0);
+    .classed("ring",d=>!S.sel&&LV()==="net"&&D.lab!=="none"&&net(d.k)>0)
+    .on("mousemove",(e,d)=>showTip(e,codeTip(d.k))).on("mouseleave",hideTip);
   if(!S.sel&&LV()==="both"&&D.lab!=="none"){
     gN.selectAll("circle.node").attr("fill",css("--in"));
     gP.selectAll("circle").data([...ends].filter(k=>pos[k]&&gross(k)>0&&outM.get(k))).join("circle").attr("class","pie")
@@ -3112,7 +3195,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;B.focus=!!
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  basisUI();hideTip();findSync();datSrc();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
+  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
