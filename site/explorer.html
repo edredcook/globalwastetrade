@@ -100,7 +100,14 @@ header.mast .wrap{max-width:1934px}
 .ctlh{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
 .ctlh{align-items:center}
 .findrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
-.findrow input{flex:1 1 9.5em;min-width:0}
+/* Select a country: a drop-down list that narrows as you type, × clears the country picked */
+.findcombo{position:relative;flex:1 1 9.5em;min-width:0}
+.findcombo input{width:100%;min-width:0;padding-right:30px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23778' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center/14px}
+.findcombo:has(.findx:not([hidden])) input{background-image:none}
+.findx{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:19px;line-height:1;cursor:pointer;padding:0}
+.findx:hover{background:var(--raise);color:var(--ink)}
+.findsug{position:absolute;left:0;top:100%;z-index:60;width:max(100%,15em);max-height:min(320px,60vh)}
+.grpsug button.cur{font-weight:600}
 .grpbtn{flex:none;padding:5px 11px}
 .grpbtn.on{border-color:var(--out);color:var(--out);background:color-mix(in srgb,var(--out) 9%,var(--panel))}
 .grpbtn.on svg{display:none}
@@ -128,7 +135,7 @@ header.mast .wrap{max-width:1934px}
 @media (max-width:600px){.grpbody{grid-template-columns:1fr}}
 .controls>.ctl[hidden]{display:none}
 .controls .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
-.controls select,.controls input[type=search]{font-size:13px}
+.controls select,.controls input[type=search],.controls #find{font-size:13px}
 .hint{position:relative;cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--muted) 60%,transparent);text-underline-offset:3px;align-self:flex-start;outline-offset:2px}
 .hint:hover::after,.hint:focus-visible::after,.hint:focus::after{content:attr(data-tip);position:absolute;left:-4px;top:calc(100% + 6px);z-index:30;width:max-content;max-width:min(280px,80vw);background:var(--ink);color:var(--panel);font:400 12.5px/1.4 var(--body);letter-spacing:0;text-transform:none;padding:7px 9px;border-radius:6px;box-shadow:0 4px 14px rgb(0 0 0 / .18);pointer-events:none;white-space:normal}
 .ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -150,7 +157,7 @@ header.mast .wrap{max-width:1934px}
 .dd .ddm label.idle,.chk label.idle{opacity:.45;cursor:default}
 .dd .ddm input{accent-color:var(--out);margin:0}
 button:focus-visible,select:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--out);outline-offset:2px}
-select,input[type=search],input[type=number]{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
+select,input[type=search],input[type=number],#find{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
 input[type=range]{accent-color:var(--out)}
 
 .mapfull{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -737,7 +744,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
     <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Select a country</span>
-      <div class="findrow"><input type="search" id="find" list="clist" placeholder="e.g. Malaysia" aria-label="Select a country"><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div><datalist id="clist"></datalist></div>
+      <div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="e.g. Malaysia" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
     <button type="button" class="morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More settings</span><em id="moren" hidden></em></button>
     <button type="button" class="resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button>
   </div>
@@ -1040,7 +1047,7 @@ const VIEWS=["exporters' reports","importers' reports","resolved reports"];
 const viewHTML=v=>v===2?'<span data-def="res">resolved</span> reports':VIEWS[v]; // with the 'resolved' pop-out (glossary.js)
 const VCOL=["--out","--in","--res"];
 const SCHEMES={un:"UN regions",unsub:"UN sub-regions",wb:"World Bank regions",oecd:"OECD groups"};
-let VERSION="UN Comtrade";
+let verOf=()=>"UN Comtrade";
 const {MCFG,POLY,PKEYS,GORD,RMETH}=GWTC;
 const QS=new URLSearchParams(location.search);
 const INCS=["HIC","UMC","LMC","LIC"];
@@ -1255,9 +1262,9 @@ function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)
   if(SPEC)SPEC.remove();SPEC=document.createElement("script");SPEC.type="speculationrules";SPEC.dataset.u=p;
   SPEC.textContent=JSON.stringify({prerender:[{source:"list",urls:[p],eagerness:"immediate"}]});document.head.appendChild(SPEC)}
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
-VERSION=`UN Comtrade ${YL0}${NATL}, ${CODE}`+(HKCN?", Hong Kong trade counted with mainland China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
+verOf=code=>`UN Comtrade ${YL0}${NATL}, ${code}`+(HKCN?", Hong Kong trade counted with mainland China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
 if(window.GWTFoot)GWTFoot.data(data.meta.built);
-$("#datsrc").textContent=`Source: UN Comtrade ${YL0}${NATL}. ${CODE}.`+(HKCN?" Hong Kong trade counted with mainland China.":"");
+const datSrc=()=>{$("#datsrc").textContent=`Source: UN Comtrade ${YL0}${NATL}. ${mapCodeS()}.`+(HKCN?" Hong Kong trade counted with mainland China.":"")};
 // mf: the part of a route's tonnes (and US$) that was modelled
 const mfOf=r=>r[6]&&r[3]>0?Math.min(1,r[6]/r[3]):0;
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r),basis:r[0]===0?"exporter report":"importer report"}));
@@ -1308,10 +1315,9 @@ function scrapParts(r){const sc=r.t-(r.hid||0),su=r.usd-(r.hu||0);if(!(sc>1e-6))
 // Non-plastic in a row's plastic scrap, ticked polymers only, whoever counts it: {paper, metal, other} in tonnes.
 function scrapNP(r){const o={paper:0,metal:0,other:0};if(!r.pt)return null;PKEYS.forEach((p,j)=>{if(PON[p])for(const n in o)o[n]+=r.pt[j]*NPY[p][n]});return o}
 const listAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
-const polyCode=()=>polyAll()?CODE:"HS "+polyOn().map(k=>POLY[k].codes.slice(3)).join(" + ");
 const polyNote=()=>polyAll()||!S.scrap?"":` Plastic scrap: ${polyOn().map(k=>POLY[k].n).join(", ")} only.`;
 const ALIAS=data.aliases||{};
-let R=[];
+let R=[],findSync=()=>{};
 const HAS_HID=Object.values(HROWS).some(x=>x.length);
 const hidOn=()=>!HAS_HID?[]:Object.keys(HS).filter(k=>HON[k].on&&(CNT[k].f>0||INCS.some(i=>CNT[k].inc[i]>0)));
 const embOn=()=>hidOn().filter(k=>!HS[k].core&&HROWS[k].length),coreOn=()=>hidOn().filter(k=>HS[k].core&&HROWS[k].length);
@@ -1380,6 +1386,28 @@ const PWS=(one,many)=>PWO().many?many:one;
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
 const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
+// The HS codes a set of routes carries, by material: [[material, "HS ..."], ...]. Plastic scrap counts where a route has
+// some (by polymer unless every polymer is there), each other stream where it has tonnes. A picked country's map note,
+// summary, saved files and download rows name only these, not every code of the ticked materials.
+const hsNum=c=>String(c).replace(/^HS /,"");
+function codesIn(rs){const sc=new Set(),st=new Set();
+  for(const r of rs){if(S.scrap)for(const [k,t] of scrapParts(r))if(t>0)sc.add(k);if(r.hs)for(const k in r.hs)if(r.hs[k]>0)st.add(k)}
+  const allP=sc.has("scrap")||PKEYS.every(k=>sc.has(k)),out=[];
+  for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>HS[k].own===g&&st.has(k)),core=ks.filter(k=>HS[k].core),emb=ks.filter(k=>!HS[k].core),ps=g==="plastic"&&sc.size;
+    if(!ks.length&&!ps)continue;
+    // every stream of the material traded: its usual code line, as when no country is picked
+    const full=(g!=="plastic"||!S.scrap||!BASE.length||ps&&allP)&&Object.keys(HS).filter(k=>HS[k].own===g&&HS[k].core&&HON[k].on&&HROWS[k]&&HROWS[k].length).every(k=>st.has(k)),
+      gi=GROUPS.length>1?GROUPS.indexOf(g):0,c0=CODES[gi]&&CODES[gi][1];
+    const a=full&&c0?[hsNum(c0)]:[...(ps?allP?["3915"]:PKEYS.filter(k=>sc.has(k)).map(k=>hsNum(POLY[k].codes)):[]),...core.map(k=>hsNum(HS[k].codes))];
+    if(!(full&&c0))a.sort((x,y)=>x.localeCompare(y,"en",{numeric:true}));a.push(...emb.map(k=>hsNum(HS[k].codes)));
+    out.push([MCFG[g]?MCFG[g].n:g,"HS "+[...new Set(a)].join(", ")])}
+  return out}
+const codeStr=L=>L.map(x=>x[1]).join("; ");
+// the picked country's routes on the map (its exports, imports or both), else null
+const selRows=()=>S.sel&&S.mapMode!=="regions"?routes().filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):null;
+const mapCodes=()=>{const rs=selRows(),L=rs&&codesIn(rs);return L&&L.length?L:CODES};
+const mapCodeS=()=>{const rs=selRows(),L=rs&&codesIn(rs);return L&&L.length?codeStr(L):CODE};
+const chartCodeS=()=>{if(!(B.focus&&S.sel))return CODE;const L=codesIn((B.view===3?[0,1,2]:[B.view]).flatMap(v=>bRoutes(v)));return L.length?codeStr(L):CODE};
 // What is counted, for captions and downloads: the count, the groups, anything unticked and every share used.
 function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length&&!HON[k].on).map(k=>HS[k].n),cl=embOn(),io=[...INOFF].filter(x=>{const [g,n]=x.split("|"),a=g==="plastic"&&SATOM.find(a=>a.n===n),o=a&&ownerOf("scrap",a);return GROUPS.includes(g)&&!(o&&o!==g)}).map(x=>{const [g,n]=x.split("|");return MCFG[g].n+": "+(g==="plastic"&&n==="other"?"other non-plastic":n)});
   const a=[`Count: ${CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
@@ -1388,7 +1416,7 @@ function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].l
   if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Embedded material: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
-  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+(S.measure==="ppt"||PMIN!==PFULL?` ${GWTC.pminNote(PMIN)}.`:"")+` Source: ${VERSION}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
+  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+(S.measure==="ppt"||PMIN!==PFULL?` ${GWTC.pminNote(PMIN)}.`:"")+` Source: ${verOf(mapCodeS())}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
 // Sources of the base layers in the Layers menu, when they are showing.
 const layerSrc=()=>(D.look==="relief"?" Relief: Terrain Tiles on AWS (Mapzen; USGS, NOAA, Copernicus and other elevation data).":"")+(D.water?" Lakes and rivers: Natural Earth.":"");
 function hpNote(){const p=polyAll()||!S.scrap?"":" · plastic scrap: "+listAnd(polyOn().map(k=>POLY[k].s))+" only";return matNote(false)+p}
@@ -1566,7 +1594,7 @@ const gC=zg.append("g"),gRel=zg.append("g").attr("pointer-events","none"),gW=zg.
   bordP=zg.append("path").attr("class","bordp").attr("pointer-events","none").attr("vector-effect","non-scaling-stroke"),gH=zg.append("g").attr("pointer-events","none"),gA=zg.append("g"),gN=zg.append("g"),gP=zg.append("g").attr("pointer-events","none"),gLL=zg.append("g"),gL=zg.append("g"),gR=zg.append("g");
 const gradDefs=svg.append("defs");
 const countries=gC.selectAll("path").data(feats).join("path").attr("class","country").attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null).attr("vector-effect","non-scaling-stroke")
-  .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c)return;if(S.mapMode==="regions"){const r=regOf(c);if(r){setRegion(r)}}else select(c)})
+  .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c||stray(e))return;if(S.mapMode==="regions"){const r=regOf(c);if(r){setRegion(r)}}else select(c)})
   .on("mousemove",(e,f)=>showTip(e,countryTip(f)))
   .on("mouseleave",hideTip);
 function countryTip(f){const c=mapToCode[f.id],u=uCode(f.id),nr=u&&noRep(u)?`<br><span style="opacity:.8">${noRepText()} for ${YL}</span>`:"";return c?codeTip(c,nr):`<b>${esc(f.properties.name)}</b><br>No plastic waste trade recorded${nr}`}
@@ -1594,6 +1622,11 @@ const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[960,500]])
   .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;if(e.sourceEvent)closePick();if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;rescale();waterScale()})}).on("end",()=>{if(D.look==="relief")reliefSoon()});
 let zRaf=0; // dots, lines and labels follow the zoom once a frame, however fast a pinch sends its touches
 svg.call(zoom).on("dblclick.zoom",null);
+// A finger that moves the map can still end in a click on the country or route under it (d3's zoom stops that only
+// for a mouse): a touch that moved more than a few pixels, or was held, picks nothing.
+let tap0=null;svg.node().addEventListener("pointerdown",e=>{tap0=e.pointerType==="mouse"?null:{x:e.clientX,y:e.clientY,t:e.timeStamp,n:0}},true);
+svg.node().addEventListener("pointermove",e=>{if(tap0&&Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)>8)tap0.n=1},true);
+const stray=e=>!!tap0&&(tap0.n===1||Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)>8||e.timeStamp-tap0.t>600);
 // ---------- small places ----------
 // A tap reaches any country drawn smaller than 32 px across, and any dot, within 22 px of the finger (8 px with a mouse).
 // A finger on a bigger country still reaches tiny places (under 16 px) and dots beside it. Labels, leader lines and
@@ -1643,7 +1676,7 @@ function openPick(items,e){hideTip();const wrap=svg.node().parentNode,wr=wrap.ge
   if(lastPT==="mouse"){const f=pickEl.querySelector("button");if(f)f.focus({preventScroll:true})}}
 svg.node().addEventListener("pointerdown",e=>{lastPT=e.pointerType||"mouse"},true);
 svg.node().addEventListener("click",e=>{
-  if(TAB!=="map")return;closePick();
+  if(TAB!=="map")return;closePick();if(stray(e)){e.stopPropagation();return}
   const t=e.target,td=t.__data__,touch=lastPT!=="mouse";
   const cl=t.classList||{contains:()=>false},isDot=cl.contains("node");
   if(!touch&&t.closest&&t.closest(".arc"))return; // a mouse on a flow line keeps the line's own click
@@ -1891,7 +1924,7 @@ function drawMap(){lineCols();
     .attr("stroke",(r,i)=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?`url(#lg${i})`:S.rdir==="in"?css("--in"):css("--out"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
     .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
-    .on("mouseleave",hideTip).on("click",(e,r)=>select(S.sel===r.ex?r.rc:r.ex));
+    .on("mouseleave",hideTip).on("click",(e,r)=>{if(!stray(e))select(S.sel===r.ex?r.rc:r.ex)});
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
     const tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?c:S.rdir==="in"?css("--in"):css("--out");
     const bk=new Map();for(const r of tail){const s0=Math.round(sw(r[w])*4)/4,col=tcol(r),dm=PPT&&dimOf(r),k=col+"|"+s0+"|"+dm;if(!bk.has(k))bk.set(k,{sw:s0,col,dm,d:[]});bk.get(k).d.push(arcD(r,pos[r.ex],pos[r.rc]))}
@@ -2053,7 +2086,7 @@ function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(
   return out+`<div><h4>${lab}</h4><div class="bars">${bars(sums,k=>HSCOL[k],"t",k=>klabel("s:"+k))}</div></div>`}
 // The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
 // in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
-function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn">HS codes included<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><dl>${CODES.map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
+function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn">HS codes included<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><dl>${mapCodes().map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
 function side(){
   const el=$("#side"),m=S.measure;
   if(S.mapMode==="regions"){
@@ -2678,18 +2711,18 @@ $("#dlcols").innerHTML=DLGRP.map(([g,ks])=>`<fieldset><legend>${g}</legend>${ks.
 function dlRows(){
   const views=[[0,"#dlx"],[1,"#dlm"],[2,"#dlr"]].filter(([v,id])=>$(id).checked).map(d=>d[0]),mode=document.querySelector("input[name=dlc]:checked").value;
   return R.filter(r=>views.includes(r.v)&&(mode==="all"||(mode==="map"&&pass(r))||(mode==="sel"&&DLC&&(r.ex===DLC||r.rc===DLC))))
-   .sort((a,b)=>b.t-a.t).map(r=>({year:YEAR,view:GWTDown.RT[r.v],basis:r.v===2?r.basis+(r.basis==="both reported"?` (${RMETH[S.resolve]})`:""):r.basis,exporter_iso:iso(r.ex),exporter:name(r.ex),exporter_income:inc(r.ex),exporter_region:regOf(r.ex)||"",recipient_iso:iso(r.rc),recipient:name(r.rc),recipient_income:inc(r.rc),recipient_region:regOf(r.rc)||"",net_weight_t:+r.t.toFixed(2),value_usd:Math.round(r.usd),usd_per_tonne:r.t>0?Math.round(r.usd/r.t):"",weight_estimated:r.est===2?"cleaning":r.est?"reporter":"",imputed:r.imp?IMPHOW[r.imp]:MODY.has(YEAR)?"modelled year":"",modelled_t:+(r.mt||0).toFixed(2),plastic_scrap_t:+(r.t-((PLAS?r.hid:r.emb)||0)).toFixed(2),hidden_plastic_t:+((PLAS?r.hid:r.emb)||0).toFixed(2),hidden_detail:r.hs?Object.entries(r.hs).map(([k,v])=>k+":"+v.toFixed(1)).join(";"):"",plastic_scrap_non_plastic:CONTENT&&HASP&&S.scrap?(o=>o?Object.entries(o).map(([k,t])=>k+":"+t.toFixed(1)).join(";"):"")(scrapNP(r)):"",plastic_scrap_by_polymer:HASP?scrapParts(r).filter(x=>x[0]!=="scrap").map(([k,t])=>POLY[k].codes.slice(3)+":"+t.toFixed(1)).join(";"):"",code:(S.scrap?(PLAS?polyCode():CODE):"")+(r.hs?(S.scrap?" + ":"")+Object.keys(r.hs).map(k=>HS[k].codes).join(" + "):""),source:VERSION+" · regions: "+SCHEMES[S.scheme]+hpNote()}));
+   .sort((a,b)=>b.t-a.t).map(r=>({year:YEAR,view:GWTDown.RT[r.v],basis:r.v===2?r.basis+(r.basis==="both reported"?` (${RMETH[S.resolve]})`:""):r.basis,exporter_iso:iso(r.ex),exporter:name(r.ex),exporter_income:inc(r.ex),exporter_region:regOf(r.ex)||"",recipient_iso:iso(r.rc),recipient:name(r.rc),recipient_income:inc(r.rc),recipient_region:regOf(r.rc)||"",net_weight_t:+r.t.toFixed(2),value_usd:Math.round(r.usd),usd_per_tonne:r.t>0?Math.round(r.usd/r.t):"",weight_estimated:r.est===2?"cleaning":r.est?"reporter":"",imputed:r.imp?IMPHOW[r.imp]:MODY.has(YEAR)?"modelled year":"",modelled_t:+(r.mt||0).toFixed(2),plastic_scrap_t:+(r.t-((PLAS?r.hid:r.emb)||0)).toFixed(2),hidden_plastic_t:+((PLAS?r.hid:r.emb)||0).toFixed(2),hidden_detail:r.hs?Object.entries(r.hs).map(([k,v])=>k+":"+v.toFixed(1)).join(";"):"",plastic_scrap_non_plastic:CONTENT&&HASP&&S.scrap?(o=>o?Object.entries(o).map(([k,t])=>k+":"+t.toFixed(1)).join(";"):"")(scrapNP(r)):"",plastic_scrap_by_polymer:HASP?scrapParts(r).filter(x=>x[0]!=="scrap").map(([k,t])=>POLY[k].codes.slice(3)+":"+t.toFixed(1)).join(";"):"",code:codeStr(codesIn([r])),source:verOf(codeStr(codesIn([r]))||CODE)+" · regions: "+SCHEMES[S.scheme]+hpNote()}));
 }
 // ---------- DOWNLOADS: one notes block, file name and column guide for every file (GWTDown, download.js) ----------
 const MATN=()=>GROUPS.map(g=>MCFG[g].n).join(" and ")+(CONTENT?" material content":"");
 const placeN=()=>S.sel?name(S.sel):S.region||"world";
 const dlFilters=(extra,off)=>[...(off?[]:[S.incf==="hl"?"Only trade from high-income to middle- and low-income countries":S.incf==="oe"?"Only trade from OECD to non-OECD countries (membership by year)":"",S.region?"Region: "+S.region+" ("+SCHEMES[S.scheme]+")":"",S.lo.length?loNote().replace(/\.$/,""):""]),...(extra||[]),HKCN?"Hong Kong trade counted with mainland China":"Hong Kong shown separately",S.imp?"Gaps imputed":"As reported, no gaps imputed"].filter(Boolean).join("; ");
-const dlMaterials=()=>`${MC.n}, ${CONTENT?"material content":"whole shipments"}, ${CODE}.`+matNote(true).replace(/^ Count: [^.]*\. Material: [^.]*\./,"")+polyNote();
+const dlMaterials=(code=CODE)=>`${MC.n}, ${CONTENT?"material content":"whole shipments"}, ${code}.`+matNote(true).replace(/^ Count: [^.]*\. Material: [^.]*\./,"")+polyNote();
 const dlSource=()=>`UN Comtrade${NATL}${data.meta.built?", data built "+data.meta.built:""}. Importers' values converted from CIF to free on board.`;
 // spec for GWTDown.make: v = the reporter type shown (0, 1, 2) or "all"
 function dlSpec(o){const v=o.v;
   return {name:[MATN(),o.what,o.place||placeN(),String(YEAR)+(MOD?" modelled":""),v==="all"?"all reporter types":GWTDown.VIEW[v]],
-    title:o.title,eachRow:o.eachRow,materials:dlMaterials(),
+    title:o.title,eachRow:o.eachRow,materials:dlMaterials(o.code),
     reporter:v==="all"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
     filters:dlFilters(o.filters,o.noMap),years:YL,
     notes:!o.raw&&(o.cols||[]).some(c=>/(^|_)ppt$|usd_per/.test(c[0]+" "+(c[3]||"")))?[["Price minimum",GWTC.pminNote(PMIN)]]:undefined,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
@@ -2703,6 +2736,7 @@ function dlSpecData(rows,keys){const vs=DLV(),mode=document.querySelector("input
   const fmt=k=>({year:"year",net_weight_t:"t",value_usd:"usd",usd_per_tonne:"usd",plastic_scrap_t:"t",hidden_plastic_t:"t"})[k]||"text";
   return dlSpec({v:vs.length===1?vs[0]:"all",reporter:vs.map(v=>v===2?GWTDown.reporter(2,RMETH[S.resolve]):GWTDown.reporter(v)).join(". ")+". Each reporter type is its own set of rows: never add them together",
     what:"routes",place:mode==="sel"&&DLC?name(DLC):mode==="map"?placeN():"world",hash:"#get-the-data",raw:true,
+    code:mode==="sel"&&DLC?codeStr(codesIn(R.filter(r=>vs.includes(r.v)&&(r.ex===DLC||r.rc===DLC))))||CODE:CODE,
     title:`${cap1(PW())} traded between countries, every route, ${YL}`+(mode==="sel"&&DLC?`: ${name(DLC)} and its partners`:""),
     eachRow:`One route and reporter type: what one country exported to another in ${YEAR}`,
     noMap:mode!=="map",
@@ -2788,7 +2822,7 @@ async function makeFile(what,f){
         else o={what:`top ${mapRows.length} routes`,title:`${cap1(PW())} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YL}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
           rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:r.imp?IMPHOW[r.imp]:""}))};
-        return GWTDown.make(dlSpec({v:S.view,title,...o}),f)}
+        return GWTDown.make(dlSpec({v:S.view,title,code:mapCodeS(),...o}),f)}
       const s=standaloneSVG($("#map"),title,mapCaption(),MAPKEY);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
@@ -2799,9 +2833,9 @@ async function makeFile(what,f){
     if(what==="chart"){
       const base="gwt-"+B.type+"-"+slug($("#ctitle").textContent);
       if(f==="csv"||f==="json"||f==="xlsx"){const t=$("#ctitle").textContent,n=$("#cnote").textContent.trim();
-        return GWTDown.make(dlSpec({v:B.view===3?"all":B.view,reporter:`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}. ${GWTDown.reporter(2,RMETH[S.resolve])}. Each reporter type is its own set of columns: never add them together`,title:t,what:({sankey:"flows",bars:B.side==="mt"?(B.msplit==="g"?"ranked by material group":"ranked by stream"):"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
+        return GWTDown.make(dlSpec({v:B.view===3?"all":B.view,code:chartCodeS(),reporter:`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}. ${GWTDown.reporter(2,RMETH[S.resolve])}. Each reporter type is its own set of columns: never add them together`,title:t,what:({sankey:"flows",bars:B.side==="mt"?(B.msplit==="g"?"ranked by material group":"ranked by stream"):"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
           filters:[n.split(" · ")[0].replace(/ ?Based on [^.]*\./,"").replace(/\.$/,"")].filter(Boolean),cols:chartCols.map(chartColSpec),rows:chartRows}),f)}
-      const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+`Source: ${VERSION}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`,CKEY);
+      const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+`Source: ${verOf(chartCodeS())}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`,CKEY);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="table"){
@@ -3015,6 +3049,16 @@ function rdirUI(){const reg=!!S.region;
   if(reg&&S.rdir==="between")S.rdir="both";
   document.querySelectorAll("#rdir button").forEach(b=>{const d=b.dataset.d;b.hidden=reg&&d==="between";if(d==="within")b.textContent=reg?"Within":"Within regions"});
   pressed("#rdir","d",S.rdir)}
+// ---------- COUNTRY LISTS ----------
+// Select a country and the group's Add a country share one list: every country on the map, narrowed as you type by
+// name, ISO code or another name (UK, USA, Ivory Coast...), exact and starts-with matches first.
+const cNorm=q=>q.trim().toLowerCase().replace(/\./g,"");
+// everyday names, by ISO3 code
+const NICK={GBR:"uk|gb|britain|great britain|england|scotland|wales|northern ireland",USA:"us|usa|america|united states of america",ARE:"uae|emirates",COD:"drc|congo",KOR:"south korea|korea",PRK:"north korea",RUS:"russia",CZE:"czech republic",NLD:"holland",TUR:"turkey",CIV:"ivory coast",VNM:"vietnam",IRN:"iran",SYR:"syria",LAO:"laos",TZA:"tanzania",BOL:"bolivia",MDA:"moldova",VEN:"venezuela",S19:"taiwan"};
+const ALLC=Object.entries(C).filter(([k,c])=>c[3]||c[4]!=null).map(([k,c])=>({k,n:c[1],l:c[1].toLowerCase(),i:c[0].toLowerCase(),a:(ALIAS[k]||"").toLowerCase(),nk:(NICK[c[0]]||"").split("|").filter(Boolean)})).sort((a,b)=>a.n.localeCompare(b.n));
+function cMatch(q,skip){q=cNorm(q);const L=skip&&skip.size?ALLC.filter(o=>!skip.has(o.k)):ALLC;if(!q)return L;
+  const nk=o=>o.nk.some(x=>x.startsWith(q)),st=o=>o.l===q||o.i===q||o.nk.includes(q)?0:o.l.startsWith(q)||nk(o)?1:2;
+  return L.filter(o=>o.l.includes(q)||o.i===q||o.a.includes(q)||nk(o)).sort((a,b)=>st(a)-st(b)||a.n.localeCompare(b.n))}
 // ---------- GROUP OF COUNTRIES ----------
 // Start from: World Bank regions and income groups (each country's group in the year shown), UN regions and
 // sub-regions, OECD members in the year shown, and trade and political blocs (current members, ISO3 codes; Taiwan is S19 in Comtrade).
@@ -3073,13 +3117,9 @@ function rdirUI(){const reg=!!S.region;
  // Add a country: a drop-down list of every country not yet in the group, narrowed as you type (name, ISO code or
  // another name such as UK); tap or Enter adds it and the list stays open for the next one.
  let grpPending=()=>{};
- {const inp=$("#grpadd"),sug=$("#grpsug"),norm=q=>q.trim().toLowerCase().replace(/\./g,"");
-  // everyday names, by ISO3 code
-  const NICK={GBR:"uk|gb|britain|great britain|england|scotland|wales|northern ireland",USA:"us|usa|america|united states of america",ARE:"uae|emirates",COD:"drc|congo",KOR:"south korea|korea",PRK:"north korea",RUS:"russia",CZE:"czech republic",NLD:"holland",TUR:"turkey",CIV:"ivory coast",VNM:"vietnam",IRN:"iran",SYR:"syria",LAO:"laos",TZA:"tanzania",BOL:"bolivia",MDA:"moldova",VEN:"venezuela",S19:"taiwan"};
-  const ALLC=Object.entries(C).filter(([k,c])=>c[3]||c[4]!=null).map(([k,c])=>({k,n:c[1],l:c[1].toLowerCase(),i:c[0].toLowerCase(),a:(ALIAS[k]||"").toLowerCase(),nk:(NICK[c[0]]||"").split("|").filter(Boolean)})).sort((a,b)=>a.n.localeCompare(b.n));
+ {const inp=$("#grpadd"),sug=$("#grpsug"),norm=cNorm;
   let hits=[],hi=0;
-  const find=q=>{q=norm(q);const ms=new Set(draft.members),L=ALLC.filter(o=>!ms.has(o.k));if(!q)return L;
-    const nk=o=>o.nk.some(x=>x.startsWith(q)),st=o=>o.l===q||o.i===q||o.nk.includes(q)?0:o.l.startsWith(q)||nk(o)?1:2;return L.filter(o=>o.l.includes(q)||o.i===q||o.a.includes(q)||nk(o)).sort((a,b)=>st(a)-st(b)||a.n.localeCompare(b.n))};
+  const find=q=>cMatch(q,new Set(draft.members));
   const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" id="grpo${j}" data-c="${o.k}" aria-selected="${j===hi}">${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
     inp.setAttribute("aria-activedescendant",hits.length?"grpo"+hi:"")};
   const show=()=>{hits=find(inp.value);hi=0;paint();$("#grpgo").disabled=!draft.members.length&&!norm(inp.value);sug.hidden=false;inp.setAttribute("aria-expanded","true")};
@@ -3127,9 +3167,26 @@ $("#btopr").addEventListener("input",e=>setTop(e.target.value));
 document.querySelectorAll("#btype button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#bfocus").onchange=e=>{B.focus=e.target.checked;drawChart()};
 $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};
-$("#clist").innerHTML=Object.values(C).filter(c=>c[3]||c[4]!=null).sort((a,b)=>a[1].localeCompare(b[1])).map(c=>`<option value="${esc(c[1])}">`).join("");
-$("#find").addEventListener("change",e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const E=Object.entries(C);const hit=E.find(([k,c])=>c[1].toLowerCase()===q)||E.find(([k,c])=>c[0].toLowerCase()===q)||E.find(([k,c])=>(ALIAS[k]||"").toLowerCase().includes(q))||E.find(([k,c])=>c[1].toLowerCase().includes(q));
-  if(hit){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes")}select(hit[0]);zoomToPts([pos[hit[0]]],3)}else toast(`No country matches "${e.target.value}".`)});
+// Select a country: a drop-down list that narrows as you type; tap, click or Enter picks the country at once (an
+// iPad only sends 'change' when the box loses focus, so a typed name could sit there unused). The box shows the
+// country picked, on the map or here; × or an emptied box clears it.
+{const inp=$("#find"),sug=$("#findsug"),clr=$("#findx");let hits=[],hi=0,typed=false;
+  const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" id="fndo${j}" data-c="${o.k}" aria-selected="${j===hi}"${o.k===S.sel?' class="cur"':""}>${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
+    inp.setAttribute("aria-activedescendant",hits.length?"fndo"+hi:"")};
+  const show=()=>{hits=typed?cMatch(inp.value):ALLC;hi=Math.max(0,typed?0:hits.findIndex(o=>o.k===S.sel));paint();sug.hidden=false;inp.setAttribute("aria-expanded","true");
+    if(!typed){const b=$("#fndo"+hi);if(b)sug.scrollTop=b.offsetTop-sug.clientHeight/2+b.offsetHeight/2;else sug.scrollTop=0}};
+  const hide=()=>{sug.hidden=true;inp.setAttribute("aria-expanded","false")};
+  const pick=k=>{typed=false;hide();inp.blur();if(k!==S.sel){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes")}select(k)}if(pos[k])zoomToPts([pos[k]],3);findSync()};
+  inp.addEventListener("focus",()=>{typed=false;if(S.sel){inp.placeholder=name(S.sel);inp.value=""}show()});
+  inp.addEventListener("input",()=>{typed=true;show()});
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement===inp)return;hide();if(typed&&!cNorm(inp.value)&&S.sel)select(null);typed=false;findSync()},150));
+  inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(sug.hidden)show();if(!hits.length)return;hi=(hi+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;paint();const b=$("#fndo"+hi);if(b)b.scrollIntoView({block:"nearest"})}
+    else if(e.key==="Enter"){e.preventDefault();if(typed&&!cNorm(inp.value)){typed=false;hide();inp.blur();if(S.sel)select(null);return}if(hits[hi])pick(hits[hi].k);else toast(`No country matches "${inp.value}".`)}
+    else if(e.key==="Escape"){e.stopPropagation();typed=false;hide();findSync();inp.blur()}});
+  sug.addEventListener("pointerdown",e=>e.preventDefault());sug.addEventListener("mousedown",e=>e.preventDefault());
+  sug.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)pick(b.dataset.c)});
+  clr.addEventListener("click",()=>{typed=false;hide();select(null);findSync()});
+  findSync=()=>{if(document.activeElement!==inp){inp.value=S.sel&&C[S.sel]?name(S.sel):"";inp.placeholder="e.g. Malaysia"}clr.hidden=!S.sel}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
 // Picking a country ticks 'Only trade involving' it, as picking a region or group does, so Single year charts it at once.
@@ -3138,7 +3195,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;B.focus=!!
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  basisUI();hideTip();closePick();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
+  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();drawChart();rank();buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
