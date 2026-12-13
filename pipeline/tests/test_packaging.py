@@ -104,16 +104,12 @@ class ReferenceTest(unittest.TestCase):
 
 
 class ExplorerTest(unittest.TestCase):
-    def test_packaging_count_and_sources(self):
+    def test_main_explorer_has_no_packaging_count(self):
         html = (SITE / "explorer.html").read_text(encoding="utf-8")
         controls = (SITE / "controls.js").read_text(encoding="utf-8")
-        self.assertIn('data-count="packaging"', html)
-        self.assertIn('data-pop="pk"', html)
-        self.assertIn('packaging_percentages.json', html)
+        self.assertNotIn('data-count="packaging"', html)
         for k in ("pkpap", "pkpla", "pkgla", "pkalu"):
-            self.assertIn(f"{k}:{{n:", controls)
-        self.assertIn("env_waspac", controls)
-        self.assertIn("National Packaging Waste Database", controls)
+            self.assertNotIn(f"{k}:{{n:", controls)
 
 
 if __name__ == "__main__":

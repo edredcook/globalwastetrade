@@ -50,8 +50,6 @@ const OWHY={fe:EFR+" Plastic 0.2% and other 0.8% are assumptions.",ss:"Assumptio
   bpba:VEST+": lead parts 63.9%, polypropylene case 5%, separators 2.5%, acid 28.6%.",vship:JAIN+": ferrous metal, non-ferrous metal and machinery 93% of a bulk carrier's lightweight, plastics 1.2%, joinery 1.3%."};
 // Shares (0 to 1) of polymer p's scrap in year y: {paper, metal, other, np: all non-plastic}.
 const npOf=(p,y)=>{const r=(NP[p]||NP.pother).find(r=>y<=r[0]);return {paper:r[1]/100,metal:r[2]/100,other:r[3]/100,np:(r[1]+r[2]+r[3])/100}};
-// Source text for packaging streams scaled by packaging percentages (pipeline/build_packaging.py)
-const PKSRC=(m,hs)=>`We multiplied each ${hs} route by the exporter's ${m} packaging percentage for that year and destination (EU countries, including the UK to 2020, or other countries), from the exporter's first report with that split (one country from 2010, most from 2018). EU and EFTA exporters: ${m} packaging recycled in other EU countries and outside the EU (Eurostat, env_waspac), divided by the exporter's ${hs} exports to each. UK: ${m} packaging exported (Environment Agency, National Packaging Waste Database), divided by UK ${hs} exports. Where a destination percentage was missing or above 100%, we used the percentage for all destinations together, capped at 100%. For years after an exporter's latest report, we used that report. Before reference year 2020, EU countries counted recycling at an earlier point than the input to the recycling process. We excluded ${hs} from every other exporter.`;
 const MCFG={
   plastic:{n:"Plastics",noun:"plastic",word:"plastic waste",core:"Plastic scrap",emb:"Embedded plastic",embHead:"Embedded plastic",only:"Plastic scrap only",
     embTip:"Plastic traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of plastic in that waste.",
@@ -177,25 +175,15 @@ const MCFG={
     hs:{rdf:{n:"Refuse-derived fuel",codes:"HS 3825.10",f:100,core:true}},
     col:{rdf:"#a0522d"},
     grp:[["Refuse-derived fuel",["rdf"],1]],
-    dlk:{plastic_scrap_t:"refuse_derived_fuel_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}},
-  // Packaging only (Explorer Count > Packaging): not a material group of its own, so it is outside GORD and never added
-  // to the other groups. Built by pipeline/build_packaging.py from the paper, plastic, glass and aluminium routes.
-  packaging:{n:"Packaging",noun:"packaging",word:"packaging waste",core:"Packaging",emb:"",embHead:"",only:"",embTip:"",
-    hs:{pkpap:{n:"Paper and card packaging",codes:"HS 4707.10",f:100,core:true,src:"HS 4707.10 is kraft and corrugated paper and board. We counted every HS 4707.10 route as packaging. In 2021 to 2024, paper packaging that EU countries reported as recycled in other EU countries came to 99% to 114% of their HS 4707.10 exports to the EU (Eurostat, env_waspac; exporter reports)."},
-      pkpla:{n:"Plastic packaging",codes:"Part of HS 3915",f:100,core:true,src:PKSRC("plastic","HS 3915")},
-      pkgla:{n:"Glass packaging",codes:"Part of HS 7001",f:100,core:true,src:PKSRC("glass","HS 7001")+" UK: 'Glass Re-melt' only, because the database does not split 'Glass Other' between exporters and reprocessors."},
-      pkalu:{n:"Aluminium packaging",codes:"Part of HS 7602",f:100,core:true,src:PKSRC("aluminium","HS 7602")}},
-    col:{pkpap:"#c9a227",pkpla:"#0f7f86",pkgla:"#5cc3c6",pkalu:"#4e79a7"},
-    grp:[["Packaging",["pkpap","pkpla","pkgla","pkalu"],1]],
-    dlk:{plastic_scrap_t:"packaging_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}}};
+    dlk:{plastic_scrap_t:"refuse_derived_fuel_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}}};
 // HS 3915 by polymer: the four six-digit codes under plastic scrap.
 const POLY={pe:{n:"Ethylene polymers (PE)",s:"PE",codes:"HS 3915.10",col:"#0f7f86"},ps:{n:"Styrene polymers (PS)",s:"PS",codes:"HS 3915.20",col:"#86bcb6"},
   pvc:{n:"Vinyl chloride polymers (PVC)",s:"PVC",codes:"HS 3915.30",col:"#b6992d"},pother:{n:"Other plastics (incl. PET and PP)",s:"other plastics",codes:"HS 3915.90",col:"#59a14f"}},PKEYS=Object.keys(POLY);
 const GORD=["plastic","paper","metals","textiles","ewaste","batteries","glass","wood","slag","hazardous","organic","ships","rdf"];
-const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1",ewaste:"#e15759",batteries:"#8a6d3b",glass:"#76b7b2",wood:"#9c755f",slag:"#79706e",hazardous:"#6b4fb3",organic:"#59a14f",ships:"#3d5a73",rdf:"#a0522d",packaging:"#8c6bb1"};
+const GCOL={plastic:"#0f7f86",paper:"#c9a227",metals:"#4e79a7",textiles:"#b07aa1",ewaste:"#e15759",batteries:"#8a6d3b",glass:"#76b7b2",wood:"#9c755f",slag:"#79706e",hazardous:"#6b4fb3",organic:"#59a14f",ships:"#3d5a73",rdf:"#a0522d"};
 // Each stream's home group is the group whose shipments it is.
 const HOME={scrap:"plastic",paper:"paper"};
-for(const g of GORD.concat("packaging"))for(const k in MCFG[g].hs)if(MCFG[g].hs[k].core)HOME[k]=g;
+for(const g of GORD)for(const k in MCFG[g].hs)if(MCFG[g].hs[k].core)HOME[k]=g;
 // A group's claim on its own material inside another group's stream. Plastic in paper is one claim for every grade.
 // Metal in paper likewise.
 const claimKey=(k,c)=>(c==="plastic"||c==="metals")&&HOME[k]==="paper"?"paper-"+c:k+"-"+c;
@@ -259,7 +247,7 @@ function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (201
 // since they follow the light or dark theme.
 const gcol=g=>window.matCol?window.matCol(g):GCOL[g];
 // Material group buttons, the same on every page.
-const GLAB={plastic:"Plastics",paper:"Paper &amp; card",metals:"Metals",textiles:"Textiles",ewaste:"E-waste",batteries:"Batteries",glass:"Glass",wood:"Wood",slag:"Slag &amp; ash",hazardous:"Hazardous",organic:"Animal &amp; organic",ships:"Ships for breaking",rdf:"Refuse-derived fuel",packaging:"Packaging"};
+const GLAB={plastic:"Plastics",paper:"Paper &amp; card",metals:"Metals",textiles:"Textiles",ewaste:"E-waste",batteries:"Batteries",glass:"Glass",wood:"Wood",slag:"Slag &amp; ash",hazardous:"Hazardous",organic:"Animal &amp; organic",ships:"Ships for breaking",rdf:"Refuse-derived fuel"};
 const groupButtons=on=>GORD.map(g=>`<button data-mat="${g}" aria-pressed="${on.includes(g)}"><i style="background:${gcol(g)}"></i>${GLAB[g]}</button>`).join("");
 // The pop-out for the percentage of an embedded material. Shares are fixed (Ed, 30 Nov 2026): it shows the
 // value and its source, and only the Include tick can change.
