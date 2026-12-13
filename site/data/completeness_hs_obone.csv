@@ -2432,7 +2432,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,251,FRA,France,HIC,no,no,0,0,9923,115413
 2026,276,DEU,Germany,HIC,yes,yes,229421,109625,230628,70154
 2026,288,GHA,Ghana,LMC,no,no,0,0,0,190
-2026,300,GRC,Greece,HIC,yes,yes,181,67,185,94
+2026,300,GRC,Greece,HIC,yes,yes,181,66,185,94
 2026,328,GUY,Guyana,HIC,no,no,0,0,0,16
 2026,344,HKG,Hong Kong,HIC,no,yes,0,298,0,1007
 2026,348,HUN,Hungary,HIC,yes,yes,5854,39,6324,935

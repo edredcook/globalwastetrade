@@ -1,13 +1,13 @@
 # Animal and organic, 2026: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (20,686 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (20,693 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 3,099,094 |  |
-| Importers' reports | 3,596,000 |  |
+| Exporters' reports | 3,099,283 | +0.0% |
+| Importers' reports | 3,604,843 | +0.2% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa, Uzbekistan.
 
@@ -47,7 +47,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa, Uzbekistan.
 | oanim | Denmark | Germany | 71,548 | 31,309,090 |
 | odegras | Malaysia | Singapore | 65,050 | 62,826,751 |
 | oanim | Austria | Germany | 59,991 | 25,993,745 |
-| odegras | Spain | Portugal | 53,668 | 53,294,864 |
+| odegras | Spain | Portugal | 53,669 | 53,296,051 |
 | odegras | Malaysia | Spain | 46,533 | 60,062,084 |
 | odegras | Germany | Denmark | 45,994 | 7,070,397 |
 
@@ -58,10 +58,10 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | ohair | 050100 | 5,248 | 45 | 31 / 8 / 9 / 52 |
-| ofeath | 050590 | 225,840 | 118,195 | 30 / 22 / 8 / 78 |
+| ofeath | 050590 | 225,840 | 118,194 | 30 / 22 / 8 / 78 |
 | obone | 050690 | 510,260 | 416,401 | 14 / 38 / 11 / 130 |
-| oanim | 051199 | 1,685,113 | 1,539,689 | 184 / 172 / 120 / 335 |
-| odegras | 152200 | 651,196 | 1,510,317 | 1 / 12 / 4 / 53 |
+| oanim | 051199 | 1,685,113 | 1,548,533 | 184 / 172 / 120 / 335 |
+| odegras | 152200 | 651,385 | 1,510,318 | 1 / 12 / 4 / 53 |
 | oleather | 411520, 411000 | 21,438 | 11,353 | 33 / 28 / 19 / 119 |
 
 Importers' values, records: 618 own FOB value, 1,917 CIF divided by each code's median CIF/FOB ratio, 155 already FOB, 0 left CIF.

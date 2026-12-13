@@ -1,13 +1,13 @@
 # Hazardous, 2025: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (165,721 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (165,722 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,318,073 | +0.0% |
-| Importers' reports | 1,577,334 | +0.3% |
+| Exporters' reports | 1,318,129 | +0.0% |
+| Importers' reports | 1,576,843 | +0.2% |
 
 ## How reporters filed
 
@@ -29,7 +29,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | zoil | United Kingdom | Denmark | 84,924 | 13,935,544 |
 | zoil | United States | Canada | 69,362 | 17,731,290 |
 | zoil | Belgium | Germany | 60,821 | 4,271,205 |
-| zoil | Canada | United States | 54,385 | 9,113,748 |
+| zoil | Canada | United States | 54,441 | 9,113,748 |
 | zoil | Netherlands | Germany | 49,464 | 20,129,623 |
 | zchem | United Kingdom | Ireland | 44,772 | 1,816 |
 | zchem | Indonesia | Malaysia | 34,700 | 1,110,403 |
@@ -67,7 +67,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 863,753 | 1,009,340 | 165 / 136 / 101 / 618 |
+| zoil | 271091, 271099 | 863,810 | 1,008,849 | 162 / 136 / 101 / 616 |
 | zsludge | 382520 | 39,435 | 126,709 | 20 / 14 / 44 / 77 |
 | zclin | 382530 | 3,611 | 231 | 27 / 11 / 15 / 59 |
 | zsolv | 382541, 382549 | 68,877 | 133,868 | 36 / 21 / 24 / 42 |

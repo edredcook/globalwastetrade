@@ -2145,7 +2145,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,268,GEO,Georgia,UMC,no,yes,0,3743,0,3535
 2025,276,DEU,Germany,HIC,yes,yes,671175,454712,393975,501853
 2025,288,GHA,Ghana,LMC,no,yes,0,132,226,114
-2025,300,GRC,Greece,HIC,yes,yes,20369,216,9253,574
+2025,300,GRC,Greece,HIC,yes,yes,20363,216,9253,574
 2025,320,GTM,Guatemala,UMC,no,yes,0,3,0,3
 2025,328,GUY,Guyana,HIC,no,yes,0,0,0,0
 2025,332,HTI,Haiti,LMC,no,no,0,0,0,46
@@ -2186,7 +2186,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2025,512,OMN,Oman,HIC,yes,no,20982,0,33600,0
 2025,516,NAM,Namibia,LMC,no,yes,0,38,0,38
 2025,524,NPL,Nepal,LMC,no,no,0,0,22287,4171
-2025,528,NLD,Netherlands,HIC,yes,yes,55339,55936,88415,100398
+2025,528,NLD,Netherlands,HIC,yes,yes,55339,55936,88415,100393
 2025,540,NCL,New Caledonia,HIC,no,no,0,0,15640,0
 2025,554,NZL,New Zealand,HIC,no,yes,0,15690,0,0
 2025,566,NGA,Nigeria,LMC,no,no,0,0,496,0
@@ -2245,7 +2245,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,70,BIH,Bosnia and Herzegovina,UMC,yes,yes,2836,458,61,305
 2026,72,BWA,Botswana,UMC,no,no,0,0,0,3
 2026,76,BRA,Brazil,UMC,yes,no,8,0,0,282
-2026,100,BGR,Bulgaria,HIC,yes,yes,17680,178665,7656,111573
+2026,100,BGR,Bulgaria,HIC,yes,yes,17680,178665,7656,111572
 2026,116,KHM,Cambodia,LMC,no,no,0,0,0,553
 2026,124,CAN,Canada,HIC,yes,yes,110029,219352,101273,761289
 2026,132,CPV,Cabo Verde,UMC,no,no,0,0,0,562
@@ -2265,7 +2265,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,268,GEO,Georgia,UMC,yes,yes,947,6278,0,5308
 2026,276,DEU,Germany,HIC,yes,yes,566530,493262,120848,335695
 2026,288,GHA,Ghana,LMC,no,yes,0,11,0,7
-2026,300,GRC,Greece,HIC,yes,yes,20089,370,8220,346
+2026,300,GRC,Greece,HIC,yes,yes,20087,370,8220,346
 2026,308,GRD,Grenada,UMC,no,no,0,0,0,27
 2026,320,GTM,Guatemala,UMC,no,yes,0,29,0,28
 2026,344,HKG,Hong Kong,HIC,no,yes,0,18261,0,0

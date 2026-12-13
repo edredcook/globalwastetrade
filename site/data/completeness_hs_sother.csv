@@ -3094,7 +3094,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,604,PER,Peru,UMC,no,no,0,0,0,25
 2026,608,PHL,Philippines,UMC,yes,yes,1200,588832,30,283310
 2026,616,POL,Poland,HIC,yes,yes,243218,1175,160605,2006
-2026,620,PRT,Portugal,HIC,yes,yes,406,15543,55,69021
+2026,620,PRT,Portugal,HIC,yes,yes,406,15594,55,69021
 2026,634,QAT,Qatar,HIC,no,no,0,0,0,1741
 2026,642,ROU,Romania,HIC,yes,yes,2,86930,108,26636
 2026,643,RUS,Russia,HIC,no,no,0,0,24193,0
@@ -3108,7 +3108,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,705,SVN,Slovenia,HIC,yes,yes,30512,30736,13405,29576
 2026,710,ZAF,South Africa,UMC,yes,yes,68449,1384,7082,2576
 2026,716,ZWE,Zimbabwe,LMC,no,no,0,0,0,9963
-2026,724,ESP,Spain,HIC,yes,yes,213767,3605,247036,3641
+2026,724,ESP,Spain,HIC,yes,yes,213767,3605,247088,3641
 2026,740,SUR,Suriname,UMC,no,no,0,0,0,915
 2026,748,SWZ,Eswatini,LMC,no,no,0,0,0,5649
 2026,752,SWE,Sweden,HIC,yes,yes,5805,7593,30536,15419
@@ -3117,7 +3117,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,768,TGO,Togo,LMC,no,yes,0,73416,0,206
 2026,780,TTO,Trinidad and Tobago,HIC,no,no,0,0,0,2241
 2026,784,ARE,United Arab Emirates,HIC,no,no,0,0,3920,45998
-2026,792,TUR,Turkey,UMC,yes,yes,955310,2636,769175,1887
+2026,792,TUR,Turkey,UMC,yes,yes,955309,2636,769175,1887
 2026,804,UKR,Ukraine,UMC,no,no,0,0,1655,364
 2026,807,MKD,North Macedonia,UMC,yes,yes,171,302,202,157
 2026,818,EGY,Egypt,LMC,no,yes,0,2665,0,2668
