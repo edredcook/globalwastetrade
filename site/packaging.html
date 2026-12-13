@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Packaging recycling abroad · Global Waste Trade Data Observatory</title>
+<meta name="description" content="Packaging that countries report sending abroad for recycling, as published by Eurostat and the UK National Packaging Waste Database, beside customs exports of the same materials.">
+<link rel="canonical" href="https://globalwastetrade.org/packaging.html">
+<meta property="og:site_name" content="Global Waste Trade Data Observatory">
+<meta property="og:title" content="Packaging recycling abroad · Global Waste Trade Data Observatory">
+<meta property="og:description" content="Packaging that countries report sending abroad for recycling, as published by Eurostat and the UK National Packaging Waste Database, beside customs exports of the same materials.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://globalwastetrade.org/packaging.html">
+<meta property="og:image" content="https://globalwastetrade.org/img/preview/explorer-7401c2a81b.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Map of waste trade routes between countries">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://globalwastetrade.org/img/preview/explorer-7401c2a81b.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#13212a">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=ca75f4d2c2">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+:root{
+  --sea:#dfe8ec; --land:#f7f9f9; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
+  --panel:#ffffff; --raise:#eef3f5;
+  --out:#e0531f;  /* sent / exports: container orange */
+  --in:#0f7f86;   /* received / imports: harbour teal */
+  --res:#6b4fb3;  /* resolved */
+  --warn:#b7791f; --ok:#2f7d4f; --hi:#ffd9c4;
+  --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5; --g-ns:#8a979e;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
+  --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
+  --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--sea);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#13212a}
+header.mast{background:#13212a;color:#f2f5f6;position:sticky;top:env(safe-area-inset-top,0px);z-index:15}
+header.mast .wrap{display:flex;align-items:center;gap:20px;padding-block:10px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:22px;letter-spacing:.01em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:22px;height:14px;border:3px solid #ff7a3d;border-radius:2px;position:relative}
+.brand i:after{content:"";position:absolute;inset:2px 4px;border-left:2px solid #ff7a3d;border-right:2px solid #ff7a3d}
+nav.top{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav.top a{color:inherit;opacity:.75;text-decoration:none;padding:6px 10px;border-radius:4px;font-weight:500;font-size:14px}
+nav.top a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav.top a[aria-current]{opacity:1;background:rgba(255,255,255,.12)}
+.brand{color:inherit;text-decoration:none}
+.betab{justify-self:center;font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#ffb38f;border:1px solid rgba(255,122,61,.7);border-radius:999px;padding:4px 10px 3px}
+@media (max-width:759px){header.mast>.wrap{gap:6px 10px;padding-block:8px}header.mast .brand{font-size:18px;gap:8px}header.mast nav.top a{padding:4px 8px}}
+@media (max-width:430px){header.mast .brand{font-size:15px}}
+@media (min-width:1400px){header.mast>.wrap{display:grid;grid-template-columns:1fr auto 1fr}header.mast .brand{justify-self:start}header.mast nav.top{justify-self:end}}
+main.wrap{padding-block:36px 64px}
+h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:28px;line-height:1.1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px}
+/* Tabs in the masthead's second strip, as in the Data Explorer */
+.subbar{background:#203440;font-size:13px;border-top:1px solid rgba(255,255,255,.08)}
+.subbar .wrap{padding-block:6px;display:flex;align-items:center}
+nav.xtabs{display:flex;gap:2px 4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.xtabs::-webkit-scrollbar{display:none}
+nav.xtabs a{padding:4px 10px 3px;color:#cfdbe0;white-space:nowrap;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid transparent}
+nav.xtabs a:hover,nav.xtabs a:focus-visible{color:#ffc4a3;border-bottom-color:#ff7a3d}
+nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
+@media (max-width:759px){.subbar .wrap{padding-block:2px}nav.xtabs{margin-left:0;flex:1 1 100%;justify-content:space-between}nav.xtabs a{padding:6px 4px 5px;font-size:13px}}
+main.wrap{padding-block:24px 64px}
+h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:28px;line-height:1.1}
+/* Controls on the left, one chart card on the right */
+.lay{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:899px){.lay{grid-template-columns:1fr}}
+.ctlp{padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--mast-h,96px) + 12px)}
+@media (max-width:899px){.ctlp{position:static}}
+.ctl>span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.seg button:disabled{opacity:.4;cursor:default}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:100%}
+.chartc{padding:18px 20px;min-width:0}
+.chartc h2{margin:0 0 4px;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:20px;line-height:1.2}
+.chartc .sub{margin:0 0 10px;color:var(--muted);font-size:13px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .axis text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.chart .axis path,.chart .axis line{stroke:var(--border)}
+.chart .grid line{stroke:var(--border);stroke-opacity:.6}
+.chart .grid path{display:none}
+.chart .lab{fill:var(--ink);font-size:12px}
+.chart .val{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:10px 0 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.legend i.ln{height:3px;width:20px;border-radius:2px}
+.srcs{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.srcs a{color:var(--in);text-underline-offset:2px;overflow-wrap:anywhere}
+/* Packaging reported against customs exports */
+.pkt{border-collapse:separate;border-spacing:2px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pkt th{font-size:11px;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:right;padding:4px 5px}
+.pkt th:first-child,.pkt td:first-child{text-align:left;padding-right:14px;white-space:nowrap}
+.pkt td{text-align:right;padding:5px 5px;border-radius:3px;min-width:44px}
+.pkt td.v{background:color-mix(in srgb,var(--in) calc(var(--p)*45%),transparent)}
+.pkt td.hi{background:color-mix(in srgb,var(--g-hic) 22%,transparent);color:var(--g-hic);font-weight:700}
+.pkt td.hi2{box-shadow:inset 0 0 0 2px var(--g-hic)}
+.pkkey{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.pkkey i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:middle;margin:-2px 6px 0 0}
+.pkwrap{overflow-x:auto}
+/* Get the data */
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.dl .card{padding:16px 18px}
+.dl h2{margin:0 0 6px;font-size:16px}
+.dl p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.copy{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:6px;cursor:pointer}
+.tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:30;max-width:300px}
+</style>
+<link rel="stylesheet" href="share.css?v=a71cede1bf">
+<link rel="stylesheet" href="chart.css?v=39424b869b">
+<script src="usage.js?v=387b52874f" defer></script>
+</head>
+<body data-page="packaging">
+<header class="mast"><div class="wrap">
+  <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Observatory</a>
+  <span class="betab">Beta</span>
+  <nav class="top" aria-label="Pages">
+    <a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="validation.html">Validation</a><a href="about.html">About</a>
+  </nav>
+</div>
+<div class="subbar"><div class="wrap">
+  <nav class="sub xtabs" role="tablist" aria-label="Packaging views"><a role="tab" href="#reported" data-tab="reported" aria-selected="true">Reported</a><a role="tab" href="#against-customs" data-tab="customs" aria-selected="false">Against customs</a><a role="tab" href="#get-the-data" data-tab="data" aria-selected="false">Get the data</a></nav>
+</div></div></header>
+
+<main class="wrap">
+  <h1>Packaging sent abroad for recycling</h1>
+
+  <section data-panel="reported" aria-label="Reported">
+    <div class="lay">
+      <aside class="card ctlp" aria-label="Chart settings">
+        <div class="ctl"><span>Chart</span><div class="seg" id="r-chart"><button type="button" data-v="year" aria-pressed="true">By year</button><button type="button" data-v="rank" aria-pressed="false">Ranking</button></div></div>
+        <div class="ctl"><span>Material</span><div class="seg" id="r-mat"></div></div>
+        <div class="ctl" id="r-place-c"><span>Country or group</span><select id="r-place" aria-label="Country or group"></select></div>
+        <div class="ctl" id="r-year-c" hidden><span>Year</span><select id="r-year" aria-label="Year"></select></div>
+      </aside>
+      <div class="card chartc" id="rep">
+        <h2 id="rep-title"></h2>
+        <div class="chart" id="rep-chart"></div>
+        <ul class="legend" id="rep-leg"></ul>
+        <p class="srcs" id="rep-src"></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="customs" aria-label="Against customs" hidden>
+    <div class="lay">
+      <aside class="card ctlp" aria-label="Table settings">
+        <div class="ctl"><span>Material</span><div class="seg" id="pkmat"></div></div>
+        <div class="ctl"><span>Destination</span><div class="seg" id="pkdest"></div></div>
+        <div class="ctl"><span>Customs exports from</span><div class="seg" id="pkview"></div></div>
+        <div class="ctl" id="pkuk-c"><span>UK packaging</span><div class="seg" id="pkuk"></div></div>
+      </aside>
+      <div class="card chartc" id="cus">
+        <h2 id="cus-title">Packaging reported as sent abroad, per cent of customs exports</h2>
+        <div class="pkwrap"><table class="pkt" id="pktable"><thead></thead><tbody></tbody></table></div>
+        <ul class="pkkey" id="pkkey"></ul>
+        <p class="srcs" id="cus-src"></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="data" aria-label="Get the data" hidden>
+    <div class="dl">
+      <div class="card"><h2>Packaging statistics as published</h2><p>Eurostat env_waspac and UK National Packaging Waste Database, by country, material, operation and year.</p>
+        <button class="copy" type="button" data-dl="reported" data-fmt="csv">CSV</button> <button class="copy" type="button" data-dl="reported" data-fmt="xlsx">Excel</button> <button class="copy" type="button" data-dl="reported" data-fmt="json">JSON</button></div>
+      <div class="card"><h2>Packaging against customs exports</h2><p>Packaging reported as sent abroad, beside customs exports of the same material, exporter's and importers' reports.</p>
+        <button class="copy" type="button" data-dl="customs" data-fmt="csv">CSV</button> <button class="copy" type="button" data-dl="customs" data-fmt="xlsx">Excel</button> <button class="copy" type="button" data-dl="customs" data-fmt="json">JSON</button></div>
+    </div>
+  </section>
+</main>
+<footer class="gf" data-name="Packaging" data-updated="2026-12-13"><div class="gf-in">
+  <section class="gf-share gwt-pageshare" aria-label="Share this page"><h2>Share this page</h2></section>
+  <div class="gf-mid">
+    <section class="gf-cite"><h2>Cite this page</h2><p></p><div class="gf-row"><button type="button" class="gf-btn gf-copy">Copy citation</button><span class="gf-upd"></span></div></section>
+    <div><h2>Data</h2><ul><li><a href="about.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="about.html#sources">National data sources</a><a href="about.html#method">Assumptions</a></div></li></ul></div>
+    <div><h2>Licence</h2><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></p></div>
+    <div><h2>Contact</h2><p><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p></div>
+    <div><h2>Built with</h2><p>Claude, by Anthropic</p></div>
+  </div>
+  <nav class="gf-nav" aria-label="Site"><a href="about.html">About</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></nav>
+</div></footer>
+<script src="footer.js?v=e6a6941686"></script>
+<div class="tip" id="tip" hidden></div>
+<script src="vendor/d3-7.8.5.min.js?v=d6b03aefc9"></script>
+<script src="gwtdata.js?v=6e3916862f"></script>
+<script src="share.js?v=2a35f4991e"></script>
+<script src="download.js?v=e6c1a9ad73"></script>
+<script src="packaging.js?v=df960594b6"></script>
+</body>
+</html>

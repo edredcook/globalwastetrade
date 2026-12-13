@@ -1,4 +1,4 @@
-"""Packaging only: site/data/packaging_<year>.json, the Explorer's Packaging count.
+"""Packaging only: the data behind the Packaging page (site/packaging.html).
 
     python pipeline/build_packaging.py
 
@@ -29,9 +29,13 @@ Packaging percentage for plastic, glass and aluminium (see percentages()):
   is replaced by the exporter's percentage for both groups together, and that is capped at 100%.
   Years from FIRST_YEAR; years after an exporter's last reported year use that year's percentage.
 
-Also writes site/data/packaging_percentages.json (every percentage with its parts, for the
-Explorer's pop-out) and site/data/packaging_check.json (packaging reported as sent abroad beside
-customs exports, exporters' and importers' reports kept apart, 2019 on, for the Validation page).
+Also writes, for the Packaging page (site/packaging.html):
+  packaging_reported.json     the packaging statistics as published, no customs data and no
+                              modelling: Eurostat env_waspac by country, material, operation and year,
+                              and the UK's net and gross tonnes exported (NPWD)
+  packaging_percentages.json  every packaging percentage with its parts (Destinations tab)
+  packaging_check.json        packaging reported as sent abroad beside customs exports, exporters'
+                              and importers' reports kept apart (Against customs tab)
 """
 import json
 from pathlib import Path
@@ -58,7 +62,7 @@ SCALED = {
     "glass": {"stream": "pkgla", "group": "glass", "hidden": "gcullet", "code": "HS 7001"},
     "aluminium": {"stream": "pkalu", "group": "metals", "hidden": "al", "code": "HS 7602"},
 }
-# Packaging reported as sent abroad against customs exports (Validation page)
+# Packaging reported as sent abroad against customs exports (Against customs tab)
 CHECKED = {
     "paper": {"group": "paper", "hidden": ["pkraft", "pbleach", "pmech", "pmixed"], "code": "HS 4707"},
     "plastic": {"group": "plastic", "hidden": None, "code": "HS 3915"},
@@ -178,7 +182,32 @@ def scale(routes, pct, eu=EU27):
     return out
 
 
-def check_rows(material, routes_by_year, iso_by_year, held):
+# Materials and operations on the Reported tab, in the order shown
+REPORTED_MATERIALS = ["all", "paper", "plastic", "glass", "aluminium", "steel", "metal", "wood"]
+REPORTED_OPS = ["generated", "recycled", "in_country", "other_eu", "outside_eu"]
+# Names for reporters that are not in the customs country lists
+EXTRA_NAMES = {"LIE": "Liechtenstein", "ISL": "Iceland", "NOR": "Norway", "GBR": "United Kingdom"}
+
+
+def reported_doc(eu, uk, names):
+    """The packaging statistics as published: {country: {material: {year: {operation: tonnes}}}}."""
+    data = {}
+    for iso, mats in sorted(eu["data"].items()):
+        for mat in REPORTED_MATERIALS:
+            for y, ops in sorted((mats.get(mat) or {}).items()):
+                row = {op: round(ops[op]) for op in REPORTED_OPS if ops.get(op) is not None}
+                if row:
+                    data.setdefault(iso, {}).setdefault(mat, {})[y] = row
+    uk_doc = {k: {m: {y: round(t) for y, t in ys.items()} for m, ys in (uk.get(k) or {}).items()}
+              for k in ("exported_t", "gross_exported_t")}
+    nm = {iso: names.get(iso) or EXTRA_NAMES.get(iso, iso) for iso in data}
+    nm.update({"EU27": "EU-27", "GBR": names.get("GBR") or EXTRA_NAMES["GBR"]})
+    return {"sources": {"eurostat": eu["source"], "npwd": uk["source"]}, "eurostat_updated": eu.get("updated"),
+            "eurostat_downloaded": eu.get("downloaded"), "materials": REPORTED_MATERIALS, "operations": REPORTED_OPS,
+            "eurostat": data, "uk": uk_doc, "names": nm}
+
+
+def check_rows(material, routes_by_year, iso_by_year, held, gross=None):
     """Packaging reported as sent abroad beside customs exports, one row per country and year."""
     rows = []
     for iso, years in sorted(held.items()):
@@ -196,6 +225,8 @@ def check_rows(material, routes_by_year, iso_by_year, held):
                          "pk": round((pk_eu or 0) + pk_other),
                          "x_eu": round(x_eu), "x_other": round(x_other),
                          "m_eu": round(m_eu), "m_other": round(m_other)})
+            if source == "npwd" and gross and str(y) in gross:
+                rows[-1]["pk_gross"] = round(gross[str(y)])
     return rows
 
 
@@ -259,10 +290,13 @@ def main():
     for mat, cfg in CHECKED.items():
         docs = groups[cfg["group"]]
         routes = {y: group_routes(d, cfg["hidden"]) for y, d in docs.items()}
-        check["materials"][mat] = {"code": cfg["code"], "rows": check_rows(mat, routes, iso_by_year, held[mat])}
-    check["names"] = {r["iso"]: names.get(r["iso"], r["iso"]) for m in check["materials"].values() for r in m["rows"]}
+        gross = (uk.get("gross_exported_t") or {}).get(mat)
+        check["materials"][mat] = {"code": cfg["code"], "rows": check_rows(mat, routes, iso_by_year, held[mat], gross)}
+    check["names"] = {r["iso"]: names.get(r["iso"]) or EXTRA_NAMES.get(r["iso"], r["iso"]) for m in check["materials"].values() for r in m["rows"]}
     (SITE_DATA / "packaging_check.json").write_text(
         json.dumps(check, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    (SITE_DATA / "packaging_reported.json").write_text(
+        json.dumps(reported_doc(eu, uk, names), separators=(",", ":"), sort_keys=True), encoding="utf-8")
     print(f"Wrote packaging_<year>.json for {years[0]} to {years[-1]}")
 
 

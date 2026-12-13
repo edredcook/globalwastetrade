@@ -103,6 +103,29 @@ class ReferenceTest(unittest.TestCase):
                                  "pk": 155, "x_eu": 100, "x_other": 10, "m_eu": 80, "m_other": 0}])
 
 
+class PageTest(unittest.TestCase):
+    def test_packaging_page_is_a_hidden_draft_with_its_tabs(self):
+        html = (SITE / "packaging.html").read_text(encoding="utf-8")
+        self.assertIn('<meta name="robots" content="noindex">', html)
+        for tab in ("reported", "customs", "data"):
+            self.assertIn(f'data-tab="{tab}"', html)
+            self.assertIn(f'data-panel="{tab}"', html)
+        js = (SITE / "packaging.js").read_text(encoding="utf-8")
+        self.assertIn('packaging_reported.json', js)
+        self.assertIn('packaging_check.json', js)
+        for page in SITE.glob("*.html"):
+            if page.name != "packaging.html":
+                self.assertNotIn('href="packaging.html"', page.read_text(encoding="utf-8"), page.name)
+
+    def test_reported_doc_keeps_published_values(self):
+        eu = {"source": "E", "data": {"DEU": {"plastic": {"2022": {"generated": 10.4, "other_eu": 2.0}}, "W150199": {}}}}
+        uk = {"source": "U", "exported_t": {"plastic": {"2022": 5}}, "gross_exported_t": {"glass_all": {"2022": 9}}}
+        d = bp.reported_doc(eu, uk, {"DEU": "Germany"})
+        self.assertEqual(d["eurostat"], {"DEU": {"plastic": {"2022": {"generated": 10, "other_eu": 2}}}})
+        self.assertEqual(d["uk"]["gross_exported_t"], {"glass_all": {"2022": 9}})
+        self.assertEqual(d["names"]["DEU"], "Germany")
+
+
 class ExplorerTest(unittest.TestCase):
     def test_main_explorer_has_no_packaging_count(self):
         html = (SITE / "explorer.html").read_text(encoding="utf-8")
