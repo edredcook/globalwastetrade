@@ -126,6 +126,146 @@
   "type": "application/octet-stream"
  },
  {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=38930864-9f6b-4a03-b91c-f2981b7b0240",
+  "label": "Quarter 3",
+  "context": "trong> Quarter 1                Quarter 2          <a ",
+  "file": "26_03_25_Rpt__2025_Q3_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=79d0f346-7603-4496-8e14-000e2ac87445",
+  "label": "Quarter 4",
+  "context": "trong> Quarter 2                Quarter 3          <a ",
+  "file": "26_03_30_Rpt__2025_Q4_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=256bd26b-bbf9-4c7b-8f14-42f954d44dec",
+  "label": "Quarter 1, 2, 3 & 4",
+  "context": "ong> Quarter 4                      Monthly packaging waste exported and accepted for reprocessing            <a ",
+  "file": "26_03_25_Rpt__2025_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=45e28596-200b-472f-9bdc-383b908880e7",
+  "label": "Quarter 3",
+  "context": "    Quarter 1               Quarter 2         <a ",
+  "file": "25_03_27_Rpt__2024_Q3_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=e74bed12-62c6-4295-ae5f-18b6ebe4e309",
+  "label": "Quarter 4",
+  "context": "e: 14px;\">   Quarter 2              Quarter 3         <a ",
+  "file": "25_03_27_Rpt__2024_Q4_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=128b8046-c003-4f0c-ac50-568c50158d8c",
+  "label": "Quarter 1, 2, 3 & 4",
+  "context": " 14px;\">   Quarter 4                 Monthly packaging waste exported and accepted for reprocessing            <a ",
+  "file": "25_03_27_Rpt__2024_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=42a3729c-d685-4ecf-a4ff-abd2c163dc5f",
+  "label": "Quarter 2",
+  "context": "wd.environment-agency.gov.uk/FileDownload.ashx?FileId=eab77514-a1b5-48d8-95c8-a4b57916523c\">     Quarter 1          <a ",
+  "file": "24_03_28_Rpt__2023_Q2_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=b470d095-d3c6-4694-b22e-7ce13509b1f2",
+  "label": "Quarter 3",
+  "context": "wd.environment-agency.gov.uk/FileDownload.ashx?FileId=42a3729c-d685-4ecf-a4ff-abd2c163dc5f\">     Quarter 2          <a ",
+  "file": "24_03_28_Rpt__2023_Q3_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=41c099be-0ddc-4f82-89b7-34be4daa4408",
+  "label": "Quarter 4",
+  "context": "wd.environment-agency.gov.uk/FileDownload.ashx?FileId=b470d095-d3c6-4694-b22e-7ce13509b1f2\">     Quarter 3          <a ",
+  "file": "24_04_23_Rpt__2023_Q4_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=f62a488c-3bec-4875-9ed1-19746cb7927c",
+  "label": "Quarter 1, 2, 3 & 4",
+  "context": "         Monthly packaging waste exported and accepted for reprocessing             <a ",
+  "file": "24_03_28_Rpt__2023_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=aaab72b6-54b0-4f04-9981-caa6859d6569",
+  "label": "Quarter 3",
+  "context": "35ce-1adc-413a-8ca0-050d5b4cf319\">     Quarter 1                Quarter 2          <a ",
+  "file": "23_03_30_Rpt__2022_Q3_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=49c2f197-e438-45fa-9677-1a22e326517b",
+  "label": "Quarter 4",
+  "context": "d27d-c17a-4c8d-87e8-25cbe8ae0911\">     Quarter 2                Quarter 3          <a ",
+  "file": "23_03_30_Rpt__2022_Q4_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a5d58b65-9312-4051-956b-26a702f89f6a",
+  "label": "Quarter 1, 2, 3 & 4",
+  "context": "1a22e326517b\">     Quarter 4                       Monthly packaging waste exported and accepted for reprocessing             <a ",
+  "file": "23_03_30_Rpt__2022_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=8a41d655-ff95-4244-96e4-e73e7a12c048",
+  "label": "Quarter 3",
+  "context": "uarter 1                     Quarter 2                <a ",
+  "file": "22_03_31_Rpt__2021_Q3_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=aaafe99a-f807-4254-ab16-8361170795fc",
+  "label": "Quarter 4",
+  "context": ">                       Quarter 3               <a ",
+  "file": "22_11_29_Rpt__2021_Q4_Recycling_Summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=959b6e97-3461-4155-8b84-5871dfd5d0bf",
+  "label": "Quarter 3",
+  "context": "/a>                  Quarter 2                  <a ",
+  "file": "21_03_25_Rpt__2020_Q3_Recovery_Recycling_Summary.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=3188ad75-d7e2-4bbb-a63c-3bb373c84061",
+  "label": "Quarter 4",
+  "context": "/a>                  Quarter 3                  <a ",
+  "file": "21_03_25_Rpt__2020_Q4_Recovery_Recycling_Summary.xls",
+  "type": "application/octet-stream"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=25bf25dc-c290-4444-95d9-5cda5f61d34d",
+  "label": "Quarter 1, 2, 3 & 4",
+  "context": "   Quarter 4                           Monthly packaging waste exported and accepted for reprocessing             <a ",
+  "file": "21_03_25_Rpt__2020_Q1_Q2_Q3___Q4_RRS_Monthly_Split_.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=a1959e24-3c52-45cb-b8e8-3ff73e265063",
+  "label": "Quarter 3",
+  "context": "y.gov.uk/FileDownload.ashx?FileId=d7fb69de-3e3f-4c6d-a1ee-b524c42e85c3\">     Q          u          arter 2          <a ",
+  "file": "a1959e24-3c52-45cb-b8e8-3ff73e265063.bin",
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "url": "https://npwd.environment-agency.gov.uk/FileDownload.ashx?FileId=0196efc3-8991-4d93-9c3e-609ef6978229",
+  "label": "Quarter 4",
+  "context": "\">arter 2                     Quarter 3               <a ",
+  "file": "20_11_20_Rpt__2019__Q4_Recycling_and_recovery_summary_.xls",
+  "type": "application/octet-stream"
+ },
+ {
   "url": "https://assets.publishing.service.gov.uk/media/6b044643da1531561296bc63/23_Nov_2026_UK_Accredited_Packaging_Waste_Monthly_Aggregated_Data.xlsx",
   "error": "HTTP Error 410: Gone"
  }
