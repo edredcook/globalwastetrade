@@ -117,6 +117,10 @@
       "meaning": "'yes': the year is built from monthly returns and national monthly downloads, and is provisional."
     },
     {
+      "name": "Modelled (tonnes)",
+      "meaning": "The tonnes in the row that were modelled: in a year still in progress, the months the reporting country has not yet filed, scaled up from the months it has filed by its own pattern the year before. The rest of the row was reported, or imputed where the Imputed column says so."
+    },
+    {
       "name": "Number of destinations",
       "meaning": "Number of countries the exporter sent to."
     },

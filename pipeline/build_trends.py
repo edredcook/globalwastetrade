@@ -99,10 +99,12 @@ def summarise(years, per_year):
 INC_CODE = {"HIC": "H", "UMC": "U", "LMC": "M", "LIC": "L", "NS": "N"}
 
 
-def flows(years, per_year, schemes, imputed=None, modelled=()):
+def flows(years, per_year, schemes, imputed=None, modelled=(), parts=None):
     """Compact route table. flows[view][i] is a flat list [ex, rc, tonnes, kUS$, ...] for
     year i, with ex and rc as indexes into codes. inc[k] holds one letter per year
-    (H, U, M, L, N) for that year's World Bank group."""
+    (H, U, M, L, N) for that year's World Bank group. parts[i] is that year's
+    {"392X": part} (reported_part): reported_part[view][i] lists [reporter, part, ...] for
+    the reporters whose routes are partly modelled; the rest of each such route was modelled."""
     codes = sorted({str(c) for routes in [r for r, _ in per_year] + list(imputed or []) for r in routes
                     for c in (r[1], r[2])}, key=int)
     idx = {c: k for k, c in enumerate(codes)}
@@ -133,7 +135,24 @@ def flows(years, per_year, schemes, imputed=None, modelled=()):
     }
     if imputed is not None:
         res["imputed"] = pack(imputed)
+    if parts and any(parts):
+        rp = {str(v): [[] for _ in years] for v in (0, 1)}
+        for i, pt in enumerate(parts):
+            for key, p in sorted((pt or {}).items()):
+                c, fl = key[:-1], key[-1]
+                if c in idx and fl in "XM":
+                    rp["0" if fl == "X" else "1"][i] += [idx[c], p]
+        res["reported_part"] = rp
     return res
+
+
+def rparts(files, key=None):
+    """Each year's {"392X": part} for HS 3915 (key None) or for stream key, from the site files."""
+    out = []
+    for d in files:
+        m = (d or {}).get("meta", {})
+        out.append(m.get("reported_part") if key is None else (m.get("hidden_reported_part") or {}).get(key))
+    return out
 
 
 def default_year(comp):
@@ -227,7 +246,7 @@ def built(years, data, imp):
     months where Comtrade had none yet) and imputed routes by method. Also, per year, the
     months modelled and the national sources used."""
     from model_part_year import SOURCE_NAMES
-    out = {v: {k: [] for k in ("annual", "monthly", "partner", "line", "trend")} for v in ("0", "1")}
+    out = {v: {k: [] for k in ("annual", "monthly", "scaled", "partner", "line", "trend")} for v in ("0", "1")}
     src = []
     for d, ir in zip(data, imp):
         m = d.get("meta", {})
@@ -236,15 +255,28 @@ def built(years, data, imp):
         mod = {f.split(":")[-1] for f in flows or []}
         # Older site files only say what share of reporter flows was modelled.
         allm = m.get("modelled") and flows is None and m.get("modelled_share", 1) >= 0.5
-        acc = {"0": [0.0, 0.0], "1": [0.0, 0.0]}
+        # The part of each modelled reporter flow from months filed; files built before it was kept count
+        # every modelled tonne as scaled.
+        part = m.get("reported_part")
+        acc = {"0": [0.0, 0.0, 0.0], "1": [0.0, 0.0, 0.0]}
         for v, ex, rc, t, *_ in d["routes"]:
             if str(ex) == str(rc):
                 continue
             rep, fl = (ex, "X") if v == 0 else (rc, "M")
-            acc[str(v)][1 if allm or f"{rep}{fl}" in mod else 0] += t
+            key = f"{rep}{fl}"
+            if part is not None and m.get("modelled"):
+                # a reporter flow with no part had no months to scale: annual returns or all twelve months
+                p = part.get(key)
+                acc[str(v)][0 if p is None and key not in mod else 1] += t * (1 if p is None else p)
+                acc[str(v)][2] += 0 if p is None else t * (1 - p)
+            elif allm or key in mod:
+                acc[str(v)][2] += t
+            else:
+                acc[str(v)][0] += t
         for v in ("0", "1"):
             out[v]["annual"].append(round(acc[v][0]))
             out[v]["monthly"].append(round(acc[v][1]))
+            out[v]["scaled"].append(round(acc[v][2]))
             by = defaultdict(float)
             for r in ir:
                 if str(r[0]) == v:
@@ -282,8 +314,12 @@ def code_coverage(key, years, srcs, routes, imp, own_meta=True, scale=1.0):
             if c not in U and c in d["countries"]:
                 U[c] = list(d["countries"][c][:2]) + [c]
         meta = d.get("meta", {})
+        hp = meta.get("hidden_reported_part") or {}
+        part = {kk: v for k2 in (("pm", "epcb") if key == "prec" else (key,)) for kk, v in (hp.get(k2) or {}).items()}
         if not own_meta:   # a stream from another download: only what the year as a whole says
             meta = {k: meta[k] for k in ("modelled", "months", "modelled_share") if k in meta}
+        if "hidden_reported_part" in d.get("meta", {}):
+            meta = {**meta, "reported_part": part}
         data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
                      "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
         ims.append(up(ir or []))
@@ -347,7 +383,7 @@ def main():
         w = csv.writer(f)
         w.writerow(CSV_HEAD)
         w.writerows(rows)
-    write("flows.json", flows(years, per, schemes, imp, modelled))
+    write("flows.json", flows(years, per, schemes, imp, modelled, rparts(data)))
     write("oecd.json", oecd_members())
     by_year = [{"plastic": rs} for rs in imp]
     # HS 3915 by polymer: every route, reported and imputed, split in its polymer shares.
@@ -361,7 +397,7 @@ def main():
         for k in polymers.KEYS:
             per = [(r[k], d["countries"]) for r, d in zip(rep, data)]
             write(f"trends_{k}.json", summarise(years, per))
-            write(f"flows_{k}.json", flows(years, per, schemes, [m[k] for m in pim], modelled))
+            write(f"flows_{k}.json", flows(years, per, schemes, [m[k] for m in pim], modelled, rparts(data)))
     cov = {}   # stream -> (site files, routes, imputed routes, own download) for its reporting coverage
     streams = sorted({k for d in data for k in d.get("hidden", {})})
     for k in streams:
@@ -369,7 +405,7 @@ def main():
         imk = in_use(per, impute(years, [r for r, _ in per], universes))
         cov[k] = (data, [r for r, _ in per], imk, False)
         write(f"trends_{k}.json", summarise(years, per))
-        write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled))
+        write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled, rparts(data, k)))
         for i, rs in enumerate(imk):
             if rs:
                 by_year[i][k] = rs
@@ -397,7 +433,7 @@ def main():
             if mat != "packaging":    # the packaging streams are parts of HS 4707.10 and HS 3915
                 cov[k] = (mdata, [r for r, _ in per], imk, True)
             write(f"trends_{k}.json", summarise(years, per))
-            write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled))
+            write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled, rparts(mdata, k)))
             done.add(k)
             for i, rs in enumerate(imk):
                 if rs:

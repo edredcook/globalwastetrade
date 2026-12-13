@@ -21,7 +21,7 @@ const SHOWS=[12,24,48,96,200,0];
 const MINS=[0,100,1e3,1e4,1e5,1e6,1e7];
 const NONC=/nes$|^Areas|^Special Categories|^Free Zones|^Bunkers/;
 const EVENTS=[["china",2018,"China import ban"],["bplas",2021,"Basel plastic amendments"],["bew",2025,"Basel e-waste amendments"],["eu",2026,"EU waste shipment rules"]];
-const SPLITN={rep:"reporter type",none:"",gp:"material group",mt:"material stream",sx:"exporter",rx:"importer",rg:"importer's income group",sg:"exporter's income group",rr:"importer's region",sr:"exporter's region"};
+const SPLITN={bs:"reported, modelled or imputed",rep:"reporter type",none:"",gp:"material group",mt:"material stream",sx:"exporter",rx:"importer",rg:"importer's income group",sg:"exporter's income group",rr:"importer's region",sr:"exporter's region"};
 // Split by exporter or importer: the largest over the years shown, then the rest together.
 const TOPN=10,CPAL=["#4e79a7","#f28e2b","#59a14f","#e15759","#76b7b2","#edc948","#b07aa1","#ff9da7","#9c755f","#a0cbe8"];
 // Each chart's key for saving and sharing, its sub-tab and the address of that sub-tab.
@@ -35,7 +35,7 @@ const q=new URLSearchParams(location.search);
 const toks=s=>(s||"").split(",").filter(t=>/^(c|g|r):/.test(t));
 const pick=(v,ok,d)=>ok.includes(v)?v:d;
 const DEF={sch:"wb",ts:0,tr:0,from:["g:H"],to:["g:U","g:M","g:L"],split:"sx",ctype:"area",smooth:"off",hshare:"off",ev:["china","bplas"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
-const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",lo:[],imp:"1",hk:"cn",focus:null,tab:"totals",gq:"",
+const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",lo:[],imp:"1",basis:"all",hk:"cn",focus:null,tab:"totals",gq:"",
   sch:pick(q.get("tsch"),Object.keys(SCHEMES),"wb"),
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))),tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
   from:q.has("from")?toks(q.get("from")):DEF.from.slice(),to:q.has("to")?toks(q.get("to")):DEF.to.slice(),
@@ -86,7 +86,9 @@ async function load(k){await RELP;if(D.mats[k])return;const r=await GWTData.fetc
   const map=d.codes.map((c,j)=>{let g=D.idx.get(c);if(g==null){g=D.codes.length;D.codes.push(c);D.idx.set(c,g);D.names.push(d.names[j]);D.inc.push(d.inc[j]);for(const sch in d.regions)(D.regions[sch]||(D.regions[sch]=[]))[g]=d.regions[sch][j]}return g});
   const remap=fl=>[0,1].map(v=>fl[String(v)].map(a=>{const o=Float64Array.from(a);for(let p=0;p<o.length;p+=4){o[p]=map[o[p]];o[p+1]=map[o[p+1]]}return o}));
   const F=remap(d.flows),FI=d.imputed?remap(d.imputed):[0,1].map(()=>d.years.map(()=>new Float64Array(0)));
-  D.mats[k]={F0:F,FI0:FI};hkApply(D.mats[k]);
+  // reported_part[view][year]: [reporter, part filed, ...] for reporters whose routes were partly modelled that year
+  const RPd=d.reported_part||{},P0=[0,1].map(v=>d.years.map((y,i)=>{const L=(RPd[String(v)]||[])[i]||[],m=new Map();for(let p=0;p<L.length;p+=2)m.set(map[L[p]],L[p+1]);return m}));
+  D.mats[k]={F0:F,FI0:FI,P0};hkApply(D.mats[k]);
   D.nc=D.codes.length;D.nm=D.names.map(n=>n[1]);D.real=D.nm.map(n=>!NONC.test(n));if(S.hk==="cn"&&D.idx.has("344")){D.real[D.idx.get("344")]=false;if(D.idx.has("156"))D.nm[D.idx.get("156")]="China incl. Hong Kong"}D.incY=D.years.map((y,i)=>D.inc.map(s=>s[i]));
   const o=D.regions.oecd||[];D.regions.oecd2=D.codes.map((c,j)=>o[j]?(o[j].startsWith("OECD")?"OECD members":"Non-OECD"):"")}
 // Hong Kong as part of China: its routes become mainland China's (each side's own reports summed), and
@@ -96,7 +98,11 @@ function hkMerge(a,hi,ci){const m=new Map(),out=[];
     const key=ex*1e6+rc,j=m.get(key);if(j==null){m.set(key,out.length);out.push(ex,rc,a[p+2],a[p+3])}else{out[j+2]+=a[p+2];out[j+3]+=a[p+3]}}
   return Float64Array.from(out)}
 function hkApply(M){const hi=D.idx.get("344"),ci=D.idx.get("156"),on=S.hk==="cn"&&hi!=null&&ci!=null;
-  const f=L=>on?L.map(ys=>ys.map(a=>hkMerge(a,hi,ci))):L;M.F=f(M.F0);M.FI=f(M.FI0);M.R={};
+  const f=L=>on?L.map(ys=>ys.map(a=>hkMerge(a,hi,ci))):L;M.F=f(M.F0);M.FI=f(M.FI0);M.R={};M.RM={};
+  // Hong Kong's part filed joins mainland China's, weighted by the tonnes each reported
+  M.P=[0,1].map(v=>M.P0[v].map((mp,i)=>{if(!on||!(mp.has(hi)||mp.has(ci)))return mp;const a=M.F0[v][i];let th=0,tc=0;
+    for(let p=0;p<a.length;p+=4){const rep=v===0?a[p]:a[p+1];if(rep===hi)th+=a[p+2];else if(rep===ci)tc+=a[p+2]}
+    const o=new Map(mp);o.delete(hi);if(th+tc>0)o.set(ci,((mp.get(hi)??1)*th+(mp.get(ci)??1)*tc)/(th+tc));return o}));
   if(D.real&&hi!=null)D.real[hi]=!on&&!NONC.test(D.nm[hi]);if(D.nm&&ci!=null)D.nm[ci]=on&&hi!=null?"China incl. Hong Kong":D.names[ci][1]}
 // Resolved routes for material k in year i, by the Resolve by method. Where only one side reports, that report is used.
 // rel: a mean weighted towards the country whose reports agree more with its partners' (weight on the exporter =
@@ -107,18 +113,20 @@ async function loadHigh(){const ys=D.years.filter(y=>!(y in HC));if(!ys.length)r
   await Promise.all(ys.map(y=>GWTData.fetch(`highcase_${y}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>HC[y]=o)))}
 function highMap(k,y){const o=HC[y]||{};if(k==="plastic"||PKEYS.includes(k))return (o.plastic||{}).routes||{};
   const h=HOME[k];if(o[h]&&o[h].hidden&&o[h].hidden[k])return o[h].hidden[k];for(const g in o)if(o[g].hidden&&o[g].hidden[k])return o[g].hidden[k];return {}}
+// M.RM[key] holds each resolved route's modelled tonnes, in route order.
 function resolvedArr(k,i){const M=D.mats[k],key=S.res+i;if(M.R[key])return M.R[key];
   const y=D.years[i],sc=REL.scores[y]||{},med=REL.median[y]??.5,sv=g=>sc[D.codes[g]]??med,hm=S.res==="high"?highMap(k,y):null;
-  const x=M.F[0][i],m=M.F[1][i],idx=new Map(),out=[];
-  for(let p=0;p<x.length;p+=4){idx.set(x[p]*1e6+x[p+1],out.length);out.push(x[p],x[p+1],x[p+2],x[p+3])}
-  for(let p=0;p<m.length;p+=4){const j=idx.get(m[p]*1e6+m[p+1]);
-    if(j==null){out.push(m[p],m[p+1],m[p+2],m[p+3]);continue}
-    const xt=out[j+2],xu=out[j+3],mt=m[p+2],mu=m[p+3];let t,u;
-    if(!(xt>0)||!(mt>0)){t=Math.max(xt,mt);u=Math.max(xu,mu)}
-    else if(S.res==="rel"){const se=sv(m[p]),si=sv(m[p+1]),w=se+si>0?si/(se+si):.5;t=w*xt+(1-w)*mt;u=w*xu+(1-w)*mu}
-    else if(S.res==="mean"||S.res==="high"){t=(xt+mt)/2;u=(xu+mu)/2;const f=hm?hm[D.codes[m[p]]+">"+D.codes[m[p+1]]]||0:0;if(f>0){const big=xt>=mt;t+=f*((big?xt:mt)-t);u+=f*((big?xu:mu)-u)}}
-    else{const im=S.res==="imp"||S.res==="max"&&mt>xt;t=im?mt:xt;u=im?mu:xu}
-    out[j+2]=t;out[j+3]=u}
+  const x=M.F[0][i],m=M.F[1][i],idx=new Map(),out=[],mo=[],P0=M.P[0][i],P1=M.P[1][i];
+  for(let p=0;p<x.length;p+=4){idx.set(x[p]*1e6+x[p+1],out.length);out.push(x[p],x[p+1],x[p+2],x[p+3]);mo.push(x[p+2]*(1-(P0.get(x[p])??1)))}
+  for(let p=0;p<m.length;p+=4){const j=idx.get(m[p]*1e6+m[p+1]),mm=m[p+2]*(1-(P1.get(m[p+1])??1));
+    if(j==null){out.push(m[p],m[p+1],m[p+2],m[p+3]);mo.push(mm);continue}
+    const xt=out[j+2],xu=out[j+3],mt=m[p+2],mu=m[p+3],mx=mo[j/4];let t,u,md;
+    if(!(xt>0)||!(mt>0)){t=Math.max(xt,mt);u=Math.max(xu,mu);md=xt>=mt?mx:mm}
+    else if(S.res==="rel"){const se=sv(m[p]),si=sv(m[p+1]),w=se+si>0?si/(se+si):.5;t=w*xt+(1-w)*mt;u=w*xu+(1-w)*mu;md=w*mx+(1-w)*mm}
+    else if(S.res==="mean"||S.res==="high"){t=(xt+mt)/2;u=(xu+mu)/2;md=(mx+mm)/2;const f=hm?hm[D.codes[m[p]]+">"+D.codes[m[p+1]]]||0:0;if(f>0){const big=xt>=mt;t+=f*((big?xt:mt)-t);u+=f*((big?xu:mu)-u);md+=f*((big?mx:mm)-md)}}
+    else{const im=S.res==="imp"||S.res==="max"&&mt>xt;t=im?mt:xt;u=im?mu:xu;md=im?mm:mx}
+    out[j+2]=t;out[j+3]=u;mo[j/4]=md}
+  M.RM[key]=Float64Array.from(mo);
   return M.R[key]=Float64Array.from(out)}
 
 // ---------- materials ----------
@@ -194,6 +202,7 @@ function agg(v,lim,meas,pair){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch]
   const ml=matList();
   for(let i=I0;i<=I1;i++){const fm=mask(S.from,i),tm=mask(S.to,i),inc=D.incY[i],oe=lo.includes("e")||S.incf==="oe"?oecdMask(i):null;
    for(const [id,mk,w0] of ml){const w=typeof w0==="number"?w0:w0[i];if(!w)continue;for(const im of S.imp==="1"&&v!==2?[0,1]:[0]){const a=v===2?resolvedArr(mk,i):D.mats[mk][im?"FI":"F"][v][i];
+    const RMa=v===2?D.mats[mk].RM[S.res+i]:null,Pm=v<2?D.mats[mk].P[v][i]:null,BS=S.basis;
     for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1];
       if(fm&&!fm[e]||tm&&!tm[r])continue;
       if(FM&&(fd==="out"?!FM[e]:fd==="in"?!FM[r]:!(FM[e]||FM[r])))continue;
@@ -205,10 +214,14 @@ function agg(v,lim,meas,pair){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch]
       if(lo.includes("m")&&LW(inc[e])&&LW(inc[r]))continue;
       if(lo.includes("e")&&oe[e]&&oe[r])continue;
       if(pair&&!(a[p+2]>0&&a[p+3]>0))continue;
-      const val=(usd?a[p+3]*1000:a[p+2])*w;if(!val)continue;
+      // the route's modelled part (fm), and what the Reported and modelled setting keeps of it
+      const mfr=im?0:v===2?(a[p+2]>0?Math.min(1,RMa[p/4]/a[p+2]):0):1-(Pm.get(v===0?e:r)??1);
+      const kb=BS==="all"||BS==="split"?1:BS==="imp"?im:im?0:BS==="rep"?1-mfr:mfr;if(!kb)continue;
+      const val=(usd?a[p+3]*1000:a[p+2])*w*kb;if(!val)continue;
       tot[i]+=val;if(im)ti[i]+=val;out[e*NY+i]+=val;inn[r*NY+i]+=val;
       if(inc[e]==="H"){hAll[i]+=val;if(LW(inc[r]))hl[i]+=val}
       if(!doSplit)continue;
+      if(sk==="bs"){for(const [bk,bv] of im?[["imp",val]]:[["rep",val*(1-mfr)],["mod",val*mfr]]){if(!bv)continue;let s=split.get(bk);if(!s){s=new Float64Array(NY);split.set(bk,s)}s[i]+=bv}continue}
       const key=sk==="mt"?id:sk==="gp"?grpOf(id):sk==="sx"?e:sk==="rx"?r:sk==="rg"?inc[r]:sk==="sg"?inc[e]:sk==="rr"?(R[r]||"Other"):(R[e]||"Other");
       let s=split.get(key);if(!s){s=new Float64Array(NY);split.set(key,s)}s[i]+=val}}}}
   return {tot,ti,out,inn,hl,hAll,split}}
@@ -327,8 +340,12 @@ const placeTxt=a=>{if(a.length&&a.every(t=>t[0]==="g"&&GW[t[2]])){const g=a.map(
 const routeTxt=()=>S.incf==="hl"||HLF()?" from high-income to middle- and low-income countries":S.incf==="oe"?" from OECD to non-OECD countries"
   :(S.from.length?" from "+placeTxt(S.from):"")+(S.to.length?" to "+placeTxt(S.to):"");
 function totTitle(){const rep=S.split==="rep";
-  return `${PPT()?"Price per tonne of "+matLow():cap1(matLow())} traded${routeTxt()}${focusTxt()}${rep?", by reporter type":`, ${VN[S.v]}${S.split==="none"?"":", by "+SPLITN[S.split]}`}, ${Y[0]===LAST?Y[0]:Y[0]+"–"+LAST}`}
+  return `${PPT()?"Price per tonne of "+matLow():cap1(matLow())} traded${routeTxt()}${focusTxt()}${rep?", by reporter type":`, ${VN[S.v]}${S.split==="none"?"":", by "+SPLITN[S.split]}`}, ${Y[0]===LAST?Y[0]:Y[0]+"–"+LAST}${BTAG()}`}
+// what the Explorer's Reported and modelled setting keeps
+const BTAG=()=>({rep:" (reported only)",mod:" (modelled only)",imp:" (imputed only)"})[S.basis]||"";
 const vkey=v=>["exporters_reports","importers_reports","resolved"][v];
+// Split by reported, modelled or imputed (the Sankey's colours on the Explorer)
+const BSN={rep:"Reported",mod:"Modelled",imp:"Imputed"},BSC={rep:"#4e79a7",mod:"#f28e2b",imp:"#bab0ac"};
 function totSeries(){const rep=S.split==="rep";
   // w: the tonnes behind each price, so prices from small trades can be faded
   const W=(o,k)=>PPT()?sl(o.T[k]):null;
@@ -341,6 +358,7 @@ function totSeries(){const rep=S.split==="rep";
     const rest=P?(u=>restOf(wsp).map((t,i)=>{const v=pr(u[i],t);return Number.isNaN(v)?null:v}))(restOf(cur().U.split)):restOf(sp);
     return top.map((o,n)=>({k:"c"+D.codes[o.j],n:name(o.j),c:CPAL[n%CPAL.length],d:o.d,w:P?sl(wsp.get(o.j)):null})).concat(d3.sum(rest)>0?[{k:"other",n:S.split==="sx"?"Other exporters":"Other importers",c:css("--g-ns"),d:rest,w:P?restOf(wsp):null}]:[])}
   const wt=k=>d3.sum(sl(wsp.get(k)));
+  if(S.split==="bs")return ["rep","mod","imp"].filter(k=>wt(k)>0&&has(k)).map(k=>({k,n:BSN[k],c:BSC[k],d:sl(sp.get(k)),w:P?sl(wsp.get(k)):null}));
   let keys=[...wsp.keys()].filter(k=>wt(k)>0&&has(k));
   keys=inc?GL.filter(g=>keys.includes(g)):mt?[...new Set(matList().map(d=>d[0]))].filter(k=>keys.includes(k)):gp?GORD.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||wt(b)-wt(a));
   const col=k=>inc?css(GC[k]):mt?idCol(k):gp?GWTC.gcol(k):regCol(k),lab=k=>inc?GN[k]:mt?idName(k):gp?MCFG[k].n:k;
@@ -431,7 +449,7 @@ function greyRows(){if(!GREY||S.m!=="t"||S.content||S.groups.join()!=="ewaste"||
 const RAMP_L=["#f6efd9","#cfe6c9","#7cc4b9","#2a8f9a","#1d5878","#1b2b4f"];
 const RAMP_D=["#16222b","#1f4552","#22737c","#3aa59a","#93d3a8","#f1eab0"];
 function chartE(){const el=$("#cE");el.innerHTML="";const P=PPT(),ramp=dark()?RAMP_D:RAMP_L,side=o=>S.hdir==="in"?o.inn:o.out,arr=side(cur()),warr=P?side(cur().T):arr;
-  $("#hE").textContent=`${S.hdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}${routeTxt()?",":""} year by year${PPT()?", price per tonne":""}, ${VN[S.v]}`;$("#hrv").textContent=S.hrows;
+  $("#hE").textContent=`${S.hdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}${routeTxt()?",":""} year by year${PPT()?", price per tonne":""}, ${VN[S.v]}${BTAG()}`;$("#hrv").textContent=S.hrows;
   const top=d3.range(D.nc).filter(j=>D.real[j]).map(j=>({j,s:series(arr,j),w:series(warr,j),t:d3.sum(series(warr,j))})).filter(d=>d.t>0&&d.s.some(v=>v>0)).sort((a,b)=>b.t-a.t).slice(0,S.hrows);
   ROWS.E=null;if(!top.length)return empty(el,$("#lE"));
   ROWS.E=()=>wide(top,S.hdir==="in"?"receiver":"sender");
@@ -544,8 +562,8 @@ function chartS(){const el=$("#cS");if(!el)return;$("#hS").textContent=sTitle();
 
 // ---------- reported, modelled and imputed (HS 3915) ----------
 // Each year's tonnes in one reporter type, by how they were put together (completeness.json "built_t").
-const BK=["annual","monthly","partner","line","trend"];
-const BNAME={annual:"Annual returns",monthly:"Monthly returns scaled to a full year",partner:"Imputed from partner reports",line:"Imputed on a straight line",trend:"Imputed from the trend"};
+const BK=["annual","monthly","scaled","partner","line","trend"];
+const BNAME={annual:"Annual returns",monthly:"Monthly returns: months filed",scaled:"Modelled: rest of the year",partner:"Imputed from partner reports",line:"Imputed on a straight line",trend:"Imputed from the trend"};
 const bName=k=>(REC&&REC.method[k]&&REC.method[k].name)||BNAME[k];
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const srcName=k=>{const s=REC&&(REC.j.sources||[]).find(o=>o.key===k);return s?s.name:(WR&&WR.source_names&&WR.source_names[k])||k};
@@ -557,7 +575,7 @@ function wPick(){const el=$("#wgrp");if(!el)return;const L=wList(),n=L.flatMap((
 // Reporting coverage follows the years chosen in the Explorer's bar.
 const inYrs=y=>!N||y>=Y[0]&&y<=LAST;
 function vRows(){const W0=WR,v=String(WV()),B=W0.built_t[v];
-  return W0.years.map((y,i)=>{const o={year:y,i,src:(W0.sources||[])[i]||{}};BK.forEach(k=>o[k]=B[k][i]||0);o.imp=o.partner+o.line+o.trend;o.tot=o.annual+o.monthly+o.imp;return o}).filter(o=>o.tot>0&&inYrs(o.year))}
+  return W0.years.map((y,i)=>{const o={year:y,i,src:(W0.sources||[])[i]||{}};BK.forEach(k=>o[k]=(B[k]||[])[i]||0);o.imp=o.partner+o.line+o.trend;o.tot=o.annual+o.monthly+o.scaled+o.imp;return o}).filter(o=>o.tot>0&&inYrs(o.year))}
 const vTitle=()=>`Reported, modelled and imputed trade: ${wName(wKey())}, ${VN[WV()]}`;
 function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   if(!WR||!WR.built_t){card.hidden=true;return}card.hidden=false;
@@ -574,7 +592,7 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   svg.append("text").attr("class","axl").attr("transform",`translate(12,${b0+Hb/2}) rotate(-90)`).attr("text-anchor","middle").text("Imputed (%)");
   const vc=css(VCOL[WV()]),muted=css("--muted");
   svg.append("text").attr("x",m.l).attr("y",b0+12).attr("fill",css("--ink")).style("font-size","12px").style("font-weight",600).text("Imputed share of the year's tonnes");
-  const FILL={annual:[muted,.6],monthly:[muted,.25],partner:[vc,1],line:[vc,.6],trend:[vc,.35]};
+  const FILL={annual:[muted,.6],monthly:[muted,.4],scaled:[css("--warn"),.55],partner:[vc,1],line:[vc,.6],trend:[vc,.35]};
   const fp=pc10,lg=svg.append("g").attr("pointer-events","none");
   rows.forEach(d=>{let acc=0,sa=0;const g=svg.append("g")
       .on("mousemove",e=>showTip(e,vTip(d))).on("mouseleave",hideTip);
@@ -587,10 +605,10 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
     svg.append("text").attr("x",lx).attr("y",H-m.b+16).attr("text-anchor","middle").attr("fill",muted).style("font-family","var(--mono)").style("font-size","11px").text(bw<16&&(d.year-rows[0].year)%2?"":bw<24?"’"+String(d.year).slice(2):d.year)});
   for(const yy of [m.t+Ht,b0+Hb])svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",yy).attr("y2",yy).attr("stroke",css("--ink")).attr("stroke-width",1);
   const chip=k=>`<span><i style="background:${FILL[k][0]};opacity:${FILL[k][1]}"></i><span${REC&&REC.method[k]?` data-def="rec-m-${k}" tabindex="0"`:""}>${esc(bName(k))}</span></span>`;
-  $("#lV").innerHTML=BK.map(chip).join("");
+  $("#lV").innerHTML=BK.filter(k=>rows.some(d=>d[k]>0)).map(chip).join("");
   methodsTable()}
 function vTip(d){const p=pc10,s=d.src,line=k=>d[k]?`<br>${esc(bName(k))}: ${fTn(d[k])} (${p(d[k]/d.tot)})`:"";
-  let h=`<b>${d.year}</b> · ${fTn(d.tot)}`+BK.map(line).join("")+`<br><b>Imputed: ${p(d.imp/d.tot)}</b>`;
+  let h=`<b>${d.year}</b> · ${fTn(d.tot)}`+BK.map(line).join("")+(d.scaled?`<br><b>Modelled: ${p(d.scaled/d.tot)}</b>`:"")+`<br><b>Imputed: ${p(d.imp/d.tot)}</b>`;
   if(s.modelled){const ms=(s.months||[]).map(x=>MON[x-1]).filter(Boolean);
     if(ms.length)h+=`<br>Months filed: ${ms.length===12?"all twelve":ms[0]+"–"+ms.at(-1)}`;
     if(!s.flows_known&&s.modelled_share<.5)h+=`<br>Modelled from monthly returns: ${d3.format(".0%")(s.modelled_share)} of reporter flows, counted here with the annual returns`;
@@ -632,7 +650,7 @@ function nrList(){const W0=WR,el=$("#wlist");if(!W0||!W0.nonrep)return;const v=S
 
 // ---------- at a glance ----------
 function chartF(){const el=$("#cF");el.innerHTML="";const P=PPT(),out=S.gdir==="out",side=o=>out?o.out:o.inn,arr=side(cur()),warr=P?side(cur().T):arr,c=css(out?"--out":"--in"),verb=out?"exported":"imported";
-  $("#hF").textContent=`${out?"Exporters":"Importers"} of ${matLow()}${routeTxt()}${routeTxt()?",":""} at a glance${PPT()?", price per tonne":""}, ${VN[S.v]}`;
+  $("#hF").textContent=`${out?"Exporters":"Importers"} of ${matLow()}${routeTxt()}${routeTxt()?",":""} at a glance${PPT()?", price per tonne":""}, ${VN[S.v]}${BTAG()}`;
   const lim=SHOWS[S.gshow],minv=MINS[S.gmin],qq=S.gq.trim().toLowerCase();
   // with US$ per tonne, Smallest counts tonnes and Total sorts by tonnes; rise and fall run from the first to the last year with a price
   $("#gshowv").textContent=lim?lim:"All";$("#gminv").textContent=minv?fTn(minv):"Any";
@@ -678,7 +696,7 @@ function cmpRows(){const ia=D.years.indexOf(S.ya),ib=D.years.indexOf(S.yb),NY=D.
   if(S.csort==="pct"||S.csort==="pctf")rows=rows.filter(r=>r.a>0&&r.b>0);
   return rows.sort((p,q)=>key(p)-key(q)).slice(0,S.cn)}
 function chartG(){const el=$("#cG");el.innerHTML="";$("#cnv").textContent=S.cn;const rows=cmpRows();
-  $("#hG").textContent=`${S.cdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}, ${S.ya} and ${S.yb} compared${PPT()?", price per tonne":""}, ${VN[S.v]}`;
+  $("#hG").textContent=`${S.cdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}, ${S.ya} and ${S.yb} compared${PPT()?", price per tonne":""}, ${VN[S.v]}${BTAG()}`;
   {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u,who=(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp];
     ROWS.G=rows.length?()=>[[who,"reporter_type",a,b,"change_"+u,"change_pct"],rows.map(r=>({[who]:r.lab,reporter_type:GWTDown.RT[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
   $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span><span>${MNAME[S.m]}</span>`
@@ -850,7 +868,7 @@ function dlSpec(c){const [keys,rows]=ROWS[c](),all=c==="T"&&S.split==="rep";
     reporter:all?`Exporters' reports, importers' reports and resolved (${RMETH[S.res]}) side by side: never add them together`:GWTDown.reporter(S.v,RMETH[S.res]),
     filters:trFilters(),years:trYears(),source:"UN Comtrade. Importers' values converted from CIF to free on board.",link:()=>page.link(c),cols:keys.map(tcol),rows}}
 function vSpec(){const rows=vRows(),v=WV(),what=k=>(REC&&REC.method[k]&&REC.method[k].what)||"";
-  const cols=[["year","Year","year"],...BK.map(k=>[k+"_t",bName(k)+" (tonnes)","t",{annual:"annual_returns_t",monthly:"monthly_returns_scaled_t",partner:"imputed_partner_reports_t",line:"imputed_straight_line_t",trend:"imputed_trend_t"}[k],what(k)]),
+  const cols=[["year","Year","year"],...BK.map(k=>[k+"_t",bName(k)+" (tonnes)","t",{annual:"annual_returns_t",monthly:"monthly_returns_filed_t",scaled:"modelled_rest_of_year_t",partner:"imputed_partner_reports_t",line:"imputed_straight_line_t",trend:"imputed_trend_t"}[k],what(k)]),
     ["total_t","Total (tonnes)","t","total_t"],["imputed_share","Imputed share (%)","share","imputed_share_pct","Tonnes imputed by any method, as a share of the year's total"],
     ["months_filed","Months filed (modelled years)","text","months_filed","In a year modelled from monthly returns, the months filed so far"],["national_sources","National sources","text","national_sources","National statistics offices whose months were used where UN Comtrade did not yet have them"]];
   return {name:[wNoun(wKey()),"reported modelled and imputed","world",`${rows[0].year}-${rows.at(-1).year}`,GWTDown.VIEW[v]],title:vTitle(),eachRow:"One year",
@@ -972,9 +990,12 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>drawTab
 
 // What the Explorer hands over; a change redraws now if the tab is showing, otherwise when it next shows.
 function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.lo=x.lo.slice();S.imp=x.imp?"1":"0";S.focus=x.focus;MINT=x.pmin??MFULL;
+  // Split on the Explorer splits Totals into reported, modelled and imputed; leaving it puts the last split back
+  const bs=x.basis||"all";if(bs==="split"&&S.basis!=="split"&&S.split!=="bs"){S.split0=S.split;S.split="bs";if(S.ctype==="lines")S.ctype="area"}
+  else if(bs!=="split"&&S.basis==="split"&&S.split==="bs")S.split=S.split0||DEF.split;S.basis=bs;
   PON={...x.pon};SCRAP=x.scrap;XHON=x.hon;INOFF.clear();for(const k of x.inoff)INOFF.add(k);
   for(const vk in HON)HON[vk].on=XHON[vk]!==false;ATC.clear();
-  const sig=JSON.stringify([S.v,S.m,MINT,S.res,S.incf,S.lo,S.imp,S.focus,PON,SCRAP,XHON,x.inoff]);const ch=sig!==SIG;SIG=sig;return ch}
+  const sig=JSON.stringify([S.v,S.m,MINT,S.res,S.incf,S.lo,S.imp,S.basis,S.split,S.focus,PON,SCRAP,XHON,x.inoff]);const ch=sig!==SIG;SIG=sig;return ch}
 let SETT=0;
 window.GWTTS={
   // first look at the tab: load the data
