@@ -187,8 +187,11 @@ def scale(routes, pct, eu=EU27):
 # Materials and operations on the Reported tab, in the order shown
 REPORTED_MATERIALS = ["all", "paper", "plastic", "glass", "aluminium", "steel", "metal", "wood"]
 REPORTED_OPS = ["generated", "recycled", "in_country", "other_eu", "outside_eu"]
+# National customs lines held back from the page: Japan's PET line found tables for two years only,
+# and its 2020 table (332 kt to China) needs checking against Japan Customs before it is shown
+LINES_HELD = {"jp_pet"}
 # Names for reporters that are not in the customs country lists
-EXTRA_NAMES = {"LIE": "Liechtenstein", "ISL": "Iceland", "NOR": "Norway", "GBR": "United Kingdom"}
+EXTRA_NAMES = {"TWN": "Taiwan", "LIE": "Liechtenstein", "ISL": "Iceland", "NOR": "Norway", "GBR": "United Kingdom"}
 
 
 def reported_doc(eu, uk, names):
@@ -331,6 +334,15 @@ def main():
         json.dumps(check, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     (SITE_DATA / "packaging_reported.json").write_text(
         json.dumps(reported_doc(eu, uk, names), separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    lines_path = REF / "packaging_lines.json"
+    if lines_path.exists():
+        ln = json.loads(lines_path.read_text(encoding="utf-8"))
+        keep = [k for k in ln["lines"] if k not in LINES_HELD]
+        out = {"lines": {k: ln["lines"][k] for k in keep},
+               "data": {k: {y: {p: round(t, 1) for p, t in v.items()} for y, v in ln["data"].get(k, {}).items()} for k in keep},
+               "names": {p: names.get(p) or EXTRA_NAMES.get(p, p)
+                         for k in keep for v in ln["data"].get(k, {}).values() for p in v}}
+        (SITE_DATA / "packaging_lines.json").write_text(json.dumps(out, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     print(f"Wrote packaging_<year>.json for {years[0]} to {years[-1]}")
 
 

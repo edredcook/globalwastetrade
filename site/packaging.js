@@ -235,7 +235,7 @@ function customsSpec(K){
 // ---------- Destinations (modelled) ----------
 // Customs routes of each material times the exporter's packaging percentage (pipeline/build_packaging.py).
 // Paper and card is every HS 4707.10 route, counted whole, for every exporter.
-var D={st:{chart:"rank",mat:"pkpla",ex:"all",year:null,view:"0"},files:{}};
+var D={st:{chart:"rank",mat:"pkpla",ex:"all",year:null,view:"0",line:"us_pet"},files:{}},LN={lines:{},data:{},names:{}};
 var DMATS=[["pkpap","Paper and card","HS 4707.10","paper"],["pkpla","Plastic","HS 3915","plastic"],["pkgla","Glass","HS 7001","glass"],["pkalu","Aluminium","HS 7602","aluminium"]];
 var DM={};DMATS.forEach(function(m){DM[m[0]]={name:m[1],code:m[2],key:m[3]}});
 var EU27=[40,56,100,191,196,203,208,233,246,250,276,300,348,372,380,428,440,442,470,528,616,620,642,703,705,724,752];
@@ -261,8 +261,10 @@ function initDest(S,PCT){
     if(st.mat==="pkpap")return "Every exporter's HS 4707.10 routes, counted whole ("+VIEWN[st.view]+").";
     return "Exporters with packaging statistics sent "+rnd(c[1]/c[0]*100)+"% of world customs exports of "+DM[st.mat].code+" in "+y+" ("+VIEWN[st.view]+"). Other exporters are excluded."}
   D.draw=function(){if(document.querySelector('[data-panel="dest"]').hidden)return;
-    document.getElementById("d-year-c").hidden=st.chart==="time";document.getElementById("d-ex-c").hidden=st.chart==="pct";
-    document.getElementById("d-view-c").hidden=st.chart==="pct";
+    var ln=st.chart==="lines";
+    document.getElementById("d-year-c").hidden=st.chart==="time";document.getElementById("d-ex-c").hidden=st.chart==="pct"||ln;
+    document.getElementById("d-view-c").hidden=st.chart==="pct"||ln;document.getElementById("d-mat-c").hidden=ln;document.getElementById("d-line-c").hidden=!ln;
+    if(ln){linesYears();document.getElementById("dst-src").textContent="Source: US Census Bureau, USA Trade, exports by Schedule B code.";drawLines();return}
     [].forEach.call(document.querySelectorAll("#d-chart button"),function(b){if(b.dataset.v==="pct"){b.disabled=st.mat==="pkpap";if(b.disabled&&st.chart==="pct"){st.chart="rank";b.setAttribute("aria-pressed","false");document.querySelector('#d-chart [data-v="rank"]').setAttribute("aria-pressed","true")}}});
     exporters();years();
     document.getElementById("dst-src").textContent="Sources: UN Comtrade; "+EUROSTAT+"; "+NPWD+".";
@@ -312,6 +314,30 @@ function initDest(S,PCT){
         .on("mousemove",function(e){var cv=((S.coverage[st.mat]||{})[r.year]||{})[st.view];
           showTip(e,"<b>"+r.year+"</b><br>To EU partners: "+fmt(r.eu)+"<br>Outside the EU: "+fmt(r.other)+(cv&&cv[0]&&st.mat!=="pkpap"?'<br><span style="color:var(--muted)">Coverage: '+rnd(cv[1]/cv[0]*100)+"% of world customs exports</span>":""))}).on("mouseleave",hideTip)});
     dLegend([["EU partner (with the UK to 2020)","var(--res)"],["Outside the EU","var(--out)"]])}
+  // National customs lines that separate packaging-type scrap: reported, not modelled
+  function linesYears(){var d=(LN.data[st.line]||{}),ys=Object.keys(d).map(Number).sort();
+    if(ys.indexOf(+st.year)<0)st.year=ys.filter(function(y){return y<=2024}).pop()||ys[ys.length-1];
+    yrSel.innerHTML=ys.slice().reverse().map(function(y){return "<option>"+y+"</option>"}).join("");yrSel.value=st.year}
+  function drawLines(){var L=LN.lines[st.line],y=String(st.year),d=(LN.data[st.line]||{})[y]||{};
+    var ttl=L.name.replace(/ \(.*\)$/,"")+" exported from the United States (Schedule B "+L.code+"), by destination, "+y+", tonnes";
+    document.getElementById("dst-title").textContent=ttl;D.title=ttl;
+    document.getElementById("dst-cov").textContent="Reported: the United States' own customs report for this line.";
+    var rows=Object.keys(d).map(function(k){return {iso:k,name:LN.names[k]||k,t:d[k],eu:EUISO.indexOf(k)>=0}}).filter(function(r){return r.t>=0.5}).sort(function(a,b){return b.t-a.t});
+    D.rows=rows;D.kind="rank";
+    if(!rows.length){el.innerHTML='<p class="empty">No exports.</p>';dLegend([]);return}
+    var total=rows.reduce(function(a,r){return a+r.t},0),top=rows.slice(0,25),rest=rows.slice(25).reduce(function(a,r){return a+r.t},0);
+    if(rest>0)top.push({iso:"_rest",name:"Other destinations ("+(rows.length-25)+")",t:rest,eu:null});
+    var W=Math.max(320,el.clientWidth||800),bh=18,mg={t:6,r:110,b:26,l:150},H=mg.t+mg.b+top.length*(bh+6);
+    var x=d3.scaleLinear().domain([0,d3.max(top,function(r){return r.t})]).nice().range([mg.l,W-mg.r]);
+    var yb=d3.scaleBand().domain(top.map(function(r){return r.iso})).range([mg.t,H-mg.b]).padding(.22);
+    var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
+    svg.append("g").attr("class","grid").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickSize(-(H-mg.t-mg.b)).tickFormat(""));
+    svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(fmt));
+    top.forEach(function(r){
+      svg.append("text").attr("class","lab").attr("x",mg.l-8).attr("y",yb(r.iso)+yb.bandwidth()/2).attr("dy",".35em").attr("text-anchor","end").text(r.name.length>24?r.name.slice(0,23)+"…":r.name);
+      svg.append("rect").attr("x",x(0)).attr("width",Math.max(0,x(r.t)-x(0))).attr("y",yb(r.iso)).attr("height",yb.bandwidth()).attr("fill",r.eu==null?"var(--g-ns)":"var(--in)");
+      svg.append("text").attr("class","val").attr("x",x(r.t)+6).attr("y",yb(r.iso)+yb.bandwidth()/2).attr("dy",".35em").text(fmt(r.t)+" · "+rnd(r.t/total*100)+"%")});
+    dLegend([["Exports reported by the United States","var(--in)"]].concat(rest>0?[["Other destinations","var(--g-ns)"]]:[]))}
   function drawPct(PCT){var y=String(st.year),m=DM[st.mat],T=((PCT.years[y]||{})[m.key])||{};
     var ttl=m.name+" packaging percentages, by exporter, "+y;document.getElementById("dst-title").textContent=ttl;D.title=ttl;
     document.getElementById("dst-cov").textContent="Packaging reported as sent abroad, per cent of the exporter's customs exports of "+m.code+". Above 100%: the exporter's percentage for both destination groups together, capped at 100%, was used.";
@@ -323,7 +349,8 @@ function initDest(S,PCT){
     dLegend([["Reported above 100%","var(--g-hic)"]]);
     document.getElementById("dst-leg").insertAdjacentHTML("beforeend","<li>UK: one percentage for every destination (no destination published)</li>")}
   function dLegend(items){document.getElementById("dst-leg").innerHTML=items.map(function(i){return '<li><i style="background:'+i[1]+'"></i>'+esc(i[0])+"</li>"}).join("")}
-  seg(document.getElementById("d-chart"),[["rank","Destinations"],["time","By year"],["pct","Percentages"]],st.chart,function(v){st.chart=v;D.draw()});
+  seg(document.getElementById("d-chart"),[["rank","Destinations"],["time","By year"],["pct","Percentages"]].concat(Object.keys(LN.lines).length?[["lines","US customs lines"]]:[]),st.chart,function(v){st.chart=v;D.draw()});
+  seg(document.getElementById("d-line"),Object.keys(LN.lines).map(function(k){return [k,LN.lines[k].name.replace(/ \(.*\)$/,"")]}),st.line,function(v){st.line=v;st.year=null;D.draw()});
   seg(document.getElementById("d-mat"),DMATS.map(function(m){return [m[0],m[1]+" ("+m[2]+")"]}),st.mat,function(v){st.mat=v;D.draw()});
   seg(document.getElementById("d-view"),[["0","Exporters' reports"],["1","Importers' reports"]],st.view,function(v){st.view=v;D.draw()});
   exSel.onchange=function(){st.ex=exSel.value;D.draw()};yrSel.onchange=function(){st.year=+yrSel.value;D.draw()};
@@ -360,6 +387,9 @@ function destFile(S,f){var st=D.st,m=DM[st.mat];
     if(D.kind==="pct")spec=pctSpec(S,{years:(function(){var o={};o[st.year]=D._pct.years[st.year];return o})()});
     else{var rows,cols,ys;
       if(D.kind==="rank"){rows=D.rows.map(function(r){return {dest:r.name,iso:r.iso,grp:r.eu?"EU partner":"Outside the EU",t:r.t}});ys=[st.year,st.year];
+        if(st.chart==="lines")return GWTDown.make({name:["packaging",LN.lines[st.line].name,"united states",String(st.year)],title:D.title,eachRow:"One destination: exports reported by the United States for this Schedule B line",
+          materials:LN.lines[st.line].name+".",reporter:"Exporter's report (US customs)",filters:"None",years:String(st.year),source:"US Census Bureau, USA Trade",link:location.href.split("#")[0]+"#destinations",
+          cols:[["dest","Destination","text"],["iso","ISO code","text","iso3"],["t","Exports (tonnes)","t","exports_t"]],rows:rows},f);
         cols=[["dest","Destination","text"],["iso","ISO code","text","iso3"],["grp","Destination group","text"],["t","Packaging received, modelled (tonnes)","t","packaging_modelled_t"]]}
       else{rows=D.rows;ys=[rows[0].year,rows[rows.length-1].year];
         cols=[["year","Year","year"],["eu","Packaging to EU partners, modelled (tonnes)","t","packaging_to_eu_t"],["other","Packaging to others, modelled (tonnes)","t","packaging_to_others_t"]]}
@@ -373,8 +403,8 @@ function destFile(S,f){var st=D.st,m=DM[st.mat];
 
 // ---------- load, share and downloads ----------
 var J=function(f){return GWTData.fetch(f).then(function(r){return r.json()})};
-Promise.all([J("packaging_reported.json"),J("packaging_check.json"),J("packaging_series.json"),J("packaging_percentages.json")])
-.then(function(d){var P=d[0],K=d[1],S=d[2],PCT=d[3];
+Promise.all([J("packaging_reported.json"),J("packaging_check.json"),J("packaging_series.json"),J("packaging_percentages.json"),J("packaging_lines.json").catch(function(){return null})])
+.then(function(d){var P=d[0],K=d[1],S=d[2],PCT=d[3];if(d[4])LN=d[4];
   S.names=Object.assign({},K.names,P.names,S.names||{});
   setTab(fromHash());
   initReported(P);initCustoms(K);initDest(S,PCT);
