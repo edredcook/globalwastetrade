@@ -119,10 +119,11 @@ class PageTest(unittest.TestCase):
 
     def test_reported_doc_keeps_published_values(self):
         eu = {"source": "E", "data": {"DEU": {"plastic": {"2022": {"generated": 10.4, "other_eu": 2.0}}, "W150199": {}}}}
-        uk = {"source": "U", "exported_t": {"plastic": {"2022": 5}}, "gross_exported_t": {"glass_all": {"2022": 9}}}
+        uk = {"source": "U", "exported_t": {"plastic": {"2022": 5}}, "gross_exported_t": {"glass_all": {"2022": 9}, "plastic": {"2022": 6}}}
         d = bp.reported_doc(eu, uk, {"DEU": "Germany"})
         self.assertEqual(d["eurostat"], {"DEU": {"plastic": {"2022": {"generated": 10, "other_eu": 2}}}})
-        self.assertEqual(d["uk"]["gross_exported_t"], {"glass_all": {"2022": 9}})
+        # gross shown for paper and plastic only (steel's gross is all steel scrap)
+        self.assertEqual(d["uk"]["gross_exported_t"], {"plastic": {"2022": 6}})
         self.assertEqual(d["names"]["DEU"], "Germany")
 
 

@@ -190,6 +190,9 @@ REPORTED_OPS = ["generated", "recycled", "in_country", "other_eu", "outside_eu"]
 # National customs lines held back from the page: Japan's PET line found tables for two years only,
 # and its 2020 table (332 kt to China) needs checking against Japan Customs before it is shown
 LINES_HELD = {"jp_pet"}
+# NPWD gross exports shown: steel's 'Gross Exported' is all steel scrap (about 4 Mt a year against
+# 0.1-0.3 Mt of packaging), and aluminium (2014) and glass (2021) have single years far off the rest
+GROSS_SHOWN = {"paper", "plastic"}
 # Names for reporters that are not in the customs country lists
 EXTRA_NAMES = {"TWN": "Taiwan", "LIE": "Liechtenstein", "ISL": "Iceland", "NOR": "Norway", "GBR": "United Kingdom"}
 
@@ -203,7 +206,8 @@ def reported_doc(eu, uk, names):
                 row = {op: round(ops[op]) for op in REPORTED_OPS if ops.get(op) is not None}
                 if row:
                     data.setdefault(iso, {}).setdefault(mat, {})[y] = row
-    uk_doc = {k: {m: {y: round(t) for y, t in ys.items()} for m, ys in (uk.get(k) or {}).items()}
+    uk_doc = {k: {m: {y: round(t) for y, t in ys.items()} for m, ys in (uk.get(k) or {}).items()
+                  if k == "exported_t" or m in GROSS_SHOWN}
               for k in ("exported_t", "gross_exported_t")}
     nm = {iso: names.get(iso) or EXTRA_NAMES.get(iso, iso) for iso in data}
     nm.update({"EU27": "EU-27", "GBR": names.get("GBR") or EXTRA_NAMES["GBR"]})
@@ -327,7 +331,7 @@ def main():
     for mat, cfg in CHECKED.items():
         docs = groups[cfg["group"]]
         routes = {y: group_routes(d, cfg["hidden"]) for y, d in docs.items()}
-        gross = (uk.get("gross_exported_t") or {}).get(mat)
+        gross = (uk.get("gross_exported_t") or {}).get(mat) if mat in GROSS_SHOWN else None
         check["materials"][mat] = {"code": cfg["code"], "rows": check_rows(mat, routes, iso_by_year, held[mat], gross)}
     check["names"] = {r["iso"]: names.get(r["iso"]) or EXTRA_NAMES.get(r["iso"], r["iso"]) for m in check["materials"].values() for r in m["rows"]}
     (SITE_DATA / "packaging_check.json").write_text(
