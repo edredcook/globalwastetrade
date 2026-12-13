@@ -5,31 +5,33 @@
 Run after build_site_data.py (it reads the paper and plastic group files) and before
 build_trends.py (which builds the packaging streams' trends, flows and imputed routes).
 
-Two streams, in the group-file format of the other material groups (sitefiles.py):
+Four streams, in the group-file format of the other material groups (sitefiles.py):
 
   pkpap  Paper and card packaging: every HS 4707.10 route (unbleached kraft, corrugated
          paper and paperboard), counted whole, for every exporter. In 2021 to 2024 the
          packaging paper that EU countries reported sending to other EU countries came to 99% to
          114% of their HS 4707.10 exports to the EU (Eurostat env_waspac against Comtrade).
-  pkpla  Plastic packaging: each HS 3915 route from an exporter with packaging statistics,
-         times that exporter's packaging percentage for the year and the destination group.
+  pkpla  Plastic packaging (HS 3915), pkgla glass packaging (HS 7001) and pkalu aluminium
+         packaging (HS 7602): each route from an exporter with packaging statistics, times that
+         exporter's packaging percentage for the material, year and destination group.
          Routes from other exporters are excluded.
 
-Plastic packaging percentage (see percentages()):
+Packaging percentage for plastic, glass and aluminium (see percentages()):
   EU and EFTA exporters (Eurostat env_waspac, tonnes):
     routes to EU-27 partners      = 'Recycling in other Member States of the EU'
-                                    / the exporter's HS 3915 exports to EU-27 partners
+                                    / the exporter's exports of the material to EU-27 partners
     routes to all other partners  = 'Recycling outside the EU'
-                                    / the exporter's HS 3915 exports to other partners
+                                    / the exporter's exports of the material to other partners
   UK (Environment Agency, National Packaging Waste Database, no destination):
-    every route                   = plastic packaging exported / the UK's HS 3915 exports
+    every route                   = packaging exported / the UK's exports of the material
   The exports are the exporter's own report; the importers' reports of the same exporter are
   used only when the exporter reported nothing. A percentage above 100% for one destination group
   is replaced by the exporter's percentage for both groups together, and that is capped at 100%.
   Years from FIRST_YEAR; years after an exporter's last reported year use that year's percentage.
 
-Also writes site/data/packaging_percentages.json: every percentage with its parts, for the
-Explorer's pop-out and downloads.
+Also writes site/data/packaging_percentages.json (every percentage with its parts, for the
+Explorer's pop-out) and site/data/packaging_check.json (packaging reported as sent abroad beside
+customs exports, exporters' and importers' reports kept apart, 2019 on, for the Validation page).
 """
 import json
 from pathlib import Path
@@ -39,17 +41,28 @@ import sitefiles
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REF = Path(__file__).resolve().parent / "reference"
 
-# Plastic packaging starts in 2021, the first year every EU and EFTA country reported packaging
+# Percentages start in 2021, the first year every EU and EFTA country reported packaging
 # recycled abroad by destination group (22 countries in 2019, 25 in 2020, 27 to 30 from 2021).
 FIRST_YEAR = 2021
+CHECK_FROM = 2019
 
 # EU-27 (Comtrade codes): the destination group 'other Member States of the EU'
 EU27 = {40, 56, 100, 191, 196, 203, 208, 233, 246, 250, 276, 300, 348, 372, 380, 428, 440,
         442, 470, 528, 616, 620, 642, 703, 705, 724, 752}
 
-STREAMS = {
-    "pkpap": {"name": "Paper and card packaging", "code": "HS 4707.10"},
-    "pkpla": {"name": "Plastic packaging", "code": "HS 3915 (part)"},
+# Materials scaled by packaging percentages: stream, group file, hidden stream (None = the group's routes)
+SCALED = {
+    "plastic": {"stream": "pkpla", "group": "plastic", "hidden": None, "code": "HS 3915"},
+    "glass": {"stream": "pkgla", "group": "glass", "hidden": "gcullet", "code": "HS 7001"},
+    "aluminium": {"stream": "pkalu", "group": "metals", "hidden": "al", "code": "HS 7602"},
+}
+# Packaging reported as sent abroad against customs exports (Validation page)
+CHECKED = {
+    "paper": {"group": "paper", "hidden": ["pkraft", "pbleach", "pmech", "pmixed"], "code": "HS 4707"},
+    "plastic": {"group": "plastic", "hidden": None, "code": "HS 3915"},
+    "glass": {"group": "glass", "hidden": ["gcullet"], "code": "HS 7001"},
+    "aluminium": {"group": "metals", "hidden": ["al"], "code": "HS 7602"},
+    "steel": {"group": "metals", "hidden": ["fe"], "code": "HS 7204 (not 7204.21)"},
 }
 
 
@@ -59,12 +72,33 @@ def load_ref():
     return eu, uk
 
 
+def group_routes(doc, hidden):
+    """The routes of one stream (or several summed as separate rows) from a group file."""
+    if hidden is None:
+        return doc["routes"]
+    if isinstance(hidden, str):
+        hidden = [hidden]
+    return [r for h in hidden for r in doc["hidden"].get(h, [])]
+
+
+def eu_members(year):
+    """Partners in the 'other Member States of the EU' group: the UK counts until its
+    transition period ended (reference years to 2020)."""
+    return EU27 | {826} if year <= 2020 else EU27
+
+
+def flows(routes, code, view, eu=EU27):
+    """(tonnes to EU partners, tonnes to other partners) exported by one country, in one view."""
+    to_eu = sum(r[3] for r in routes if r[0] == view and r[1] == code and r[2] in eu)
+    other = sum(r[3] for r in routes if r[0] == view and r[1] == code and r[2] not in eu)
+    return to_eu, other
+
+
 def exports(routes, code):
-    """(tonnes to EU-27 partners, tonnes to other partners) for one exporter, from its own
+    """(tonnes to EU-27 partners, tonnes to other partners, view) for one exporter, from its own
     report, or from its partners' reports when it reported nothing."""
     for view in (0, 1):
-        to_eu = sum(r[3] for r in routes if r[0] == view and r[1] == code and r[2] in EU27)
-        other = sum(r[3] for r in routes if r[0] == view and r[1] == code and r[2] not in EU27)
+        to_eu, other = flows(routes, code, view)
         if to_eu + other > 0:
             return to_eu, other, view
     return 0.0, 0.0, None
@@ -83,22 +117,22 @@ def split(pk_eu, pk_other, t_eu, t_other):
     return {"eu": f_eu, "other": f_other, "pooled": False}
 
 
-def reported_years(eu, uk):
-    """{ISO3: {year: (packaging to EU, packaging to others, source)}} for the plastic years held."""
+def reported_years(eu, uk, material="plastic"):
+    """{ISO3: {year: (packaging to EU, packaging to others, source)}} for one material."""
     out = {}
     for iso, mats in eu["data"].items():
         if iso == "EU27":
             continue
-        for y, ops in (mats.get("plastic") or {}).items():
+        for y, ops in (mats.get(material) or {}).items():
             if "other_eu" in ops or "outside_eu" in ops:
                 out.setdefault(iso, {})[int(y)] = (ops.get("other_eu") or 0.0, ops.get("outside_eu") or 0.0, "eurostat")
-    for y, t in uk["plastic_exported_t"].items():
+    for y, t in (uk.get("exported_t", {}).get(material) or {}).items():
         out.setdefault("GBR", {})[int(y)] = (None, t, "npwd")
     return out
 
 
 def percentages(year, routes, iso_of, held):
-    """{exporter code: {"eu", "other", "pooled", "year", "source", ...}} for one year's HS 3915 routes."""
+    """{exporter code: {"eu", "other", "pooled", "year", "source", ...}} for one year's routes."""
     code_of = {v: k for k, v in iso_of.items()}
     out = {}
     for iso, years in held.items():
@@ -141,41 +175,85 @@ def scale(routes, pct):
     return out
 
 
+def check_rows(material, routes_by_year, iso_by_year, held):
+    """Packaging reported as sent abroad beside customs exports, one row per country and year."""
+    rows = []
+    for iso, years in sorted(held.items()):
+        for y, (pk_eu, pk_other, source) in sorted(years.items()):
+            if y < CHECK_FROM or y not in routes_by_year:
+                continue
+            code = {v: k for k, v in iso_by_year[y].items()}.get(iso)
+            if code is None:
+                continue
+            x_eu, x_other = flows(routes_by_year[y], code, 0, eu_members(y))
+            m_eu, m_other = flows(routes_by_year[y], code, 1, eu_members(y))
+            rows.append({"iso": iso, "year": y, "source": source,
+                         "pk_eu": None if pk_eu is None else round(pk_eu),
+                         "pk_other": None if source == "npwd" else round(pk_other),
+                         "pk": round((pk_eu or 0) + pk_other),
+                         "x_eu": round(x_eu), "x_other": round(x_other),
+                         "m_eu": round(m_eu), "m_other": round(m_other)})
+    return rows
+
+
 def main():
     eu, uk = load_ref()
-    held = reported_years(eu, uk)
     years = sorted(int(p.stem.split("_")[1]) for p in SITE_DATA.glob("paper_*.json"))
-    plastic = {}
+    groups = {g: {} for g in {"paper", "plastic", "glass", "metals"}}
+    for g in groups:
+        for y in years:
+            p = SITE_DATA / f"{g}_{y}.json"
+            if p.exists():
+                groups[g][y] = sitefiles.read(p)
+    iso_by_year = {}
     for y in years:
-        p = SITE_DATA / f"plastic_{y}.json"
-        if p.exists():
-            plastic[y] = sitefiles.read(p)
-    routes = {y: d["routes"] for y, d in plastic.items()}
+        m = {}
+        for g in groups:
+            if y in groups[g]:
+                m.update({int(k): v[0] for k, v in groups[g][y]["countries"].items()})
+        iso_by_year[y] = m
+    held = {mat: reported_years(eu, uk, mat) for mat in set(SCALED) | set(CHECKED)}
     table = {}
     for y in years:
-        paper = sitefiles.read(SITE_DATA / f"paper_{y}.json")
-        pl = plastic.get(y)
-        iso_of = {int(k): v[0] for k, v in (pl or paper)["countries"].items()}
-        pct = percentages(y, routes, iso_of, held) if pl else {}
-        hidden = {"pkpap": paper["hidden"].get("pkraft", []),
-                  "pkpla": scale(pl["routes"], pct) if pl else []}
-        countries = dict(paper["countries"])
-        if pl:
-            countries.update(pl["countries"])
+        paper = groups["paper"][y]
+        hidden = {"pkpap": paper["hidden"].get("pkraft", [])}
+        countries = {}
+        for g in groups:
+            if y in groups[g]:
+                countries.update(groups[g][y]["countries"])
+        year_pct = {}
+        for mat, cfg in SCALED.items():
+            docs = groups[cfg["group"]]
+            if y not in docs:
+                hidden[cfg["stream"]] = []
+                continue
+            routes = {yy: group_routes(d, cfg["hidden"]) for yy, d in docs.items()}
+            pct = percentages(y, routes, iso_by_year[y], held[mat])
+            hidden[cfg["stream"]] = scale(routes[y], pct)
+            year_pct[mat] = {iso_by_year[y].get(c, str(c)): {k: (round(v * 100, 1) if k in ("eu", "other") else v)
+                                                            for k, v in s.items()} for c, s in sorted(pct.items())}
         meta = dict(paper["meta"])
-        meta.update(material="packaging", name="Packaging", code="HS 4707.10; HS 3915 (part)",
-                    desc="Packaging waste: paper and card packaging (HS 4707.10) and plastic packaging "
-                         "(part of HS 3915, exporters with packaging statistics)",
+        meta.update(material="packaging", name="Packaging", code="HS 4707.10; HS 3915, 7001, 7602 (part)",
+                    desc="Packaging waste: paper and card packaging (HS 4707.10), and plastic (HS 3915), glass "
+                         "(HS 7001) and aluminium (HS 7602) packaging from exporters with packaging statistics",
                     packaging_source=f"{eu['source']}, downloaded {eu['downloaded']}; {uk['source']}")
+        pl = groups["plastic"].get(y)
         doc = {"meta": meta, "countries": countries, "routes": [], "schemes": paper["schemes"],
                "aliases": paper.get("aliases", {}), "hidden": hidden,
                "reporting": (pl or paper).get("reporting", {})}
         sitefiles.write(SITE_DATA / f"packaging_{y}.json", doc)
-        table[str(y)] = {iso_of.get(c, str(c)): {k: (round(v * 100, 1) if k in ("eu", "other") else v)
-                                               for k, v in s.items()} for c, s in sorted(pct.items())}
+        table[str(y)] = year_pct
     (SITE_DATA / "packaging_percentages.json").write_text(
         json.dumps({"first_year": FIRST_YEAR, "sources": [eu["source"], uk["source"]], "years": table},
                    separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    check = {"from": CHECK_FROM, "sources": {"eurostat": eu["source"], "npwd": uk["source"]},
+             "eurostat_updated": eu.get("updated"), "materials": {}}
+    for mat, cfg in CHECKED.items():
+        docs = groups[cfg["group"]]
+        routes = {y: group_routes(d, cfg["hidden"]) for y, d in docs.items()}
+        check["materials"][mat] = {"code": cfg["code"], "rows": check_rows(mat, routes, iso_by_year, held[mat])}
+    (SITE_DATA / "packaging_check.json").write_text(
+        json.dumps(check, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     print(f"Wrote packaging_<year>.json for {years[0]} to {years[-1]}")
 
 

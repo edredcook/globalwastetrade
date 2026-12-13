@@ -80,6 +80,24 @@ class PercentagesTest(unittest.TestCase):
         self.assertEqual(out, [[0, DEU, FRA, 50.0, 500, 0], [1, DEU, CHN, 20.0, 200, 1]])
 
 
+class ReferenceTest(unittest.TestCase):
+    def test_uk_by_material(self):
+        eu = {"data": {}}
+        uk = {"exported_t": {"glass": {"2023": 300}, "plastic": {"2023": 600}}}
+        self.assertEqual(bp.reported_years(eu, uk, "glass"), {"GBR": {2023: (None, 300, "npwd")}})
+        self.assertEqual(bp.reported_years(eu, uk, "aluminium"), {})
+
+    def test_uk_is_an_eu_partner_to_2020(self):
+        self.assertIn(826, bp.eu_members(2020))
+        self.assertNotIn(826, bp.eu_members(2021))
+
+    def test_check_rows_keep_views_apart(self):
+        routes = {2023: [[0, DEU, FRA, 100, 0, 0], [1, DEU, FRA, 80, 0, 0], [0, DEU, CHN, 10, 0, 0]]}
+        rows = bp.check_rows("plastic", routes, {2023: {DEU: "DEU"}}, {"DEU": {2023: (150, 5, "eurostat")}})
+        self.assertEqual(rows, [{"iso": "DEU", "year": 2023, "source": "eurostat", "pk_eu": 150, "pk_other": 5,
+                                 "pk": 155, "x_eu": 100, "x_other": 10, "m_eu": 80, "m_other": 0}])
+
+
 class ExplorerTest(unittest.TestCase):
     def test_packaging_count_and_sources(self):
         html = (SITE / "explorer.html").read_text(encoding="utf-8")
@@ -87,7 +105,7 @@ class ExplorerTest(unittest.TestCase):
         self.assertIn('data-count="packaging"', html)
         self.assertIn('data-pop="pk"', html)
         self.assertIn('packaging_percentages.json', html)
-        for k in ("pkpap", "pkpla"):
+        for k in ("pkpap", "pkpla", "pkgla", "pkalu"):
             self.assertIn(f"{k}:{{n:", controls)
         self.assertIn("env_waspac", controls)
         self.assertIn("National Packaging Waste Database", controls)

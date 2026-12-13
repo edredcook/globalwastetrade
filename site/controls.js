@@ -50,6 +50,8 @@ const OWHY={fe:EFR+" Plastic 0.2% and other 0.8% are assumptions.",ss:"Assumptio
   bpba:VEST+": lead parts 63.9%, polypropylene case 5%, separators 2.5%, acid 28.6%.",vship:JAIN+": ferrous metal, non-ferrous metal and machinery 93% of a bulk carrier's lightweight, plastics 1.2%, joinery 1.3%."};
 // Shares (0 to 1) of polymer p's scrap in year y: {paper, metal, other, np: all non-plastic}.
 const npOf=(p,y)=>{const r=(NP[p]||NP.pother).find(r=>y<=r[0]);return {paper:r[1]/100,metal:r[2]/100,other:r[3]/100,np:(r[1]+r[2]+r[3])/100}};
+// Source text for packaging streams scaled by packaging percentages (pipeline/build_packaging.py)
+const PKSRC=(m,hs)=>`We multiplied each ${hs} route by the exporter's ${m} packaging percentage for that year and destination (EU-27 or other countries), from 2021. EU and EFTA exporters: ${m} packaging recycled in other EU countries and outside the EU (Eurostat, env_waspac), divided by the exporter's ${hs} exports to each. UK: ${m} packaging exported (Environment Agency, National Packaging Waste Database), divided by UK ${hs} exports. Where a destination percentage was missing or above 100%, we used the percentage for all destinations together, capped at 100%. For years after an exporter's latest report, we used that report. We excluded ${hs} from every other exporter.`;
 const MCFG={
   plastic:{n:"Plastics",noun:"plastic",word:"plastic waste",core:"Plastic scrap",emb:"Embedded plastic",embHead:"Embedded plastic",only:"Plastic scrap only",
     embTip:"Plastic traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of plastic in that waste.",
@@ -177,12 +179,14 @@ const MCFG={
     grp:[["Refuse-derived fuel",["rdf"],1]],
     dlk:{plastic_scrap_t:"refuse_derived_fuel_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}},
   // Packaging only (Explorer Count > Packaging): not a material group of its own, so it is outside GORD and never added
-  // to the other groups. Built by pipeline/build_packaging.py from the paper and plastic routes.
+  // to the other groups. Built by pipeline/build_packaging.py from the paper, plastic, glass and aluminium routes.
   packaging:{n:"Packaging",noun:"packaging",word:"packaging waste",core:"Packaging",emb:"",embHead:"",only:"",embTip:"",
     hs:{pkpap:{n:"Paper and card packaging",codes:"HS 4707.10",f:100,core:true,src:"HS 4707.10 is kraft and corrugated paper and board. We counted every HS 4707.10 route as packaging. In 2021 to 2024, paper packaging that EU countries reported as recycled in other EU countries came to 99% to 114% of their HS 4707.10 exports to the EU (Eurostat, env_waspac; exporter reports)."},
-      pkpla:{n:"Plastic packaging",codes:"Part of HS 3915",f:100,core:true,src:"We multiplied each HS 3915 route by the exporter's plastic packaging percentage for that year and destination (EU-27 or other countries), from 2021. EU and EFTA exporters: plastic packaging recycled in other EU countries and outside the EU (Eurostat, env_waspac), divided by the exporter's HS 3915 exports to each. UK: plastic packaging exported (Environment Agency, National Packaging Waste Database), divided by UK HS 3915 exports. Where a destination percentage was missing or above 100%, we used the percentage for all destinations together, capped at 100%. For years after an exporter's latest report, we used that report. We excluded HS 3915 from every other exporter."}},
-    col:{pkpap:"#c9a227",pkpla:"#0f7f86"},
-    grp:[["Packaging",["pkpap","pkpla"],1]],
+      pkpla:{n:"Plastic packaging",codes:"Part of HS 3915",f:100,core:true,src:PKSRC("plastic","HS 3915")},
+      pkgla:{n:"Glass packaging",codes:"Part of HS 7001",f:100,core:true,src:PKSRC("glass","HS 7001")+" UK: 'Glass Re-melt' only, because the database does not split 'Glass Other' between exporters and reprocessors."},
+      pkalu:{n:"Aluminium packaging",codes:"Part of HS 7602",f:100,core:true,src:PKSRC("aluminium","HS 7602")}},
+    col:{pkpap:"#c9a227",pkpla:"#0f7f86",pkgla:"#5cc3c6",pkalu:"#4e79a7"},
+    grp:[["Packaging",["pkpap","pkpla","pkgla","pkalu"],1]],
     dlk:{plastic_scrap_t:"packaging_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}}};
 // HS 3915 by polymer: the four six-digit codes under plastic scrap.
 const POLY={pe:{n:"Ethylene polymers (PE)",s:"PE",codes:"HS 3915.10",col:"#0f7f86"},ps:{n:"Styrene polymers (PS)",s:"PS",codes:"HS 3915.20",col:"#86bcb6"},

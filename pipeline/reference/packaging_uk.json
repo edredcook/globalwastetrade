@@ -1,1 +1,11 @@
-{"source":"Environment Agency, National Packaging Waste Database, public summary data, 'Monthly packaging waste exported and accepted for reprocessing' (plastic, accredited exporters, tonnes); https://npwd.environment-agency.gov.uk/public/PublicSummaryData.aspx","note":"Plastic packaging exported by accredited exporters (tonnes), for the calendar year. No destination is published.","plastic_exported_t":{"2019":691878,"2020":688222,"2021":519005,"2022":534795,"2023":611168,"2024":569205,"2025":623717}}
+{
+ "source": "Environment Agency, National Packaging Waste Database, public summary data, 'Monthly packaging waste exported and accepted for reprocessing' (accredited exporters, tonnes); https://npwd.environment-agency.gov.uk/public/PublicSummaryData.aspx",
+ "note": "Packaging exported by accredited exporters (tonnes), for the calendar year, from the 'Exporter' rows of each year's monthly split file. No destination is published. Glass is 'Glass Re-melt' only: 'Glass Other' is not split between exporters and reprocessors.",
+ "exported_t": {
+  "aluminium": {"2019": 75541, "2020": 103361, "2021": 106719, "2022": 92226, "2023": 109638, "2024": 105821, "2025": 103888},
+  "glass": {"2019": 271346, "2020": 276168, "2021": 256164, "2022": 334805, "2023": 300286, "2024": 227976, "2025": 203100},
+  "paper": {"2019": 2621815, "2020": 2417673, "2021": 2578358, "2022": 2524347, "2023": 2838937, "2024": 2849354, "2025": 2721187},
+  "plastic": {"2019": 691878, "2020": 688222, "2021": 519005, "2022": 534795, "2023": 611168, "2024": 569205, "2025": 623717},
+  "steel": {"2019": 156718, "2020": 135730, "2021": 126428, "2022": 192627, "2023": 245343, "2024": 266559, "2025": 300758}
+ }
+}
