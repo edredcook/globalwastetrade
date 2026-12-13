@@ -54,9 +54,12 @@ def us_month(month, key, data):
 
 
 def jp_year(year, app, data):
-    month = f"{year}-01"
-    tables = fn.estat_table_ids(app, month)
-    table = tables.get("X")
+    # The year's table is listed under one of its months, not always January: try each, latest first
+    table = None
+    for m in range(12, 0, -1):
+        table = fn.estat_table_ids(app, f"{year}-{m:02d}").get("X")
+        if table:
+            break
     if not table:
         raise RuntimeError(f"e-Stat: no export table for {year}")
     meta = fn.get(fn.ESTAT + "/getMetaInfo?" + urllib.parse.urlencode({"appId": app, "statsDataId": table, "lang": "E"}))
