@@ -1,0 +1,38 @@
+"""Explorer: Select a country is a drop-down list, and a picked country's notes name only the codes it traded (Ed, 13 Dec 2026)."""
+import pathlib
+import unittest
+
+PAGE = pathlib.Path(__file__).resolve().parents[2] / "site" / "explorer.html"
+
+
+class CountryPickerTest(unittest.TestCase):
+    def setUp(self):
+        self.html = PAGE.read_text(encoding="utf-8")
+
+    def test_select_a_country_is_a_drop_down_list(self):
+        box = self.html[self.html.index('id="find"') - 20:][:400]
+        self.assertIn('role="combobox"', box)
+        self.assertIn('aria-controls="findsug"', box)
+        self.assertIn('id="findsug" role="listbox"', self.html)
+        self.assertNotIn("<datalist", self.html)
+        # no country is picked on 'change', which an iPad only sends when the box loses focus
+        self.assertNotIn('$("#find").addEventListener("change"', self.html)
+
+    def test_both_lists_share_one_matcher(self):
+        self.assertIn("function cMatch(q,skip)", self.html)
+        self.assertIn("const find=q=>cMatch(q,new Set(draft.members))", self.html)
+
+    def test_picked_country_names_only_its_codes(self):
+        self.assertIn("function codesIn(rs)", self.html)
+        self.assertIn("${mapCodeS()}", self.html)
+        self.assertIn("verOf(mapCodeS())", self.html)
+        self.assertIn("mapCodes().map(", self.html)
+        self.assertIn("materials:dlMaterials(o.code)", self.html)
+        self.assertIn("code:codeStr(codesIn([r]))", self.html)
+
+    def test_moving_the_map_by_touch_picks_nothing(self):
+        self.assertIn("if(!c||stray(e))return;", self.html)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,6 @@
 # HS 3915 by polymer, 2025: data check
 
-UN Comtrade API, HS as reported, downloaded 2026-12-11; same selection and cleaning as HS 3915, code by code; reporters with no annual return yet from the months they have filed. Built 2026-12-11.
+UN Comtrade API, HS as reported, downloaded 2026-12-13; same selection and cleaning as HS 3915, code by code; reporters with no annual return yet from the months they have filed. Built 2026-12-13.
 
 | Polymer | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|

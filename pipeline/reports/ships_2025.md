@@ -1,6 +1,6 @@
 # Ships for breaking, 2025: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (165,721 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (165,722 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
@@ -66,8 +66,8 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| vship | 890800 | 141,976 | 3,039,258 | 138 / 6 / 72 / 74 |
+| vship | 890800 | 141,976 | 3,039,258 | 136 / 6 / 72 / 74 |
 
-vship: weights from value at a scrap price of US$291 per tonne (observed this year); 6 Comtrade estimates replaced.
+vship: weights from value at a scrap price of US$291 per tonne (observed this year); 8 Comtrade estimates replaced.
 
 Importers' values, records: 47 own FOB value, 164 CIF divided by each code's median CIF/FOB ratio, 7 already FOB, 0 left CIF.

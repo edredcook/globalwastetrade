@@ -1,6 +1,6 @@
 # Textiles, 2025: data check
 
-Downloaded 2026-12-11 from the UN Comtrade API (17,555 raw records). Built 2026-12-11.
+Downloaded 2026-12-13 from the UN Comtrade API (17,556 raw records). Built 2026-12-13.
 
 ## Totals of this group's own streams
 
@@ -71,4 +71,4 @@ Whole stream tonnes, code by code.
 | twool | 5103, 5104 | 18,322 | 16,253 | 15 / 20 / 5 / 62 |
 | tsilk | 5003, 530130 | 265,265 | 293,683 | 1 / 16 / 1 / 99 |
 
-Importers' values, records: 339 own FOB value, 1,362 CIF divided by each code's median CIF/FOB ratio, 55 already FOB, 0 left CIF.
+Importers' values, records: 339 own FOB value, 1,363 CIF divided by each code's median CIF/FOB ratio, 55 already FOB, 0 left CIF.

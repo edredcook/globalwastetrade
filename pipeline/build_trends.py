@@ -37,9 +37,6 @@ import polymers
 
 import sitefiles
 GROUPS = ["HIC", "UMC", "LMC", "LIC", "NS"]
-# Group files besides plastic: every material group, then the Packaging count's streams
-# (build_packaging.py), which are built from the paper and plastic files.
-GROUP_FILES = list(MATERIALS) + ["packaging"]
 HK_CN = {"344", "156"}  # Hong Kong and mainland China
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REF = Path(__file__).resolve().parent / "reference"
@@ -375,7 +372,7 @@ def main():
     # "modelled": mostly modelled from monthly returns; "part_modelled": some reporters modelled.
     modelled = [y for y, d in zip(years, data) if d["meta"].get("modelled") and d["meta"].get("modelled_share", 1) >= 0.5]
     part = [y for y, d in zip(years, data) if d["meta"].get("modelled") and y not in modelled]
-    mat_years = {m: [y for y in years if (SITE_DATA / f"{m}_{y}.json").exists()] for m in GROUP_FILES}
+    mat_years = {m: [y for y in years if (SITE_DATA / f"{m}_{y}.json").exists()] for m in MATERIALS}
     write("manifest.json", {"latest": years[-1], "default": comp["default"], "years": years,
                             "modelled": modelled, "part_modelled": part,
                             "materials": {m: ys for m, ys in mat_years.items() if ys}})
@@ -412,7 +409,7 @@ def main():
     # The other material groups: <mat>_<year>.json, for the same years as plastic.
     done = set(streams)
     mats = []
-    for mat in GROUP_FILES:
+    for mat, cfg in MATERIALS.items():
         mdata = []
         for i, y in enumerate(years):
             p = SITE_DATA / f"{mat}_{y}.json"
@@ -430,8 +427,7 @@ def main():
                 continue
             per = [((d or {}).get("hidden", {}).get(k, []), (d or data[i])["countries"]) for i, d in enumerate(mdata)]
             imk = in_use(per, impute(years, [r for r, _ in per], munis))
-            if mat != "packaging":    # the packaging streams are parts of HS 4707.10 and HS 3915
-                cov[k] = (mdata, [r for r, _ in per], imk, True)
+            cov[k] = (mdata, [r for r, _ in per], imk, True)
             write(f"trends_{k}.json", summarise(years, per))
             write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled, rparts(mdata, k)))
             done.add(k)
