@@ -80,14 +80,15 @@ class PartYear(unittest.TestCase):
         prev_m = [mrow(1, "X", 2, 10000, 10, "202501")]
         prev_a = [mrow(1, "X", 2, 40000, 40, "2025")]
         cur = [mrow(1, "X", 2, 12000, 12, "202601")]
-        rows, filed = mp.model(cur, prev_m, prev_a)
+        rows, filed, scale = mp.model(cur, prev_m, prev_a)
         self.assertEqual(rows[0]["netWgt"], 48000)
         self.assertEqual(rows[0]["primaryValue"], 48)
         self.assertEqual(filed, {"1X": ["01"]})
+        self.assertEqual(scale, {"1X": 4.0})
 
     def test_naive_scale_without_last_year(self):
         cur = [mrow(1, "M", 2, 1000, 5, "2026%02d" % m) for m in (1, 2, 3)]
-        rows, _ = mp.model(cur, [], None)
+        rows, _, _ = mp.model(cur, [], None)
         self.assertEqual(rows[0]["netWgt"], 12000)
 
     def test_national_months_fill_what_comtrade_lacks(self):
@@ -116,7 +117,7 @@ class PartYear(unittest.TestCase):
         self.assertEqual(added[(276, "202602")]["netWgt"], 1000)          # HS6 rows summed to HS 3915
         self.assertAlmostEqual(added[(276, "202602")]["primaryValue"], 100)  # 50 EUR at 2 US$ per EUR (nearest month)
         self.assertEqual(used["comext"]["reporter_flows"], 2)
-        rows, filed = mp.model(rows, [], None)
+        rows, filed, _ = mp.model(rows, [], None)
         self.assertEqual(filed, {"276X": ["01", "02"], "251X": ["01"]})
 
     def test_taiwan_matched_to_comtrade_other_asia(self):
@@ -133,9 +134,10 @@ class PartYear(unittest.TestCase):
         cur = [dict(mrow(1, "X", 2, 1000, 5, "202601"), cmdCode="4707"),
                dict(mrow(1, "X", 2, 2000, 5, "202601"), cmdCode="4004"),
                dict(mrow(1, "X", 2, 2000, 5, "202602"), cmdCode="4004")]
-        rows, filed = mp.model_codes(cur, [], None)
+        rows, filed, scale = mp.model_codes(cur, [], None)
         self.assertEqual({r["cmdCode"]: r["netWgt"] for r in rows}, {"4707": 12000, "4004": 24000})
         self.assertEqual(filed, {"4004:1X": ["01", "02"], "4707:1X": ["01"]})
+        self.assertEqual(scale, {"4004:1X": 6.0, "4707:1X": 12.0})
 
 
 if __name__ == "__main__":

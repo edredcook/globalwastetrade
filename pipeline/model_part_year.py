@@ -130,7 +130,8 @@ def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
             "qty": None, "qtyUnitAbbr": "kg", "primaryValue": round(r["usd"] * f),
             "isReported": False, "isAggregate": True, **values,
         })
-    return rows, {f"{rep}{flow}": sorted(ms) for (rep, flow), ms in filed.items()}
+    return rows, {f"{rep}{flow}": sorted(ms) for (rep, flow), ms in filed.items()}, \
+        {f"{rep}{flow}": round(f, 4) for (rep, flow), f in scale.items()}
 
 
 def share_modelled(filed, annual_rows):
@@ -231,7 +232,7 @@ def supplement(rows, nat, iso):
 
 
 def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
-    """model() for each HS code in the files; filed keys carry the code when there are several."""
+    """model() for each HS code in the files; filed and scale keys carry the code when there are several."""
     def split(rows):
         out = defaultdict(list)
         for r in rows or []:
@@ -239,12 +240,13 @@ def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
         return out
     cur, prev, pa, an = split(cur_rows), split(prev_rows), split(prev_annual_rows), split(annual_rows)
     codes = sorted(set(cur) | set(an))
-    rows, filed = [], {}
+    rows, filed, scale = [], {}, {}
     for c in codes:
-        rs, fl = model(cur.get(c, []), prev.get(c, []), pa.get(c) or None, an.get(c) or None)
+        rs, fl, sc = model(cur.get(c, []), prev.get(c, []), pa.get(c) or None, an.get(c) or None)
         rows += rs
         filed.update({(f"{c}:{k}" if len(codes) > 1 else k): v for k, v in fl.items()})
-    return rows, filed
+        scale.update({(f"{c}:{k}" if len(codes) > 1 else k): v for k, v in sc.items()})
+    return rows, filed, scale
 
 
 def main():
@@ -276,7 +278,7 @@ def main():
     if NAT.exists():
         cur_rows, national = supplement(cur_rows, load_national(a.year, codes, iso), iso)
         prev_rows, _ = supplement(prev_rows, load_national(a.year - 1, codes, iso), iso)
-    rows, filed = model_codes(cur_rows, prev_rows, pa_rows, annual)
+    rows, filed, scale = model_codes(cur_rows, prev_rows, pa_rows, annual)
     months = sorted({int(str(r["period"])[-2:]) for r in cur_rows if r.get("period")})
     method = "months filed so far scaled to a full year by each reporter's pattern the year before"
     if national:
@@ -285,7 +287,9 @@ def main():
     meta = {"downloaded": cur["meta"].get("downloaded") or dt.date.today().isoformat(), "year": a.year, "cmd": cmd,
             "modelled": bool(filed), "months": months, "built": dt.date.today().isoformat(),
             "method": method, "national": national,
-            "modelled_share": share_modelled(filed, annual), "filed": filed, "annual_records": len(annual or []), "records": len(rows)}
+            "modelled_share": share_modelled(filed, annual), "filed": filed,
+            # each modelled reporter flow's months scaled up to a year: its routes are this many times its months filed
+            "scale": scale, "annual_records": len(annual or []), "records": len(rows)}
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "data": rows}, f, separators=(",", ":"))
     print(f"Wrote {path}: {len(annual or []):,} annual records kept, {len(rows) - len(annual or []):,} modelled "

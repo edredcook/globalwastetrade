@@ -35,8 +35,13 @@
     },
     {
       "key": "monthly",
-      "name": "Monthly returns scaled to a full year",
-      "what": "Where a country has not yet filed its annual return, the months it has filed so far are summed and scaled to a full year by its own pattern the year before. Months not yet in UN Comtrade come from the country's national statistics office where one publishes them. Modelled and provisional until the annual return arrives."
+      "name": "Monthly returns: months filed",
+      "what": "Where a country has not yet filed its annual return, the months it has filed so far, as filed. Months not yet in UN Comtrade came from the country's national statistics office where one publishes them. Provisional until the annual return arrives."
+    },
+    {
+      "key": "scaled",
+      "name": "Modelled: rest of the year",
+      "what": "The months a country has not yet filed. We scaled its months filed up to a full year by its own pattern the year before: its annual total divided by its total for the same months, held between one and twice twelve divided by the number of months filed. Where it had no returns for those months the year before, we used twelve divided by the number of months filed. Modelled and provisional until the annual return arrives."
     },
     {
       "key": "partner",
