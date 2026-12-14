@@ -1614,15 +1614,17 @@ const countries=gC.selectAll("path").data(feats).join("path").attr("class","coun
   .on("mouseleave",hideTip);
 function countryTip(f){const c=mapToCode[f.id],u=uCode(f.id),nr=u&&noRep(u)?`<br><span style="opacity:.8">${noRepText()} for ${YL}</span>`:"";return c?codeTip(c,nr):`<b>${esc(f.properties.name)}</b><br>No plastic waste trade recorded${nr}`}
 const codeTip=(c,nr="")=>`<b>${esc(name(c))}</b> <span style="opacity:.7">${INC[inc(c)]} · ${esc(regOf(c)||"")}</span><br>${tipLine(c)}${nr}`;
-// Economies with no plastic waste trade report at all for the year: hatched on the map.
+// Economies with no trade in the data shown for the year (no report of their own and none from partners for the
+// materials and reporter type picked): hatched on the map. A non-reporter that partners report trade with is not hatched.
 const RP=()=>data.reporting||null;
-let RPX=null,RPM=null,U2C=null;
+let RPX=null,RPM=null,U2C=null,TRD=null,TRDK=null,HATCHN=0;
+const tradedSet=()=>{const s=new Set();for(const r of R)if(r.v===S.view&&r.t>0){s.add(r.ex);s.add(r.rc)}return s};
 function rpSets(){const rp=RP();if(!rp){RPX=RPM=null;U2C={};return}RPX=new Set(rp.X);RPM=new Set(rp.M);U2C={};for(const [c,v] of Object.entries(rp.universe))if(v[2])U2C[v[2]]=c}
 const uCode=id=>{if(!U2C)rpSets();return U2C[id]||null};
-const noRep=c=>{if(!U2C)rpSets();if(!RPX)return false;return !RPX.has(c)&&!RPM.has(c)};
+const noRep=c=>{if(!U2C)rpSets();if(!RPX)return false;if(!TRD||TRDK!==R)TRD=tradedSet(),TRDK=R;return !RPX.has(c)&&!RPM.has(c)&&!TRD.has(c)};
 const noRepText=()=>"No trade reported";
-function hatch(){gH.selectAll("*").remove();if(!RP()||S.mapMode==="regions"||!S.hatch)return;
-  const fs=Object.entries(RP().universe).filter(([c,v])=>v[2]&&byMap[v[2]]&&noRep(c)).map(([c,v])=>byMap[v[2]]);
+function hatch(){gH.selectAll("*").remove();TRD=null;HATCHN=0;if(!RP()||S.mapMode==="regions"||!S.hatch)return;
+  const fs=Object.entries(RP().universe).filter(([c,v])=>v[2]&&byMap[v[2]]&&noRep(c)).map(([c,v])=>byMap[v[2]]);HATCHN=fs.length;
   gH.selectAll("path").data(fs).join("path").attr("d",path).attr("fill","url(#hatch)").attr("stroke","none").attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null)}
 function tipLine(c){const rs=routes();const o=agg(rs.filter(r=>r.ex===c)),i=agg(rs.filter(r=>r.rc===c));return `Sent ${fT(o.t)} · ${fU(o.usd)}<br>Received ${fT(i.t)} · ${fU(i.usd)}`}
 // zoom
@@ -2005,7 +2007,7 @@ function drawMap(){lineCols();
   const fill=SH==="inc"?{h:"Income group, "+YEAR,items:INCS.map(g=>KI.sq(d3.interpolateRgb(css("--land"),gcol(g))(.4),INC[g]))}
     :SH==="reg"?{h:SCHEMES[S.scheme].replace(/s$/,""),items:(()=>{const used=new Set(Object.values(mapToCode).map(c=>regOf(c)).filter(Boolean));return regionNames(S.scheme).filter(r=>used.has(r)).map(r=>KI.sq(d3.interpolateRgb(css("--land"),rcol(r))(.42),r))})()}
     :SH==="oecd"?{h:"Countries",items:[KI.sq(d3.interpolateRgb(css("--land"),css("--ink"))(.2),"OECD member, "+YEAR)]}:{h:"Countries",items:[]};
-  if(RP()&&S.hatch)fill.items.push(KI.hatch(noRepText()));
+  if(RP()&&S.hatch&&HATCHN)fill.items.push(KI.hatch(noRepText()));
   KEY.push(fill);
   if(D.linc&&D.lab!=="none")KEY.push({h:"Label codes",items:INCS.map(KI.code)});
   setKey(KEY);
