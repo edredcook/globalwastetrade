@@ -1060,6 +1060,63 @@
    ]
   },
   {
+   "name": "terms",
+   "label": "Pop-outs: Resolved",
+   "path": "site/content/terms.json",
+   "page": "",
+   "order": [],
+   "fields": [
+    {
+     "name": "resolved_title",
+     "label": "Heading",
+     "type": "string"
+    },
+    {
+     "name": "resolved_default",
+     "label": "Pop-out text (default Resolve by)",
+     "type": "text",
+     "description": "Shown everywhere, and in the Data Explorer while Resolve by is on Reliability-weighted mean."
+    },
+    {
+     "name": "resolved_chosen",
+     "label": "Pop-out text (another Resolve by choice)",
+     "type": "text",
+     "description": "Shown in the Data Explorer when another Resolve by method is chosen. {method} and {how} are filled from the list below."
+    },
+    {
+     "name": "resolved_methods",
+     "label": "Resolve by methods",
+     "type": "object",
+     "description": "Code = the method; do not change it. Name = {method}, Description = {how}.",
+     "list": {
+      "summary": "{name}"
+     },
+     "fields": [
+      {
+       "name": "key",
+       "label": "Code",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "label": "Name",
+       "type": "string"
+      },
+      {
+       "name": "how",
+       "label": "Description",
+       "type": "string"
+      }
+     ]
+    },
+    {
+     "name": "resolved_link",
+     "label": "Link to About",
+     "type": "string"
+    }
+   ]
+  },
+  {
    "name": "records",
    "label": "Data Explorer: reporting coverage and sources",
    "path": "site/content/records.json",
