@@ -28,7 +28,8 @@ class CountryPickerTest(unittest.TestCase):
         self.assertIn("verOf(mapCodeS())", self.html)
         self.assertIn("mapCodes().map(", self.html)
         self.assertIn("materials:dlMaterials(o.code)", self.html)
-        self.assertIn("code:codeStr(codesIn([r]))", self.html)
+        self.assertIn("const c=codeStr(codesIn([r]))", self.html)
+        self.assertIn("code:codeOf(r)[0],source:codeOf(r)[1]", self.html)
 
     def test_moving_the_map_by_touch_picks_nothing(self):
         self.assertIn("if(!c||stray(e))return;", self.html)
