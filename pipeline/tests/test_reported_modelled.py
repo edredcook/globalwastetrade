@@ -81,6 +81,21 @@ class Pages(unittest.TestCase):
         js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
         self.assertIn('[["rep",val*(1-mfr)],["imp",val*mfr]]', js)
 
+    def test_explorer_defaults(self):
+        # Ed 14 Dec 2026: Show imputed data on, the latest fully filed year, relief at 30% with lakes and rivers,
+        # a map that fills its frame and the key in a bar under the map, above the sources.
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn('const S={basis:"split",', html)
+        self.assertIn('id="bassw" checked', html)
+        self.assertIn('<option value="split" selected>', html)
+        self.assertIn('look:"relief",relief:.3,water:true,', html)
+        self.assertIn('dy=MYEARS.filter(y=>!(MAN.modelled||[]).includes(y))', html)
+        self.assertNotIn('MAN.default', html)
+        self.assertEqual(html.count('fitExtent([[0,0],[960,500]]'), 2)
+        self.assertIn('</div>\n      <div class="legend mkey" id="legend"></div>\n      <div class="bar">', html)
+        js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
+        self.assertIn('basis:"split"', js)
+
     def test_time_series_reads_the_parts(self):
         js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
         self.assertIn("d.reported_part", js)

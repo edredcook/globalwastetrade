@@ -255,13 +255,8 @@ html.fslock,html.fslock body{overflow:hidden}
 .maphead h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:clamp(17px,1.9vw,23px);line-height:1.15;text-wrap:balance;flex:1 1 340px;min-width:0}
 .legend{font-size:12px;color:var(--muted);display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:flex-end;flex:0 1 560px;min-width:0;padding-top:4px}
 .legend:empty{display:none}
-.mapwrap>.legend{flex:none;position:absolute;left:12px;bottom:12px;z-index:2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:7px;padding:8px 11px 9px;max-width:min(300px,calc(100% - 90px));max-height:calc(100% - 24px);overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--border);border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0 / .08);padding-top:8px}
-.mapwrap>.legend .lgg{margin-right:0}
-.mapwrap>.legend .lgg::before{display:none}
-.mapwrap>.legend .lgg+.lgg{border-top:1px solid var(--border);padding-top:6px}
-.mapwrap>.legend .lgi{grid-auto-flow:row;grid-template-rows:none;gap:4px 14px}
-.mapwrap>.legend .lgh{font-size:10px}
-@media (max-width:640px){.mapwrap>.legend{position:static;max-width:none;max-height:none;flex-direction:row;flex-wrap:wrap;gap:8px 22px;border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none;background:var(--panel)}.mapwrap>.legend .lgg+.lgg{border-top:0;padding-top:0}}
+/* Map key: one bar under the map, above the sources; labelled columns with thin rules between them */
+.mapmain>.mkey{flex:none;justify-content:flex-start;align-items:stretch;gap:9px 0;padding:9px 16px 10px;border-top:1px solid var(--border);background:var(--panel)}
 @media (max-width:640px){.maphead{padding:10px 12px 8px}}
 /* Map key: one labelled column per kind of mark, set apart by space and a thin rule */
 .maphead .legend{flex:1 1 100%;justify-content:flex-start;align-items:stretch;gap:10px 0;padding:8px 0 2px;border-top:1px solid var(--border)}
@@ -321,9 +316,6 @@ html.fslock,html.fslock body{overflow:hidden}
 @media (max-width:640px){
   .zoomctl{flex-direction:row;right:8px;bottom:8px}
   /* the key goes under the map here, so the tools sit on the map's own bottom edge, above the key */
-  .mapbox:not(.fs) .mapwrap{display:flex;flex-direction:column}
-  .mapbox:not(.fs) .mapwrap>.zoomctl{position:relative;right:auto;bottom:auto;order:2;align-self:flex-end;margin:-46px 8px 8px 0}
-  .mapbox:not(.fs) .mapwrap>.legend{order:3}
   .zoomctl button{width:30px;height:30px}
   .mapbox .zoomctl svg{width:18px;height:18px}
   .zoomctl .zgap{width:1px;height:auto;margin:4px 2px}
@@ -763,8 +755,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="e.g. Malaysia" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
     <div class="ctl tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
       <div class="seg" id="mcount" hidden><button data-count="whole" aria-pressed="true">Whole shipments</button><button data-count="content" aria-pressed="false">Material content</button></div></div>
-    <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
-      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split">Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
+    <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
+      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split" selected>Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
     <span class="xacts"><button type="button" class="ctlbtn morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button><button type="button" class="ctlbtn resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button></span>
   </div>
 </div>
@@ -813,7 +805,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="mapwrap">
         <div class="maphead"><h2 id="maptitle">Loading…</h2></div>
         <svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of plastic waste trade flows"></svg>
-        <div class="legend mkey" id="legend"></div>
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
         <div class="zoomctl" role="toolbar" aria-label="Map tools"><button id="zlayers" type="button" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zin" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zreset" type="button" aria-label="Whole map" title="Whole map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button><button class="fsbtn" id="zfull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
         <div class="layers" id="layers" role="dialog" aria-label="Layers" hidden>
@@ -845,6 +836,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
             <div class="ccols"><label><input type="color" id="c-out">Exports</label><label><input type="color" id="c-in">Imports</label><label data-def="res"><input type="color" id="c-res">Resolved</label></div></section>
         </div>
       </div>
+      <div class="legend mkey" id="legend"></div>
       <div class="bar"><span id="mapnote" hidden></span><span id="mapsrc"><span id="datsrc"></span><span id="laysrc"></span></span>
         <span class="save"><span class="lab">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button><button data-save="map" data-fmt="xlsx">Excel</button><button data-save="map" data-fmt="json">JSON</button><button type="button" data-share="map">Share</button></span></div>
     </div>
@@ -1052,7 +1044,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=3e68f953fc"></script>
-<script src="timeseries.js?v=a5ea018c4b"></script>
+<script src="timeseries.js?v=3aa8d9cb36"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
@@ -1151,7 +1143,7 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   let sv=null;try{sv=JSON.parse(localStorage.getItem(GSTORE(g))||"null")}catch(e){}sv=sv&&sv.streams?sv:{streams:{}};
   for(const k of ks)sv.streams[HS[k].sk]={on:HON[k].on};try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
-const S={basis:"all",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
+const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
@@ -1160,9 +1152,9 @@ let TAB="map";// the tab showing: map, single, time or data
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",msplit:"g",mdir:"both",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
 const rIdx=v=>{let b=0;for(let i=0;i<RSTEPS.length;i++)if(Math.abs(RSTEPS[i]-v)<Math.abs(RSTEPS[b]-v))b=i;return b},rLab=v=>v>=ALLR?"All":d3.format(",")(v);
-const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",look:"plain",relief:.7,water:false,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
-// v7: 60 routes by default (Ed, 26 Nov 2026); other saved design choices carry over from v6.
-let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v6")||"null");if(s)s.maxr=DDEF.maxr}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;D={...DDEF,...s}}}catch(e){}
+const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
+// v8: relief at 30% with lakes and rivers by default (Ed, 14 Dec 2026); other saved design choices carry over from v7.
+let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v8")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(s){delete s.look;delete s.relief;delete s.water}}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;D={...DDEF,...s}}}catch(e){}
 
 let GREY=null;GWTData.fetch("grey_ewaste.json").then(r=>r.ok?r.json():null).then(d=>{GREY=d}).catch(()=>{});
 let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),TRWAIT=null;
@@ -1192,7 +1184,7 @@ function hkTR(T){if(!HKCN||!T||!T.hkcn)return T;const h=T.hkcn,o={...T,world:{},
 try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTData.fetch("world-110m.json").then(ok);getW.catch(()=>{});MAN=await GWTData.manifest();
   if(GROUPS.some(g=>g!=="plastic"&&!(MAN.materials||{})[g])){const u=new URL(location.href);u.searchParams.set("mat","plastic");u.searchParams.delete("part");u.searchParams.delete("ov");location.replace(u.toString());return}
   MYEARS=yearsOf(GROUPS);
-  const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.includes(MAN.default)?MAN.default:MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
+  const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
   getOE=GWTData.fetch("oecd.json").then(ok).then(d=>d.members||{}).catch(()=>({}));
   getPD=GROUPS.includes("plastic")||SCRN?GWTData.fetch(`polymers_${yr}.json`).then(ok).catch(()=>null):Promise.resolve(null);
   const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?CONTENT?PKEYS.map(p=>[p,scrapW(p),""]):[["",1,""]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).flatMap(k=>HS[k].np?PKEYS.map(p=>[p,partW(p,HS[k].np,HS[k].own),k]):[[HS[k].sk,CNT[k].f/100,k]])).filter(x=>typeof x[1]==="function"||x[1]>0).map(([k,w,c])=>GWTData.fetch(k?`trends_${k}.json`:"trends.json").then(ok).then(T=>[T,w,c]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?GWTData.fetch("trends.json").then(ok):Promise.all(cores.map(k=>GWTData.fetch(`trends_${k}.json`).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
@@ -1506,7 +1498,7 @@ function applyDesign(){
   for(const k of ["anim","water","borders","grid"])$("#ly-"+k+" input").checked=!!D[k];
   {const ls=document.querySelector("#laysrc");if(ls)ls.textContent=layerSrc()}
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===D.preset));
-  try{localStorage.setItem("gwt-design-v7",JSON.stringify(D))}catch(e){}
+  try{localStorage.setItem("gwt-design-v8",JSON.stringify(D))}catch(e){}
 }
 function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===String(val)?"true":"false"))}
 function toHex(c){const x=d3.color(c);return x?x.formatHex():"#000000"}
@@ -1527,8 +1519,9 @@ applyDesign();
 // ---------- geometry ----------
 const feats=topojson.feature(world,world.objects.countries).features;
 let proj,path;
-const TRADE_BOX={type:"MultiPoint",coordinates:(()=>{const c=[];for(let la=-56;la<=76;la+=4){c.push([-128,la],[179.9,la])}for(let lo=-128;lo<=180;lo+=6){c.push([lo,-56],[Math.min(lo,179.9),76])}return c})()};
-function setProj(){proj=D.globe==="full"?d3.geoNaturalEarth1().fitExtent([[6,40],[954,494]],{type:"Sphere"}):d3.geoNaturalEarth1().rotate([-26,0]).fitExtent([[6,44],[954,496]],TRADE_BOX);path=d3.geoPath(proj)}
+// Trading world: Cape Horn to the north tip of Greenland, Alaska to New Zealand, filling the whole frame
+const TRADE_BOX={type:"MultiPoint",coordinates:(()=>{const c=[];for(let la=-57;la<=84;la+=3){c.push([-128,la],[179.9,la])}for(let lo=-128;lo<=180;lo+=6){c.push([lo,-57],[Math.min(lo,179.9),84])}return c})()};
+function setProj(){proj=D.globe==="full"?d3.geoNaturalEarth1().fitExtent([[0,0],[960,500]],{type:"Sphere"}):d3.geoNaturalEarth1().rotate([-26,0]).fitExtent([[0,0],[960,500]],TRADE_BOX);path=d3.geoPath(proj)}
 setProj();
 const byMap={};feats.forEach(f=>byMap[f.id]=f);
 const pos={},mapToCode={},area={};
@@ -1587,7 +1580,7 @@ svg.append("defs").html(`<pattern id="hatch" width="6" height="6" patternUnits="
    const fs=box.classList.contains("fs"),avail=innerHeight-(mast&&!fs?mast.getBoundingClientRect().height:0)-chrome-(fs?0:16);
    const h=natural>avail?Math.max(Math.min(natural,300),avail):natural;
    const vh=Math.min(500,Math.max(340,960*h/w));
-   let y0=0;if(vh<500){const cy=D.globe==="full"?250:(proj([26,64])[1]+proj([26,-40])[1])/2;y0=Math.max(0,Math.min(500-vh,cy-vh/2))}
+   let y0=0;if(vh<500){const cy=D.globe==="full"?250:(proj([26,78])[1]+proj([26,-46])[1])/2;y0=Math.max(0,Math.min(500-vh,cy-vh/2))}
    el.setAttribute("viewBox",`0 ${Math.round(y0)} 960 ${Math.round(vh)}`);
    el.style.height=h<natural-1?Math.round(h)+"px":"";if(window.reliefSoon&&D.look==="relief")reliefSoon()};
  window.fitMap=fitMap;
