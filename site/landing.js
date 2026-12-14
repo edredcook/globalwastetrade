@@ -47,7 +47,7 @@
   const CH={
     years:L=>{const ys=[];for(let y=L.first;y<=L.last;y++)ys.push(y);
       return `<div class="lg-yr" style="--n:${ys.length}">${ys.map(y=>`<i class="${L.modelled.includes(y)?"mod":L.part.includes(y)?"part":""}" title="${y}"></i>`).join("")}</div>`+
-        `<div class="lg-ax"><span>${L.first}</span><span>${L.last}</span></div>`+key([["var(--or)","Reported"],[hatch("var(--or)"),"Modelled"]])},
+        `<div class="lg-ax"><span>${L.first}</span><span>${L.last}</span></div>`+key([["var(--or)","Reported"],[hatch("var(--or)"),"Imputed"]])},
     records:L=>bar(L.records_by,1e3,0,"Thousand reports, all years"),
     streams:L=>`<div class="lg-sq">${Object.entries(L.streams_by).map(([g,n])=>`<span>${esc(g)}</span><div>${`<i style="background:${col(g)}"></i>`.repeat(n)}</div>`).join("")}</div>`,
     materials:L=>bar(L.mat,1e6,1,`Million tonnes, ${L.year}, resolved`),
@@ -58,7 +58,7 @@
       return `<div class="lg-dots" style="--d:22px">${S.map(([k,n],j)=>`<i style="background:${C[j%C.length]}"></i>`.repeat(n)).join("")}</div>`+vkey(S.map(([k,n],j)=>[C[j%C.length],k,n]),"Countries, by source",1)},
     months:L=>`<div class="lg-yr" style="--n:12;--c:#5cc3c6">${MON.map((m,j)=>`<i class="${j<L.months?"":"mod"}"></i>`).join("")}</div>`+
       `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`+
-      key([["#5cc3c6",`Filed, ${L.last}`],[hatch("#5cc3c6"),"Modelled"]]),
+      key([["#5cc3c6",`Filed, ${L.last}`],[hatch("#5cc3c6"),"Imputed"]]),
     imputed:L=>bar(L.imputed_by,1,0,`Imputed reports, ${L.year}`),
     ai:()=>`<div class="lg-ai">${AI.map(([t,u,h,w])=>{const a=u.replace(/^https:\/\//,"");
       return `<div><b>${esc(t)}</b><em>${esc(w)}</em>${h?`<a href="${esc(h)}">${esc(a)}</a>`:`<code>${esc(a)}</code>`}<button type="button" class="lg-cp" data-u="${esc(u)}" aria-label="Copy ${esc(t)} address">Copy</button></div>`}).join("")}</div>`,

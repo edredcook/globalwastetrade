@@ -96,7 +96,7 @@ header.mast .wrap{max-width:1934px}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 12px 8px;border-top:1px solid var(--border)}
 .controls>.ctl{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;border:0;padding:0;background:none}
 .controls>.ctl>span,.controls .yrsh>span:first-child{align-self:center}
-.controls>.ctl.grow{flex:1 1 250px;max-width:340px;min-width:min(100%,300px)}
+.controls>.ctl.grow{flex:1 1 280px;max-width:360px;min-width:min(100%,280px)}
 .controls .findcombo{min-width:120px}
 .controls>.ctl.grow .findrow{flex:1 1 auto;flex-wrap:nowrap}
 .controls #year{width:auto;min-width:0}
@@ -255,7 +255,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .maphead h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:clamp(17px,1.9vw,23px);line-height:1.15;text-wrap:balance;flex:1 1 340px;min-width:0}
 .legend{font-size:12px;color:var(--muted);display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:flex-end;flex:0 1 560px;min-width:0;padding-top:4px}
 .legend:empty{display:none}
-.mapwrap>.legend{position:absolute;left:12px;bottom:12px;z-index:2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:7px;padding:8px 11px 9px;max-width:min(300px,calc(100% - 90px));max-height:calc(100% - 24px);overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--border);border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0 / .08);padding-top:8px}
+.mapwrap>.legend{flex:none;position:absolute;left:12px;bottom:12px;z-index:2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:7px;padding:8px 11px 9px;max-width:min(300px,calc(100% - 90px));max-height:calc(100% - 24px);overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--border);border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0 / .08);padding-top:8px}
 .mapwrap>.legend .lgg{margin-right:0}
 .mapwrap>.legend .lgg::before{display:none}
 .mapwrap>.legend .lgg+.lgg{border-top:1px solid var(--border);padding-top:6px}
@@ -320,6 +320,10 @@ html.fslock,html.fslock body{overflow:hidden}
 .gratp{fill:none;stroke-width:.5;opacity:.8}
 @media (max-width:640px){
   .zoomctl{flex-direction:row;right:8px;bottom:8px}
+  /* the key goes under the map here, so the tools sit on the map's own bottom edge, above the key */
+  .mapbox:not(.fs) .mapwrap{display:flex;flex-direction:column}
+  .mapbox:not(.fs) .mapwrap>.zoomctl{position:relative;right:auto;bottom:auto;order:2;align-self:flex-end;margin:-46px 8px 8px 0}
+  .mapbox:not(.fs) .mapwrap>.legend{order:3}
   .zoomctl button{width:30px;height:30px}
   .mapbox .zoomctl svg{width:18px;height:18px}
   .zoomctl .zgap{width:1px;height:auto;margin:4px 2px}
@@ -744,9 +748,9 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     </div>
   </section>
   <div class="controls">
-    <div class="ctl" id="yearbox"><span class="hint" tabindex="0" data-tip="Calendar year of the trade. The current year is modelled from the monthly returns filed so far.">Year</span>
+    <div class="ctl" id="yearbox"><span class="hint" tabindex="0" data-tip="Calendar year of the trade. The current year is partly imputed: the months not yet filed are scaled up from the months filed so far.">Year</span>
       <select id="year" aria-label="Year"></select></div>
-    <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="hint" tabindex="0" data-tip="First and last year shown in the time series. The current year is modelled from the monthly returns filed so far.">Years</span><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
+    <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="hint" tabindex="0" data-tip="First and last year shown in the time series. The current year is partly imputed: the months not yet filed are scaled up from the months filed so far.">Years</span><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span>
       <div class="seg" id="view">
         <button data-v="0" aria-pressed="false"><span class="dot" style="background:var(--out)"></span>Exporters'</button>
@@ -755,12 +759,12 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       </div></div>
     <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
       <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
-    <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Select a country</span>
+    <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Country</span>
       <div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="e.g. Malaysia" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
     <div class="ctl tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
       <div class="seg" id="mcount" hidden><button data-count="whole" aria-pressed="true">Whole shipments</button><button data-count="content" aria-pressed="false">Material content</button></div></div>
     <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
-      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split">Split</option><option value="rep">Reported only</option><option value="mod">Modelled only</option><option value="imp">Imputed only</option></select></div>
+      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split">Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
     <span class="xacts"><button type="button" class="ctlbtn morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button><button type="button" class="ctlbtn resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button></span>
   </div>
 </div>
@@ -930,7 +934,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <aside class="tspanel" id="tspanel" aria-label="Chart controls">
         <div class="mshd"><b>Chart controls</b><button class="ctlbtn" id="tsreset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" id="tsclose" type="button" aria-controls="tspanel" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
         <div class="tsp" data-for="totals">
-          <div class="ctl"><span>Split by</span><div class="seg" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="bs">Reported, modelled, imputed</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
+          <div class="ctl"><span>Split by</span><div class="seg" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="bs">Reported and imputed</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
           <div class="ctl"><span>Chart</span><div class="seg" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
           <div class="ctl"><span>Smoothing</span><div class="seg" data-k="smooth"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
           <div class="ctl"><span class="hint" tabindex="0" data-tip="Share of high-income countries' exports that went to middle- and low-income countries, on the right-hand axis.">High → middle- and low-income share</span><div class="seg" data-k="hshare"><button data-v="off">Off</button><button data-v="on">Line, right axis</button></div></div>
@@ -977,7 +981,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <section class="card tsc" id="p-compare" hidden><div class="hd"><h2 id="hG">Compare two years</h2></div><div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-save="G" data-fmt="xlsx">Excel</button><button type="button" data-save="G" data-fmt="json">JSON</button><button type="button" data-share="G">Share</button></span></div></section>
         <div class="tsstack" id="p-coverage" hidden><section class="card tsc"><div class="hd"><h2 id="hW">Reporting coverage of plastic scrap trade</h2><div class="wsel" id="wgrp" hidden></div></div><div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button><button type="button" data-save="W" data-fmt="xlsx">Excel</button><button type="button" data-save="W" data-fmt="json">JSON</button><button type="button" data-share="W">Share</button></span></div><div class="nrlist" id="wlist"></div></section>
           <section class="card tsc" id="p-oneside"><div class="hd"><h2 id="hS">Trade reported by the importer only, as a share of all plastic scrap trade</h2></div><div class="chart" id="cS"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="S" data-fmt="png">PNG</button><button type="button" data-save="S" data-fmt="svg">SVG</button><button type="button" data-save="S" data-fmt="csv">CSV</button><button type="button" data-save="S" data-fmt="xlsx">Excel</button><button type="button" data-save="S" data-fmt="json">JSON</button><button type="button" data-share="S">Share</button></span></div></section>
-          <section class="card tsc" id="p-built"><div class="hd"><h2 id="hV">Reported, modelled and imputed plastic scrap trade</h2></div><div class="chart" id="cV"></div><div class="legend" id="lV"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="V" data-fmt="png">PNG</button><button type="button" data-save="V" data-fmt="svg">SVG</button><button type="button" data-save="V" data-fmt="csv">CSV</button><button type="button" data-save="V" data-fmt="xlsx">Excel</button><button type="button" data-save="V" data-fmt="json">JSON</button><button type="button" data-share="V">Share</button></span></div><div class="nrlist" id="vmethods"></div></section>
+          <section class="card tsc" id="p-built"><div class="hd"><h2 id="hV">Reported and imputed plastic scrap trade</h2></div><div class="chart" id="cV"></div><div class="legend" id="lV"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="V" data-fmt="png">PNG</button><button type="button" data-save="V" data-fmt="svg">SVG</button><button type="button" data-save="V" data-fmt="csv">CSV</button><button type="button" data-save="V" data-fmt="xlsx">Excel</button><button type="button" data-save="V" data-fmt="json">JSON</button><button type="button" data-share="V">Share</button></span></div><div class="nrlist" id="vmethods"></div></section>
           <section class="card tsc" id="p-sources"><div class="hd"><h2 id="hR">Where the records come from</h2></div><div class="srcwrap" id="recsrc"></div></section></div>
       </div>
     </div>
@@ -1048,7 +1052,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=8d099042a5"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=3e68f953fc"></script>
-<script src="timeseries.js?v=0154e1edcb"></script>
+<script src="timeseries.js?v=a5ea018c4b"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
@@ -1243,15 +1247,15 @@ if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;
   if(data.reporting){const rp=data.reporting;data.reporting={...rp,X:(rp.X||[]).filter(c=>c!==H),M:(rp.M||[]).filter(c=>c!==H),universe:Object.fromEntries(Object.entries(rp.universe||{}).filter(([c])=>c!==H))}}
   TR=hkTR(TR);TRCORE=hkTR(TRCORE)}
 
-const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (modelled)":PMODY.has(y)?" (part modelled)":"");
-const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,CODES=data.meta.codes||[[MC.n,CODE]],MOD=!!data.meta.modelled,YL0=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (modelled)"):String(YEAR);
+const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (imputed)":PMODY.has(y)?" (partly imputed)":"");
+const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,CODES=data.meta.codes||[[MC.n,CODE]],MOD=!!data.meta.modelled,YL0=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (imputed)"):String(YEAR);
 // The year in titles: with the part of the tonnes modelled, or the part the Reported and modelled setting keeps.
 // YL for the world in the reporter type shown; YLS(rows) for the rows a chart or the map shows.
 let YL=YL0;
 const pcR=f=>{const x=f*100;return x<0.05?"under 0.1%":(x<9.95?x.toFixed(1):d3.format(",.0f")(x))+"%"};
-const ylShare=(t,mt)=>!HASPART?YL0:t>0&&mt>0?`${YEAR} (${pcR(mt/t)} modelled)`:String(YEAR);
-const ylOf=(t,mt)=>({rep:YEAR+" (reported only)",mod:YEAR+" (modelled only)",imp:YEAR+" (imputed only)"})[S.basis]||ylShare(t,mt);
-const YLS=rs=>{let t=0,mt=0;for(const r of rs){if(r.ex===r.rc)continue;t+=r.t;mt+=r.mt||0}return ylOf(t,mt)};
+const ylShare=(t,mt)=>!HASPART?YL0:t>0&&mt>0?`${YEAR} (${pcR(mt/t)} imputed)`:String(YEAR);
+const ylOf=(t,mt)=>({rep:YEAR+" (reported only)",mod:YEAR+" (rest of the year only)",imp:YEAR+" (imputed only)"})[S.basis]||ylShare(t,mt);
+const YLS=rs=>{let t=0,mt=0;for(const r of rs){if(r.ex===r.rc)continue;t+=r.t;mt+=(r.mt||0)+(r.it||0)}return ylOf(t,mt)};
 function yearLabel(){const w=BWORLD[S.view>2?2:S.view];YL=ylOf(w[0],w[1]);const o=[...$("#year").options].find(o=>+o.value===YEAR);if(o)o.textContent=ylShare(w[0],w[1])}
 $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y===YEAR?"selected":""}>${ylab(y)}</option>`).join("");
 const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash.replace(/^#?/,"#");u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");go(u)};
@@ -1375,11 +1379,11 @@ const BSPLIT=()=>S.basis==="split";
 const bKeep=r=>{const b=S.basis;if(b==="all"||b==="split")return 1;if(r.imp)return b==="imp"?1:0;const f=r.mf||0;return b==="rep"?1-f:b==="mod"?f:0};
 // modelled part of a kept row's tonnes
 const bMod=(r,t)=>r.imp||S.basis==="rep"||S.basis==="imp"?0:S.basis==="mod"?t:t*(r.mf||0);
-let BWORLD=[[0,0],[0,0],[0,0]];   // per reporter type: [tonnes, modelled tonnes], every route, before the basis is applied
+let BWORLD=[[0,0],[0,0],[0,0]];   // per reporter type: [tonnes, imputed tonnes (rest of year + filled gaps)], every route, before the basis is applied
 function resolve(){
   const nz=a=>polyAll()?a:a.filter(r=>r.t>0||r.usd>0);
   const RAW=S.scrap?nz(BASE):[],out=pairUp(RAW);BWORLD=[[0,0],[0,0],[0,0]];
-  const keep=r=>{const k=bKeep(r);BWORLD[r.v][0]+=r.t;if(!r.imp)BWORLD[r.v][1]+=r.t*(r.mf||0);if(!k)return null;
+  const keep=r=>{const k=bKeep(r);BWORLD[r.v][0]+=r.t;BWORLD[r.v][1]+=r.imp?r.t:r.t*(r.mf||0);if(!k)return null;
     const o={...r,hid:0,hu:0,hs:null,hsu:null};if(k!==1){o.t=r.t*k;o.usd=r.usd*k;if(r.pt){o.pt=r.pt.map(x=>x*k);o.pu=r.pu.map(x=>x*k)}}
     o.mt=bMod(r,o.t);o.it=r.imp?o.t:0;return o};
   const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[],out).map(keep).filter(Boolean);
@@ -1388,7 +1392,7 @@ function resolve(){
     const idx=new Map();for(const r of rows)idx.set(r.v+"|"+r.ex+"|"+r.rc,r);
     for(const k of on){
       for(const h of hViews(k)){const {v,ex,rc}=h,f=shareOf(k,ex),key=v+"|"+ex+"|"+rc,kb=bKeep(h);
-        BWORLD[v][0]+=h.t*f;if(!h.imp)BWORLD[v][1]+=h.t*f*(h.mf||0);if(!kb)continue;let r=idx.get(key);
+        BWORLD[v][0]+=h.t*f;BWORLD[v][1]+=h.imp?h.t*f:h.t*f*(h.mf||0);if(!kb)continue;let r=idx.get(key);
         if(!r){r={v,ex,rc,t:0,usd:0,est:false,basis:"embedded plastic only",hid:0,hu:0,hs:null,hsu:null,mt:0,it:0};rows.push(r);idx.set(key,r)}
         const tt=h.t*f*kb,uu=h.usd*f*kb;r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=bMod(h,tt);if(h.imp)r.it+=tt;if(!HS[k].core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt;(r.hsu||(r.hsu={}))[k]=(r.hsu[k]||0)+uu}}
   }
@@ -1458,7 +1462,8 @@ const rcol=(r,sch=S.scheme)=>{if(GRP&&r===GRP.name)return GRPCOL;const L=[...new
 const agg=rs=>{let t=0,usd=0,est=0,mt=0,it=0,mu=0,iu=0;for(const r of rs){t+=r.t;usd+=r.usd;if(r.est)est+=r.t;if(r.mt||r.it){mt+=r.mt||0;it+=r.it||0;if(r.t>0){mu+=r.usd*(r.mt||0)/r.t;iu+=r.usd*(r.it||0)/r.t}}}return{t,usd,est,n:rs.length,mt,it,mu,iu}};
 // Split into reported, modelled and imputed: an agg's parts in measure m, as fractions [reported, modelled, imputed]
 const BPN=["Reported","Modelled","Imputed"];
-const aggFr=(a,m)=>{const T=m==="usd"?a.usd:a.t,M=m==="usd"?a.mu:a.mt,I=m==="usd"?a.iu:a.it;return T>0?[Math.max(0,1-(M+I)/T),(M||0)/T,(I||0)/T]:[1,0,0]};
+// Shown as two parts, Reported and Imputed: the modelled rest of a year in progress counts as imputed (Ed 2026-12-14)
+const aggFr=(a,m)=>{const T=m==="usd"?a.usd:a.t,M=m==="usd"?a.mu:a.mt,I=m==="usd"?a.iu:a.it;return T>0?[Math.max(0,1-((M||0)+(I||0))/T),0,((M||0)+(I||0))/T]:[1,0,0]};
 // Draws a bar from x0 to x1 in its parts: reported solid, modelled striped, imputed faded (one solid bar unless split).
 function bBar(g,x0,x1,y,h,col,a,m,rx){const fr=BSPLIT()&&m!=="ppt"&&a?aggFr(a,m):[1,0,0],W=x1-x0;let x=x0;
   if(fr[0]>=1-1e-9){return g.append("rect").attr("x",x0).attr("y",y).attr("height",h).attr("rx",rx||0).attr("width",Math.max(.5,W)).attr("fill",col)}
@@ -1467,7 +1472,7 @@ function bBar(g,x0,x1,y,h,col,a,m,rx){const fr=BSPLIT()&&m!=="ppt"&&a?aggFr(a,m)
 const bStripeDefs=()=>chart.append("defs").html(`<pattern id="bstripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${css("--panel")}" stroke-width="2.4"/></pattern>`);
 const bTip=(a,m)=>{if(!BSPLIT()||m==="ppt"||!a)return "";const fr=aggFr(a,m),T=m==="usd"?a.usd:a.t;return fr.map((f,i)=>f>0?`<br>${BPN[i]}: ${fmt(T*f,m)} (${d3.format(".0%")(f)})`:"").join("")};
 // the key group for a split chart
-const bKey=()=>({h:"Reported and modelled",items:[KI.sq("var(--muted)","Reported"),KI.stripe("Modelled"),KI.fade("var(--muted)","Imputed")]});
+const bKey=()=>({h:"Reported and imputed",items:[KI.sq("var(--muted)","Reported"),KI.fade("var(--muted)","Imputed")]});
 // Price minimum (More settings): a price needs at least PMIN tonnes traded; under PFULL (500 t) it is a small trade,
 // shown faded and labelled. pOK: a price is shown; small: a shown price is a small trade.
 let PMIN=GWTC.PMIN;const PFULL=GWTC.PMIN;
@@ -2248,7 +2253,7 @@ const dropNS=(rs,sides)=>{sides=sides.filter(Boolean);return sides.length?rs.fil
 function key(r,side,grp){if(grp==="b")return "b:"+r.b;if(grp==="s")return "s:"+r.s;if(grp==="sp")return "s:"+(POLY[r.s]?"scrap":r.s);if(grp==="mg")return "m:"+streamGroup(r.s);
   const c=r[side];return grp==="g"?"g:"+inc(c):grp==="r"?"r:"+(regOf(c,B.scheme)||"Unallocated"):grp==="k"&&GRP&&GRP.members.includes(c)?"r:"+GRP.name:c}
 // Sankey level "b": reported, modelled or imputed
-const BCOL={rep:"#4e79a7",mod:"#f28e2b",imp:"#bab0ac"},BNAME={rep:"Reported",mod:"Modelled",imp:"Imputed"};
+const BCOL={rep:"#4e79a7",mod:"#bab0ac",imp:"#bab0ac"},BNAME={rep:"Reported",mod:"Imputed",imp:"Imputed"};
 const klabel=k=>k.startsWith("b:")?BNAME[k.slice(2)]:k==="other"?"Everyone else":k==="s:scrap"?"Plastic scrap":k.startsWith("m:")?GWTC.GLAB[k.slice(2)].replace(/&amp;/g,"&"):k.startsWith("s:")?(POLY[k.slice(2)]&&HASP?POLY[k.slice(2)].n:HS[k.slice(2)].n):k.startsWith("g:")?INC[k.slice(2)]:k.startsWith("r:")?k.slice(2):name(k);
 const kcolor=(k,fallback)=>k.startsWith("b:")?BCOL[k.slice(2)]:k.startsWith("s:")?HSCOL[k.slice(2)]:k.startsWith("m:")?GWTC.gcol(k.slice(2)):k.startsWith("g:")?gcol(k.slice(2)):k.startsWith("r:")?rcol(k.slice(2),B.scheme):k==="other"?css("--g-ns"):fallback;
 // Controls that only belong to some of the Show choices (Materials has its own; Group by is for countries).
@@ -2337,7 +2342,7 @@ const krows=n=>n<=5?n:Math.ceil(n/Math.ceil(n/5));
 function keyFor(kind,ks,pre){const on=new Set(ks);
   if(kind==="s"){const order=[...(S.scrap?HASP?["scrap",...polyOn()]:["scrap"]:[]),...hidOn()].filter(k=>on.has("s:"+k));
     return GORD.map(g=>{const its=order.filter(k=>streamGroup(k)===g);return {h:GWTC.GLAB[g].replace(/&amp;/g,"&"),col:GWTC.gcol(g),rows:krows(its.length),items:its.map(k=>KI.sq(HSCOL[k],klabel("s:"+k)))}})}
-  if(kind==="b"){const bs=["rep","mod","imp"].filter(b=>on.has("b:"+b));return [{h:"Reported and modelled",rows:bs.length,items:bs.map(b=>KI.sq(BCOL[b],BNAME[b]))}]}
+  if(kind==="b"){const bs=["rep","imp"].filter(b=>on.has("b:"+b));return [{h:"Reported and imputed",rows:bs.length,items:bs.map(b=>KI.sq(BCOL[b],BNAME[b]))}]}
   if(kind==="mg"){const gs=GORD.filter(g=>on.has("m:"+g));return [{h:"Material group",rows:krows(gs.length),items:gs.map(g=>KI.sq(GWTC.gcol(g),klabel("m:"+g)))}]}
   if(kind==="k")return GRP&&on.has("r:"+GRP.name)?[{h:"Group",rows:1,items:[KI.sq(GRPCOL,GRP.name)]}]:[];
   if(kind==="g"){const gs=GORDER.filter(g=>g!=="NS"&&on.has("g:"+g));return [{h:(pre||"Income group")+", "+YEAR,rows:gs.length,items:gs.map(g=>KI.sq(gcol(g),INC[g]))}]}
@@ -2348,7 +2353,7 @@ function drawChart(){
   CYL=YLS(bRoutes(B.view===3?2:B.view));
   chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);CSMALL=false;
   {const F=FOC(),bx=$("#bfocus");$("#bfocusname").textContent=F?F.n:"the selected country or group (pick one on the map)";
-   bx.disabled=!F;bx.checked=!!(F&&B.focus);bx.closest("label").title=F?"":"Pick a country on the map or in Select a country, or make a group with + Group"}
+   bx.disabled=!F;bx.checked=!!(F&&B.focus);bx.closest("label").title=F?"":"Pick a country on the map or in the Country box, or make a group with + Group"}
   mdirUI();
   const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region&&(S.sel||B.focus)?` · ${S.region}`:"");
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
@@ -2361,7 +2366,7 @@ const pminC=()=>(PMIN?`minimum ${fT(PMIN)} traded`:"no minimum")+(PMIN<PFULL?`; 
 const FS=()=>D.font;
 // Sankey levels: "ex:c|k|r|g" exporter country, country with the reader's group (+ Group) as one node, region or income group;
 // "mg" material group, "s" material stream, "sp" stream with the plastic scrap polymers as one; "rc:..." the importer's
-const LVOPT=[["ex:c","From countries"],["ex:k","From group + countries"],["ex:r","From regions"],["ex:g","From income groups"],["mg","Material groups"],["s","Material streams"],["sp","Polymers as one stream"],["b","Reported, modelled, imputed"],["rc:g","To income groups"],["rc:r","To regions"],["rc:k","To group + countries"],["rc:c","To countries"]];
+const LVOPT=[["ex:c","From countries"],["ex:k","From group + countries"],["ex:r","From regions"],["ex:g","From income groups"],["mg","Material groups"],["s","Material streams"],["sp","Polymers as one stream"],["b","Reported and imputed"],["rc:g","To income groups"],["rc:r","To regions"],["rc:k","To group + countries"],["rc:c","To countries"]];
 const LVNAME=Object.fromEntries(LVOPT),LVRANK=Object.fromEntries(LVOPT.map((o,i)=>[o[0],i])),LVMAX=5,LVMAT=new Set(["mg","s","sp"]);
 const lvSide=l=>LVMAT.has(l)||l==="b"?"s":l.slice(0,2),lvGrp=l=>LVMAT.has(l)||l==="b"?l:l.slice(3);
 // a level's name, with the group's own name in it once there is one
@@ -2379,7 +2384,7 @@ function sankey(m,who,scope){
   if(LV.includes("b"))rs=rs.map(r=>({...r,fm:r.t>0?(r.mt||0)/r.t:0,fi:r.t>0?(r.it||0)/r.t:0}));
   if(LV.some(l=>LVMAT.has(l))){const x=[];for(const r of rs){for(const [k,t,u] of scrapParts(r))x.push({...r,s:k,t,usd:u});if(r.hs)for(const [k,v] of Object.entries(r.hs))x.push({...r,s:k,t:v,usd:r.hsu?r.hsu[k]||0:r.t>0?r.usd*v/r.t:0})}rs=x}
   // reported, modelled and imputed: each row in its three parts
-  if(LV.includes("b")){const x=[];for(const r of rs){const f=[Math.max(0,1-r.fm-r.fi),r.fm,r.fi];["rep","mod","imp"].forEach((b,i)=>{if(f[i]>1e-9)x.push({...r,b,t:r.t*f[i],usd:r.usd*f[i]})})}rs=x}
+  if(LV.includes("b")){const x=[];for(const r of rs){const f=[Math.max(0,1-r.fm-r.fi),0,r.fm+r.fi];["rep","mod","imp"].forEach((b,i)=>{if(f[i]>1e-9)x.push({...r,b,t:r.t*f[i],usd:r.usd*f[i]})})}rs=x}
   const kf=LV.map(l=>r=>key(r,lvSide(l),lvGrp(l)));
   const keep=kf.map(f=>new Set(d3.rollups(rs,v=>d3.sum(v,r=>r[m]),f).sort((a,b)=>b[1]-a[1]).slice(0,N).map(d=>d[0])));
   const links=new Map();
@@ -2420,7 +2425,7 @@ function sankey(m,who,scope){
   {const kept=new Map();ng.selectAll("text").nodes().map(n=>[n,d3.select(n).datum()]).sort((a,b)=>b[1].value-a[1].value).forEach(([n,d])=>{
     const i=lvl(d.id),y=(d.y0+d.y1)/2,h=n.childNodes.length>1?FS()*2.4:FS()*1.15,arr=kept.get(i)||[];
     if(arr.some(o=>Math.abs(o.y-y)<(o.h+h)/2)){n.remove();return}arr.push({y,h});kept.set(i,arr)})}
-  const LN=i=>({"ex:c":"Exporter country","ex:k":"Exporter country or group","ex:r":"Exporter region","ex:g":"Exporter income group",mg:"Material group",s:"Material stream",sp:"Material stream","rc:g":"Importer income group","rc:r":"Importer region","rc:k":"Importer country or group","rc:c":"Importer country",b:"Reported, modelled or imputed"})[LV[i]];
+  const LN=i=>({"ex:c":"Exporter country","ex:k":"Exporter country or group","ex:r":"Exporter region","ex:g":"Exporter income group",mg:"Material group",s:"Material stream",sp:"Material stream","rc:g":"Importer income group","rc:r":"Importer region","rc:k":"Importer country or group","rc:c":"Importer country",b:"Reported or imputed"})[LV[i]];
   chartRows=g.links.filter(d=>d.value>=0.5).map(d=>({from_level:LN(lvl(d.source.id)),from:nlab(d.source.id),to_level:LN(lvl(d.target.id)),to:nlab(d.target.id),[mlabel(m)]:Math.round(d.value)}));chartCols=["from_level","from","to_level","to",mlabel(m)];
   $("#ctitle").textContent=`Where ${PW()} ${PWS("flows","flow")}, ${mlabel(m)}, ${CYL}${scope}`;
   const rest=[...new Set(g.nodes.filter(d=>nodeKey(d.id)==="other").map(d=>`"${nlab(d.id)}"`))];
@@ -2742,7 +2747,7 @@ const dlMaterials=(code=CODE)=>`${MC.n}, ${CONTENT?"material content":"whole shi
 const dlSource=()=>`UN Comtrade${NATL}${data.meta.built?", data built "+data.meta.built:""}. Importers' values converted from CIF to free on board.`;
 // spec for GWTDown.make: v = the reporter type shown (0, 1, 2) or "all"
 function dlSpec(o){const v=o.v;
-  return {name:[MATN(),o.what,o.place||placeN(),String(YEAR)+(MOD?" modelled":""),v==="all"?"all reporter types":GWTDown.VIEW[v]],
+  return {name:[MATN(),o.what,o.place||placeN(),String(YEAR)+(MOD?" imputed":""),v==="all"?"all reporter types":GWTDown.VIEW[v]],
     title:o.title,eachRow:o.eachRow,materials:dlMaterials(o.code),
     reporter:v==="all"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
     filters:dlFilters(o.filters,o.noMap),years:YL,

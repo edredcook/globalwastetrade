@@ -64,8 +64,22 @@ class Pages(unittest.TestCase):
         for v in ("all", "split", "rep", "mod", "imp"):
             self.assertIn(f'<option value="{v}"', html[html.index('<select id="basis"'):][:600])
         self.assertIn('["bas","#basis"]', html)
-        self.assertIn('["b","Reported, modelled, imputed"]', html)   # Sankey level
-        self.assertIn('data-v="bs"', html)                            # Totals: Split by
+        self.assertIn('["b","Reported and imputed"]', html)   # Sankey level
+        self.assertIn('data-v="bs"', html)                     # Totals: Split by
+
+    def test_one_imputed_part_and_two_switches(self):
+        # Ed 14 Dec 2026: the rest of a year in progress and filled gaps are one part, Imputed, shown by a switch;
+        # Count is a switch too. The old buttons and the address settings stay underneath.
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn('id="bassw"', html)
+        self.assertIn('>Show imputed data<', html)
+        self.assertIn('id="cntsw"', html)
+        self.assertIn('>Allocate embedded material<', html)
+        self.assertIn('id="mcount"', html)
+        self.assertIn('pcR(mt/t)} imputed)', html)
+        self.assertNotIn('KI.stripe("Modelled")', html)
+        js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
+        self.assertIn('[["rep",val*(1-mfr)],["imp",val*mfr]]', js)
 
     def test_time_series_reads_the_parts(self):
         js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
