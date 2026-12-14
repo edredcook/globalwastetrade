@@ -72,6 +72,18 @@ class Pages(unittest.TestCase):
         self.assertIn("d.reported_part", js)
         self.assertTrue(re.search(r'BK=\["annual","monthly","scaled"', js))
 
+    def test_split_survives_a_part_with_no_tonnes(self):
+        # Resolved reports have no imputed part: Totals split by Reported, modelled, imputed must not read a missing
+        # series (it stopped the chart on Loading, Ed 14 Dec 2026).
+        js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
+        self.assertIn("const wt=k=>wsp.has(k)?", js)
+
+    def test_download_preview_waits_for_its_tab(self):
+        # Every redraw rebuilt the every-route download preview, which made Split and year changes slow on an iPad.
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn('if(TAB==="data")buildDL();', html)
+        self.assertIn('if(t==="data")buildDL();', html)
+
     def test_records_names_both_parts(self):
         rec = json.loads((ROOT / "site" / "content" / "records.json").read_text(encoding="utf-8"))
         self.assertEqual([m["key"] for m in rec["methods"]][:3], ["annual", "monthly", "scaled"])

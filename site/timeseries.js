@@ -357,7 +357,7 @@ function totSeries(){const rep=S.split==="rep";
     const top=all.filter(o=>D.real[o.j]&&has(o.j)).slice(0,TOPN),keep=new Set(top.map(o=>o.j)),restOf=L=>Y.map((yy,i)=>d3.sum(all,o=>keep.has(o.j)?0:sl(L.get(o.j))[i]));
     const rest=P?(u=>restOf(wsp).map((t,i)=>{const v=pr(u[i],t);return Number.isNaN(v)?null:v}))(restOf(cur().U.split)):restOf(sp);
     return top.map((o,n)=>({k:"c"+D.codes[o.j],n:name(o.j),c:CPAL[n%CPAL.length],d:o.d,w:P?sl(wsp.get(o.j)):null})).concat(d3.sum(rest)>0?[{k:"other",n:S.split==="sx"?"Other exporters":"Other importers",c:css("--g-ns"),d:rest,w:P?restOf(wsp):null}]:[])}
-  const wt=k=>d3.sum(sl(wsp.get(k)));
+  const wt=k=>wsp.has(k)?d3.sum(sl(wsp.get(k))):0;
   if(S.split==="bs")return ["rep","mod","imp"].filter(k=>wt(k)>0&&has(k)).map(k=>({k,n:BSN[k],c:BSC[k],d:sl(sp.get(k)),w:P?sl(wsp.get(k)):null}));
   let keys=[...wsp.keys()].filter(k=>wt(k)>0&&has(k));
   keys=inc?GL.filter(g=>keys.includes(g)):mt?[...new Set(matList().map(d=>d[0]))].filter(k=>keys.includes(k)):gp?GORD.filter(k=>keys.includes(k)):keys.sort((a,b)=>(a==="Other")-(b==="Other")||wt(b)-wt(a));
