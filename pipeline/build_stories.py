@@ -636,7 +636,7 @@ def stage11(store):
             else:
                 out[k] = x.get(k, m.get(k))
         return out
-    REG = ['Sub-Saharan Africa', 'Middle East, North Africa, Afghanistan & Pakistan', 'South Asia',
+    REG = ['Sub-Saharan Africa', 'Middle East & North Africa', 'South Asia',
            'East Asia & Pacific', 'Latin America & Caribbean', 'Europe & Central Asia', 'North America']
     tx = {'streams': {}, 'usd': {}, 'toInc': {}, 'toReg': {}, 'hm': {}, 'from': {}, 'to': {}, 'regions': REG}
     for v in '012':
