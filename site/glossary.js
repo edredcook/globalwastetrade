@@ -7,10 +7,11 @@
 // needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
 window.GWTDef=(function(){
   const LINK="about.html#resolved",EMB="about.html#embedded-materials";
-  const NAME={rel:"Reliability-weighted mean",mean:"Mean of export and import reports",imp:"Importer report preferred",exp:"Exporter report preferred",high:"High case: mean plus persistent one-way gaps",max:"Larger report (ceiling)"};
-  const HOW={rel:"a weighted mean that gives more weight to the report of the country whose reports agree more closely with its partners' reports",
-    mean:"the mean of the two reports",imp:"the importer's report wherever the importer reports",exp:"the exporter's report wherever the exporter reports",
-    high:"the mean of the two reports, plus any gap that points the same way on that route year after year",max:"the larger of the two reports, which gives a ceiling"};
+  // The Resolved pop-out's words: content/terms.json, edited at /admin. {method} and {how} in
+  // resolved_chosen are filled from resolved_methods for the Resolve by choice.
+  let T=null;
+  try{fetch(new URL("content/terms.json",document.currentScript&&document.currentScript.src||location.href),{cache:"no-cache"})
+    .then(r=>r.ok?r.json():null).then(j=>{if(!j)return;T=j;if(on&&pop&&!pop.hidden)show(on)}).catch(()=>{})}catch(e){}
   // Other terms: GWTDef.add("key", () => html) and data-def="key" on the element.
   const DEFS={emb:embHtml};
   // Embedded plastic (Ed, 11 Dec 2026: one term everywhere, defined in the same words as About#embedded-materials)
@@ -22,11 +23,14 @@ window.GWTDef=(function(){
   }
   const api={method:()=>"rel",wrap,html,add:(k,f)=>{DEFS[k]=f}};
   function htmlFor(t){const k=t&&t.dataset?t.dataset.def:"res";if(k!=="res"&&DEFS[k]){try{return DEFS[k](t)}catch(e){}}return html()}
+  const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const paras=s=>window.GWTText&&GWTText.blocks?GWTText.blocks(s):String(s||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join("");
   function html(){
+    const t=T||{};
     let m="rel";try{m=api.method()||"rel"}catch(e){}
-    if(!HOW[m])m="rel";
-    const how=m==="rel"?`, by default ${HOW.rel}.`:`. With '${NAME[m]}' chosen under Resolve by, that is ${HOW[m]}.`;
-    return `<b>Resolved</b><p>The exporting and the importing country each report the same trade, and their reports often differ. Resolved combines the two reports into one estimate for each route${how} Where only one side reports, that report is used.</p><a href="${LINK}">How reports are resolved</a>`;
+    const how=(t.resolved_methods||[]).find(x=>x.key===m);
+    const text=how?String(t.resolved_chosen||"").replace(/\{method\}/g,how.name||"").replace(/\{how\}/g,how.how||""):t.resolved_default;
+    return `<b>${esc(t.resolved_title||"Resolved")}</b>${paras(text)}<a href="${LINK}">${esc(t.resolved_link||"How reports are resolved")}</a>`;
   }
   // 'resolved' and 'embedded plastic' in HTML text (not in tags or link text) become terms with the pop-out
   function wrap(s){
