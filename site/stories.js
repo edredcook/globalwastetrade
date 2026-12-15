@@ -853,7 +853,7 @@ function ebars(sel,rows,keys,lab){
 // ================= TEXTILES =================
 const XKEYS=[["clothing","Used clothing and other worn textile articles (HS 6309)","--d5",["clothing"]],["rags","Rags, scrap twine and rope (HS 6310)","--m3",["rags"]],
   ["fibre","Synthetic and artificial fibre waste (HS 5505)","--d7",["fibre","tartif"]],["natural","Cotton, wool, silk and flax waste (HS 5202, 5103, 5104, 5003, 5301.30)","--m6",["tcotton","twool","tsilk"]]];
-const XREG=[["Sub-Saharan Africa","Sub-Saharan Africa","--d5"],["Middle East, North Africa, Afghanistan & Pakistan","Middle East, North Africa, Afghanistan and Pakistan","--d7"],["South Asia","South Asia","--d1"],["East Asia & Pacific","East Asia and Pacific","--d2"],["Latin America & Caribbean","Latin America and Caribbean","--d9"],["Europe & Central Asia","Europe and Central Asia","--d10"],["North America","North America","--d8"]];
+const XREG=[["Sub-Saharan Africa","Sub-Saharan Africa","--d5"],["Middle East & North Africa","Middle East and North Africa","--d7"],["South Asia","South Asia","--d1"],["East Asia & Pacific","East Asia and Pacific","--d2"],["Latin America & Caribbean","Latin America and Caribbean","--d9"],["Europe & Central Asia","Europe and Central Asia","--d10"],["North America","North America","--d8"]];
 const XSHORT={clothing:"Used clothing",rags:"Rags",fibre:"Synthetic fibre",natural:"Natural fibre"};
 const XEST=[["Weighed or counted","--in"],["Reported by retailers","--d7"]];
 const xsum=(v,k,arr)=>{const X=D.textiles,K=XKEYS.find(z=>z[0]===k)[3];return i=>K.reduce((t,s)=>t+(((X[arr][v][s]||[])[i])||0),0)};
