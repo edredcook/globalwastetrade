@@ -1,7 +1,7 @@
 {
   "resolved_title": "Resolved",
   "resolved_default": "Quantities of materials reported by exporters and importers often differ, sometimes substantially. The 'resolved' quantity combines the two reports into a single estimate for each route, using a mean weighted towards the more reliable of the two reporters. Reliability was assessed by comparing each country's reports with each of its partners' reports for the same waste code, route and year, and across all wastes, in the year selected and the two years either side. Where only one side reported, that report was used.",
-  "resolved_chosen": "The exporting and the importing country each report the same trade, and their reports often differ. Resolved combines the two reports into one estimate for each route. With '{method}' chosen under Resolve by, that is {how}. Where only one side reports, that report is used.",
+  "resolved_chosen": "Quantities of materials reported by exporters and importers often differ, sometimes substantially. The 'resolved' quantity combines the two reports into a single estimate for each route. With '{method}' chosen under Resolve by, that is {how}. Where only one side reported, that report was used.",
   "resolved_methods": [
     {
       "key": "mean",
