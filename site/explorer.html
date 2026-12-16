@@ -40,7 +40,8 @@
 body{margin:0}
 /* Layout: one long chart-room page. Masthead with sticky page links, material card, full-width map with a side panel of map controls and a Layers menu in the map tools stack, summary panel, chart builder (chart design at the foot of its options), country table, data builder. */
 :root{
-  --water:#8db9d3; --sea:#dfe8ec; --land:#f7f9f9; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
+  --water:#8db9d3; --sea:#dfe8ec; --land:#f7f9f9;
+  --sea-n:#aed2e8; --land-n:#d5e6bf; --water-n:#6fa8d0; --border-n:#a9bf98; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
   --panel:#ffffff; --raise:#eef3f5;
   --out:#e0531f;  /* sent / exports: container orange */
   --in:#0f7f86;   /* received / imports: harbour teal */
@@ -53,11 +54,11 @@ body{margin:0}
   --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --sea-n:#0f2638; --land-n:#22341f; --water-n:#2c6a94; --border-n:#3e5638; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
   --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --net:#e3b84f; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
   --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --sea-n:#0f2638; --land-n:#22341f; --water-n:#2c6a94; --border-n:#3e5638; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
   --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --net:#e3b84f; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
   --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}
 *{box-sizing:border-box}
@@ -230,6 +231,9 @@ html.fslock,html.fslock body{overflow:hidden}
 .mapbox svg{display:block;width:100%;height:auto;background:var(--sea);touch-action:none;cursor:grab}
 .mapbox svg:active{cursor:grabbing}
 .country{fill:var(--land);stroke:var(--border);stroke-width:.5;cursor:pointer;transition:fill .2s,opacity .2s}
+/* Sea and land: Blue and green (the default) colours the sea blue and, while no shading colours the countries, the land green */
+#map.nat{--sea:var(--sea-n);--water:var(--water-n)}
+#map.natland .country{fill:var(--land-n);stroke:var(--border-n)}
 .country:hover{stroke:var(--ink);stroke-width:1}
 .country.sel{stroke:var(--ink);stroke-width:1.6}
 .country.dim{opacity:.35}
@@ -811,6 +815,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
           <div class="lyhd"><b>Layers</b><button class="ctlbtn" type="button" id="lyclose" aria-label="Close layers">Close</button></div>
           <section class="lysec"><h3>Map look</h3>
             <div class="seg" id="look"><button data-v="plain" aria-pressed="true">Plain</button><button data-v="relief" aria-pressed="false">Relief</button></div>
+            <div class="ctl"><span>Sea and land</span><div class="seg" id="tint"><button data-v="nat" aria-pressed="true">Blue and green</button><button data-v="grey" aria-pressed="false">Grey</button></div></div>
             <label class="mini" id="reliefbox" hidden><span>Relief strength <output id="mo-relief"></output></span><input type="range" id="m-relief" min="0.2" max="1" step="0.05"></label>
             <div class="ctl"><span>Map area</span><div class="seg" id="globe"><button data-v="trade" aria-pressed="true">Trading world</button><button data-v="full" aria-pressed="false">Whole globe</button></div></div></section>
           <section class="lysec" id="shadebox"><h3>Shade countries</h3>
@@ -1152,7 +1157,7 @@ let TAB="map";// the tab showing: map, single, time or data
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",msplit:"g",mdir:"both",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
 const rIdx=v=>{let b=0;for(let i=0;i<RSTEPS.length;i++)if(Math.abs(RSTEPS[i]-v)<Math.abs(RSTEPS[b]-v))b=i;return b},rLab=v=>v>=ALLR?"All":d3.format(",")(v);
-const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
+const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",tint:"nat",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
 // v8: relief at 30% with lakes and rivers by default (Ed, 14 Dec 2026); other saved design choices carry over from v7.
 let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v8")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(s){delete s.look;delete s.relief;delete s.water}}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;D={...DDEF,...s}}}catch(e){}
 
@@ -1494,7 +1499,7 @@ function applyDesign(){
   pressed("#lval","v",D.lab==="none"?"none":D.lval);pressed("#globe","v",D.globe);
   $("#d-lab").value=D.lab;$("#d-lpos").value=D.lpos;$("#d-lcol").value=D.lcol;
   for(const k of ["vals","linc"])pressed("#"+k,"v",D[k]?"on":"off");
-  pressed("#look","v",D.look);pressed("#shade","v",D.shade);$("#reliefbox").hidden=D.look!=="relief";$("#m-relief").value=D.relief;$("#mo-relief").textContent=Math.round(D.relief*100)+"%";
+  pressed("#look","v",D.look);pressed("#tint","v",D.tint);$("#map").classList.toggle("nat",D.tint==="nat");pressed("#shade","v",D.shade);$("#reliefbox").hidden=D.look!=="relief";$("#m-relief").value=D.relief;$("#mo-relief").textContent=Math.round(D.relief*100)+"%";
   for(const k of ["anim","water","borders","grid"])$("#ly-"+k+" input").checked=!!D[k];
   {const ls=document.querySelector("#laysrc");if(ls)ls.textContent=layerSrc()}
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===D.preset));
@@ -1769,7 +1774,7 @@ async function waterDraw(){
 function waterScale(){gW.selectAll("path.river").attr("display",f=>f.properties.r<=Math.min(6,3+K*1.5)?null:"none").attr("stroke-width",f=>Math.max(.4,(1.6-f.properties.r*.18))*Math.pow(K,.3))}
 function gridShow(){gratP.attr("display",D.grid?null:"none")}
 // line colours from the theme, as plain colours so saved SVGs read anywhere
-function lineCols(){gratP.attr("stroke",d3.interpolateRgb(css("--sea"),css("--ink"))(.3));bordP.attr("stroke",d3.interpolateRgb(css("--land"),css("--ink"))(.55))}
+function lineCols(){gratP.attr("stroke",d3.interpolateRgb(getComputedStyle(svg.node()).getPropertyValue("--sea").trim(),css("--ink"))(D.tint==="nat"?.18:.3));bordP.attr("stroke",d3.interpolateRgb(css("--land"),css("--ink"))(.55))}
 // Borders and coasts as one line, Antarctica left out on the trading-world map.
 function bordersDraw(){const o=world.objects.countries;bordP.attr("display",D.borders?null:"none")
   .attr("d",path(topojson.mesh(world,{type:"GeometryCollection",geometries:o.geometries.filter(g=>D.globe==="full"||g.id!=="010")})))}
@@ -1786,6 +1791,7 @@ function layersUI(){
  document.addEventListener("pointerdown",e=>{if(!L.hidden&&!L.contains(e.target)&&!Bt.contains(e.target))show(false)});
  addEventListener("keydown",e=>{if(e.key==="Escape"&&!L.hidden){show(false);Bt.focus({preventScroll:true});e.stopImmediatePropagation()}},true);
  segment("#look","v",v=>{D.look=v;applyDesign();reliefDraw()});
+ segment("#tint","v",v=>{D.tint=v;applyDesign();drawMap()});
  $("#m-relief").addEventListener("input",e=>{D.relief=+e.target.value;applyDesign();reliefSoon()});
  $("#ly-anim input").addEventListener("change",e=>{D.anim=e.target.checked;applyDesign();drawMap()});
  $("#ly-water input").addEventListener("change",e=>{D.water=e.target.checked;applyDesign();waterDraw()});
@@ -1917,6 +1923,7 @@ function drawMap(){lineCols();
   const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m;
   let ramp=null,metric=new Map();const smallC=new Set();
   const SH=!S.sel?D.shade:"off";
+  svg.classed("natland",D.tint==="nat"&&SH==="off");
   if(SH==="size"){
     const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const a=agg(v),x=mval(a,m);if(x!=null&&x>0){metric.set(k,x);if(m==="ppt"&&small(a.t))smallC.add(k)}}
     const vals=[...metric.values()].sort(d3.ascending);
@@ -2051,7 +2058,7 @@ function drawFocusRegions(rs,w){
   $("#mapnote").textContent=`Each line joins ${name(c0)} to the weighted centre of its partners in one region. Labels give the amount and share. Change the region definition above.`;
 }
 function regionFlows(sch,rs){const f=new Map();for(const r of rs){const a=regOf(r.ex,sch),b=regOf(r.rc,sch);if(!a||!b||a===b)continue;const k=a+">"+b;if(!f.has(k))f.set(k,{a,b,t:0,usd:0});const o=f.get(k);o.t+=r.t;o.usd+=r.usd}return[...f.values()]}
-function drawRegionMap(){
+function drawRegionMap(){svg.classed("natland",false);
   $("#focusbox").hidden=$("#fgrpbox").hidden=true;
   const sch=S.scheme,A=anchors(sch),rs=R.filter(r=>r.v===S.view&&passInc(r)),m=S.measure==="ppt"?"t":S.measure;
   const within=S.rdir==="within",IO=D.rcol!=="reg",RN=regionNames(sch),pp=S.measure==="ppt";
@@ -2825,6 +2832,8 @@ function standaloneSVG(svgEl,title,note,key){
   tl.forEach((l,i)=>tx(l,30+i*25,20,css("--ink"),700));
   if(kSvg){const g=document.createElementNS(ns,"g");g.setAttribute("transform",`translate(0,${48+TX})`);g.innerHTML=kSvg;out.appendChild(g)}
   const inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",top);inner.setAttribute("width",W);inner.setAttribute("height",H);inner.setAttribute("viewBox",`${VX} ${VY} ${W} ${H}`);
+  // the map's sea fills its whole frame, as on screen, beyond the curved edge of the world
+  if(svgEl.id==="map"){const sea=document.createElementNS(ns,"rect");sea.setAttribute("x",VX);sea.setAttribute("y",VY);sea.setAttribute("width",W);sea.setAttribute("height",H);sea.setAttribute("fill",getComputedStyle(svgEl).getPropertyValue("--sea").trim());inner.appendChild(sea)}
   while(clone.firstChild)inner.appendChild(clone.firstChild);out.appendChild(inner);
   cap.forEach((l,i)=>tx(l,H+top+20+i*15,11,css("--muted")));
   return new XMLSerializer().serializeToString(out);
