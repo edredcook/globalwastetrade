@@ -565,6 +565,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .moreset .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
 .moreset select{font-size:13px;max-width:100%}
 .moreset>.ctl[hidden]{display:none}
+.moreset .mini input[type=range]{width:160px}
 #yearsbox{gap:10px}
 .yrsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .yrsh>span:first-child{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -785,6 +786,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
       <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split" selected>Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
+    <label class="ctl mini" id="linebox"><span>Line width <output id="mo-line"></output></span><input type="range" id="m-line" min="0.3" max="3" step="0.1" aria-label="Line width"></label>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
           <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
     <div class="ctl" id="pminbox"><span class="hint" tabindex="0" data-tip="US$ per tonne is shown only where at least this quantity was traded. Below 500 t a few shipments can move the price a long way, so prices from smaller trades are shown faded and labelled small trade.">Price minimum</span>
@@ -858,7 +860,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="maptools row2">
       <div class="tbox"><b class="tbt">Routes</b>
         <label class="mini"><span>Routes shown <output id="mo-maxr"></output></span><input type="range" id="m-maxr" min="0" max="24" step="1"></label>
-        <label class="mini"><span>Line width <output id="mo-line"></output></span><input type="range" id="m-line" min="0.3" max="3" step="0.1"></label>
 </div>
     </div>
     </div></aside>
@@ -1512,7 +1513,7 @@ $("#presets").addEventListener("click",e=>{const b=e.target.closest("button");if
 for(const k of ["out","in","res"])$("#c-"+k).addEventListener("input",e=>{D[k]=e.target.value;D.preset="custom";applyDesign();render()});
 $("#m-maxr").addEventListener("input",e=>{D.maxr=RSTEPS[+e.target.value];applyDesign();drawMap()});
 for(const [id,k] of [["font","font"],["nodew","nodew"],["gap","gap"],["op","op"],["h","h"]])$("#d-"+id).addEventListener("input",e=>{D[k]=+e.target.value;applyDesign();if(["maxr","line"].includes(k))drawMap();else drawChart()});
-for(const id of ["line","lsize","ldens"])$("#m-"+id).addEventListener("input",e=>{D[id]=+e.target.value;applyDesign();if(id==="line")drawMap();else rescale()});
+for(const id of ["line","lsize","ldens"])$("#m-"+id).addEventListener("input",e=>{D[id]=+e.target.value;applyDesign();if(id==="line"){drawMap();moreUI()}else rescale()});
 for(const k of ["lab","lpos"])$("#d-"+k).onchange=e=>{D[k]=e.target.value;applyDesign();rescale()};
 segment("#shade","v",v=>{D.shade=v;applyDesign();drawMap()});
 segment("#linc","v",v=>{D.linc=v==="on";applyDesign();drawMap()});
@@ -3261,6 +3262,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   document.querySelectorAll(".xtabs [data-tab]").forEach(a=>a.setAttribute("aria-selected",String(a.dataset.tab===t)));
   document.querySelectorAll("[data-panel]").forEach(el=>el.hidden=el.dataset.panel!==t);
   const time=t==="time";$("#yearbox").hidden=time;$("#yearsbox").hidden=!time;
+  $("#linebox").hidden=t!=="map";moreUI();
   hideTip();
   if(time){GWTTS.start(tsState());GWTTS.show(sub||GWTTS.sub())}else if(window.GWTTS)GWTTS.hide();
   routeUI();loUI();idleUI();
@@ -3272,7 +3274,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
 document.querySelector(".xtabs").addEventListener("click",e=>{const a=e.target.closest("[data-tab]");if(!a)return;e.preventDefault();setTab(a.dataset.tab)});
 addEventListener("hashchange",()=>{const [t,sub,id]=routeOf(location.hash);setTab(t,sub,true);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())});
 // More settings: closed unless a choice in it differs from its default; the button counts those choices.
-function moreN(){return (S.view!==2)+(S.basis!=="split")+(S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.length>0)+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
+function moreN(){return (TAB==="map"&&D.line!==DDEF.line)+(S.view!==2)+(S.basis!=="split")+(S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.length>0)+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
 function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o));$("#morel").textContent=o?"Fewer settings":"More settings"}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
@@ -3304,8 +3306,6 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   if(q.get("bf")==="0"&&B.focus){B.focus=false;$("#bfocus").checked=false;drawChart()}
   if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
-// open More settings when the link or remembered view changed any choice in it
-moreSet(moreN()>0);
 // the address bar follows the view, so a copied address works too
 {let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest("main,.mapfull,#build,#rankings,#side"))sync()});document.addEventListener("change",sync)}
 GWTShare.page={
@@ -3314,6 +3314,8 @@ GWTShare.page={
   file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):makeFile(k,f)};
 {const q=new URLSearchParams(location.search);let qc=q.get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc]){select(qc);if(q.get("bf")==="0"){B.focus=false;$("#bfocus").checked=false;drawChart()}}}
 {const [t,sub,id]=routeOf(location.hash);if(t!=="map"||id)setTab(t,sub,!id);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())}
+// open More settings when the link or remembered view changed any choice in it
+moreSet(moreN()>0);
 // The trend files arrive after the map is drawn.
 if(TRWAIT)TRWAIT.then(T=>{TRWAIT=null;TR=hkTR(T);TRCORE=hkTR(TRCORE);TR0=undefined;drawTrend();polyTR()});
 // Settings carried over when a material, count, year or Hong Kong switch opens the page again.
