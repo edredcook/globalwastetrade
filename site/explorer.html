@@ -1636,7 +1636,7 @@ const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[960,500]])
     dx0=t.invertX(ext[0][0])-(tx[0][0]-mx),dx1=t.invertX(ext[1][0])-(tx[1][0]+mx),dy0=t.invertY(ext[0][1])-(tx[0][1]-my),dy1=t.invertY(ext[1][1])-(tx[1][1]+my);
     return t.translate(dx1>dx0?(dx0+dx1)/2:Math.min(0,dx0)||Math.max(0,dx1),dy1>dy0?(dy0+dy1)/2:Math.min(0,dy0)||Math.max(0,dy1))})
   .filter(e=>e.type==="wheel"?(e.ctrlKey||e.metaKey):!e.button)
-  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;if(e.sourceEvent)closePick();if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;rescale();waterScale()})}).on("end",()=>{if(D.look==="relief")reliefSoon()});
+  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;if(e.sourceEvent)closePick();if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;rescale();waterScale()})}).on("end",()=>{if(D.look==="relief"&&reliefKey()!==reliefAt)reliefSoon()});
 let zRaf=0; // dots, lines and labels follow the zoom once a frame, however fast a pinch sends its touches
 svg.call(zoom).on("dblclick.zoom",null);
 // A finger that moves the map can still end in a click on the country or route under it (d3's zoom stops that only
@@ -1727,6 +1727,9 @@ function reliefLoad(){return reliefWait||(reliefWait=GWTData.fetch("relief.webp"
   const d=x.getImageData(0,0,c.width,c.height).data,g=new Uint8Array(c.width*c.height);for(let i=0;i<g.length;i++)g[i]=d[i*4];
   return RELIEF={w:c.width,h:c.height,g}}).catch(e=>{reliefWait=null;throw e}))}
 function reliefSoon(){clearTimeout(reliefT);reliefT=setTimeout(reliefDraw,120)}
+// The view the relief was last drawn for. A tap starts and ends a zoom gesture without moving the map; redrawing the
+// relief then (a long job on an iPad) made every tap on a country slow to show its trade.
+let reliefAt="";const reliefKey=()=>{const t=d3.zoomTransform(svg.node()),w=svg.node().getBoundingClientRect().width;return [t.k,t.x,t.y,w,D.relief,proj.rotate()[0]].join()};
 window.reliefSoon=reliefSoon;
 async function reliefDraw(){
   if(D.look!=="relief"){gRel.selectAll("*").remove();reliefCanvas=null;return}
@@ -1752,7 +1755,7 @@ async function reliefDraw(){
       const fx=lon/360*RW-.5,xa=Math.floor(fx),wx=fx-xa,xA=(xa+RW)%RW,xB=(xa+1)%RW;
       const v=(G[r0+xA]*(1-wx)+G[r0+xB]*wx)*(1-wy)+(G[r1+xA]*(1-wx)+G[r1+xB]*wx)*wy,d=(v-128)/128,k=(j*W+i)*4;
       if(d<0){o[k+3]=Math.min(255,-d*str*330)}else{o[k]=o[k+1]=o[k+2]=255;o[k+3]=Math.min(255,d*str*140)}}}
-  ctx.putImageData(img,0,0);reliefCanvas=c;
+  ctx.putImageData(img,0,0);reliefCanvas=c;reliefAt=reliefKey();
   c.toBlob(b=>{if(!b||reliefCanvas!==c)return;if(reliefURL)URL.revokeObjectURL(reliefURL);reliefURL=URL.createObjectURL(b);
     gRel.selectAll("image").data([0]).join("image").attr("class","relief").attr("preserveAspectRatio","none")
       .attr("x",x0).attr("y",y0).attr("width",x1-x0).attr("height",y1-y0).attr("href",reliefURL)})}
@@ -3227,7 +3230,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;B.focus=!!
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();drawChart();rank();if(TAB==="data")buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
+  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();rank();if(TAB==="data")buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
