@@ -1020,5 +1020,33 @@ window.GWTTS={
   clearRoute(){S.from=[];S.to=[];if(READY)update()},
   // Income groups the From / To filters keep (null: any).
   incomeSets(){const g=a=>a.length&&a.every(x=>x[0]==="g")?a.map(x=>x.slice(2)):null;return {F:g(S.from),T:g(S.to)}},
-  keys:KEYSUB,hash:SUBHASH,page};
+  keys:KEYSUB,hash:SUBHASH,page,
+  // The Explorer's Country profile (site/profile.js) reads the same route files, always at the site defaults:
+  // resolved by the reliability-weighted mean, whole shipments, Hong Kong with mainland China.
+  prof:{
+    // load the route files of these data keys ("plastic" = HS 3915, else a stream)
+    async load(keys){if(!RELP)RELP=GWTData.fetch("reliability.json").then(r=>r.ok?r.json():null).then(o=>{if(o)REL=o}).catch(()=>{});
+      await Promise.all(keys.map(load))},
+    D:()=>D,
+    // One country's resolved exports and imports for every year; for year index yi also its partners, each key's
+    // part, the country's own reports and its partners' reports, and every country's totals (for its rank).
+    // Tonnes, US$; m = the modelled rest of a part year (counted as imputed on screen).
+    calc(code,keys,yi){const j=D.idx.get(String(code)),NY=D.years.length,res0=S.res;S.res="rel";
+      const z=()=>new Float64Array(NY),T={x:{t:z(),u:z(),m:z(),pt:z(),pu:z()},m:{t:z(),u:z(),m:z(),pt:z(),pu:z()}};
+      const P={x:new Map(),m:new Map()},K={},own={x:[0,0,0],m:[0,0,0]},mir={x:[0,0],m:[0,0]},all={x:new Float64Array(D.nc),m:new Float64Array(D.nc)};
+      const add=(mp,k,t,u)=>{const o=mp.get(k);if(o){o[0]+=t;o[1]+=u}else mp.set(k,[t,u])};
+      try{if(j==null)return null;
+        for(const k of keys){const M=D.mats[k];if(!M)continue;const kk=K[k]={x:[0,0],m:[0,0]};
+          for(let i=0;i<NY;i++){const a=resolvedArr(k,i),RM=M.RM["rel"+i],cur=i===yi;
+            for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1],t=a[p+2],u=a[p+3]*1000;
+              if(cur){all.x[e]+=t;all.m[r]+=t}
+              const d=e===j?"x":r===j?"m":null;if(!d)continue;const o=T[d];
+              o.t[i]+=t;o.u[i]+=u;o.m[i]+=RM[p/4]||0;if(t>0&&u>0){o.pt[i]+=t;o.pu[i]+=u}
+              if(cur){add(P[d],d==="x"?r:e,t,u);kk[d][0]+=t;kk[d][1]+=u}}}
+          // the country's own reports and its partners' reports of the same trade (reported, never added together)
+          if(yi!=null)for(const v of [0,1]){const a=M.F[v][yi];for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1],t=a[p+2],u=a[p+3]*1000;
+            if(e===j){if(v===0){own.x[0]+=t;own.x[1]+=u;own.x[2]++}else{mir.x[0]+=t;mir.x[1]+=u}}
+            else if(r===j){if(v===1){own.m[0]+=t;own.m[1]+=u;own.m[2]++}else{mir.m[0]+=t;mir.m[1]+=u}}}}}
+        return {j,years:D.years,modelled:D.modelled,T,P,K,own,mir,all}}
+      finally{S.res=res0}}}};
 })();
