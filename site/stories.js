@@ -1003,8 +1003,8 @@ function sbars(sel,rows,col,o={}){
 const VK={
   plastics:{d:()=>D.valPl,what:"plastic scrap, tyres and rubber",rows:[[["pe"],"Ethylene polymers (PE)","HS 3915.10","--d4"],[["ps"],"Styrene polymers (PS)","HS 3915.20","--d7"],
     [["pvc"],"Vinyl chloride polymers (PVC)","HS 3915.30","--d5"],[["pother"],"Other plastics, including PET and PP","HS 3915.90","--d2"],
-    [["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
-  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
+    [["tyres"],"Used tyres (used goods)","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
+  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres (used goods)","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
   ewaste:{d:()=>D.valEw,what:"e-waste and waste batteries",rows:[...EKEYS.map(k=>[[k[0]],k[1].replace(/ \(.*$/,""),k[1].match(/\((.*)\)/)[1],k[2]]),
     [["ball"],"All waste batteries, to 2021","HS 8548.10","--m5"],[["bpba"],"Lead-acid batteries","HS 8549.11","--d5"],[["bpbo"],"Other batteries with lead, cadmium or mercury","HS 8549.12","--d4"],
     [["bsort"],"Batteries sorted by type, no lead, cadmium or mercury","HS 8549.13","--d7"],[["bunsort"],"Unsorted batteries, no lead, cadmium or mercury","HS 8549.14","--d9"],[["both"],"Other battery waste","HS 8549.19","--m3"]]},

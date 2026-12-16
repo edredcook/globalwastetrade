@@ -1041,10 +1041,10 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="share.js?v=2a35f4991e"></script>
 <script src="download.js?v=e6c1a9ad73"></script>
 <script src="text.js?v=18bda190f7"></script>
-<script src="glossary.js?v=57653e1006"></script>
+<script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=3e68f953fc"></script>
-<script src="timeseries.js?v=3aa8d9cb36"></script>
+<script src="controls.js?v=00ff979d64"></script>
+<script src="timeseries.js?v=52fedbb8a0"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
@@ -2945,7 +2945,9 @@ const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#mdet").hidden=!
 $("#mgplas").onclick=()=>{const o=$("#mgplas").getAttribute("aria-expanded")==="false";mgSet(o);try{localStorage.setItem("gwt-mg2",o?"1":"0")}catch(e){}};
 {let o=null;try{o=localStorage.getItem("gwt-mg2")}catch(e){}mgSet(o==="1")}// collapsed by default so the map sits higher; the reader's choice is remembered
 const addOf=k=>{let s=0;for(const h of hViews(k))if(h.v===S.view)s+=h.t*shareOf(k,h.ex);return s};
-const nm2=n=>{const m=n.match(/^(.*?) (\(.*\))$/);return m?`${esc(m[1])}<small>${esc(m[2])}</small>`:esc(n)};
+const nm2=n=>{const m=n.match(/^(.*?) (\(.*\))$/);if(!m)return esc(n);const d=window.GWTDef&&GWTDef.tag?GWTDef.tag(m[2]):"";return `${esc(m[1])}<small${d?` data-def="${d}" tabindex="0"`:""}>${esc(m[2])}</small>`};
+// A tap or click on a tag's pop-out word opens the pop-out and leaves the tick box as it was.
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("label small[data-def]");if(t)e.preventDefault()},true);
 // Plastic scrap tonnes by polymer for reporter view v, whatever is ticked.
 // Counted (with material content, the part Plastics counts), or the whole shipments when raw.
 function polyTot(v,raw){const o=[0,0,0,0];for(const r of v===2?pairUp(BASE.map(r=>({...r,t:r.t0,usd:r.u0}))):S.imp?BASE.concat(BASEI):BASE)if(r.v===v&&r.pt)for(let j=0;j<4;j++)o[j]+=r.pt[j];return raw?o:o.map((x,j)=>x*CF[j])}
