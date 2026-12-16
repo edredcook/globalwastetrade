@@ -1640,10 +1640,15 @@ const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[960,500]])
 let zRaf=0; // dots, lines and labels follow the zoom once a frame, however fast a pinch sends its touches
 svg.call(zoom).on("dblclick.zoom",null);
 // A finger that moves the map can still end in a click on the country or route under it (d3's zoom stops that only
-// for a mouse): a touch that moved more than a few pixels, or was held, picks nothing.
-let tap0=null;svg.node().addEventListener("pointerdown",e=>{tap0=e.pointerType==="mouse"?null:{x:e.clientX,y:e.clientY,t:e.timeStamp,n:0}},true);
-svg.node().addEventListener("pointermove",e=>{if(tap0&&Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)>8)tap0.n=1},true);
-const stray=e=>!!tap0&&(tap0.n===1||Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)>8||e.timeStamp-tap0.t>600);
+// for a mouse): a touch that moved more than a few pixels, or was held, picks nothing. Both are judged from the finger
+// itself (down, move, up), never from the click: Safari on iPad can send the click well after the finger lifts, and not
+// exactly where it lifted, so a quick, still tap measured against the click looked held or moved and picked nothing.
+let tap0=null;const far=(e,o)=>Math.hypot(e.clientX-o.x,e.clientY-o.y)>8;
+svg.node().addEventListener("pointerdown",e=>{tap0=e.pointerType==="mouse"?null:{x:e.clientX,y:e.clientY,t:performance.now(),n:0}},true);
+svg.node().addEventListener("pointermove",e=>{if(tap0&&far(e,tap0))tap0.n=1},true);
+svg.node().addEventListener("pointerup",e=>{if(tap0&&(far(e,tap0)||performance.now()-tap0.t>600))tap0.n=1},true);
+svg.node().addEventListener("pointercancel",()=>{if(tap0)tap0.n=1},true);
+const stray=()=>!!tap0&&tap0.n===1;
 // ---------- small places ----------
 // A tap reaches any country drawn smaller than 32 px across, and any dot, within 22 px of the finger (8 px with a mouse).
 // A finger on a bigger country still reaches tiny places (under 16 px) and dots beside it. Labels, leader lines and
