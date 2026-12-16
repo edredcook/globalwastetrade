@@ -321,7 +321,9 @@ function lgFit(texts,avail,px){const n=texts.length,w=texts.map(t=>LG_SW+tw(t,px
     if(d3.sum(cw)+LG_GAP*(cols-1)<=avail)return {rows,cols,cw}}
   return {rows:n,cols:1,cw:[d3.max(w)||0]}}
 function lgGrid(ser,avail){if(!ser.length)return "";const {rows,cols}=lgFit(ser.map(s=>s.n),avail,12);
-  return `<div class="lgc" style="grid-template-rows:repeat(${rows},auto);grid-template-columns:repeat(${cols},max-content)">`+ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join("")+`</div>`}
+  return `<div class="lgc" style="grid-template-rows:repeat(${rows},auto);grid-template-columns:repeat(${cols},max-content)">`+ser.map(s=>`<span><i style="background:${s.c}"></i>${lgName(s.n)}</span>`).join("")+`</div>`}
+// A stream name's tag, such as '(used goods)', gets its pop-out (glossary.js) in the key.
+const lgName=n=>{const m=String(n).match(/^(.*?) (\(.*\))$/),d=m&&window.GWTDef&&GWTDef.tag?GWTDef.tag(m[2]):"";return d?`${esc(m[1])} <span data-def="${d}" tabindex="0">${esc(m[2])}</span>`:esc(n)};
 // ---------- totals ----------
 // One flexible chart: the total split by reporter type, material, income group or region, as lines, stacked area,
 // stacked bars or shares, with the high-income to middle- and low-income share on the right axis and dated events.

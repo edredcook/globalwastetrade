@@ -60,7 +60,7 @@ const MCFG={
   weee:{n:"Electronic waste (embedded plastic)",codes:"HS 8549.31, 8549.39",f:24.7,shape:true,src:"Source: OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."},
   weeeo:{n:"Electrical waste (embedded plastic)",codes:"HS 8549.91, 8549.99",f:24.7,shape:false,src:"Assumption, using OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."},
   rdf:{n:"Refuse-derived fuel (embedded plastic)",codes:"HS 3825.10",f:33.25,shape:true,src:"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (30% plastic, 5% textiles × 65% synthetic)."},
-  tyres:{n:"Used tyres",codes:"HS 4012.20",f:100,core:true,shape:false,src:"Assumption: the whole tyre (natural and synthetic rubber, fillers, additives and cords) is counted in the plastics family."},
+  tyres:{n:"Used tyres (used goods)",codes:"HS 4012.20",f:100,core:true,shape:false,src:"Assumption: the whole tyre (natural and synthetic rubber, fillers, additives and cords) is counted in the plastics family."},
   rubber:{n:"Rubber waste and scrap",codes:"HS 4004",f:100,core:true,shape:false,src:"Assumption: all rubber, natural and synthetic, is counted in the plastics family."},
   paper:{n:"Paper and card (embedded plastic)",codes:"HS 4707",f:2,shape:false,src:"Assumption, for illustration."},
   fe:{n:"Iron and steel scrap (embedded plastic)",codes:"HS 7204 (not 7204.21)",f:.2,shape:false,src:"Assumption, within 1% non-metal: "+EFR},
@@ -105,7 +105,7 @@ const MCFG={
     dlk:{plastic_scrap_t:"metal_scrap_t",hidden_plastic_t:"embedded_metal_t",hidden_detail:"by_stream"}},
   textiles:{n:"Textiles",noun:"textiles",word:"used textiles",core:"Used textiles",emb:"Embedded textiles",embHead:"Embedded textiles",only:"Textiles only",
     embTip:"Textiles traded inside other wastes. Their weight was estimated by multiplying each waste's traded weight by the percentage of textiles in that waste.",
-    hs:{clothing:{n:"Used clothing",codes:"HS 6309",f:100,core:true},rags:{n:"Rags, twine and rope",codes:"HS 6310",f:100,core:true},
+    hs:{clothing:{n:"Used clothing (used goods)",codes:"HS 6309",f:100,core:true},rags:{n:"Rags, twine and rope",codes:"HS 6310",f:100,core:true},
       fibre:{n:"Synthetic fibres",codes:"HS 5505.10",f:100,core:true},tartif:{n:"Artificial fibres",codes:"HS 5505.20",f:100,core:true},
       tcotton:{n:"Cotton",codes:"HS 5202",f:100,core:true},twool:{n:"Wool and animal hair",codes:"HS 5103, 5104",f:100,core:true},
       tsilk:{n:"Silk and flax",codes:"HS 5003, 5301.30",f:100,core:true},
@@ -134,7 +134,7 @@ const MCFG={
   wood:{n:"Wood",noun:"wood",word:"wood waste",core:"Wood",emb:"Embedded wood",embHead:"Embedded wood",only:"Wood only",
     embTip:"Wood traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of wood in that waste.",
     hs:{wsaw:{n:"Sawdust and wood scrap",codes:"HS 4401.41, 4401.49 (4401.40 in HS 2017; 4401.30 before 2012)",f:100,core:true},
-      wpellet:{n:"Wood pellets",codes:"HS 4401.31",f:100,core:true},
+      wpellet:{n:"Wood pellets (product)",codes:"HS 4401.31",f:100,core:true},
       wagglo:{n:"Briquettes, logs and other agglomerated wood",codes:"HS 4401.32, 4401.39 (4401.39 also loose sawdust and scrap in HS 2012)",f:100,core:true},
       wcork:{n:"Cork",codes:"HS 4501.90",f:100,core:true},
       rdf:{n:"Refuse-derived fuel (embedded wood)",codes:"HS 3825.10",f:5,src:"Source: "+GER+" (5% wood)."},
@@ -143,7 +143,7 @@ const MCFG={
     grp:[["Wood and cork",["wsaw","wpellet","wagglo","wcork"],1],["Refuse-derived fuel",["rdf"]],["Ships",["vship"]]],
     dlk:{plastic_scrap_t:"wood_t",hidden_plastic_t:"embedded_wood_t",hidden_detail:"by_stream"}},
   slag:{n:"Slag and ash",noun:"slag and ash",word:"slag and ash",core:"Slag and ash",emb:"",embHead:"",only:"",embTip:"",
-    hs:{sgran:{n:"Granulated slag",codes:"HS 2618",f:100,core:true},sslag:{n:"Slag, dross and scale from iron and steel",codes:"HS 2619",f:100,core:true},
+    hs:{sgran:{n:"Granulated slag (by-product)",codes:"HS 2618",f:100,core:true},sslag:{n:"Slag, dross and scale from iron and steel",codes:"HS 2619",f:100,core:true},
       sash:{n:"Metal-bearing ash and residues",codes:"HS 2620, 7112.30",f:100,core:true},sinc:{n:"Ash from municipal waste incineration",codes:"HS 2621.10",f:100,core:true},
       sother:{n:"Other slag and ash",codes:"HS 2621.90",f:100,core:true},smac:{n:"Slag macadam",codes:"HS 2517.20",f:100,core:true},
       smica:{n:"Mica",codes:"HS 2525.30",f:100,core:true}},
@@ -291,10 +291,12 @@ const pminNote=m=>m>=PMIN?`US$ per tonne shown only where at least ${PMIN} tonne
 // scrap ticked, or null), poly (true for every polymer, else the ticked polymer keys), content, claims(g) (any embedded
 // stream of g ticked), many (how many full groups are named one by one)}. Returns {t: the phrase, many: plural verb}.
 const lc1=t=>/^.[A-Z]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+// Titles leave out the tags that follow some stream names in keys and lists, such as '(used goods)'.
+const untag=t=>t.replace(/ \((used goods|product|by-product)\)$/,"");
 const hasAnd=x=>/ and /.test(x.replace(/\([^)]*\)/g,"")),listOx=a=>a.length<2?a.join(""):a.length===2&&!a.some(hasAnd)?a.join(" and "):a.slice(0,-1).join(", ")+(a.some(hasAnd)?", and ":" and ")+a[a.length-1];
 function matPhrase(o){const full=[],part=[],pl=t=>/[^s]s$|^ships|slag and ash/.test(t)&&!/hazardous$/.test(t);let n=0,many=false;
   for(const g of o.groups){const hs=MCFG[g].hs,ks=Object.keys(hs).filter(k=>hs[k].core&&o.has(k)),on=ks.filter(k=>o.on(k)),off=ks.filter(k=>!o.on(k));
-    const names=on.map(k=>lc1(hs[k].n)),offN=off.map(k=>lc1(hs[k].n));let all=!off.length;
+    const names=on.map(k=>lc1(untag(hs[k].n))),offN=off.map(k=>lc1(untag(hs[k].n)));let all=!off.length;
     if(g==="plastic"&&o.scrap!=null){const ps=o.poly===true?null:o.poly||[],some=ps&&ps.length<PKEYS.length;
       if(o.scrap&&(!ps||ps.length)){names.unshift("plastic scrap"+(some?" ("+listOx(ps.map(p=>POLY[p].s))+")":""));if(some){all=false;offN.unshift("some plastic scrap")}}
       else{all=false;offN.unshift("plastic scrap")}}
