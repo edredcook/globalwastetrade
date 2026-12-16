@@ -94,7 +94,12 @@ header.mast .wrap{max-width:1934px}
    control, two switches, then More and Reset all as small pills. Rows wrap on narrow screens. */
 .xbar{margin:8px 0;overflow:visible}
 .xbar .mats{margin:0}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 12px 8px;border-top:1px solid var(--border)}
+/* No labels: each group of choices sits in its own box (Ed 2026-12-16) */
+.xbar .mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto auto;border:1px solid var(--border);border-radius:10px;margin:8px 8px 0;padding:6px 10px}
+.xbar .controls>.ctl,.xbar .controls>.xacts{border:1px solid var(--border);border-radius:10px;padding:4px 6px;min-height:38px}
+.controls #year,.controls .yrsel select{border:0;background:transparent}
+@media (max-width:640px){.xbar .mmat .mall{grid-column:2;grid-row:1}.xbar .mmat .mexp{grid-column:3;grid-row:1}.xbar .mmat #mgroups{margin-inline:-10px;padding-inline:10px}}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
 .controls>.ctl{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;border:0;padding:0;background:none}
 .controls>.ctl>span,.controls .yrsh>span:first-child{align-self:center}
 .controls>.ctl.grow{flex:1 1 280px;max-width:360px;min-width:min(100%,280px)}
@@ -735,7 +740,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <div class="card xbar">
   <section class="mats" id="explore" aria-label="Material" style="scroll-margin-top:104px">
     <div class="mtabs">
-      <div class="ctl mmat"><div class="mmh"><span class="lab">Material</span><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span></div>
+      <div class="ctl mmat"><div class="mmh"><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span></div>
       <div class="seg" id="mgroups"></div>
       <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
@@ -745,13 +750,10 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     </div>
   </section>
   <div class="controls">
-    <div class="ctl" id="yearbox"><span class="hint" tabindex="0" data-tip="Calendar year of the trade. The current year is partly imputed: the months not yet filed are scaled up from the months filed so far.">Year</span>
-      <select id="year" aria-label="Year"></select></div>
-    <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="hint" tabindex="0" data-tip="First and last year shown in the time series. The current year is partly imputed: the months not yet filed are scaled up from the months filed so far.">Years</span><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
-    <div class="ctl"><span class="hint" tabindex="0" data-tip="Weight in tonnes, value in US dollars, or the average price per tonne.">Measure</span>
-      <div class="seg" id="measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
-    <div class="ctl grow"><span class="hint" tabindex="0" data-tip="Pick a country to see all its trade partners on the map.">Country</span>
-      <div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="e.g. Malaysia" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
+    <div class="ctl" id="yearbox"><select id="year" aria-label="Year"></select></div>
+    <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
+    <div class="ctl"><div class="seg" id="measure" role="group" aria-label="Measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
+    <div class="ctl grow"><div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="Country" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
     <div class="ctl tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
       <div class="seg" id="mcount" hidden><button data-count="whole" aria-pressed="true">Whole shipments</button><button data-count="content" aria-pressed="false">Material content</button></div></div>
     <span class="xacts"><button type="button" class="ctlbtn morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button><button type="button" class="ctlbtn resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button></span>
@@ -3231,7 +3233,7 @@ $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);sv
   sug.addEventListener("pointerdown",e=>e.preventDefault());sug.addEventListener("mousedown",e=>e.preventDefault());
   sug.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)pick(b.dataset.c)});
   clr.addEventListener("click",()=>{typed=false;hide();select(null);findSync()});
-  findSync=()=>{if(document.activeElement!==inp){inp.value=S.sel&&C[S.sel]?name(S.sel):"";inp.placeholder="e.g. Malaysia"}clr.hidden=!S.sel}}
+  findSync=()=>{if(document.activeElement!==inp){inp.value=S.sel&&C[S.sel]?name(S.sel):"";inp.placeholder="Country"}clr.hidden=!S.sel}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
 // Picking a country ticks 'Only trade involving' it, as picking a region or group does, so Single year charts it at once.
