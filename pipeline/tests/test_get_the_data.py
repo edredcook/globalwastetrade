@@ -35,6 +35,18 @@ class GetTheDataTest(unittest.TestCase):
     def test_short_file_name_for_many_materials(self):
         self.assertIn('GROUPS.length===GORD.length?"all materials"', self.html)
 
+    def test_changing_from_year_keeps_the_to_year(self):
+        self.assertIn('if(TAB==="data"){const t=+$("#dlto").value;if(t>+y)u.searchParams.set("to",t)', self.html)
+
+    def test_preview_shows_every_row_up_to_a_cap(self):
+        self.assertIn("const PREVMAX=1000;", self.html)
+        self.assertIn("rows.slice(0,PREVMAX)", self.html)
+        self.assertIn('<p class="dlshow" id="dlshow" hidden></p>', self.html)
+
+    def test_download_button_names_years_and_rows(self):
+        self.assertIn('textContent=`Download ${yl} · `+(rows!=null?`${f(rows)} rows`', self.html)
+        self.assertIn('$("#dlall").textContent=all!=null?"All "+f(all):"All";', self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
