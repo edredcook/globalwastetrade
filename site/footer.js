@@ -1,5 +1,5 @@
 // The site footer, the same on every page: share buttons (row added by share.js), cite this page, data, licence, contact, built with, site links.
-// Each page holds the footer's HTML; this fills in the citation, its style menu and downloads, and the last-updated date.
+// Each page holds the footer's HTML; this fills in the citation, its style menu and downloads (one row), and the dataset date (under Data).
 // <footer class="gf" data-name="Plastics" data-updated="2026-12-13">: data-name is the page title in the citation (none for Home).
 // data-updated is the date the dataset was last built: pipeline/build_versions.py writes the latest "built" date in site/data
 // into every page (and manifest.json "updated"), so it moves on with each data refresh. The citation uses the same date.
@@ -64,7 +64,7 @@ window.GWTCite=(function(){
     row.insertBefore(sel,copy);
     const dl=document.createElement("div");dl.className="gc-dl";
     dl.innerHTML=`<span class="gc-lab">Download</span>`+Object.entries(FILES).map(([k,f])=>`<button type="button" data-cite="${k}" title="${f.label} (.${f.ext})">${f.label}</button>`).join("");
-    row.after(dl);
+    row.appendChild(dl);// beside Copy citation, so the downloads read as the citation's
     const draw=()=>{sel.value=st;p.innerHTML=STYLES[st].f(meta(o))};
     sel.onchange=()=>{try{localStorage.setItem("gwt-cite",sel.value)}catch(e){}all.forEach(w=>w.set(sel.value))};
     dl.onclick=e=>{const b=e.target.closest("button[data-cite]");if(!b)return;const f=FILES[b.dataset.cite],c=meta(o);
