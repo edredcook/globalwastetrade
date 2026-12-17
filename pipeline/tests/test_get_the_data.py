@@ -40,12 +40,20 @@ class GetTheDataTest(unittest.TestCase):
 
     def test_preview_shows_every_row_up_to_a_cap(self):
         self.assertIn("const PREVMAX=1000;", self.html)
-        self.assertIn("rows.slice(0,PREVMAX)", self.html)
         self.assertIn('<p class="dlshow" id="dlshow" hidden></p>', self.html)
 
     def test_download_button_names_years_and_rows(self):
         self.assertIn('textContent=`Download ${yl} · `+(rows!=null?`${f(rows)} rows`', self.html)
         self.assertIn('$("#dlall").textContent=all!=null?"All "+f(all):"All";', self.html)
+
+    def test_preview_columns_sort_resize_and_move(self):
+        self.assertIn("function dlSort(k)", self.html)
+        self.assertIn('<span class="rz" aria-hidden="true"></span></th>', self.html)
+        self.assertIn('t.addEventListener("pointerdown"', self.html)
+        self.assertIn('sessionStorage.setItem("gwt-dlv"', self.html)
+        # the file keeps its own column order and rows: only the preview is sorted
+        self.assertIn("cols:DLCOLS(),rows});", self.html)
+        self.assertIn("dlSorted(rows).slice(0,PREVMAX)", self.html)
 
 
 if __name__ == "__main__":
