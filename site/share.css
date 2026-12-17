@@ -45,7 +45,6 @@ footer.gf a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--
 footer.gf a:hover{text-decoration-color:currentColor}
 footer.gf h2{margin:0 0 6px;font:700 11.5px/1.2 var(--body,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:var(--fm)}
 footer.gf .gf-share{grid-area:share;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:16px}
-footer.gf .gf-share h2{margin:0}
 footer.gf .gf-share:not(:has(.gps-row)){display:none}
 footer.gf .gps-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 footer.gf .gps-copy{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--body,system-ui,sans-serif);border:1px solid var(--out);background:var(--out);color:#1a0d05;border-radius:999px;padding:8px 14px;cursor:pointer}
