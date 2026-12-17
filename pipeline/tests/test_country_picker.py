@@ -30,7 +30,7 @@ class CountryPickerTest(unittest.TestCase):
         self.assertIn("materials:dlMaterials(o.code)", self.html)
         # Get the data: each row names its own codes; the notes name only the picked country's
         self.assertIn("put(r,dlItem(det,k,false)", self.html)
-        self.assertIn("code:S.sel?codeStr(codesIn(R.filter(r=>r.ex===S.sel||r.rc===S.sel)))||CODE:CODE,", self.html)
+        self.assertIn("code:S.sel?codeStr(codesIn(R.filter(r=>iso(r.ex)===iso(S.sel)||iso(r.rc)===iso(S.sel))))||CODE:CODE,", self.html)
 
     def test_moving_the_map_by_touch_picks_nothing(self):
         self.assertIn("if(!c||stray(e))return;", self.html)

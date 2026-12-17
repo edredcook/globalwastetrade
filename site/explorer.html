@@ -2727,12 +2727,13 @@ const EST=["","reporter","cleaning"];
 function dlItem(det,k,poly){let g,n,c,emb=false;
   if(k==="scrap"){g="plastic";n="Plastic scrap";c="HS 3915"}else if(poly){g="plastic";n=POLY[k].n;c=POLY[k].codes}else{const h=HS[k];g=h.own;n=h.n;c=h.codes;emb=!h.core}
   return det==="mat"?{key:g+(emb?"|e":""),g,n:"",c,emb}:{key:k,g,n,c,emb}}
-// Every row of this year's file, largest first. sel: only trade to or from this country.
-function dlItems(det,sel){const G=new Map();
+// Every row of this year's file, largest first. sel: only trade to or from this country, under any of its codes in
+// this year (Sudan's trade before 2012 is under 'Sudan (...2011)', code 736, beside an empty code 729).
+function dlItems(det,sel){const G=new Map(),SC=sel?new Set(Object.keys(C).filter(c=>c===sel||C[sel]&&C[c][0]===C[sel][0])):null;
   const put=(r,it,t,u,imp,how,est,basis)=>{const k=r.ex+"|"+r.rc+"|"+it.key;let o=G.get(k);
     if(!o)G.set(k,o={ex:r.ex,rc:r.rc,it,c:new Set(),a:[0,1,2].map(()=>({t:0,u:0,i:0,h:0,e:0})),b:new Set()});
     const x=o.a[r.v];if(!x)return;o.c.add(it.c);x.t+=t;x.u+=u;x.i+=imp;x.h|=how;x.e=Math.max(x.e,est===2?2:est?1:0);if(r.v===2&&basis)o.b.add(basis)};
-  for(const r of R){if(sel&&r.ex!==sel&&r.rc!==sel||!pass(r))continue;
+  for(const r of R){if(SC&&!SC.has(r.ex)&&!SC.has(r.rc)||!pass(r))continue;
     const sc=r.t-(r.hid||0);
     if(S.scrap&&sc>1e-9)for(const [k,t,u] of scrapParts(r))put(r,dlItem(det,k,k!=="scrap"),t,u,(r.si||0)*t/sc,r.sh||0,r.sest||0,r.basis);
     if(r.hs)for(const k in r.hs){const t=r.hs[k];if(t>0)put(r,dlItem(det,k,false),t,r.hsu[k]||0,(r.hsi&&r.hsi[k])||0,(r.hsh&&r.hsh[k])||0,(r.hse&&r.hse[k])||0,r.hsb&&r.hsb[k])}}
@@ -2783,7 +2784,7 @@ function dlSpecData(rows,ys){const many=ys.length>1,yl=many?`${ys[0]} to ${ys[ys
     cut=DLD.rows==="all"?[]:[`Only the largest ${d3.format(",")(+DLD.rows)} rows${many?" of each year":""}, by resolved tonnes`];
   const s=dlSpec({v:"all",reporter:`Exporters' reports, importers' reports and resolved reports (${RMETH[S.resolve]}), side by side in each row. Never add them together`,
     what:DLD.det==="hs"?"routes by commodity code":"routes by material",hash:"#get-the-data",raw:true,
-    code:S.sel?codeStr(codesIn(R.filter(r=>r.ex===S.sel||r.rc===S.sel)))||CODE:CODE,
+    code:S.sel?codeStr(codesIn(R.filter(r=>iso(r.ex)===iso(S.sel)||iso(r.rc)===iso(S.sel))))||CODE:CODE,
     title:`${cap1(PW())} traded between countries, ${yl}`+(S.sel?`: ${name(S.sel)} and its partners`:""),
     eachRow:`One route and ${DLD.det==="hs"?"commodity code":"material"} in one year: what one country exported to another, as the exporter reported it, as the importer reported it and resolved`,
     filters:(S.sel?[`Only trade to or from ${name(S.sel)}`]:[]).concat(cut),cols:DLCOLS(),rows});
@@ -2807,7 +2808,7 @@ function buildDL(){if(DLW)return;
   for(const [k,max,l] of [["xlsx",XMAX,"Excel"],["json",JMAX,"JSON"]]){const b=$(`#dlfmt [data-f="${k}"]`),off=est>max;b.disabled=off;b.title=off?`Over ${f(max)} rows: too many for ${l}`:""}
   if($(`#dlfmt [data-f="${S.fmt}"]`).disabled){S.fmt="csv";pressed("#dlfmt","f","csv")}
   const cols=DLCOLS();
-  $("#dlprev").innerHTML=rows.length?`<thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>No rows match.</td></tr></tbody>`;
+  $("#dlprev").innerHTML=rows.length?`<thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${one?"No rows match.":"No rows in "+YEAR+"."}</td></tr></tbody>`;
 }
 {const s=$("#dlto"),q=+QS.get("to"),ys=MYEARS.filter(y=>y>=YEAR);
  s.innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join("");s.value=String(ys.includes(q)?q:YEAR);
