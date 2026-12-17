@@ -102,6 +102,7 @@ header.mast .wrap{max-width:1934px}
 .mmat .mside{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .mmat .mside .mall{order:0}
 .mside .tglbox #mcount[hidden]{display:none}
+.mside .hint:is(:hover,:focus-visible,:focus)::after{left:auto;right:-4px}
 @media (max-width:640px){.xbar .mmat .mside{grid-column:1/3;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}.xbar .mmat .mexp{grid-column:3;grid-row:1}.xbar .mmat #mgroups{margin-inline:-10px;padding-inline:10px}}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
 .controls>.ctl{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;border:0;padding:0;background:none}
@@ -3279,6 +3280,9 @@ function moreN(){return (TAB==="map"&&D.line!==DDEF.line)+(S.view!==2)+(S.basis!
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
 function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o));$("#morel").textContent=o?"Fewer settings":"More settings"}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
+// A tap on an info term (.hint) inside a label shows its pop-out only: it must not flip the switch or tick the box
+// the label belongs to (Ed, iPad, 2026-12-17).
+document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest(".hint");if(h&&(h.matches("label")||h.closest("label"))){e.preventDefault();if(h.tabIndex>=0&&document.activeElement!==h)h.focus()}},true);
 // Reset all: forget the remembered view and every remembered data choice (streams, polymers, Hong Kong, group, map look),
 // then open the Explorer as a first-time visitor sees it. Panels left open or closed stay as they are.
 $("#resetall").onclick=()=>{try{for(const k of Object.keys(localStorage))if(/^gwt-(xview|hk2|poly|group|design-v\d+|assumptions-.+)$/.test(k))localStorage.removeItem(k);sessionStorage.removeItem(CARRY)}catch(e){}
