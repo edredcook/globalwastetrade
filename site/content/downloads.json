@@ -183,6 +183,62 @@
     {
       "name": "(US$ per tonne)",
       "meaning": "Value divided by net weight."
+    },
+    {
+      "name": "Material",
+      "meaning": "Material group the row is counted in, as named in the Data Explorer."
+    },
+    {
+      "name": "Counted as",
+      "meaning": "'Own shipments': trade under the material's own codes. 'Embedded material': the estimated weight of this material inside shipments of another material, calculated from a fixed percentage for each code."
+    },
+    {
+      "name": "Resolved (US$)",
+      "meaning": "Resolved value in US dollars at current prices, free on board, combined from the exporter's and importer's reports by the method named in the notes."
+    },
+    {
+      "name": "Resolved price (US$ per tonne)",
+      "meaning": "Resolved value divided by resolved net weight. No minimum quantity was applied, so prices from small trades can be extreme."
+    },
+    {
+      "name": "Resolved, imputed (tonnes)",
+      "meaning": "The part of the resolved tonnes that countries had not yet reported: the rest of a year still in progress, scaled up from the months filed so far, or a year imputed whole."
+    },
+    {
+      "name": "Exporters' report (tonnes)",
+      "meaning": "Net weight as the exporting country reported it, in tonnes; 0 where there was no exporter's report. Never add it to the importers' report."
+    },
+    {
+      "name": "Exporters' report (US$)",
+      "meaning": "Value as the exporting country reported it, in US dollars at current prices, free on board."
+    },
+    {
+      "name": "Exporters' report, imputed (tonnes)",
+      "meaning": "The part of the exporters' report tonnes that was imputed: trade the exporter did not report, filled in from the importer's report or the years either side, and the rest of a year still in progress, scaled up from the months filed so far."
+    },
+    {
+      "name": "Exporters' report, weight estimated",
+      "meaning": "Blank: weight as reported. 'reporter': the exporter or UN Comtrade estimated the weight. 'cleaning': we re-estimated the weight in cleaning (see the Validation page)."
+    },
+    {
+      "name": "Importers' report (tonnes)",
+      "meaning": "Net weight as the importing country reported it, in tonnes; 0 where there was no importer's report. Never add it to the exporters' report."
+    },
+    {
+      "name": "Importers' report (US$)",
+      "meaning": "Value as the importing country reported it, in US dollars at current prices. Importers report values with freight and insurance (CIF); we converted them to free on board so they compare with exporters' values."
+    },
+    {
+      "name": "Importers' report, imputed (tonnes)",
+      "meaning": "The part of the importers' report tonnes that was imputed: trade the importer did not report, filled in from the exporter's report or the years either side, and the rest of a year still in progress, scaled up from the months filed so far."
+    },
+    {
+      "name": "Importers' report, weight estimated",
+      "meaning": "Blank: weight as reported. 'reporter': the importer or UN Comtrade estimated the weight. 'cleaning': we re-estimated the weight in cleaning (see the Validation page)."
+    },
+    {
+      "name": "Imputed by",
+      "meaning": "How the imputed tonnes in each report were filled in: 'from partner reports' (the partner's report scaled by the usual gap between the two), 'straight line between reported years' (gaps of one or two years), 'trend from nearest reported year', 'rest of the year scaled up from the months filed' or 'whole year imputed'. Blank: nothing imputed."
     }
   ]
 }
