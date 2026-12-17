@@ -521,7 +521,8 @@ tbody tr:hover td{background:var(--raise)}
 .dlbar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end}
 .dlbar .btn{margin-left:auto}
 @media (max-width:600px){.dlbar{flex-direction:column;align-items:flex-start}.dlbar .btn{margin-left:0}}
-.dlprev{max-height:260px;border:1px solid var(--border);border-radius:10px}
+.dlprev{max-height:min(520px,60vh);border:1px solid var(--border);border-radius:10px}
+.dlshow{font-size:12px;color:var(--muted);margin:-8px 0 0}
 .dlprev table{font-size:12px}
 .dlprev td,.dlprev th{white-space:nowrap}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1006,6 +1007,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <button class="btn" id="dlgo" type="button">Download</button>
       </div>
       <div class="tbl dlprev"><table id="dlprev"></table></div>
+      <p class="dlshow" id="dlshow" hidden></p>
     </div>
   </section>
 
@@ -1247,7 +1249,10 @@ const ylOf=(t,mt)=>({rep:YEAR+" (reported only)",mod:YEAR+" (rest of the year on
 const YLS=rs=>{let t=0,mt=0;for(const r of rs){if(r.ex===r.rc)continue;t+=r.t;mt+=(r.mt||0)+(r.it||0)}return ylOf(t,mt)};
 function yearLabel(){const w=BWORLD[S.view>2?2:S.view];YL=ylOf(w[0],w[1]);const o=[...$("#year").options].find(o=>+o.value===YEAR);if(o)o.textContent=ylShare(w[0],w[1])}
 $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y===YEAR?"selected":""}>${ylab(y)}</option>`).join("");
-const goYear=(y,hash)=>{const u=new URL(location.href);if(hash)u.hash=hash.replace(/^#?/,"#");u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");go(u)};
+const goYear=(y,hash)=>{const u=new URL(location.href);
+  // Get the data: the last year stays where it was, unless the first year passes it (Ed, 17 Dec 2026)
+  if(TAB==="data"){const t=+$("#dlto").value;if(t>+y)u.searchParams.set("to",t);else u.searchParams.delete("to")}
+  if(hash)u.hash=hash.replace(/^#?/,"#");u.searchParams.set("year",y);if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");if(!S.imp)u.searchParams.set("imp","0");else u.searchParams.delete("imp");go(u)};
 $("#year").onchange=e=>goYear(e.target.value);
 // ---------- carry-over between page loads ----------
 // Material, count, year and Hong Kong live in the address and reload the page. The reader's other map settings
@@ -2768,6 +2773,8 @@ function rank(){
 const DLD={rows:"all",det:"hs"};
 // Excel and JSON files are built whole in the browser, which caps how many rows they can hold; CSV goes much further.
 const XMAX=250000,JMAX=400000;
+// rows drawn in the preview table: more would slow the page
+const PREVMAX=1000;
 // What the imputed tonnes in a reading are, as bits: 0 the rest of a year in progress, 1 to 3 the gap-filling methods
 // (IMPHOW), 4 a year imputed whole.
 const IMPBIT=["rest of the year scaled up from the months filed",IMPHOW[1],IMPHOW[2],IMPHOW[3],"whole year imputed"];
@@ -2788,6 +2795,7 @@ function dlItems(det,sel){const G=new Map(),SC=sel?new Set(Object.keys(C).filter
     if(S.scrap&&sc>1e-9)for(const [k,t,u] of scrapParts(r))put(r,dlItem(det,k,k!=="scrap"),t,u,(r.si||0)*t/sc,r.sh||0,r.sest||0,r.basis);
     if(r.hs)for(const k in r.hs){const t=r.hs[k];if(t>0)put(r,dlItem(det,k,false),t,r.hsu[k]||0,(r.hsi&&r.hsi[k])||0,(r.hsh&&r.hsh[k])||0,(r.hse&&r.hse[k])||0,r.hsb&&r.hsb[k])}}
   // a year modelled whole, with no months filed to split it by (older builds), counts as imputed throughout
+  const RG=new Map();for(const c in C){const g=regOf(c);if(g&&!RG.has(C[c][0]))RG.set(C[c][0],g)}const reg=c=>regOf(c)||(C[c]&&RG.get(C[c][0]))||"";
   const r2=x=>Math.round(x*100)/100,WHOLE=MODY.has(YEAR)&&!HASPART,src=`UN Comtrade ${YL0}${NATL}`;
   const codes=s=>{const a=[...s].map(hsNum);return "HS "+[...new Set(a)].sort((x,y)=>x.localeCompare(y,"en",{numeric:true})).join(", ")};
   const RL=["exporters' report","importers' report","resolved"];
@@ -2795,8 +2803,8 @@ function dlItems(det,sel){const G=new Map(),SC=sel?new Set(Object.keys(C).filter
     if(WHOLE)for(const a of o.a){a.i=a.t;if(a.t>0)a.h|=16}
     const how=o.a.map((a,v)=>a.h?RL[v]+": "+howTxt(a.h):"").filter(Boolean).join("; ");
     return {_k:s.t||Math.max(x.t,m.t),year:YEAR,material:MCFG[o.it.g].n,stream:o.it.n,counted:o.it.emb?"Embedded material":"Own shipments",codes:cs,
-      exporter_iso:iso(o.ex),exporter:name(o.ex),exporter_income:inc(o.ex),exporter_region:regOf(o.ex)||"",
-      importer_iso:iso(o.rc),importer:name(o.rc),importer_income:inc(o.rc),importer_region:regOf(o.rc)||"",
+      exporter_iso:iso(o.ex),exporter:name(o.ex),exporter_income:inc(o.ex),exporter_region:reg(o.ex),
+      importer_iso:iso(o.rc),importer:name(o.rc),importer_income:inc(o.rc),importer_region:reg(o.rc),
       res_t:r2(s.t),res_usd:Math.round(s.u),res_ppt:s.t>0?Math.round(s.u/s.t):"",res_imp:r2(s.i),
       res_basis:[...o.b].map(b=>b==="both reported"?`${b} (${RMETH[S.resolve]})`:b).join("; "),
       ex_t:r2(x.t),ex_usd:Math.round(x.u),ex_imp:r2(x.i),ex_est:EST[x.e],im_t:r2(m.t),im_usd:Math.round(m.u),im_imp:r2(m.i),im_est:EST[m.e],
@@ -2841,32 +2849,59 @@ function dlSpecData(rows,ys){const many=ys.length>1,yl=many?`${ys[0]} to ${ys[ys
   if(many)s.name[3]=`${ys[0]}-${ys[ys.length-1]}`;s.years=yl;return s}
 // Each other year comes from a hidden copy of this page opened on that year with the same settings (dlw=1), so every
 // year is built by the same code as the one on screen. The copy hands its rows back through GWTDLJOB.
-function dlYear(y){return new Promise((res,rej)=>{const f=document.createElement("iframe");let tm=0;
+// The settings a hidden copy needs, taken when its year is asked for: the same settings give the same rows.
+function dlJob(){const u=new URL(viewURL("#get-the-data",true));u.searchParams.delete("year");u.searchParams.delete("to");u.searchParams.set("dlw","1");if(!S.imp)u.searchParams.set("imp","0");
+  return {url:u.toString(),state:{hon:Object.fromEntries(Object.keys(HS).map(k=>[k,HON[k].on])),pon:{...PON},inoff:[...INOFF],scrap:S.scrap,sel:S.sel,det:DLD.det}}}
+function dlYear(y,job){return new Promise((res,rej)=>{const f=document.createElement("iframe");let tm=0;
   const end=()=>{clearTimeout(tm);if(window.GWTDLJOB===J)delete window.GWTDLJOB;f.remove()};
-  const J={state:{hon:Object.fromEntries(Object.keys(HS).map(k=>[k,HON[k].on])),pon:{...PON},inoff:[...INOFF],scrap:S.scrap,sel:S.sel,det:DLD.det},
-    done:rows=>{end();res(rows)},fail:e=>{end();rej(e)}};
+  const J={state:job.state,done:rows=>{end();res(rows)},fail:e=>{end();rej(e)}};
   window.GWTDLJOB=J;tm=setTimeout(()=>J.fail(new Error("timed out")),180000);
-  const u=new URL(viewURL("#get-the-data",true));u.searchParams.set("year",y);u.searchParams.delete("to");u.searchParams.set("dlw","1");if(!S.imp)u.searchParams.set("imp","0");
+  const u=new URL(job.url);u.searchParams.set("year",y);
   f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:900px;border:0;visibility:hidden";
   f.src=u.toString();document.body.appendChild(f)})}
+// Other years load one at a time, first to count their rows for the Download button, then reused for the file.
+// Rows are kept up to DLKEEP in all; beyond that only the count is kept and the year loads again for the file.
+const DLKEEP=150000,DLC=new Map(),DLP=new Map();let DLQ=Promise.resolve(),DLRUN="";
+const dlKey=(y,job)=>JSON.stringify(job)+"|"+y;
+function dlGet(y,job=dlJob()){if(y===YEAR)return Promise.resolve(DLROWS);
+  const k=dlKey(y,job),c=DLC.get(k);if(c&&c.rows)return Promise.resolve(c.rows);if(DLP.has(k))return DLP.get(k);
+  const p=DLQ.then(()=>dlYear(y,job)).then(rows=>{DLP.delete(k);DLC.delete(k);DLC.set(k,{n:rows.length,rows});
+    let kept=0;for(const v of [...DLC.values()].reverse())if(v.rows){kept+=v.rows.length;if(kept>DLKEEP&&v!==DLC.get(k))v.rows=null}
+    return rows},e=>{DLP.delete(k);throw e});
+  DLQ=p.catch(()=>{});DLP.set(k,p);return p}
+// rows in each year of the file, as far as counted: null for a year not counted yet
+const dlCounts=ys=>{const job=dlJob();return ys.map(y=>{if(y===YEAR)return DLROWS.length;const c=DLC.get(dlKey(y,job));return c?c.n:null})};
+async function dlCount(){const ys=dlYears(),job=dlJob(),run=JSON.stringify(job)+ys.join();if(ys.length<2||DLRUN===run)return;DLRUN=run;
+  for(const y of ys){if(DLRUN!==run)return;if(dlCounts([y])[0]!=null)continue;
+    try{await dlGet(y,job)}catch(e){if(DLRUN===run)DLRUN="";return}
+    if(DLRUN===run)dlLabel()}
+  if(DLRUN===run)DLRUN=""}
 let DLROWS=[];
+// The Download button names the year or years and the rows the file will hold; the All button the rows in all.
+function dlLabel(){const ys=dlYears(),f=d3.format(","),n=dlCounts(ys),known=n.every(x=>x!=null),N=DLD.rows==="all"?Infinity:+DLD.rows;
+  const all=known?n.reduce((a,b)=>a+b,0):null,rows=known?n.reduce((a,b)=>a+Math.min(b,N),0):null,yl=ys.length<2?String(YEAR):`${ys[0]} to ${ys[ys.length-1]}`;
+  $("#dlall").textContent=all!=null?"All "+f(all):"All";
+  if(!$("#dlgo").dataset.busy)$("#dlgo").textContent=`Download ${yl} · `+(rows!=null?`${f(rows)} rows`:`counting rows (${n.filter(x=>x!=null).length} of ${ys.length} years)`);
+  const est=rows!=null?rows:Math.min(DLROWS.length,N)*ys.length;
+  for(const [k,max,l] of [["xlsx",XMAX,"Excel"],["json",JMAX,"JSON"]]){const b=$(`#dlfmt [data-f="${k}"]`),off=est>max;b.disabled=off;b.title=off?`Over ${f(max)} rows: too many for ${l}`:""}
+  if($(`#dlfmt [data-f="${S.fmt}"]`).disabled){S.fmt="csv";pressed("#dlfmt","f","csv")}}
 function buildDL(){if(DLW)return;
   DLROWS=dlItems(DLD.det,S.sel);const ys=dlYears(),one=ys.length<2,rows=dlCut(DLROWS),f=d3.format(",");
-  $("#dlall").textContent=one?"All "+f(DLROWS.length):"All";
-  if(!$("#dlgo").dataset.busy)$("#dlgo").textContent=one?`Download ${f(rows.length)} rows`:`Download ${ys[0]} to ${ys[ys.length-1]}`;
-  const est=rows.length*ys.length;
-  for(const [k,max,l] of [["xlsx",XMAX,"Excel"],["json",JMAX,"JSON"]]){const b=$(`#dlfmt [data-f="${k}"]`),off=est>max;b.disabled=off;b.title=off?`Over ${f(max)} rows: too many for ${l}`:""}
-  if($(`#dlfmt [data-f="${S.fmt}"]`).disabled){S.fmt="csv";pressed("#dlfmt","f","csv")}
+  dlLabel();dlCount();
   const cols=DLCOLS();
-  $("#dlprev").innerHTML=rows.length?`<thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${one?"No rows match.":"No rows in "+YEAR+"."}</td></tr></tbody>`;
+  $("#dlprev").innerHTML=rows.length?`<thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,PREVMAX).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${one?"No rows match.":"No rows in "+YEAR+"."}</td></tr></tbody>`;
+  // The preview shows every row of the year on screen, up to PREVMAX; other years load when the file is made.
+  const shown=Math.min(rows.length,PREVMAX),sh=$("#dlshow");
+  sh.hidden=!rows.length||one&&shown===rows.length;
+  sh.textContent=one?`Showing ${f(shown)} of ${f(rows.length)} rows`:shown<rows.length?`Showing ${f(shown)} of ${f(rows.length)} rows from ${YEAR}`:`Showing ${f(rows.length)} rows from ${YEAR}`;
 }
 {const s=$("#dlto"),q=+QS.get("to"),ys=MYEARS.filter(y=>y>=YEAR);
  s.innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join("");s.value=String(ys.includes(q)?q:YEAR);
  s.onchange=()=>{const u=new URL(location.href);if(+s.value>YEAR)u.searchParams.set("to",s.value);else u.searchParams.delete("to");history.replaceState(null,"",u);buildDL()};
  segment("#dlrows","r",v=>{DLD.rows=v;buildDL()});segment("#dldet","d",v=>{DLD.det=v;buildDL()});
- $("#dlgo").onclick=async()=>{const b=$("#dlgo");if(b.dataset.busy)return;b.dataset.busy="1";const ys=dlYears();
+ $("#dlgo").onclick=async()=>{const b=$("#dlgo");if(b.dataset.busy)return;b.dataset.busy="1";const ys=dlYears(),job=dlJob();
    try{const rows=[];for(const [i,y] of ys.entries()){if(ys.length>1)b.textContent=`Loading ${y} (${i+1} of ${ys.length})`;
-       for(const r of dlCut(y===YEAR?DLROWS:await dlYear(y)))rows.push(r)}
+       for(const r of dlCut(await dlGet(y,job)))rows.push(r)}
      if(!rows.length){toast("No rows to save.");return}
      let fm=S.fmt;if(fm==="xlsx"&&rows.length>XMAX||fm==="json"&&rows.length>JMAX){fm="csv";toast(`${d3.format(",")(rows.length)} rows: too many for ${S.fmt==="xlsx"?"Excel":"JSON"}, so saved as CSV.`)}
      b.textContent="Saving";const [n,d]=await GWTDown.make(dlSpecData(rows,ys),fm);saveFile(n,d)}
