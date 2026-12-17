@@ -525,6 +525,18 @@ tbody tr:hover td{background:var(--raise)}
 .dlshow{font-size:12px;color:var(--muted);margin:-8px 0 0}
 .dlprev table{font-size:12px}
 .dlprev td,.dlprev th{white-space:nowrap}
+.dlprev td{overflow:hidden;text-overflow:ellipsis}
+.dlprev th{overflow:hidden;text-overflow:ellipsis;touch-action:pan-y;z-index:1;padding-right:18px}
+.dlprev th:hover{color:var(--ink)}
+.dlprev th .rz{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none}
+.dlprev th .rz::after{content:"";position:absolute;right:3px;top:22%;bottom:22%;width:2px;border-radius:1px;background:var(--border)}
+.dlprev th .rz:hover::after{background:var(--muted)}
+@media (pointer:coarse){.dlprev th .rz{width:18px}.dlprev th .rz::after{right:7px}}
+.dlprev table.moving th{cursor:grabbing}
+.dlprev th.drag{background:var(--raise);color:var(--ink)}
+.dlprev th.dropl{box-shadow:inset 3px 0 0 var(--out)}
+.dlprev th.dropr{box-shadow:inset -3px 0 0 var(--out)}
+.dlprev tbody tr{cursor:default}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hatchdot{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--muted) 45%,transparent) 0 .8px,transparent .8px 4px)!important;border:1px solid var(--border)}
 .stripedot{background:repeating-linear-gradient(45deg,var(--muted) 0 2.2px,var(--panel) 2.2px 3.6px)!important}
@@ -2885,11 +2897,60 @@ function dlLabel(){const ys=dlYears(),f=d3.format(","),n=dlCounts(ys),known=n.ev
   const est=rows!=null?rows:Math.min(DLROWS.length,N)*ys.length;
   for(const [k,max,l] of [["xlsx",XMAX,"Excel"],["json",JMAX,"JSON"]]){const b=$(`#dlfmt [data-f="${k}"]`),off=est>max;b.disabled=off;b.title=off?`Over ${f(max)} rows: too many for ${l}`:""}
   if($(`#dlfmt [data-f="${S.fmt}"]`).disabled){S.fmt="csv";pressed("#dlfmt","f","csv")}}
+// Preview table: a heading sorts by its column (again to reverse), its right edge drags to widen or shrink it, and
+// the heading itself drags to move the column. Pointer events, so mouse, pen and touch all work. Only the preview
+// changes: the file keeps its own column order, the largest rows first. Kept for the browser tab (sessionStorage).
+const DLV=(()=>{try{const v=JSON.parse(sessionStorage.getItem("gwt-dlv")||"null");if(v&&typeof v==="object")return {order:v.order||null,w:v.w||{},sort:v.sort||null}}catch(e){}return {order:null,w:{},sort:null}})();
+const dlvSave=()=>{try{sessionStorage.setItem("gwt-dlv",JSON.stringify(DLV))}catch(e){}};
+let DLPR=null;
+function dlPrevCols(){const cols=DLCOLS(),by=new Map(cols.map(c=>[c[0],c]));if(!DLV.order)return cols;
+  const o=DLV.order.filter(k=>by.has(k));
+  cols.forEach((c,i)=>{if(o.includes(c[0]))return;let j=i-1;while(j>=0&&!o.includes(cols[j][0]))j--;o.splice(j<0?0:o.indexOf(cols[j][0])+1,0,c[0])});
+  return o.map(k=>by.get(k))}
+function dlSorted(rows){const q=DLV.sort;if(!q||!rows.length||!(q.k in rows[0]))return rows;
+  const k=q.k,d=q.d,blank=v=>v==null||v==="";
+  return [...rows].sort((a,b)=>{const x=a[k],y=b[k];if(blank(x)||blank(y))return blank(x)-blank(y);
+    return d*(typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"en",{numeric:true}))})}
+function dlPrev(rows,one){DLPR=[rows,one];const t=$("#dlprev"),cols=dlPrevCols();
+  if(!rows.length){t.removeAttribute("style");t.innerHTML=`<tbody><tr><td>${one?"No rows match.":"No rows in "+YEAR+"."}</td></tr></tbody>`;return}
+  const fixed=cols.some(c=>DLV.w[c[0]]),W=c=>Math.round(DLV.w[c[0]]||140);
+  t.style.cssText=fixed?`table-layout:fixed;width:${cols.reduce((a,c)=>a+W(c),0)}px;min-width:0`:"";
+  t.innerHTML=(fixed?`<colgroup>${cols.map(c=>`<col style="width:${W(c)}px">`).join("")}</colgroup>`:"")
+    +`<thead><tr>${cols.map(c=>`<th data-k="${c[0]}" tabindex="0"${c[2]==="text"?"":' class="n"'}${DLV.sort&&DLV.sort.k===c[0]?` aria-sort="${DLV.sort.d>0?"ascending":"descending"}"`:""}>${esc(c[1])}<span class="rz" aria-hidden="true"></span></th>`).join("")}</tr></thead>`
+    +`<tbody>${dlSorted(rows).slice(0,PREVMAX).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`}
+const dlRedraw=()=>{if(DLPR)dlPrev(...DLPR)};
+function dlSort(k){const c=DLCOLS().find(c=>c[0]===k);if(!c)return;
+  DLV.sort=DLV.sort&&DLV.sort.k===k?{k,d:-DLV.sort.d}:{k,d:c[2]==="text"?1:-1};dlvSave();dlRedraw()}
+{const t=$("#dlprev"),box=t.parentNode;let g=null;
+ t.addEventListener("pointerdown",e=>{const th=e.target.closest("th[data-k]");if(!th||e.button>0)return;
+   const ths=[...t.querySelectorAll("thead th")];
+   if(e.target.classList.contains("rz")){e.preventDefault();
+     if(!ths.some(h=>DLV.w[h.dataset.k]))ths.forEach(h=>DLV.w[h.dataset.k]=Math.ceil(h.getBoundingClientRect().width)+2);
+     g={rz:th.dataset.k,x:e.clientX,w0:DLV.w[th.dataset.k]||th.getBoundingClientRect().width};dlRedraw()}
+   else g={mv:th.dataset.k,x:e.clientX,y:e.clientY,on:false};
+   g.id=e.pointerId;try{t.setPointerCapture(e.pointerId)}catch(_){}});
+ t.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;
+   if(g.rz){const w=Math.max(48,g.w0+e.clientX-g.x),i=[...t.querySelectorAll("thead th")].findIndex(h=>h.dataset.k===g.rz),col=t.querySelectorAll("col")[i];
+     DLV.w[g.rz]=w;if(col){col.style.width=Math.round(w)+"px";t.style.width=[...t.querySelectorAll("thead th")].reduce((a,h)=>a+Math.round(DLV.w[h.dataset.k]||140),0)+"px"}return}
+   if(!g.on){if(Math.abs(e.clientX-g.x)<8)return;if(Math.abs(e.clientY-g.y)>Math.abs(e.clientX-g.x)){g=null;return}g.on=true;t.classList.add("moving")}
+   const r=box.getBoundingClientRect();if(e.clientX<r.left+40)box.scrollLeft-=16;else if(e.clientX>r.right-40)box.scrollLeft+=16;
+   const ths=[...t.querySelectorAll("thead th")];let to=ths.length;
+   for(let i=0;i<ths.length;i++){const b=ths[i].getBoundingClientRect();if(e.clientX<b.left+b.width/2){to=i;break}}
+   g.to=to;ths.forEach((h,i)=>{h.classList.toggle("dropl",i===to&&h.dataset.k!==g.mv);h.classList.toggle("dropr",to===ths.length&&i===ths.length-1)});
+   ths.forEach(h=>h.classList.toggle("drag",h.dataset.k===g.mv))});
+ const end=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;t.classList.remove("moving");
+   t.querySelectorAll("thead th").forEach(h=>h.classList.remove("dropl","dropr","drag"));
+   if(G.rz){dlvSave();return}
+   if(!G.on){if(e.type==="pointerup")dlSort(G.mv);return}
+   if(e.type!=="pointerup"||G.to==null)return;
+   const o=dlPrevCols().map(c=>c[0]),from=o.indexOf(G.mv);let to=G.to;if(from<to)to--;
+   o.splice(from,1);o.splice(to,0,G.mv);DLV.order=o;dlvSave();dlRedraw()};
+ t.addEventListener("pointerup",end);t.addEventListener("pointercancel",end);
+ t.addEventListener("keydown",e=>{const th=e.target.closest("th[data-k]");if(th&&(e.key==="Enter"||e.key===" ")){e.preventDefault();dlSort(th.dataset.k);t.querySelector(`th[data-k="${th.dataset.k}"]`)?.focus()}})}
 function buildDL(){if(DLW)return;
   DLROWS=dlItems(DLD.det,S.sel);const ys=dlYears(),one=ys.length<2,rows=dlCut(DLROWS),f=d3.format(",");
   dlLabel();dlCount();
-  const cols=DLCOLS();
-  $("#dlprev").innerHTML=rows.length?`<thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,PREVMAX).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td>${one?"No rows match.":"No rows in "+YEAR+"."}</td></tr></tbody>`;
+  dlPrev(rows,one);
   // The preview shows every row of the year on screen, up to PREVMAX; other years load when the file is made.
   const shown=Math.min(rows.length,PREVMAX),sh=$("#dlshow");
   sh.hidden=!rows.length||one&&shown===rows.length;
