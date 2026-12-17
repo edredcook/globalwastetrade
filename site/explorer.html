@@ -103,6 +103,20 @@ header.mast .wrap{max-width:1934px}
 .mmat .mside{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .mmat .mside .mall{order:0}
 .mside .tglbox #mcount[hidden]{display:none}
+/* Count switch and material changes reload the page: cross-fade instead of a blank, and pick out what changed */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.15s}
+#hpgrid.snap{pointer-events:none}#hpgrid.snap .q,#hpgrid.snap .mgh span{opacity:.45}
+#hpgrid .mc.mnew{animation:mnew 2s ease-out}
+#hpgrid .msub.mnew{animation:mqchg 2s ease-out}
+#hpgrid .mc.mchg{animation:mchg 2s ease-out}
+#hpgrid .mqchg{animation:mqchg 2s ease-out}
+#hpgrid .mc.mleave{transition:opacity .4s ease-in,box-shadow .2s;opacity:.15;box-shadow:0 0 0 2px var(--out)}
+#hpgrid .msub.mleave{transition:opacity .4s ease-in;opacity:.15}
+@keyframes mnew{0%{opacity:0;box-shadow:0 0 0 2px var(--out)}20%{opacity:1;box-shadow:0 0 0 2px var(--out)}100%{box-shadow:0 0 0 2px transparent}}
+@keyframes mchg{0%,25%{box-shadow:0 0 0 2px var(--out)}100%{box-shadow:0 0 0 2px transparent}}
+@keyframes mqchg{0%,25%{color:var(--out)}100%{}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}#hpgrid .mnew,#hpgrid .mchg,#hpgrid .mqchg{animation:none}#hpgrid .mleave{transition:none}}
 .mside .hint:is(:hover,:focus-visible,:focus)::after{left:auto;right:-4px}
 @media (max-width:640px){.xbar .mmat .mside{grid-column:1/3;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}.xbar .mmat .mexp{grid-column:3;grid-row:1}.xbar .mmat #mgroups{margin-inline:-10px;padding-inline:10px}}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
@@ -730,6 +744,11 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <span class="macts"><button class="ctlbtn" id="hpshape" type="button">Select all</button><button class="ctlbtn" id="hpclear" type="button">Clear all</button><button class="ctlbtn" id="hpoff" type="button" aria-pressed="false">Own shipments only</button></span>
       <div class="mcomp" id="hpgrid"></div>
     </div>
+    <script>/* Changing the count or the materials reloads the page. If the material details were open, show them as they were
+   until the new ones are ready, so they never vanish (Ed 2026-12-17). */
+(()=>{try{const s=JSON.parse(sessionStorage.getItem("gwt-mdet-snap")||"null");if(!s||s.u!==location.pathname+location.search||Date.now()-s.at>15e3||localStorage.getItem("gwt-mg2")!=="1")return;
+  const g=document.getElementById("hpgrid");g.innerHTML=s.html;g.classList.add("snap");document.getElementById("mdet").hidden=false;document.getElementById("mgplas").setAttribute("aria-expanded","true");
+  const sw=document.getElementById("cntsw");if(sw)sw.checked=new URLSearchParams(location.search).get("count")==="content";if(s.y)scrollTo(0,s.y)}catch(e){}})();</script>
   </section>
   <div class="controls">
     <div class="ctl" id="yearbox"><select id="year" aria-label="Year"></select><span class="yrsel" id="dltobox" hidden>to<select id="dlto" aria-label="Last year in the file"></select></span></div>
@@ -1241,7 +1260,22 @@ function applyCarry(done){let c=null;try{c=JSON.parse(sessionStorage.getItem(CAR
   for(const id in c.segs){const b=document.querySelectorAll(`#${id} button`)[c.segs[id]];if(b&&b.getAttribute("aria-pressed")!=="true"&&!b.disabled&&!b.hidden)b.click()}
   if(c.z)svg.interrupt().call(zoom.transform,d3.zoomIdentity.translate(c.z[1],c.z[2]).scale(c.z[0]));
   if(c.y)scrollTo(0,c.y)}
-function go(u){carryNow(u);location.href=u.toString()}
+function go(u){carryNow(u);mdetSnap(u);location.href=u.toString()}
+// The open material details, saved just before a reload: the rows, their ticks and tonnes, to show and compare after it.
+function mdetSnap(u){try{if($("#mdet").hidden){sessionStorage.removeItem("gwt-mdet-snap");return}
+  sessionStorage.setItem("gwt-mdet-snap",JSON.stringify({u:pathOf(u),at:Date.now(),y:scrollY,html:$("#hpgrid").innerHTML,ticks:mdetTicks(),q:mdetQ()}))}catch(e){}}
+const mcKey=el=>el.dataset.in?"in:"+el.dataset.in:"k:"+el.dataset.k;
+const mdetTicks=()=>Object.fromEntries([...document.querySelectorAll("#hpgrid .mc")].map(el=>{const i=el.querySelector("input");return [mcKey(el),!!(i&&i.checked)]}));
+const mdetQ=()=>Object.fromEntries([...document.querySelectorAll("#hpgrid [id^=hq-],#hpgrid [id^=hg-]")].map(el=>[el.id,el.textContent]));
+// After the reload: rows that are new, ticks that changed and tonnes that changed are picked out for a moment.
+function mdetFlash(){let s=null;try{s=JSON.parse(sessionStorage.getItem("gwt-mdet-snap")||"null");sessionStorage.removeItem("gwt-mdet-snap")}catch(e){}
+  $("#hpgrid").classList.remove("snap");if(!s||s.u!==pathOf(location)||$("#mdet").hidden)return;
+  const old=new Set(Object.keys(s.ticks||{})),now=mdetTicks(),q=s.q||{};
+  for(const el of document.querySelectorAll("#hpgrid .mc")){const k=mcKey(el);el.classList.add(!old.has(k)?"mnew":now[k]!==s.ticks[k]?"mchg":"_");el.classList.remove("_")}
+  const t=document.createElement("div");t.innerHTML=s.html;const subs=new Set([...t.querySelectorAll(".mgbox")].flatMap(b=>[...b.querySelectorAll(".msub")].map(m=>b.dataset.g+"|"+m.textContent)));
+  for(const b of document.querySelectorAll("#hpgrid .mgbox"))for(const m of b.querySelectorAll(".msub"))if(!subs.has(b.dataset.g+"|"+m.textContent))m.classList.add("mnew");
+  for(const id in q){const el=document.getElementById(id);if(el&&el.textContent!==q[id])el.classList.add("mqchg")}
+  setTimeout(()=>document.querySelectorAll("#hpgrid .mnew,#hpgrid .mchg,#hpgrid .mqchg").forEach(el=>el.classList.remove("mnew","mchg","mqchg")),2200)}
 // One prerendered page at a time (Chrome and Edge); other browsers simply load the page on click.
 let SPEC=null;
 function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)return;
@@ -3091,8 +3125,8 @@ $("#mgnone").onclick=mgClear;
 mgUI();
 // Allocate embedded material: a switch for the two counts, Whole shipments (off) and Material content (on)
 {const sw=$("#cntsw");sw.checked=CONTENT;sw.onchange=()=>{const b=$(`#mcount [data-count="${sw.checked?"content":"whole"}"]`);if(b.disabled){sw.checked=CONTENT;return}b.click()}}
-document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));goMat(NOMAT?[]:GROUPS,c)}});
-hpUI();polyTR();
+document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));const gone=!c&&!$("#mdet").hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches?[...document.querySelectorAll("#hpgrid .mc[data-in]")].concat(Object.keys(HS).filter(k=>HS[k].claim).map(k=>$(`#hpgrid .mc[data-k="${k}"]`)).filter(Boolean)):[];if(gone.length){for(const el of gone)el.classList.add("mleave");document.querySelectorAll("#hpgrid .msub").forEach(m=>{let n=m.nextElementSibling;if(n&&n.classList.contains("mleave"))m.classList.add("mleave")});setTimeout(()=>goMat(NOMAT?[]:GROUPS,c),450)}else goMat(NOMAT?[]:GROUPS,c)}});
+hpUI();mdetFlash();polyTR();
 function fillRegions(){const sel=$("#region");sel.innerHTML=`<option value="">Whole world</option>`+regionNames(S.scheme).map(r=>`<option>${esc(r)}</option>`).join("");sel.value=S.region||""}
 $("#scheme").onchange=e=>{S.scheme=e.target.value;B.scheme=S.scheme;$("#bscheme").value=B.scheme;S.region=null;rdirUI();fillRegions();render();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};
 $("#region").onchange=e=>setRegion(e.target.value||null);
