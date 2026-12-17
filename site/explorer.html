@@ -98,7 +98,11 @@ header.mast .wrap{max-width:1934px}
 .xbar .mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto auto;border:1px solid var(--border);border-radius:10px;margin:8px 8px 0;padding:6px 10px}
 .xbar .controls>.ctl,.xbar .controls>.xacts{border:1px solid var(--border);border-radius:10px;padding:4px 6px;min-height:38px}
 .controls #year,.controls .yrsel select{border:0;background:transparent}
-@media (max-width:640px){.xbar .mmat .mall{grid-column:2;grid-row:1}.xbar .mmat .mexp{grid-column:3;grid-row:1}.xbar .mmat #mgroups{margin-inline:-10px;padding-inline:10px}}
+/* Allocate embedded material sits with the material choices, under Select all / Clear all (Ed 2026-12-17) */
+.mmat .mside{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mmat .mside .mall{order:0}
+.mside .tglbox #mcount[hidden]{display:none}
+@media (max-width:640px){.xbar .mmat .mside{grid-column:1/3;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}.xbar .mmat .mexp{grid-column:3;grid-row:1}.xbar .mmat #mgroups{margin-inline:-10px;padding-inline:10px}}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
 .controls>.ctl{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;border:0;padding:0;background:none}
 .controls>.ctl>span,.controls .yrsh>span:first-child{align-self:center}
@@ -119,7 +123,7 @@ header.mast .wrap{max-width:1934px}
 .tgl .hint{align-self:auto}
 .xacts{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 #yearsbox .dual{display:none}
-@media (max-width:640px){.btop{gap:6px 12px;padding:8px 10px}.btop .vt{font-size:21px}.btop .charttype{gap:5px}.btop .charttype button{padding:5px 10px;font-size:12.5px}.btop .charttype button svg{display:none}}
+@media (max-width:640px){.btop{gap:6px 12px;padding:8px 10px}.btop .vt{font-size:21px}.btop .charttype{gap:5px}.btop .charttype button{padding:4px 10px}.btop .charttype button svg{display:none}}
 @media (max-width:420px){.controls>.ctl{flex:1 1 100%;flex-wrap:wrap}.controls .seg{flex-wrap:wrap}.controls>.ctl.grow{max-width:none}.xacts{margin-left:0}}
 .ctlh{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
 .ctlh{align-items:center}
@@ -152,27 +156,27 @@ header.mast .wrap{max-width:1934px}
 .grpsug button[aria-selected="true"],.grpsug button:hover{background:var(--raise)}
 .grpsug .none{padding:8px 10px;font-size:13px;color:var(--muted)}
 .grpchips{display:flex;flex-wrap:wrap;gap:4px}
-.grpchips button{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 6px 2px 9px;cursor:pointer;display:flex;gap:4px;align-items:center}
+.grpchips button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 6px 2px 9px;cursor:pointer;display:flex;gap:4px;align-items:center}
 .grpchips button:hover{border-color:var(--out)}
 .grpchips button i{font-style:normal;color:var(--muted)}
 .grpbody .actions{grid-column:1/-1}
 @media (max-width:600px){.grpbody{grid-template-columns:1fr}}
 .controls>.ctl[hidden]{display:none}
-.controls .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
+.controls .seg button{white-space:nowrap}
 .controls select,.controls input[type=search],.controls #find{font-size:13px}
 .hint{position:relative;cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--muted) 60%,transparent);text-underline-offset:3px;align-self:flex-start;outline-offset:2px}
 .hint:hover::after,.hint:focus-visible::after,.hint:focus::after{content:attr(data-tip);position:absolute;left:-4px;top:calc(100% + 6px);z-index:30;width:max-content;max-width:min(280px,80vw);background:var(--ink);color:var(--panel);font:400 12.5px/1.4 var(--body);letter-spacing:0;text-transform:none;padding:7px 9px;border-radius:6px;box-shadow:0 4px 14px rgb(0 0 0 / .18);pointer-events:none;white-space:normal}
 .ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ctl > span,.ctlh > span,.lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.seg button{font:inherit;font-size:13px;font-weight:600;line-height:1.2;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 11px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .seg.idle button{opacity:.45}
 .seg button small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .dd{position:relative}
-.dd summary{list-style:none;cursor:pointer;font-size:14px;padding:6px 30px 6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);white-space:nowrap;position:relative;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.dd summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;padding:6px 30px 6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);white-space:nowrap;position:relative;max-width:260px;overflow:hidden;text-overflow:ellipsis}
 .dd summary::-webkit-details-marker{display:none}
 .dd summary::after{content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
 .dd .ddm{position:absolute;left:0;top:calc(100% + 4px);z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 0;min-width:min(330px,calc(100vw - 32px))}
@@ -181,7 +185,8 @@ header.mast .wrap{max-width:1934px}
 .dd .ddm label.idle,.chk label.idle{opacity:.45;cursor:default}
 .dd .ddm input{accent-color:var(--out);margin:0}
 button:focus-visible,select:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--out);outline-offset:2px}
-select,input[type=search],input[type=number],#find{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
+select,input[type=search],input[type=number],#find{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:6px}
+select{font-weight:600}
 input[type=range]{accent-color:var(--out)}
 
 .mapfull{padding-top:2px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -224,7 +229,6 @@ html.fslock,html.fslock body{overflow:hidden}
 .tbox{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;border:1px solid var(--border);border-radius:10px;padding:8px 12px 9px;background:var(--panel);position:relative;min-width:0}
 .tbox:not(:has(>.ctl:not([hidden]),>label)){display:none}
 .tbox>.tbt{flex-basis:100%;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:-2px}
-.maptools .seg button{font-size:13px;padding:5px 11px}
 .maptools select{font-size:13px;padding:5px 8px}
 
 .mini{display:flex;flex-direction:column;gap:4px;min-width:120px}
@@ -303,7 +307,6 @@ html.fslock,html.fslock body{overflow:hidden}
 .lysec{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
 .lysec h3{margin:0;font-size:12px;font-weight:700;color:var(--ink)}
 .lysec.off{opacity:.5}
-.layers .seg button{font-size:13px;padding:5px 11px}
 .layers .mini{min-width:0}.layers .mini input[type=range]{width:100%}
 .lyr{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 6px;margin-inline:-6px;border-radius:8px;cursor:pointer}
 .lyr:hover{background:var(--raise)}
@@ -345,7 +348,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
 /* Two looks only. A control (opens, toggles, resets or hides something) is a small outlined pill; a link to more
    information is orange underlined text with an (i) icon. */
-.ctlbtn{font:inherit;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:5px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.ctlbtn{font:inherit;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:5px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap;text-decoration:none}
 .ctlbtn:hover{border-color:var(--ink);background:var(--raise)}
 .ctlbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .ctlbtn svg{width:11px;height:11px;flex:none}
@@ -358,8 +361,8 @@ body.nomat .controls,body.nomat [data-panel],body.nomat #moreset,body.nomat #grp
 .infolink svg{width:13px;height:13px;flex:none}
 .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .save .lab{margin-right:4px}
-.save button{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--raise);color:var(--ink);padding:3px 9px;border-radius:5px;cursor:pointer;font-family:var(--mono)}
-.save button:hover{border-color:var(--out);color:var(--out)}
+.save button{font:inherit;font-size:13px;font-weight:600;line-height:1.2;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 11px;border-radius:999px;cursor:pointer}
+.save button:hover{border-color:var(--ink);background:var(--raise)}
 
 .stage{margin-top:16px}
 aside.side{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;align-items:start;min-width:0}
@@ -429,14 +432,14 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .btop{grid-column:1/-1;padding:8px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
 .btop .vt{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px;line-height:1.1;white-space:nowrap}
 .btop .charttype{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
-.btop .charttype button{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;padding:5px 12px 5px 8px;font-size:13px}
+.btop .charttype button{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;padding:4px 12px 4px 9px}
 .btop .charttype button svg{width:32px;height:15px;flex:none}
 .bopts .mshd{padding:0 2px 2px}
 .lvs{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .lv{display:flex;align-items:center;gap:5px}
 .lv .lvn{flex:none;width:18px;height:18px;border-radius:50%;background:var(--raise);border:1px solid var(--border);font:600 11px/16px var(--body);text-align:center;color:var(--muted)}
 .lv select{flex:1;min-width:0;font-size:13px;padding-left:6px;padding-right:2px}
-.lv button{flex:none;font:inherit;font-size:15px;line-height:1;width:24px;height:24px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--muted);cursor:pointer;padding:0}
+.lv button{flex:none;font:inherit;font-size:15px;line-height:1;width:24px;height:24px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
 .lv button:hover{color:var(--out);border-color:var(--out)}
 .lv button:disabled{opacity:.35;cursor:default;color:var(--muted);border-color:var(--border)}
 .lvadd{margin-top:6px;align-self:flex-start}
@@ -445,14 +448,15 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .bopts>.ctl{border:1px solid var(--border);border-radius:10px;padding:9px 11px 10px;background:var(--panel)}
 .bopts>.ctl[hidden]{display:none}
 @media (max-width:900px){.bopts{border-right:0;border-bottom:1px solid var(--border)}}
-.bopts .seg button{font-size:13px;padding:5px 10px}
 .topn{display:flex;gap:8px;align-items:center}
 .topn input[type=number]{width:70px}
 .topn input[type=range]{flex:1;min-width:0}
 .charttype{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.charttype button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.charttype button{font:inherit;font-size:13px;font-weight:600;line-height:1.2;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .charttype button svg{width:100%;height:26px}
-.charttype button[aria-pressed="true"]{border-color:var(--out);box-shadow:inset 0 0 0 1px var(--out)}
+.charttype button[aria-pressed="true"],.charttype button[aria-selected="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.charttype button:is([aria-pressed="true"],[aria-selected="true"]) svg{background:var(--panel);border-radius:3px}
+.charttype button:not([aria-pressed="true"]):not([aria-selected="true"]):hover{border-color:var(--ink);background:var(--raise)}
 .cstage{min-width:0;display:flex;flex-direction:column}
 #chart .snl{paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
 .cstage .chd{padding:14px 16px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -497,13 +501,12 @@ tbody tr:hover td{background:var(--raise)}
 .dlgrid>.dlmatbox{grid-column:span 2}
 @media (max-width:600px){.dlgrid>.dlmatbox{grid-column:auto}}
 .dlgrid>.ctl,.dlcolbox{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:9px 12px 10px;justify-content:flex-start}
-.dlgrid .seg button{font-size:13px;padding:5px 10px}
 .dlgrid select{font-size:13px;width:100%}
 .dlgrid .chk{flex-direction:column;gap:6px;font-size:14px}
 .dlv label{align-items:center}.dlv .dot{margin-right:-2px}
 .dlc select{margin-left:22px;width:calc(100% - 22px)}
 .dlmat{display:flex;flex-wrap:wrap;gap:4px}
-.dlmat span{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.dlmat span{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;max-width:100%}
 .dlmat span i{font-style:normal;color:var(--muted);font-family:var(--mono);font-size:11px;margin-left:4px}
 .dlsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0}
 .dlsum>div{border:1px solid var(--border);border-radius:10px;padding:8px 12px}
@@ -525,12 +528,13 @@ tbody tr:hover td{background:var(--raise)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hatchdot{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--muted) 45%,transparent) 0 .8px,transparent .8px 4px)!important;border:1px solid var(--border)}
 .stripedot{background:repeating-linear-gradient(45deg,var(--muted) 0 2.2px,var(--panel) 2.2px 3.6px)!important}
-.btn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--out);color:#fff}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--border);font-weight:500}
-.btn.sm{font-size:13px;padding:6px 12px}
+.btn{font:inherit;font-size:13px;font-weight:600;line-height:1.2;border:1px solid var(--out);border-radius:999px;padding:7px 16px;cursor:pointer;background:var(--out);color:#fff}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--border)}
+.btn.ghost:hover{border-color:var(--ink);background:var(--raise)}
+.btn.sm{padding:4px 11px}
 .note{font-size:12px;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="controls.css?v=bcb63b0778">
+<link rel="stylesheet" href="controls.css?v=b3758a615a">
 <style>
 .count{font-family:var(--mono);font-size:13px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
@@ -545,10 +549,10 @@ tbody tr:hover td{background:var(--raise)}
 .ccols label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
 .ccols input[type=color]{width:34px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--panel);padding:2px;cursor:pointer}
 .cdes{gap:10px}
-.cdes>summary{font-size:12px;font-weight:700;color:var(--ink)}
+.cdes>summary{font-size:13px;font-weight:600;color:var(--ink)}
 .cdes .mini{min-width:0}.cdes .mini input[type=range]{width:100%}
 .cdes .ctl[hidden],.cdes .mini[hidden]{display:none}
-.presets button{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 8px;cursor:pointer;display:flex;gap:6px;align-items:center;text-align:left}
+.presets button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 8px;cursor:pointer;display:flex;gap:6px;align-items:center;text-align:left}
 .presets button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .presets i{width:12px;height:12px;border-radius:3px;flex:none}
 .x{font:inherit;font-size:22px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 8px}
@@ -565,9 +569,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .morebtn::after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s;margin-left:1px}
 .morebtn[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
 .morebtn em{font-style:normal;font-size:10.5px;font-weight:700;background:var(--out);color:#fff;border-radius:999px;padding:0 6px;line-height:1.5}
-.resetall{color:var(--muted)}
 .moreset{display:flex;flex-wrap:wrap;gap:12px 22px;padding:12px 14px;margin:0 0 10px;align-items:flex-start}
-.moreset .seg button{font-size:13px;padding:4px 10px;white-space:nowrap}
+.moreset .seg button{white-space:nowrap}
 .moreset select{font-size:13px;max-width:100%}
 .moreset>.ctl[hidden]{display:none}
 .moreset .mini input[type=range]{width:160px}
@@ -595,8 +598,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .tsp[hidden]{display:none}
 #timeseries .ctl{gap:5px}
 #timeseries .seg{gap:4px}
-#timeseries .seg button{font-size:13px;padding:4px 10px}
-#timeseries select,#timeseries input[type=search]{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%;width:100%}
+#timeseries select,#timeseries input[type=search]{font:inherit;font-size:13px;font-weight:600;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%;width:100%}
 #timeseries .pair select{width:auto}
 #timeseries input[type=range]{accent-color:var(--out);width:100%}
 #timeseries .pair{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
@@ -644,7 +646,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .nrhd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
 #timeseries .nrhd b{font-weight:600}#timeseries .nrhd>span{color:var(--muted)}
 #timeseries .nrhd input{margin-left:auto;width:auto;min-width:200px}
-#timeseries .seg.sm button{font-size:12.5px;padding:4px 10px}
 #timeseries .nrt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
 #timeseries .nrt th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-bottom:1px solid var(--border)}
 #timeseries .nrt td{padding:5px 8px;border-bottom:1px solid var(--border)}
@@ -681,7 +682,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #build,#timeseries,#getdata{margin-top:2px}
 .mapbox>.btop{grid-column:1/-1;order:-2}
 .mapbox.fs>.btop{display:none}
-.charttype button[aria-selected="true"]{border-color:var(--out);box-shadow:inset 0 0 0 1px var(--out)}
 .mapbox,.builder,.tsgrid{grid-template-columns:300px minmax(0,1fr)}
 .mapbox.noside,.builder.noside,.tsgrid.noside{grid-template-columns:40px minmax(0,1fr)}
 .bopts,.tspanel{background:var(--raise)}
@@ -718,7 +718,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
   .btop .charttype{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
 </style>
-<link rel="stylesheet" href="share.css?v=a71cede1bf">
+<link rel="stylesheet" href="share.css?v=0ef5ab1353">
 <link rel="stylesheet" href="chart.css?v=39424b869b">
 <script src="swipe.js?v=a7fc791ff0"></script>
 <script src="usage.js?v=387b52874f" defer></script>
@@ -740,7 +740,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <div class="card xbar">
   <section class="mats" id="explore" aria-label="Material" style="scroll-margin-top:104px">
     <div class="mtabs">
-      <div class="ctl mmat"><div class="mmh"><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span></div>
+      <div class="ctl mmat"><div class="mmh"><div class="mside"><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span><div class="tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
+      <div class="seg" id="mcount" hidden><button data-count="whole" aria-pressed="true">Whole shipments</button><button data-count="content" aria-pressed="false">Material content</button></div></div></div></div>
       <div class="seg" id="mgroups"></div>
       <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
     </div>
@@ -754,8 +755,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
     <div class="ctl"><div class="seg" id="measure" role="group" aria-label="Measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
     <div class="ctl grow"><div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="Country" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
-    <div class="ctl tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
-      <div class="seg" id="mcount" hidden><button data-count="whole" aria-pressed="true">Whole shipments</button><button data-count="content" aria-pressed="false">Material content</button></div></div>
     <span class="xacts"><button type="button" class="ctlbtn morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button><button type="button" class="ctlbtn resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button></span>
   </div>
 </div>
