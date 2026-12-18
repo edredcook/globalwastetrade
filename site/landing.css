@@ -68,7 +68,7 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .mc-in{animation:ld-in .8s ease both}
 .mc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
 .mc-ctr{font-size:14px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}
-.mc-again{font:600 15px/1 var(--body,inherit);color:var(--ink);background:var(--pn);border:1.5px solid var(--ln);border-radius:8px;padding:0 16px;min-height:40px;cursor:pointer}
+.mc-again{color:var(--ink);background:var(--pn);border-color:var(--ln);cursor:pointer}
 .mc-again:hover{border-color:var(--mu)}
 @media (max-width:640px){.mc-reels{grid-template-columns:repeat(2,minmax(0,1fr))}.mc-res{grid-column:1/-1}}
 /* charts beside the numbers */
@@ -111,7 +111,7 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .lg-ai b+em{grid-area:t;justify-self:end;margin:0}
 .lg-ai a,.lg-ai code{grid-area:a;font:500 15px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7fd6cf;overflow-wrap:anywhere;text-decoration:none}
 .lg-ai a:hover{text-decoration:underline}
-.lg-cp{grid-area:c;font:600 15px/1 var(--body,inherit);color:var(--ink);background:#13212a;border:1.5px solid var(--ln);border-radius:8px;padding:0 16px;min-height:40px;cursor:pointer}
+.lg-cp{grid-area:c;color:var(--ink);background:#13212a;border-color:var(--ln);cursor:pointer}
 .lg-cp:hover{border-color:var(--mu)}
 .lg-cp.ok{border-color:#8fc25c;color:#8fc25c}
 .ld-go{padding-block:clamp(40px,6vw,80px)}
