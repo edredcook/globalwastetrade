@@ -36,6 +36,18 @@ class Counting(unittest.TestCase):
         if site_code() and terms.exists():
             self.assertIn("GoatCounter", terms.read_text(encoding="utf-8"))
 
+    def test_privacy_notice_has_a_switch_to_stop_counting(self):
+        # The statistical-purposes exception (PECR as amended by the Data (Use and Access) Act 2025) needs a
+        # simple, free way to object, so the notice carries the switch and usage.js honours it.
+        if site_code():
+            self.assertIn('id="gcoptout"', (SITE / "terms.html").read_text(encoding="utf-8"))
+            self.assertIn('getElementById("gcoptout")', (SITE / "usage.js").read_text(encoding="utf-8"))
+
+    def test_no_cookies_on_public_pages(self):
+        for f in list(SITE.glob("*.js")) + list(SITE.glob("*.html")) + [SITE / "vendor/goatcounter-count-2026-12.js"]:
+            with self.subTest(file=f.name):
+                self.assertNotIn("document.cookie", f.read_text(encoding="utf-8"))
+
 
 class AdminPage(unittest.TestCase):
     def test_usage_page_is_hidden_and_locked_down(self):

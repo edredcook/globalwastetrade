@@ -121,12 +121,14 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 @media (max-width:640px){.why{grid-template-columns:1fr}}
 .bio h2 .post{margin-left:6px;font-family:var(--body);font-stretch:100%;font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .why+.bio{margin-top:20px}
+.optout{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;margin-left:4px}
+.optout input{width:16px;height:16px;margin:0;accent-color:var(--in)}
 
 .upd{color:var(--muted);margin:-8px 0 0;font-size:14px}
 </style>
 <link rel="stylesheet" href="share.css?v=aec664d6af">
 <script src="swipe.js?v=a7fc791ff0"></script>
-<script src="usage.js?v=281a393977" defer></script>
+<script src="usage.js?v=3566bf54b5" defer></script>
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -181,11 +183,12 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   <section class="card sec" id="privacy">
     <h2>Privacy</h2>
     <ul>
-      <li>The site uses no cookies or advertising and has no user accounts.</li>
-      <li>Visits are counted with <a href="https://www.goatcounter.com/help/gdpr" target="_blank" rel="noopener">GoatCounter</a>, an open-source counter that sets no cookies and never stores IP addresses or other personal data, only totals. It records the page, the site you came from, your browser, operating system, screen size, language and country, and counts when a chart is saved or shared, data is downloaded or a link to another site is followed. Counting is off if your browser sends 'Do Not Track' or 'Global Privacy Control'.</li>
+      <li>No cookies are set, and there is no advertising and no user accounts.</li>
+      <li>Visits are counted with <a href="https://www.goatcounter.com/help/gdpr" target="_blank" rel="noopener">GoatCounter</a>, an open-source counter, only to see how the pages are used and improve them. It sets no cookies, stores nothing on your device and never keeps IP addresses or anything else that identifies you, only totals. It records the page, the site you came from, your browser, operating system, screen width, language and country, and counts when a chart is saved or shared, data is downloaded or a link to another site is followed. The counts are not used for advertising or profiling and are not shared.</li>
+      <li>Counting is off if your browser sends 'Do Not Track' or 'Global Privacy Control', and on any device where this switch is on: <label class="optout"><input type="checkbox" id="gcoptout"> Don't count my visits on this device</label></li>
       <li>The site is hosted by <a href="https://render.com/privacy" target="_blank" rel="noopener">Render</a>, which keeps standard server logs (IP address, browser type and pages requested) to run and secure the service.</li>
       <li>The typefaces, scripts and data are all served from this site. GoatCounter is the only other service that sees your visit.</li>
-      <li>Display settings, such as map design choices and custom country groups, are saved in your browser's local storage. They stay on your device and are never sent to this site. Clearing your browser's site data removes them.</li>
+      <li>Choices you make are kept in your browser so that the pages look and work as you left them. Local storage keeps the Data Explorer's last view for 24 hours, its map design, open and closed panels, Hong Kong setting, polymer and stream choices and custom country group, the citation style in the footer, the Mastodon server you last shared to, and the switch above. Session storage, which is cleared when you close the tab, keeps the map position and open details when you go back to the Data Explorer, the column order in Get the data, and the direction of the slide between pages. None of this is sent anywhere. 'Reset all' in the Data Explorer clears the saved view and data choices, and clearing your browser's site data removes all of it.</li>
       <li>The share buttons are plain links. Nothing loads from a social network unless you click one.</li>
       <li>If you email, your message and address are used only to reply and are never shared or sold.</li>
     </ul>
