@@ -2,7 +2,7 @@
  the Leave out trade menu and the Resolve by pop-out. Each page sets the base .ctl, .seg, .hint, .ctlbtn and .infolink styles. */
 .dd.on summary{border-color:var(--out)}
 /* Leave out trade: a small pill with a down arrow, like the other controls (.ctlbtn). */
-.dd.lnk summary{border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--ink);padding:2px 22px 2px 9px;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none;max-width:none}
+.dd.lnk summary{border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--ink);padding:4px 24px 4px 11px;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none;max-width:none}
 .dd.lnk summary:hover{border-color:var(--ink);background:var(--raise)}
 .dd.lnk summary::after{right:10px;width:5px;height:5px;border-width:1.5px;border-color:var(--ink)}
 .dd.lnk[open] summary::after{transform:translateY(-20%) rotate(-135deg)}
@@ -14,21 +14,25 @@
 .rmpop .ex{color:var(--muted);margin:0}.rmpop .src{display:block;color:var(--muted);font-size:12px;margin-top:2px}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
 .rmpop .x{float:right;margin:-6px -10px 0 8px}
 .mats{margin:12px 0 0}
-.mats .mtabs .seg button{padding:4px 11px;font-size:13px}
 .mtabs{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
 .mtabs>.ctl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:6px 10px 0;gap:4px;justify-content:flex-start}
 .mtabs>.mcnt{flex:0 0 auto;padding-bottom:8px}
 .mtabs>.mmat{flex:1 1 0;min-width:min(100%,320px)}
 .mmh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
 .mall{display:inline-flex;gap:6px}
-.mall .ctlbtn{font-size:11.5px;padding:2px 9px}
 @media (max-width:640px){.mtabs>.mcnt{flex:1 1 100%}}
 .mtabs .seg{flex-wrap:wrap}
-.mexp{position:relative;align-self:center;display:flex;text-decoration:none;align-items:center;justify-content:center;width:64px;height:20px;margin:2px 0 0;padding:0;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);cursor:pointer}
+.mexp{position:relative;align-self:center;display:flex;text-decoration:none;align-items:center;justify-content:center;width:26px;height:24px;margin:0;padding:0;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 .mexp:hover,.mexp:focus-visible{background:var(--bg);color:var(--ink)}
-.mexp::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
-.mexp[aria-expanded="true"]::before{transform:translateY(2px) rotate(-135deg)}
-.mdet{margin-top:8px;padding:8px 12px 12px}
+.mexp::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.mexp[aria-expanded="true"]::before{transform:translateY(1px) rotate(-135deg)}
+/* Material row: label, chips, Select all / Clear all and the details arrow on one line */
+.mtabs>.mmat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:12px;row-gap:6px;border:0;border-radius:0;background:none;padding:7px 12px}
+.mmat>.mmh{display:contents}
+.mmat .lab{order:0}.mmat #mgroups{order:1}.mmat .mall{order:2}.mmat .mexp{order:3}
+#mgroups{gap:4px}
+@media (max-width:640px){.mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto auto}.mmat .lab{grid-column:1}.mmat #mgroups{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.mmat #mgroups::-webkit-scrollbar{display:none}.mmat #mgroups>*{flex:none}}
+.mdet{margin:0 12px 8px;padding:8px 12px 12px}
 .mdet .mcomp{margin-top:8px;padding-top:0;border-top:0}
 .mtabs .seg button{font-weight:600}
 .mtabs .mg{display:inline-flex;align-items:center;gap:2px}
@@ -39,7 +43,7 @@
 .mparts label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
 .mparts input{accent-color:var(--res);margin:0}
 .mov{display:inline-flex;align-items:center;gap:8px}
-.mov .seg button{font-size:12.5px;padding:3px 10px}
+.mov .seg button{padding:4px 11px}
 #mgroups button,#mcount button{display:inline-flex;align-items:center;gap:6px}
 #mgroups button::before{content:"";flex:none;width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;font-size:10px;line-height:11px;text-align:center;box-sizing:border-box}
 #mgroups button[aria-pressed="true"]::before{content:"✓"}

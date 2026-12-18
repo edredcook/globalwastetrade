@@ -2,12 +2,12 @@
 .gwt-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:10px}
 .gwt-bar .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .gwt-bar .save .lab{font:600 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-right:4px}
-.gwt-bar .save button{font:600 12px/1.4 var(--mono,ui-monospace,monospace);border:1px solid var(--border);background:var(--raise,transparent);color:var(--ink);padding:3px 9px;border-radius:5px;cursor:pointer}
-.gwt-bar .save button:hover{border-color:var(--out);color:var(--out)}
-.gwt-sharebtn{display:inline-flex;align-items:center;gap:6px;font:600 12px/1.4 var(--body,system-ui,sans-serif)!important;border:1px solid var(--border);background:var(--raise,transparent);color:var(--ink);padding:3px 10px 3px 8px!important;border-radius:5px;cursor:pointer;margin-left:6px}
-.gwt-sharebtn:hover,.gwt-sharebtn[aria-expanded="true"]{border-color:var(--out);color:var(--out)}
+.gwt-bar .save button{font:600 13px/1.2 var(--body,system-ui,sans-serif);border:1px solid var(--border);background:var(--gwt-btnbg,var(--panel,transparent));color:var(--ink);padding:4px 11px;border-radius:999px;cursor:pointer}
+.gwt-bar .save button:hover{border-color:var(--ink);background:var(--raise,transparent)}
+.gwt-sharebtn{display:inline-flex;align-items:center;gap:6px;font:600 13px/1.2 var(--body,system-ui,sans-serif)!important;border:1px solid var(--border);background:var(--gwt-btnbg,var(--panel,transparent));color:var(--ink);padding:4px 11px 4px 9px!important;border-radius:999px;cursor:pointer;margin-left:6px}
+.gwt-sharebtn:hover,.gwt-sharebtn[aria-expanded="true"]{border-color:var(--ink);background:var(--raise,transparent)}
 .gwt-sharebtn svg{flex:none;width:14px!important;height:14px!important;max-width:none;margin:0}
-.ty-card .gwt-bar{--ink:var(--hero-ink);--muted:var(--hero-muted);--border:var(--hero-line);--raise:transparent}
+.ty-card .gwt-bar{--ink:var(--hero-ink);--muted:var(--hero-muted);--border:var(--hero-line);--raise:transparent;--gwt-btnbg:transparent}
 
 .gwt-share{position:fixed;z-index:60;width:320px;max-width:calc(100vw - 16px);background:var(--panel,#fff);color:var(--ink,#13212a);border:1px solid var(--border,#c3cfd4);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.22);padding:12px 14px 14px;font:400 14px/1.4 var(--body,system-ui,sans-serif);text-align:left}
 .gwt-share[hidden]{display:none}
@@ -45,7 +45,6 @@ footer.gf a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--
 footer.gf a:hover{text-decoration-color:currentColor}
 footer.gf h2{margin:0 0 6px;font:700 11.5px/1.2 var(--body,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:var(--fm)}
 footer.gf .gf-share{grid-area:share;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:16px}
-footer.gf .gf-share h2{margin:0}
 footer.gf .gf-share:not(:has(.gps-row)){display:none}
 footer.gf .gps-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 footer.gf .gps-copy{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--body,system-ui,sans-serif);border:1px solid var(--out);background:var(--out);color:#1a0d05;border-radius:999px;padding:8px 14px;cursor:pointer}
@@ -67,7 +66,8 @@ footer.gf .gc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-t
 footer.gf .gc-lab{font:700 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--fm);margin-right:4px}
 footer.gf .gc-dl button{font:600 12px/1.4 var(--mono,ui-monospace,monospace);border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
 footer.gf .gc-dl button:hover,footer.gf .gc-dl button:focus-visible{border-color:var(--out)}
-footer.gf .gf-upd{color:var(--fm);font-size:13.5px}
+footer.gf .gf-row .gc-dl{margin-top:0}
+footer.gf .gf-mid p.gf-upd{color:var(--fm);font-size:13.5px;line-height:1.45;margin-top:10px}
 footer.gf .gf-more>button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ul);display:inline-flex;align-items:center;gap:6px}
 footer.gf .gf-more>button::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 footer.gf .gf-more>button[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}

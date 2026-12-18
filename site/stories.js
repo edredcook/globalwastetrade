@@ -96,12 +96,12 @@ function frame(sel,h,m){
   svg.attr("viewBox",`0 0 ${w} ${h}`).attr("height",h).selectAll("*").remove();
   return {svg,w,h,m,iw:w-m.l-m.r,ih:h-m.t-m.b,g:svg.append("g").attr("transform",`translate(${m.l},${m.t})`)};
 }
-// Y: the years drawn (default every year in the data); the last one is labelled modelled or partly modelled
+// Y: the years drawn (default every year in the data); the last one, when still in progress, is labelled partly imputed
 function xAxis(f,x,every,Y){
   Y=Y||D.years; const end=Y[Y.length-1];
   const yrs=Y.filter(y=>((y-2008)%every===0&&y<=end-every)||y===end);
   const ax=GWTChart.x(f.g,x,f.ih,{values:yrs,fmt:y=>y,pad:7,minor:Y});
-  ax.selectAll(".tick").filter(d=>d===end&&end>=2025).select("text").append("tspan").attr("x",0).attr("dy","1.25em").attr("font-size",13.5).text(end===2026?"(modelled)":"(partly modelled)");
+  ax.selectAll(".tick").filter(d=>d===end&&end>=2025).select("text").append("tspan").attr("x",0).attr("dy","1.25em").attr("font-size",13.5).text("(partly imputed)");
 }
 function yAxis(f,y,n,fmt,title){
   GWTChart.y(f.g,y,f.iw,{ticks:n,fmt,pad:8});
@@ -389,7 +389,7 @@ function drawMap(){
 function setYear(y,instant){
   bYear=y; const v=S.pv, i=D.years.indexOf(y);
   document.getElementById("b-year").textContent=y;
-  document.getElementById("b-yrnote").innerHTML=wrapDef((y===2026?"Modelled · ":"")+(S.pk==="all"?"All plastic · ":"Plastic scrap · ")+VIEW[v].replace(/^./,c=>c.toUpperCase()));
+  document.getElementById("b-yrnote").innerHTML=wrapDef((y===2026?"Partly imputed · ":"")+(S.pk==="all"?"All plastic · ":"Plastic scrap · ")+VIEW[v].replace(/^./,c=>c.toUpperCase()));
   document.getElementById("b-range").value=y;
   const R=(S.pk==="all"?D.routesAll:D.routes)[v][i].filter(r=>bCent[r[0]]&&bCent[r[1]]).slice(0,180);
   const wS=d3.scaleSqrt().domain([0,2.5e6]).range([0,Math.max(10,bW/90)]), key=r=>r[0]+"-"+r[1];
@@ -441,7 +441,7 @@ function setTyYear(y,instant){
   const ind=Rt.filter(r=>r[1]==="699"), oth=Rt.filter(r=>r[1]!=="699").slice(0,narrow?30:60), key=r=>r[0]+"-"+r[1];
   const T=D.tyresIndia[v], li=a=>a[i0]*(1-fr)+a[i1]*fr, tot=d3.sum(ind,r=>r[2]);
   const ti=li(T.india); document.getElementById("ty-t").innerHTML=ti<1e5?`${Math.round(ti/1e3)}<small>thousand tonnes per year</small>`:`${fmtMt(ti)}<small>million tonnes per year</small>`;
-  document.getElementById("ty-s").textContent=`${Math.round(li(T.india)/li(T.world)*100)}% of world trade in used tyres and rubber${yl>=2026?" · modelled":""}`;
+  document.getElementById("ty-s").textContent=`${Math.round(li(T.india)/li(T.world)*100)}% of world trade in used tyres and rubber${yl>=2026?" · partly imputed":""}`;
   const wS=d3.scaleSqrt().domain([0,5e5]).range([0,narrow?7:Math.max(8,w/95)]);
   svg.select(".g-oth").selectAll("path").data(oth,key).join(en=>en.append("path").attr("class","oth").attr("stroke-width",0),up=>up,ex=>ex.remove())
     .attr("d",r=>setTyArc(cen[r[0]],cen[r[1]])).attr("stroke-width",r=>Math.max(.4,wS(r[2])*.6));
@@ -613,7 +613,7 @@ function setRaceYear(y,dt){
   O.selectAll("text.rc-n").data([0]).join("text").attr("class","rc-n").attr("x",-8).attr("y",oy+rh/2+(narrow?4:-3)).attr("text-anchor","end")
     .selectAll("tspan").data(narrow?["All others"]:["All other middle-","and low-income"]).join("tspan").attr("x",-8).attr("dy",(d,j)=>j?"1.1em":null).text(d=>d);
   GWTShare.labelBg(O.selectAll("text.rc-v").data([0]).join("text").attr("class","rc-v").attr("x",x(oth)+6).attr("y",oy+rh/2+4).text(fmtMt(oth)));
-  f.g.select(".rc-yr").text(Math.floor(y+1e-6)>=2026?"2026 (modelled)":Math.floor(y+1e-6));
+  f.g.select(".rc-yr").text(Math.floor(y+1e-6)>=2026?"2026 (partly imputed)":Math.floor(y+1e-6));
   // caption and pointer
   const box=document.getElementById("rc-cap");
   box.classList.toggle("on",!!cap);
@@ -676,7 +676,7 @@ function buildSankey(){
   setSankeyYear(skYear,true);
 }
 function setSankeyYear(y,instant){
-  skYear=y; const yi=Math.round(y); document.getElementById("sk-year").textContent=yi===2026?"2026 (modelled)":yi; document.getElementById("sk-range").value=y;
+  skYear=y; const yi=Math.round(y); document.getElementById("sk-year").textContent=yi===2026?"2026 (partly imputed)":yi; document.getElementById("sk-range").value=y;
   if(!SK) return;
   const {f,mats,exps,k,nw,gapL,gapM,gapR,narrow,YM}=SK, X=D.hicX;
   const i0=Math.max(0,Math.min(D.years.length-1,Math.floor(y-2008))), i1=Math.min(D.years.length-1,i0+1), fr=Math.max(0,Math.min(1,y-2008-i0));
@@ -803,7 +803,7 @@ function drawEwaste(){
     // hover: one strip per year with every figure for that year
     const w=x(2009)-x(2008);
     f.g.selectAll(".hv").data(D.years).join("rect").attr("x",yy=>x(yy)-w/2).attr("y",0).attr("width",w).attr("height",f.ih).attr("fill","transparent")
-      .append("title").text((yy,i)=>{const b=band[i];return `${yy}${yy>=2026?" (modelled)":yy>=2025?" (partly modelled)":""}\n`+EKEYS.map(k=>`${k[1].replace(/ \(.*$/,"")}: ${fmtMt(E.streams[v][k[0]][i])} Mt`).join("\n")+
+      .append("title").text((yy,i)=>{const b=band[i];return `${yy}${yy>=2026||yy>=2025?" (partly imputed)":""}\n`+EKEYS.map(k=>`${k[1].replace(/ \(.*$/,"")}: ${fmtMt(E.streams[v][k[0]][i])} Mt`).join("\n")+
         `\nIn customs records: ${fmtMt(cust(i))} Mt`+(b?`\nShipped as used goods (estimate): ${fmtR(b.r.low_t,b.r.high_t)} Mt, central ${fmtMt(b.r.central_t)} Mt`+(b.r.carried_t?`\n  of the flagged goods, ${Math.round(b.r.carried_t/b.r.scaled_t*100)}% carried forward from senders' earlier reports`:""):"")});
   }
   // 2. by receiving income group
@@ -853,7 +853,7 @@ function ebars(sel,rows,keys,lab){
 // ================= TEXTILES =================
 const XKEYS=[["clothing","Used clothing and other worn textile articles (HS 6309)","--d5",["clothing"]],["rags","Rags, scrap twine and rope (HS 6310)","--m3",["rags"]],
   ["fibre","Synthetic and artificial fibre waste (HS 5505)","--d7",["fibre","tartif"]],["natural","Cotton, wool, silk and flax waste (HS 5202, 5103, 5104, 5003, 5301.30)","--m6",["tcotton","twool","tsilk"]]];
-const XREG=[["Sub-Saharan Africa","Sub-Saharan Africa","--d5"],["Middle East, North Africa, Afghanistan & Pakistan","Middle East, North Africa, Afghanistan and Pakistan","--d7"],["South Asia","South Asia","--d1"],["East Asia & Pacific","East Asia and Pacific","--d2"],["Latin America & Caribbean","Latin America and Caribbean","--d9"],["Europe & Central Asia","Europe and Central Asia","--d10"],["North America","North America","--d8"]];
+const XREG=[["Sub-Saharan Africa","Sub-Saharan Africa","--d5"],["Middle East & North Africa","Middle East and North Africa","--d7"],["South Asia","South Asia","--d1"],["East Asia & Pacific","East Asia and Pacific","--d2"],["Latin America & Caribbean","Latin America and Caribbean","--d9"],["Europe & Central Asia","Europe and Central Asia","--d10"],["North America","North America","--d8"]];
 const XSHORT={clothing:"Used clothing",rags:"Rags",fibre:"Synthetic fibre",natural:"Natural fibre"};
 const XEST=[["Weighed or counted","--in"],["Reported by retailers","--d7"]];
 const xsum=(v,k,arr)=>{const X=D.textiles,K=XKEYS.find(z=>z[0]===k)[3];return i=>K.reduce((t,s)=>t+(((X[arr][v][s]||[])[i])||0),0)};
@@ -1003,8 +1003,8 @@ function sbars(sel,rows,col,o={}){
 const VK={
   plastics:{d:()=>D.valPl,what:"plastic scrap, tyres and rubber",rows:[[["pe"],"Ethylene polymers (PE)","HS 3915.10","--d4"],[["ps"],"Styrene polymers (PS)","HS 3915.20","--d7"],
     [["pvc"],"Vinyl chloride polymers (PVC)","HS 3915.30","--d5"],[["pother"],"Other plastics, including PET and PP","HS 3915.90","--d2"],
-    [["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
-  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
+    [["tyres"],"Used tyres (used goods)","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
+  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres (used goods)","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
   ewaste:{d:()=>D.valEw,what:"e-waste and waste batteries",rows:[...EKEYS.map(k=>[[k[0]],k[1].replace(/ \(.*$/,""),k[1].match(/\((.*)\)/)[1],k[2]]),
     [["ball"],"All waste batteries, to 2021","HS 8548.10","--m5"],[["bpba"],"Lead-acid batteries","HS 8549.11","--d5"],[["bpbo"],"Other batteries with lead, cadmium or mercury","HS 8549.12","--d4"],
     [["bsort"],"Batteries sorted by type, no lead, cadmium or mercury","HS 8549.13","--d7"],[["bunsort"],"Unsorted batteries, no lead, cadmium or mercury","HS 8549.14","--d9"],[["both"],"Other battery waste","HS 8549.19","--m3"]]},

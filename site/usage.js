@@ -11,7 +11,8 @@
   var nav=window.navigator||{};
   var dnt=nav.doNotTrack==="1"||window.doNotTrack==="1"||nav.globalPrivacyControl===true;
   var skip=false;try{skip=localStorage.getItem("skipgc")==="t"}catch(e){}
-  if(!SITE||!live||dnt||skip||/^\/admin(\/|$)/.test(location.pathname))return;
+  // dlw=1: a hidden copy of the Explorer building one year of a Get the data file, not a visit
+  if(!SITE||!live||dnt||skip||/^\/admin(\/|$)/.test(location.pathname)||/[?&]dlw=1/.test(location.search))return;
 
   // One path per page, whatever view the link carries: "/", "/explorer", "/plastics"…
   var path=function(){var p=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/");return p||"/"};
@@ -33,7 +34,6 @@
     if((el=t.closest(".gwt-pageshare a.gps-net")))return send("share:page:"+clean(el.dataset.net));
     if((el=t.closest("[data-share]"))){last=el.dataset.share||"page";return}
     if((el=t.closest("#dlgo"))){var f=document.querySelector('#dlfmt [aria-pressed="true"]');return send("data:"+clean(f?f.dataset.f:"csv"))}
-    if((el=t.closest("#dlcopy")))return send("data:copy");
     if((el=t.closest("a[download]"))){if(/^(blob|data):/.test(el.getAttribute("href")||""))return;return send("data:"+clean((el.getAttribute("href")||"").split("/").pop()))}
     if((el=t.closest("a[href]"))&&el.host&&el.host!==location.host&&/^https?:$/.test(el.protocol)&&!el.closest(".gwt-share,.gwt-pageshare"))
       return send("out:"+clean(el.hostname.replace(/^www\./,"")));

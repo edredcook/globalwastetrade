@@ -1,0 +1,33 @@
+{
+  "resolved_title": "Resolved",
+  "resolved_default": "Quantities of materials reported by exporters and importers often differ, sometimes substantially. The 'resolved' quantity combines the two reports into a single estimate for each route, using a mean weighted towards the more reliable of the two reporters. Reliability was assessed by comparing each country's reports with each of its partners' reports for the same waste code, route and year, and across all wastes, in the year selected and the two years either side. Where only one side reported, that report was used.",
+  "resolved_chosen": "Quantities of materials reported by exporters and importers often differ, sometimes substantially. The 'resolved' quantity combines the two reports into a single estimate for each route. With '{method}' chosen under Resolve by, that is {how}. Where only one side reported, that report was used.",
+  "resolved_methods": [
+    {
+      "key": "mean",
+      "name": "Mean of export and import reports",
+      "how": "the mean of the two reports"
+    },
+    {
+      "key": "imp",
+      "name": "Importer report preferred",
+      "how": "the importer's report wherever the importer reports"
+    },
+    {
+      "key": "exp",
+      "name": "Exporter report preferred",
+      "how": "the exporter's report wherever the exporter reports"
+    },
+    {
+      "key": "high",
+      "name": "High case: mean plus persistent one-way gaps",
+      "how": "the mean of the two reports, plus any gap that points the same way on that route year after year"
+    },
+    {
+      "key": "max",
+      "name": "Larger report (ceiling)",
+      "how": "the larger of the two reports, which gives a ceiling"
+    }
+  ],
+  "resolved_link": "How reports are resolved"
+}
