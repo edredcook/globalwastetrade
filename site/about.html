@@ -66,7 +66,7 @@ nav.top a[aria-current]{opacity:1;background:rgba(255,255,255,.12)}
 @media (min-width:1400px){header.mast>.wrap{display:grid;grid-template-columns:1fr auto 1fr}header.mast .brand{justify-self:start}header.mast nav.top{justify-self:end}}
 main.wrap{padding-block:36px 64px}
 h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:28px;line-height:1.1}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--box-r)}
 .bio{display:grid;grid-template-columns:160px 1fr;gap:20px 28px;padding:24px;align-items:start;max-width:960px}
 .bio img{width:160px;height:160px;border-radius:50%;object-fit:cover;background:var(--raise)}
 .bio h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px}
@@ -93,11 +93,11 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .cite p{margin:0;overflow-wrap:anywhere}
 .gc-row,.gc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
 .gc-row .gc-dl{margin-top:0;margin-left:8px}
-.gc-sel{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:4px 8px;border-radius:6px;cursor:pointer}
+.gc-sel{border-color:var(--border);background-color:var(--panel);color:var(--ink);cursor:pointer}
 .gc-lab{font:700 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.gc-dl button{font:600 12px/1.4 var(--mono,ui-monospace,monospace);border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+.gc-dl button{border-color:var(--border);background:var(--panel);color:var(--ink);cursor:pointer}
 .gc-sel:hover,.gc-dl button:hover,.gc-dl button:focus-visible{border-color:var(--out)}
-.copy{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:6px;cursor:pointer}
+.copy{border-color:var(--border);background:var(--panel);color:var(--ink);cursor:pointer}
 .lic{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .badge{display:inline-flex;border-radius:4px;overflow:hidden;font-family:var(--mono);font-size:12px;font-weight:600;border:1px solid var(--ink)}
 .badge b{background:var(--ink);color:var(--panel);padding:3px 7px;font-weight:600}
@@ -136,7 +136,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .why+.bio{margin-top:20px}
 
 </style>
-<link rel="stylesheet" href="share.css?v=83dc806819">
+<link rel="stylesheet" href="share.css?v=aec664d6af">
 <script src="swipe.js?v=a7fc791ff0"></script>
 <script src="usage.js?v=281a393977" defer></script>
 </head>
