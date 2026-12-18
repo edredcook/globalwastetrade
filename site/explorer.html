@@ -912,7 +912,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl" data-for="treemap"><span>Colours</span><div class="seg" id="btcol"><button data-v="shade" aria-pressed="true">One colour</button><button data-v="reg" aria-pressed="false">By region</button><button data-v="inc" aria-pressed="false">By income group</button><button data-v="mix" aria-pressed="false">Mixed</button></div></div>
         <div class="ctl" data-for="scatter"><label class="lab hint" for="bnlab" tabindex="0" data-tip="Labels the largest countries first. A label that would overlap another label or a dot is skipped and the next country is tried.">Number of labels <output id="o-bnlab"></output></label><input type="range" id="bnlab" min="0" max="80" step="1" value="15" aria-label="Number of labels"></div>
         <div class="ctl" data-for="scatter"><span>Label text</span><div class="seg" id="blabt"><button data-v="c" aria-pressed="true">Codes</button><button data-v="n" aria-pressed="false">Names</button></div></div>
-        <div class="ctl" data-for="sankey bars treemap stack value"><span>Region type</span><select id="bscheme" aria-label="Region definition for the chart"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
+        <div class="ctl" id="bschbox" data-for="sankey bars treemap stack value"><span>Region type</span><select id="bscheme" aria-label="Region definition for the chart"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
         <div class="ctl follow" data-for="sankey bars treemap stack value"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button><button data-v="3" aria-pressed="false" data-only="bars">All three</button></div></div>
         <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span>Measure</span><div class="seg" id="bmeasure"><button data-v="t" aria-pressed="true">Tonnes</button><button data-v="usd" aria-pressed="false">US$</button><button data-v="ppt" aria-pressed="false" data-only="bars">US$/t</button></div></div>
         <div class="ctl" data-for="sankey bars treemap stack value"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
@@ -921,8 +921,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
           <label><input type="checkbox" value="i"> <span>Within an income group</span></label>
           <label><input type="checkbox" value="m"> <span>Among middle- and low-income countries</span></label>
           <label><input type="checkbox" value="e"> <span>Among OECD countries</span></label></div></div>
-        <div class="ctl" data-for="sankey bars treemap stack value"><span>Filters</span><div class="chk" style="flex-direction:column;align-items:flex-start">
-          <label><input type="checkbox" id="bfocus"> <span>Only trade involving <b id="bfocusname">the selected country</b></span></label></div></div>
         <details class="ctl cdes" id="cdes"><summary>Chart design</summary>
           <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" id="d-font" min="9" max="18" step="1"></label>
           <div class="ctl"><span>Values on labels</span><div class="seg" id="vals"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div></div>
@@ -1160,7 +1158,7 @@ const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0"
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
 S.scrap=GROUPS.includes("plastic");
 let TAB="map";// the tab showing: map, single, time or data
-const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",msplit:"g",mdir:"both",scheme:"wb",view:2,measure:"t",top:15,focus:false,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
+const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",msplit:"g",mdir:"both",scheme:"wb",view:2,measure:"t",top:15,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
 const rIdx=v=>{let b=0;for(let i=0;i<RSTEPS.length;i++)if(Math.abs(RSTEPS[i]-v)<Math.abs(RSTEPS[b]-v))b=i;return b},rLab=v=>v>=ALLR?"All":d3.format(",")(v);
 const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",tint:"nat",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
@@ -1454,7 +1452,7 @@ const codeStr=L=>L.map(x=>x[1]).join("; ");
 const selRows=()=>S.sel&&S.mapMode!=="regions"?routes().filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):null;
 const mapCodes=()=>{const rs=selRows(),L=rs&&codesIn(rs);return L&&L.length?L:CODES};
 const mapCodeS=()=>{const rs=selRows(),L=rs&&codesIn(rs);return L&&L.length?codeStr(L):CODE};
-const chartCodeS=()=>{if(!(B.focus&&S.sel))return CODE;const L=codesIn((B.view===3?[0,1,2]:[B.view]).flatMap(v=>bRoutes(v)));return L.length?codeStr(L):CODE};
+const chartCodeS=()=>{if(!S.sel)return CODE;const L=codesIn((B.view===3?[0,1,2]:[B.view]).flatMap(v=>bRoutes(v)));return L.length?codeStr(L):CODE};
 // What is counted, for captions and downloads: the count, the groups, anything unticked and every share used.
 function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length&&!HON[k].on).map(k=>HS[k].n),cl=embOn(),io=[...INOFF].filter(x=>{const [g,n]=x.split("|"),a=g==="plastic"&&SATOM.find(a=>a.n===n),o=a&&ownerOf("scrap",a);return GROUPS.includes(g)&&!(o&&o!==g)}).map(x=>{const [g,n]=x.split("|");return MCFG[g].n+": "+(g==="plastic"&&n==="other"?"other non-plastic":n)});
   const a=[`Count: ${CONTENT?"material content":"whole shipments"}`,`Material: ${MC.n}`];
@@ -2205,8 +2203,8 @@ function side(){
     <div class="col"><div><h4>Where it comes from${byReg?" (by region)":""}</h4><div class="bars">${inP.length?bars(inP.slice(0,10),byReg?k=>rcol(k):css("--in"),byReg&&m==="ppt"?"t":m,byReg?k=>k:name):'<div class="note">No imports recorded in this view.</div>'}</div></div>${S.fdir!=="out"?hidBars(rs.filter(r=>r.rc===c),"Imports by stream","Imports by material",true):""}
     <div class="actions" style="margin-top:12px"><button class="btn ghost sm" id="sidechart">Chart ${esc(me[0])}'s flows</button><button class="btn ghost sm" id="siderank">Rank ${esc(me[0])}'s streams</button><button class="btn ghost sm" id="sidedl">Get ${esc(me[0])}'s data</button></div></div>`;
     $("#sidedl").onclick=()=>setTab("data");
-    $("#sidechart").onclick=()=>{B.focus=true;$("#bfocus").checked=true;setType("sankey");setTab("single")};
-    $("#siderank").onclick=()=>{B.focus=true;$("#bfocus").checked=true;B.side="mt";pressed("#bside","v","mt");B.msplit="s";pressed("#bmsplit","v","s");setType("bars");setTab("single")};
+    $("#sidechart").onclick=()=>{setType("sankey");setTab("single")};
+    $("#siderank").onclick=()=>{B.side="mt";pressed("#bside","v","mt");B.msplit="s";pressed("#bmsplit","v","s");setType("bars");setTab("single")};
   }
   el.querySelectorAll(".row[data-c]").forEach(r=>r.onclick=()=>{if(C[r.dataset.c])select(r.dataset.c)});
   drawTrend();
@@ -2289,10 +2287,10 @@ function drawTrend(){
 
 // ---------- CHART BUILDER ----------
 const chart=d3.select("#chart");let chartRows=[],chartCols=[];
-// The place the Single year charts can be limited to (Only trade involving): the country picked, else the region or group picked.
-// A region or group limits the charts until that box is unticked; a country only when it is ticked.
+// The place the Single year charts are limited to: the country picked, else the region or group picked; with neither, the whole world.
+// (Before 2026-12-18 an 'Only trade involving' box switched this on and off; old links' bf= is ignored.)
 const FOC=()=>S.sel?{n:name(S.sel),has:c=>c===S.sel}:S.region?{n:S.region,has:c=>regOf(c)===S.region}:null;
-function bRoutes(v=B.view){const reg=S.sel||!S.region||B.focus;let rs=R.filter(r=>r.v===v&&passInc(r)&&(!reg||passReg(r))&&passLO(r,B.scheme));if(B.focus&&S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel);return rs}
+function bRoutes(v=B.view){let rs=R.filter(r=>r.v===v&&passInc(r)&&passReg(r)&&passLO(r,B.scheme));if(S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel);return rs}
 // Income-group charts leave out records whose partner has no World Bank income group (unspecified "nes" areas,
 // free zones, bunkers and a few territories), so there is no "Not classified" group.
 const dropNS=(rs,sides)=>{sides=sides.filter(Boolean);return sides.length?rs.filter(r=>sides.every(sd=>inc(r[sd])!=="NS")):rs};
@@ -2303,10 +2301,15 @@ const BCOL={rep:"#4e79a7",mod:"#bab0ac",imp:"#bab0ac"},BNAME={rep:"Reported",mod
 const klabel=k=>k.startsWith("b:")?BNAME[k.slice(2)]:k==="other"?"Everyone else":k==="s:scrap"?"Plastic scrap":k.startsWith("m:")?GWTC.GLAB[k.slice(2)].replace(/&amp;/g,"&"):k.startsWith("s:")?(POLY[k.slice(2)]&&HASP?POLY[k.slice(2)].n:HS[k.slice(2)].n):k.startsWith("g:")?INC[k.slice(2)]:k.startsWith("r:")?k.slice(2):name(k);
 const kcolor=(k,fallback)=>k.startsWith("b:")?BCOL[k.slice(2)]:k.startsWith("s:")?HSCOL[k.slice(2)]:k.startsWith("m:")?GWTC.gcol(k.slice(2)):k.startsWith("g:")?gcol(k.slice(2)):k.startsWith("r:")?rcol(k.slice(2),B.scheme):k==="other"?css("--g-ns"):fallback;
 // Controls that only belong to some of the Show choices (Materials has its own; Group by is for countries).
+// Region type only shows when the chart uses regions: a regions level, Group by or Split by Region, treemap colours by region,
+// or Leave out trade within a region.
+function schemeUI(){const t=B.type,box=$("#bschbox");if(!box)return;
+  const use=S.lo.includes("r")||(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||B.split==="r":false);
+  box.hidden=!box.dataset.for.split(" ").includes(t)||!use}
 function sideUI(){document.querySelectorAll(".bopts [data-side],.bopts [data-noside]").forEach(d=>{if(!d.dataset.for.split(" ").includes(B.type))return;d.hidden=d.dataset.side?B.side!==d.dataset.side:B.side===d.dataset.noside})}
 // Direction needs one country's trade; side by side exports and imports cannot sit with three reporter types' bars.
-function mdirUI(){const on=!!(B.focus&&FOC()),seg=$("#bmdir"),both=seg.querySelector('[data-v="both"]');
-  seg.classList.toggle("idle",!on);seg.title=on?"":"Pick a country or a group and tick Only trade involving it";
+function mdirUI(){const on=!!FOC(),seg=$("#bmdir"),both=seg.querySelector('[data-v="both"]');
+  seg.classList.toggle("idle",!on);seg.title=on?"":"Pick a country or a group";
   both.disabled=B.view===3;both.title=B.view===3?"Not with All three reporter types":"";
   if(B.view===3&&B.mdir==="both"&&B.side==="mt"){B.mdir="ex";pressed("#bmdir","v","ex")}}
 function setType(t){B.type=t;document.querySelectorAll("#btype button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
@@ -2403,10 +2406,8 @@ let CYL=YL;
 function drawChart(){
   CYL=YLS(bRoutes(B.view===3?2:B.view));
   chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);CSMALL=false;
-  {const F=FOC(),bx=$("#bfocus");$("#bfocusname").textContent=F?F.n:"the selected country or group (pick one on the map)";
-   bx.disabled=!F;bx.checked=!!(F&&B.focus);bx.closest("label").title=F?"":"Pick a country on the map or in the Country box, or make a group with + Group"}
-  mdirUI();
-  const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(B.focus&&S.sel?` involving ${name(S.sel)}`:"")+(S.region&&(S.sel||B.focus)?` · ${S.region}`:"");
+  mdirUI();schemeUI();
+  const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
   if(CSMALL){if(B.type==="value")$("#cleg").insertAdjacentHTML("beforeend",keyItem(KI.fade("var(--muted)","faded: "+SMALLT)));else setCKey([...CKEY,{h:"Prices",items:[KI.fade("var(--muted)","faded: "+SMALLT)]}])}
 }
@@ -2596,7 +2597,7 @@ function barCompare(m,who,scope){
 }
 // Ranking by material: one bar per material group or stream. With one country's trade, its exports and its imports
 // are kept apart (side by side, or one of them); never added together for the bars.
-const matDir=()=>B.focus&&FOC()?(B.view===3&&B.mdir==="both"?"ex":B.mdir):"all";
+const matDir=()=>FOC()?(B.view===3&&B.mdir==="both"?"ex":B.mdir):"all";
 function matAgg(rs,dir){const A=new Map(),G=B.msplit==="g",F=FOC(),
   add=(k,t,u)=>{if(!(t>0||u>0))return;const kk=G?"m:"+streamGroup(k):"s:"+(B.msplit==="sp"&&POLY[k]?"scrap":k),a=A.get(kk)||{t:0,usd:0,est:0,n:0};a.t+=t;a.usd+=u;a.n++;A.set(kk,a)};
   for(const r of rs){if(dir==="ex"&&!F.has(r.ex)||dir==="im"&&!F.has(r.rc))continue;
@@ -2708,8 +2709,11 @@ function stacked(m,who,scope){
 function scatter(m){
   if(m==="ppt")m="t";
   const k=B.side==="rc"?"rc":"ex",own=k==="ex"?0:1;
-  const items=[];
-  for(const code of Object.keys(C)){if(inc(code)==="NS")continue;const a=aggS(R.filter(r=>r.v===own&&r[k]===code&&pass(r))),b=aggS(R.filter(r=>r.v===1-own&&r[k]===code&&pass(r)));const x=a[m],y=b[m];if(x>=1&&y>=1)items.push({code,x,y,ratio:y/x})}
+  // A country picked: each dot is one of its trading partners (its own report of the route against the partner's).
+  // A region or group picked: only the countries in it.
+  const sel=S.sel,pk=k==="ex"?"rc":"ex",RS=sel?R.filter(r=>r[k]===sel&&pass(r)):R.filter(pass);
+  const by=d3.group(RS,r=>sel?r[pk]:r[k]),items=[];
+  for(const [code,rs] of by){if(!C[code]||inc(code)==="NS"||!sel&&S.region&&regOf(code)!==S.region)continue;const a=aggS(rs.filter(r=>r.v===own)),b=aggS(rs.filter(r=>r.v===1-own));const x=a[m],y=b[m];if(x>=1&&y>=1)items.push({code,x,y,ratio:y/x})}
   const W=960,H=Math.round(560*D.h),ml=70,mb=50;chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,H);return}
   const lo=Math.max(1,d3.min(items,d=>Math.min(d.x,d.y))),hi=d3.max(items,d=>Math.max(d.x,d.y));
   const x=d3.scaleLog().domain([lo,hi]).range([ml,W-20]).nice(),y=d3.scaleLog().domain([lo,hi]).range([H-mb,14]).nice();
@@ -2721,12 +2725,12 @@ function scatter(m){
   GWTChart.y(chart,y,W-20,{values:y.ticks(8),fmt:tf,at:ml,grid:false}).attr("font-size",11);
   GWTChart.grid(chart,y,"y",W-20,y.ticks(8).filter(dec),{from:ml});
   GWTChart.x(chart,x,H-mb,{values:x.ticks(8),fmt:tf}).attr("font-size",11).selectAll(".tick").filter(v=>!dec(v)).select("line").attr("y2",3);
-  chart.append("text").attr("x",(ml+W-20)/2).attr("y",H-10).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by country (${k==="ex"?"exports":"imports"}, ${m==="usd"?"US$":"tonnes"} per year)`);
+  chart.append("text").attr("x",(ml+W-20)/2).attr("y",H-10).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by ${sel?name(sel):"country"} (${k==="ex"?"exports":"imports"}, ${m==="usd"?"US$":"tonnes"} per year)`);
   chart.append("text").attr("transform",`translate(16,${(14+H-mb)/2}) rotate(-90)`).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--muted)").text(`Quantity reported by trading partner (${m==="usd"?"US$":"tonnes"} per year)`);
   chart.append("text").attr("x",x(d0[1])-8).attr("y",y(d0[1])+18).attr("text-anchor","end").attr("font-size",11).attr("fill","var(--ok)").text("Green band: within ±50%");
   chart.append("g").selectAll("circle").data(items).join("circle").attr("cx",d=>x(d.x)).attr("cy",d=>y(d.y)).attr("r",d=>d.code===S.sel?8:5)
     .attr("fill",d=>gcol(inc(d.code))).attr("stroke",d=>d.code===S.sel?"var(--ink)":"var(--panel)").attr("stroke-width",d=>d.code===S.sel?2:1).attr("opacity",.9).style("cursor","pointer")
-    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(name(d.code))}</b><br>Own report ${fmt(d.x,m)}<br>Partners report ${fmt(d.y,m)}<br>Mirror ratio ${d.ratio.toFixed(2)}`)).on("mouseleave",hideTip).on("click",(e,d)=>select(d.code));
+    .on("mousemove",(e,d)=>showTip(e,sel?`<b>${esc(name(sel))} ${k==="ex"?"to":"from"} ${esc(name(d.code))}</b><br>${esc(name(sel))}'s report ${fmt(d.x,m)}<br>${esc(name(d.code))}'s report ${fmt(d.y,m)}<br>Mirror ratio ${d.ratio.toFixed(2)}`:`<b>${esc(name(d.code))}</b><br>Own report ${fmt(d.x,m)}<br>Partners report ${fmt(d.y,m)}<br>Mirror ratio ${d.ratio.toFixed(2)}`)).on("mouseleave",hideTip).on("click",(e,d)=>select(d.code));
   // Labels: largest countries first (the selected one always), each tried in eight spots around its dot; a label that
   // would overlap another label or a dot is skipped and the next country is tried, until the chosen number is placed.
   const fs=FS()-1,pts=items.map(d=>[x(d.x),y(d.y),d.code]),placed=[],labs=[];
@@ -2742,9 +2746,9 @@ function scatter(m){
         hit={x:px+dx,y:py+dy,anc,b};break}
       if(hit){placed.push(hit.b);labs.push({...hit,t});break}}}
   chart.append("g").selectAll("text").data(labs).join("text").attr("x",d=>d.x).attr("y",d=>d.y).attr("text-anchor",d=>d.anc).attr("font-size",fs).attr("fill","var(--ink)").attr("stroke","var(--panel)").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").text(d=>d.t);
-  chartRows=items.map(d=>({country:name(d.code),iso3:iso(d.code),income:inc(d.code),own_report:Math.round(d.x),partners_report:Math.round(d.y),mirror_ratio:+d.ratio.toFixed(3)}));chartCols=["country","iso3","income","own_report","partners_report","mirror_ratio"];
-  $("#ctitle").textContent=`Do the two sets of reports agree? ${k==="ex"?"Exports":"Imports"} of ${PW()} by country, ${mlabel(m)}, ${CYL}${S.region?" · "+S.region:""}`;
-  $("#cnote").textContent="Each dot is a country. On the dashed line both sides report the same amount. Log scales.";
+  const nk=sel?"partner":"country";chartRows=items.map(d=>({[nk]:name(d.code),iso3:iso(d.code),income:inc(d.code),own_report:Math.round(d.x),partners_report:Math.round(d.y),mirror_ratio:+d.ratio.toFixed(3)}));chartCols=[nk,"iso3","income","own_report","partners_report","mirror_ratio"];
+  $("#ctitle").textContent=`Do the two sets of reports agree? ${k==="ex"?"Exports":"Imports"} of ${PW()} ${sel?(k==="ex"?"from ":"to ")+name(sel)+(k==="ex"?" by destination":" by origin"):"by country"}, ${mlabel(m)}, ${CYL}${S.region?" · "+S.region:""}`;
+  $("#cnote").textContent=(sel?`Each dot is a trading partner of ${name(sel)}.`:"Each dot is a country.")+" On the dashed line both sides report the same amount. Log scales.";
   {const gs=GORDER.filter(g=>items.some(d=>inc(d.code)===g));setCKey([{h:"Income group, "+YEAR,rows:gs.length,items:gs.map(g=>KI.dot(gcol(g),INC[g]))}])}
 }
 function emptyChart(W,H){chart.attr("viewBox",`0 0 ${W} ${H}`).append("text").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").attr("fill","var(--muted)").attr("font-size",14).text("Nothing matches these choices. Try fewer filters.");chartRows=[];$("#ctitle").textContent="No trade matches";$("#cnote").textContent=""}
@@ -2843,7 +2847,7 @@ function dlSpec(o){const v=o.v;
     filters:dlFilters(o.filters,o.noMap),years:YL,
     notes:!o.raw&&(o.cols||[]).some(c=>/(^|_)ppt$|usd_per/.test(c[0]+" "+(c[3]||"")))?[["Price minimum",GWTC.pminNote(PMIN)]]:undefined,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
 // a column of the chart builder's rows, in words, with its format and code name
-const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"],...Object.fromEntries([["ex","Exporters' reports","exporters_report"],["im","Importers' reports","importers_report"],["res","Resolved reports","resolved"],["exports","Exports","exports"],["imports","Imports","imports"]].flatMap(([k,l,c])=>[[k+"_t",[`${l}: net weight (tonnes)`,"t",c+"_net_weight_t"]],[k+"_usd",[`${l}: value (US$)`,"usd",c+"_value_usd"]],[k+"_ppt",[`${l}: price (US$ per tonne)`,"usd",c+"_usd_per_t"]]]))};
+const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],partner:["Trading partner","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"],...Object.fromEntries([["ex","Exporters' reports","exporters_report"],["im","Importers' reports","importers_report"],["res","Resolved reports","resolved"],["exports","Exports","exports"],["imports","Imports","imports"]].flatMap(([k,l,c])=>[[k+"_t",[`${l}: net weight (tonnes)`,"t",c+"_net_weight_t"]],[k+"_usd",[`${l}: value (US$)`,"usd",c+"_value_usd"]],[k+"_ppt",[`${l}: price (US$ per tonne)`,"usd",c+"_usd_per_t"]]]))};
 function chartColSpec(k){if(k==="name"){const l=B.side==="mt"&&B.type==="bars"?(B.msplit==="g"?"Material group":"Stream"):B.side==="rt"?"Route":(B.side==="rc"?"Importer":"Exporter")+(B.group==="g"?" income group":B.group==="r"?" region":"");return ["name",l,"text"]}
   const c=CHARTCOL[k];if(c)return [k,c[0],c[1],c[2]];
   const m=chartRows.length&&chartCols.includes("total_usd")?"usd":"t";return [k,`${k} (${m==="usd"?"US$":"tonnes"})`,m]}
@@ -3090,7 +3094,7 @@ function loIdle(){const LW=x=>"UML".includes(x);let F=null,T=null;if(S.incf==="h
   if(TAB==="time"&&window.GWTTS){const s=GWTTS.incomeSets();if(s.F)F=F?F.filter(x=>s.F.includes(x)):s.F;if(s.T)T=T?T.filter(x=>s.T.includes(x)):s.T}
   if(covShowing())return {r:true,i:true,m:true,e:true};
   return {r:false,i:!!(F&&T&&!F.some(x=>T.includes(x))),m:!!(F&&!F.some(LW)||T&&!T.some(LW)),e:S.incf==="oe"}}
-function loUI(){const idle=loIdle();loBoxes().forEach(i=>{i.checked=S.lo.includes(i.value);i.disabled=idle[i.value];const l=i.closest("label");l.classList.toggle("idle",idle[i.value]);l.title=idle[i.value]?(covShowing()?"Not used in this chart":"No trade of this kind on the routes chosen"):""});$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length)}
+function loUI(){const idle=loIdle();loBoxes().forEach(i=>{i.checked=S.lo.includes(i.value);i.disabled=idle[i.value];const l=i.closest("label");l.classList.toggle("idle",idle[i.value]);l.title=idle[i.value]?(covShowing()?"Not used in this chart":"No trade of this kind on the routes chosen"):""});$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length);schemeUI()}
 const loChange=box=>{S.lo=["r","i","m","e"].filter(k=>loBoxes(box+" input").some(i=>i.checked&&i.value===k));loUI();const u=new URL(location.href);if(S.lo.length)u.searchParams.set("lo",S.lo.join(","));else u.searchParams.delete("lo");history.replaceState(null,"",u);render();hpRefresh()};
 $("#lout").addEventListener("change",()=>loChange("#lout"));$("#blout").addEventListener("change",()=>loChange("#blout"));
 document.addEventListener("click",e=>{const d=$("#lout");if(d.open&&!d.contains(e.target))d.open=false});
@@ -3338,7 +3342,7 @@ function cMatch(q,skip){q=cNorm(q);const L=skip&&skip.size?ALLC.filter(o=>!skip.
  $("#grpoff").onclick=()=>{GRP=null;applyGroup();S.region=null;fillRegions();ui();open(false);
    B.lv=[...new Set(B.lv.map(l=>lvGrp(l)==="k"?lvSide(l)+":c":l))];if(B.lv.length<2)B.lv=["ex:c","rc:c"];lvUI();setRegion(null)};
  ui()}
-function setRegion(r){S.region=r;$("#region").value=r||"";rdirUI();S.sel=null;partnerVals=new Map();B.focus=!!r;$("#bfocus").checked=B.focus;render();
+function setRegion(r){S.region=r;$("#region").value=r||"";rdirUI();S.sel=null;partnerVals=new Map();render();
   if(r){const mem=Object.keys(C).filter(c=>regOf(c)===r&&pos[c]);const big=mem.filter(c=>!["RUS","USA","CAN","GRL","FRA","NOR"].includes(iso(c)));zoomToPts((big.length?big:mem).map(c=>pos[c]),5)}else svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)}
 segment("#rdir","d",v=>{S.rdir=v;render()});rdirUI();
 segment("#rankmode","r",v=>{S.rank=v;S.rankSort=null;rank()});
@@ -3360,10 +3364,9 @@ $("#bscheme").onchange=e=>{B.scheme=e.target.value;drawChart()};
 const setTop=v=>{v=Math.max(1,Math.min(200,Math.round(+v||1)));B.top=v;$("#btopn").value=v;$("#btopr").value=Math.min(60,v);drawChart()};
 $("#btopn").addEventListener("change",e=>setTop(e.target.value));
 $("#breset").onclick=()=>{for(const [id,v] of [["#bside","ex"],["#bgroup","c"],["#bmsplit","g"],["#bmdir","both"],["#bsplit","r"],["#bnorm","abs"],["#btcol","shade"],["#blabt","c"]]){const b=document.querySelector(`${id} button[data-v="${v}"]`);if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}
-  B.lv=["ex:c","rc:c"];lvUI();B.scheme="wb";$("#bscheme").value="wb";B.focus=false;$("#bfocus").checked=false;B.nlab=15;$("#bnlab").value=15;$("#o-bnlab").textContent=15;setTop(15)};
+  B.lv=["ex:c","rc:c"];lvUI();B.scheme="wb";$("#bscheme").value="wb";B.nlab=15;$("#bnlab").value=15;$("#o-bnlab").textContent=15;setTop(15)};
 $("#btopr").addEventListener("input",e=>setTop(e.target.value));
 document.querySelectorAll("#btype button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
-$("#bfocus").onchange=e=>{B.focus=e.target.checked;drawChart()};
 $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};
 // Select a country: a drop-down list that narrows as you type; tap, click or Enter picks the country at once (an
 // iPad only sends 'change' when the box loses focus, so a typed name could sit there unused). The box shows the
@@ -3375,20 +3378,22 @@ $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);sv
     if(!typed){const b=$("#fndo"+hi);if(b)sug.scrollTop=b.offsetTop-sug.clientHeight/2+b.offsetHeight/2;else sug.scrollTop=0}};
   const hide=()=>{sug.hidden=true;inp.setAttribute("aria-expanded","false")};
   const pick=k=>{typed=false;hide();inp.blur();if(k!==S.sel){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes")}select(k)}if(pos[k])zoomToPts([pos[k]],3);findSync()};
-  inp.addEventListener("focus",()=>{typed=false;if(S.sel){inp.placeholder=name(S.sel);inp.value=""}show()});
+  inp.addEventListener("focus",()=>{typed=false;if(S.sel||S.region){inp.placeholder=S.sel?name(S.sel):S.region;inp.value=""}show()});
   inp.addEventListener("input",()=>{typed=true;show()});
-  inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement===inp)return;hide();if(typed&&!cNorm(inp.value)&&S.sel)select(null);typed=false;findSync()},150));
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement===inp)return;hide();if(typed&&!cNorm(inp.value))clearPick();typed=false;findSync()},150));
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(sug.hidden)show();if(!hits.length)return;hi=(hi+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;paint();const b=$("#fndo"+hi);if(b)b.scrollIntoView({block:"nearest"})}
-    else if(e.key==="Enter"){e.preventDefault();if(typed&&!cNorm(inp.value)){typed=false;hide();inp.blur();if(S.sel)select(null);return}if(hits[hi])pick(hits[hi].k);else toast(`No country matches "${inp.value}".`)}
+    else if(e.key==="Enter"){e.preventDefault();if(typed&&!cNorm(inp.value)){typed=false;hide();inp.blur();clearPick();return}if(hits[hi])pick(hits[hi].k);else toast(`No country matches "${inp.value}".`)}
     else if(e.key==="Escape"){e.stopPropagation();typed=false;hide();findSync();inp.blur()}});
   sug.addEventListener("pointerdown",e=>e.preventDefault());sug.addEventListener("mousedown",e=>e.preventDefault());
   sug.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)pick(b.dataset.c)});
-  clr.addEventListener("click",()=>{typed=false;hide();select(null);findSync()});
-  findSync=()=>{if(document.activeElement!==inp){inp.value=S.sel&&C[S.sel]?name(S.sel):"";inp.placeholder="Country"}clr.hidden=!S.sel}}
+  // × clears the country, else the region or group picked (which the box shows when no country is picked), back to the whole world.
+  const clearPick=()=>{if(S.sel)select(null);else if(S.region)setRegion(null)};
+  clr.addEventListener("click",()=>{typed=false;hide();clearPick();findSync()});
+  findSync=()=>{if(document.activeElement!==inp){inp.value=S.sel&&C[S.sel]?name(S.sel):S.region||"";inp.placeholder="Country"}clr.hidden=!(S.sel||S.region)}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(POP){closePop(true);return}if(S.sel)select(null)}if(e.key==="Enter"&&e.target.matches(".row[data-c]"))e.target.click()});
 
-// Picking a country ticks 'Only trade involving' it, as picking a region or group does, so Single year charts it at once.
-function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;B.focus=!!(c||S.region);$("#bfocus").checked=B.focus;if(!c)partnerVals=new Map();render()}
+// Picking a country limits the Single year charts to its trade at once (FOC, bRoutes); clearing it shows the region or group picked, else the world.
+function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c)partnerVals=new Map();render()}
 // Nothing ticked, at either level (Clear all on the materials, or every stream unticked under Details): the charts,
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
@@ -3445,21 +3450,19 @@ const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["pm","
   ["bt","#btype","t"],["bs","#bside","v"],["bms","#bmsplit","v"],["bmd","#bmdir","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["bas","#basis"],["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
 const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;
-  for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.nr=S.hatch?"on":"off";o.lv=B.lv.join(".");o.bf=B.focus?"1":"0";return o};
+  for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.nr=S.hatch?"on":"off";o.lv=B.lv.join(".");return o};
 const VDEF=viewState();
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
   for(const k in V){if(V[k]!==VDEF[k])p.set(k,V[k]);else p.delete(k)}
   if(S.sel)p.set("c",S.sel);else p.delete("c");
   if(GRP)p.set("grp",GRP.name+"~"+GRP.members.map(iso).join(","));else p.delete("grp");
-  if((S.region||S.sel)&&!B.focus)p.set("bf","0");
+  p.delete("bf");
   if(full){p.set("year",YEAR);p.set("hk",HKM)}
   if(hash!==undefined)u.hash=hash;return u.toString()}
 {const q=new URLSearchParams(location.search);
   for(const [k,sel,a] of VQ){const v=q.get(k);if(v==null)continue;const b=[...document.querySelectorAll(sel+" button")].find(x=>x.dataset[a]===v);if(b&&b.getAttribute("aria-pressed")!=="true"&&!b.disabled)b.click()}
   for(const [k,sel] of VS){const v=q.get(k),el=$(sel);if(v==null||!el||String(el.value)===v)continue;
     if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===v))continue;el.value=v;el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"change"))}
-  if(q.get("bf")==="1"){B.focus=true;$("#bfocus").checked=true}
-  if(q.get("bf")==="0"&&B.focus){B.focus=false;$("#bfocus").checked=false;drawChart()}
   if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
 // the address bar follows the view, so a copied address works too
@@ -3468,7 +3471,7 @@ GWTShare.page={
   title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:k==="table"?`${S.rank==="exp"?"Exporters":"Importers"} of ${PW()}, ${YL}`:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
   link:k=>TSK(k)?GWTTS.page.link(k):viewURL(k==="chart"?"#single-year":k==="table"?"#rankings":"",true),
   file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):makeFile(k,f)};
-{const q=new URLSearchParams(location.search);let qc=q.get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc]){select(qc);if(q.get("bf")==="0"){B.focus=false;$("#bfocus").checked=false;drawChart()}}}
+{const q=new URLSearchParams(location.search);let qc=q.get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
 {const [t,sub,id]=routeOf(location.hash);if(t!=="map"||id)setTab(t,sub,!id);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())}
 // open More settings when the link or remembered view changed any choice in it
 moreSet(moreN()>0);
