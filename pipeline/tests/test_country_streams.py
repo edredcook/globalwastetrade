@@ -22,10 +22,25 @@ class CountryStreamsTest(unittest.TestCase):
         agg = self.html[self.html.index("function matAgg"):][:300]
         self.assertIn('B.msplit==="sp"&&POLY[k]?"scrap":k', agg)
 
-    def test_picking_a_country_ticks_only_trade_involving_it(self):
-        sel = self.html[self.html.index("function select(c)"):][:200]
-        self.assertIn("B.focus=!!(c||S.region)", sel)
-        self.assertIn('if((S.region||S.sel)&&!B.focus)p.set("bf","0")', self.html)
+    def test_picking_a_country_limits_the_charts_without_a_box(self):
+        # Ed 2026-12-18: the 'Only trade involving' box is gone; a country or group picked always limits Single year.
+        self.assertNotIn('id="bfocus"', self.html)
+        self.assertNotIn("B.focus", self.html)
+        br = self.html[self.html.index("function bRoutes"):][:300]
+        self.assertIn("passReg(r)&&passLO", br)
+        self.assertIn("if(S.sel)rs=rs.filter", br)
+        self.assertIn("clr.hidden=!(S.sel||S.region)", self.html)
+
+    def test_region_type_only_when_regions_are_used(self):
+        ui = self.html[self.html.index("function schemeUI"):][:500]
+        self.assertIn('lvGrp(l)==="r"', ui)
+        self.assertIn('S.lo.includes("r")', ui)
+        self.assertIn('id="bschbox"', self.html)
+
+    def test_mirror_check_follows_the_country(self):
+        sc = self.html[self.html.index("function scatter"):][:900]
+        self.assertIn("sel?R.filter(r=>r[k]===sel&&pass(r))", sc)
+        self.assertIn("regOf(code)!==S.region", sc)
 
 
 if __name__ == "__main__":

@@ -18,8 +18,7 @@ class RankMaterialsTest(unittest.TestCase):
         vq = self.html[self.html.index("const VQ="):][:900]
         self.assertIn('["bms","#bmsplit","v"]', vq)
         self.assertIn('["bmd","#bmdir","v"]', vq)
-        self.assertIn('o.bf=B.focus', self.html)
-        self.assertIn('q.get("bf")==="1"', self.html)
+        self.assertNotIn('o.bf=', self.html)
 
     def test_exports_and_imports_kept_apart(self):
         agg = self.html[self.html.index("function matAgg"):][:400]

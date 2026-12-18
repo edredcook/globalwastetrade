@@ -21,12 +21,12 @@ class SankeyGroupsTest(unittest.TestCase):
 
     def test_filter_works_for_a_group_or_region(self):
         self.assertIn("const FOC=()=>S.sel?", self.html)
-        self.assertIn("bx.disabled=!F", self.html)
+        self.assertIn("if(S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel)", self.html)
 
     def test_group_lives_in_the_address(self):
         self.assertIn('p.set("grp",GRP.name+"~"', self.html)
         self.assertIn('.get("grp")', self.html)
-        self.assertIn('q.get("bf")==="0"', self.html)
+        self.assertIn('p.delete("bf")', self.html)
 
     def test_add_country_is_a_drop_down_list(self):
         self.assertIn('id="grpsug" role="listbox"', self.html)
