@@ -44,6 +44,11 @@ class CountryStreamsTest(unittest.TestCase):
         self.assertIn('p.set("rd","between")', fb)
         self.assertIn('p.delete("lo")', fb)
 
+    def test_no_region_to_region_map(self):
+        # Ed 2026-12-20: the Map's Region to region view is removed; old mode=regions links open the country map.
+        for gone in ('id="mapmode"', "drawRegionMap", "S.mapMode", 'id="rcolbox"'):
+            self.assertNotIn(gone, self.html)
+
     def test_mirror_check_follows_the_country(self):
         sc = self.html[self.html.index("function scatter"):][:900]
         self.assertIn("sel?R.filter(r=>r[k]===sel&&pass(r))", sc)

@@ -807,7 +807,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 
 <section class="mapfull" data-panel="map">
   <div class="mapbox" id="mapbox">
-    <div class="btop"><h2 class="vt">Map</h2><div class="charttype" id="mapmode"><button data-v="routes" aria-pressed="true"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M6 20C18 2 40 2 54 14" stroke="var(--out)" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><path d="M8 22C24 14 36 22 50 20" stroke="var(--in)" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><circle cx="6" cy="20" r="3" fill="var(--net)"/><circle cx="54" cy="14" r="3" fill="var(--net)"/><circle cx="50" cy="20" r="3" fill="var(--net)"/><circle cx="30" cy="6" r="2.5" fill="var(--net)"/></svg>Country to country</button><button data-v="regions" aria-pressed="false"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 6h16v14H2zM40 2h18v12H40zM26 16h14v9H26z" fill="var(--raise)" stroke="var(--muted)"/><path d="M18 12C28 4 34 4 40 8M18 16C24 20 28 20 30 18" stroke="var(--out)" stroke-width="3.5" fill="none" opacity=".8"/></svg>Region to region</button></div></div>
+    <div class="btop"><h2 class="vt">Map</h2></div>
     <div class="mapmain">
       <div class="mapwrap">
         <div class="maphead"><h2 id="maptitle">Loading…</h2></div>
@@ -839,7 +839,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl"><span>Decimals</span><div class="seg" id="dec"><button data-v="0" aria-pressed="false">0</button><button data-v="1" aria-pressed="true">1</button><button data-v="2" aria-pressed="false">2</button></div></div>
           </section>
           <section class="lysec"><h3>Colours</h3>
-            <div class="ctl" id="rcolbox" hidden><span>Lines</span><div class="seg" id="rcolmode"><button data-v="io" aria-pressed="true">In and out</button><button data-v="reg" aria-pressed="false">By region</button></div></div>
             <div class="presets" id="presets"></div>
             <div class="ccols"><label><input type="color" id="c-out">Exports</label><label><input type="color" id="c-in">Imports</label><label data-def="res"><input type="color" id="c-res">Resolved</label></div></section>
         </div>
@@ -1130,11 +1129,12 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   let sv=null;try{sv=JSON.parse(localStorage.getItem(GSTORE(g))||"null")}catch(e){}sv=sv&&sv.streams?sv:{streams:{}};
   for(const k of ks)sv.streams[HS[k].sk]={on:HON[k].on};try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
-// Links and remembered views from before 2026-12-20 may carry lo= (the old 'Leave out trade' menu). Its 'within a region'
-// choice opens as the map's Trade: Between regions; the income-group and OECD choices are dropped.
+// Links and remembered views from before 2026-12-20 may carry lo= (the old 'Leave out trade' menu) or mode= (the map's
+// old Region to region view). Leave out 'within a region' opens as the map's Trade: Between regions; the income-group and
+// OECD choices are dropped; mode= is dropped, so the map opens as country to country.
 {const u=new URL(location.href),p=u.searchParams,lo=p.get("lo");
- if(lo!=null){if(lo.split(",").includes("r")&&!p.has("rd")&&!p.has("reg"))p.set("rd","between");p.delete("lo");history.replaceState(history.state,"",u)}}
-const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
+ if(lo!=null||p.has("mode")){if(lo&&lo.split(",").includes("r")&&!p.has("rd")&&!p.has("reg"))p.set("rd","between");p.delete("lo");p.delete("mode");history.replaceState(history.state,"",u)}}
+const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",scheme:"wb",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
@@ -1143,7 +1143,7 @@ let TAB="map";// the tab showing: map, single, time or data
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",msplit:"g",mdir:"both",scheme:"wb",view:2,measure:"t",top:15,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
 const rIdx=v=>{let b=0;for(let i=0;i<RSTEPS.length;i++)if(Math.abs(RSTEPS[i]-v)<Math.abs(RSTEPS[b]-v))b=i;return b},rLab=v=>v>=ALLR?"All":d3.format(",")(v);
-const DDEF={preset:"container",dec:1,linc:false,rcol:"io",out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",tint:"nat",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
+const DDEF={preset:"container",dec:1,linc:false,out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",tint:"nat",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
 // v8: relief at 30% with lakes and rivers by default (Ed, 14 Dec 2026); other saved design choices carry over from v7.
 let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v8")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(s){delete s.look;delete s.relief;delete s.water}}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;D={...DDEF,...s}}}catch(e){}
 
@@ -1431,7 +1431,7 @@ function codesIn(rs){const sc=new Set(),st=new Set();
   return out}
 const codeStr=L=>L.map(x=>x[1]).join("; ");
 // the picked country's routes on the map (its exports, imports or both), else null
-const selRows=()=>S.sel&&S.mapMode!=="regions"?routes().filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):null;
+const selRows=()=>S.sel?routes().filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):null;
 const mapCodes=()=>{const rs=selRows(),L=rs&&codesIn(rs);return L&&L.length?L:CODES};
 const mapCodeS=()=>{const rs=selRows(),L=rs&&codesIn(rs);return L&&L.length?codeStr(L):CODE};
 const chartCodeS=()=>{if(!S.sel)return CODE;const L=codesIn((B.view===3?[0,1,2]:[B.view]).flatMap(v=>bRoutes(v)));return L.length?codeStr(L):CODE};
@@ -1499,7 +1499,7 @@ const mlabel=m=>m==="t"?"tonnes":m==="usd"?"US$":"US$ per tonne";
 const PRESETS={container:{n:"Container",out:null,in:null,res:null},ocean:{n:"Ocean",out:"#1d4e89",in:"#00a6a6",res:"#f49f0a"},cb:{n:"Colour-blind safe",out:"#d55e00",in:"#0072b2",res:"#009e73"},forest:{n:"Forest",out:"#b5562f",in:"#3c6e47",res:"#7d5ba6"},mono:{n:"Ink",out:"#1f2a33",in:"#7d8b94",res:"#4a6fa5"},neon:{n:"Signal",out:"#ff2e63",in:"#08d9d6",res:"#f9c74f"}};
 function applyDesign(){
   const rs=document.documentElement.style;
-  pressed("#dec","v",String(D.dec??1));pressed("#rcolmode","v",D.rcol||"io");
+  pressed("#dec","v",String(D.dec??1));
   for(const [k,v] of [["--out",D.out],["--in",D.in],["--res",D.res]]){if(v)rs.setProperty(k,v);else rs.removeProperty(k)}
   $("#c-out").value=toHex(css("--out"));$("#c-in").value=toHex(css("--in"));$("#c-res").value=toHex(css("--res"));
   for(const [id,k,f] of [["font","font",v=>v+" px"],["nodew","nodew",v=>v+" px"],["gap","gap",v=>v+" px"],["op","op",v=>Math.round(v*100)+"%"],["h","h",v=>v+"×"]]){$("#d-"+id).value=D[k];$("#o-"+id).textContent=f(D[k])}
@@ -1616,7 +1616,7 @@ const gC=zg.append("g"),gRel=zg.append("g").attr("pointer-events","none"),gW=zg.
   bordP=zg.append("path").attr("class","bordp").attr("pointer-events","none").attr("vector-effect","non-scaling-stroke"),gH=zg.append("g").attr("pointer-events","none"),gA=zg.append("g"),gN=zg.append("g"),gP=zg.append("g").attr("pointer-events","none"),gLL=zg.append("g"),gL=zg.append("g"),gR=zg.append("g");
 const gradDefs=svg.append("defs");
 const countries=gC.selectAll("path").data(feats).join("path").attr("class","country").attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null).attr("vector-effect","non-scaling-stroke")
-  .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c||stray(e))return;if(S.mapMode==="regions"){const r=regOf(c);if(r){setRegion(r)}}else select(c)})
+  .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c||stray(e))return;select(c)})
   .on("mousemove",(e,f)=>showTip(e,countryTip(f)))
   .on("mouseleave",hideTip);
 function countryTip(f){const c=mapToCode[f.id],u=uCode(f.id),nr=u&&noRep(u)?`<br><span style="opacity:.8">${noRepText()} for ${YL}</span>`:"";return c?codeTip(c,nr):`<b>${esc(f.properties.name)}</b><br>No plastic waste trade recorded${nr}`}
@@ -1630,7 +1630,7 @@ function rpSets(){const rp=RP();if(!rp){RPX=RPM=null;U2C={};return}RPX=new Set(r
 const uCode=id=>{if(!U2C)rpSets();return U2C[id]||null};
 const noRep=c=>{if(!U2C)rpSets();if(!RPX)return false;if(!TRD||TRDK!==R)TRD=tradedSet(),TRDK=R;return !RPX.has(c)&&!RPM.has(c)&&!TRD.has(c)};
 const noRepText=()=>"No trade reported";
-function hatch(){gH.selectAll("*").remove();TRD=null;HATCHN=0;if(!RP()||S.mapMode==="regions"||!S.hatch)return;
+function hatch(){gH.selectAll("*").remove();TRD=null;HATCHN=0;if(!RP()||!S.hatch)return;
   const fs=Object.entries(RP().universe).filter(([c,v])=>v[2]&&byMap[v[2]]&&noRep(c)).map(([c,v])=>byMap[v[2]]);HATCHN=fs.length;
   gH.selectAll("path").data(fs).join("path").attr("d",path).attr("fill","url(#hatch)").attr("stroke","none").attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null)}
 function tipLine(c){const rs=routes();const o=agg(rs.filter(r=>r.ex===c)),i=agg(rs.filter(r=>r.rc===c));return `Sent ${fT(o.t)} · ${fU(o.usd)}<br>Received ${fT(i.t)} · ${fU(i.usd)}`}
@@ -1709,14 +1709,13 @@ svg.node().addEventListener("click",e=>{
   const t=e.target,td=t.__data__,touch=lastPT!=="mouse";
   const cl=t.classList||{contains:()=>false},isDot=cl.contains("node");
   if(!touch&&t.closest&&t.closest(".arc"))return; // a mouse on a flow line keeps the line's own click
-  if(S.mapMode==="regions"&&isDot)return; // a region's dot keeps its own click
   const hit=cl.contains("country")?mapToCode[td.id]:isDot&&td&&td.k&&C[td.k]?td.k:null;
   const hitBig=hit&&mapShapes()[hit]&&Math.sqrt(mapShapes()[hit].a)*svg.node().getBoundingClientRect().width/960*K>=SMALLPX;
   const near=nearPlaces(e,touch?REACH.touch:REACH.mouse).filter(o=>!hitBig||o.sz<TINYPX||o.d===0).map(o=>o.c);
   let list;
   if(touch)list=[...new Set([...(hit?[hit]:[]),...near])];
   else list=isDot&&hit?[hit]:near.length?[near[0]]:hit?[hit]:[];
-  const items=S.mapMode==="regions"?[...new Set(list.map(regOf).filter(Boolean))].map(r=>({label:r,go:()=>setRegion(r)})):list.map(c=>({label:name(c),c,go:()=>select(c)}));
+  const items=list.map(c=>({label:name(c),c,go:()=>select(c)}));
   if(!items.length)return;
   e.stopPropagation();if(touch)hideTip();
   if(items.length===1)items[0].go();else openPick(items,e)},true);
@@ -1783,13 +1782,10 @@ function lineCols(){gratP.attr("stroke",d3.interpolateRgb(getComputedStyle(svg.n
 // Borders and coasts as one line, Antarctica left out on the trading-world map.
 function bordersDraw(){const o=world.objects.countries;bordP.attr("display",D.borders?null:"none")
   .attr("d",path(topojson.mesh(world,{type:"GeometryCollection",geometries:o.geometries.filter(g=>D.globe==="full"||g.id!=="010")})))}
-// Layers that can't change the map showing are greyed: country shading only on the country map with no country
-// selected and no highlight; No trade reported only on the country map.
+// Country shading is greyed while a country is selected: the map then shades that country's partners.
 function layersUI(){
-  const rm=S.mapMode==="regions",sh=rm||!!S.sel;
-  $("#shadebox").classList.toggle("off",sh);$("#shade").querySelectorAll("button").forEach(b=>{b.disabled=sh;b.title=sh?(rm?"Region to region shades the regions":"The map shades the selected country's partners"):""});
-  const ni=$("#ly-nrep input");ni.disabled=rm;$("#ly-nrep").title=rm?"Shown on Country to country":"";
-  $("#rcolbox").hidden=!rm}
+  const sh=!!S.sel;
+  $("#shadebox").classList.toggle("off",sh);$("#shade").querySelectorAll("button").forEach(b=>{b.disabled=sh;b.title=sh?"The map shades the selected country's partners":""})}
 {const L=$("#layers"),Bt=$("#zlayers");
  const show=on=>{L.hidden=!on;Bt.setAttribute("aria-expanded",String(on));if(on)L.querySelector("button:not(:disabled),input")?.focus({preventScroll:true})};
  Bt.onclick=e=>{e.stopPropagation();show(L.hidden)};$("#lyclose").onclick=()=>{show(false);Bt.focus({preventScroll:true})};
@@ -1927,7 +1923,6 @@ function selShade(...rows){return {h:"Country shading",items:[...rows.flat(),KI.
 
 function drawMap(){lineCols();
   gR.selectAll("*").remove();gP.selectAll("*").remove();gradDefs.selectAll("*").remove();hatch();
-  if(S.mapMode==="regions")return drawRegionMap();
   $("#focusbox").hidden=$("#fgrpbox").hidden=!S.sel;
   const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m;
   let ramp=null,metric=new Map();const smallC=new Set();
@@ -2069,48 +2064,6 @@ function drawFocusRegions(rs,w){
   setKey([{h:"Partner "+(sch==="oecd"?"group":sch==="unsub"?"sub-region":"region")+", "+SCHEMES[sch].replace(/ (regions|sub-regions|groups)$/,""),items:[...new Set(flows.map(f=>f.reg))].sort((a,b)=>a.localeCompare(b)).map(r=>KI.sq(rcol(r,sch),r))},{h:"Country shading",items:[KI.sq(SELFILL(),name(c0)),KI.tx(darkerTxt())]},keyFrom(pp?"ppt":w)]);
   $("#mapnote").textContent=`Each line joins ${name(c0)} to the weighted centre of its partners in one region. Labels give the amount and share. Change the region definition above.`;
 }
-function regionFlows(sch,rs){const f=new Map();for(const r of rs){const a=regOf(r.ex,sch),b=regOf(r.rc,sch);if(!a||!b||a===b)continue;const k=a+">"+b;if(!f.has(k))f.set(k,{a,b,t:0,usd:0});const o=f.get(k);o.t+=r.t;o.usd+=r.usd}return[...f.values()]}
-function drawRegionMap(){svg.classed("natland",false);
-  $("#focusbox").hidden=$("#fgrpbox").hidden=true;
-  const sch=S.scheme,A=anchors(sch),rs=R.filter(r=>r.v===S.view&&passInc(r)),m=S.measure==="ppt"?"t":S.measure;
-  const within=S.rdir==="within",IO=D.rcol!=="reg",RN=regionNames(sch),pp=S.measure==="ppt";
-  const wrs=within?rs.filter(r=>{const a=regOf(r.ex,sch);return a&&a===regOf(r.rc,sch)&&(!S.region||a===S.region)}):[];
-  const wm=within?d3.rollup(wrs,v=>d3.sum(v,r=>r[m]),r=>regOf(r.ex,sch)):null,wu=within?d3.rollup(wrs,v=>d3.sum(v,r=>r.usd),r=>regOf(r.ex,sch)):null;
-  let flows=within?[]:regionFlows(sch,rs);
-  if(S.region)flows=flows.filter(f=>S.rdir==="out"?f.a===S.region:S.rdir==="in"?f.b===S.region:S.rdir==="within"?false:(f.a===S.region||f.b===S.region));
-  flows.sort((x,y)=>y[m]-x[m]);mapRows=flows;
-  countries.classed("sel",false).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id],sch)!==S.region).style("fill-opacity",null).style("fill",f=>{const r=regOf(mapToCode[f.id],sch);return r?d3.interpolateRgb(css("--land"),IO?css("--muted"):rcol(r,sch))(IO?.08+.08*(RN.indexOf(r)%3):.55):null});
-  const mx=d3.max(flows,f=>f[m])||1,sw=d3.scaleSqrt().domain([0,mx]).range([.8*D.line,16*D.line]);
-  const shown=flows.slice(0,Math.min(D.maxr,120)),PR=pp?priceRamp(shown):null;
-  if(IO&&!pp)gradDefs.selectAll("linearGradient").data(shown).join("linearGradient").attr("id",(f,i)=>"rg"+i).attr("gradientUnits","userSpaceOnUse")
-    .attr("x1",f=>A[f.a][0]).attr("y1",f=>A[f.a][1]).attr("x2",f=>A[f.b][0]).attr("y2",f=>A[f.b][1])
-    .html(`<stop offset="0" stop-color="${css("--out")}"/><stop offset=".2" stop-color="${css("--out")}"/><stop offset=".8" stop-color="${css("--in")}"/><stop offset="1" stop-color="${css("--in")}"/>`);
-  gA.selectAll("path").data(shown,f=>f.a+">"+f.b).join(en=>en.append("path")).attr("class","arc"+(D.anim?" flow":""))
-    .each(f=>f.sw=sw(f[m])).attr("vector-effect","non-scaling-stroke").attr("d",f=>arcD(f,A[f.a],A[f.b])).classed("small",f=>pp&&dimOf(f)).attr("stroke",(f,i)=>pp?PR.col(f):IO?`url(#rg${i})`:rcol(f.a,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
-    .on("mousemove",(e,f)=>showTip(e,`<b>${esc(f.a)} → ${esc(f.b)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fPa(f)}`)).on("mouseleave",hideTip).on("click",(e,f)=>setRegion(f.a));
-  const outT=d3.rollup(flows,v=>d3.sum(v,f=>f[m]),f=>f.a),inT=d3.rollup(flows,v=>d3.sum(v,f=>f[m]),f=>f.b);
-  const outU=d3.rollup(flows,v=>d3.sum(v,f=>f.usd),f=>f.a),inU=d3.rollup(flows,v=>d3.sum(v,f=>f.usd),f=>f.b);
-  const nodes=regionNames(sch).filter(r=>A[r]&&!isNaN(A[r][0]));
-  const gr=r=>within?(wm.get(r)||0):(outT.get(r)||0)+(inT.get(r)||0),gmx=d3.max(nodes,gr)||1;
-  gN.selectAll("circle").data(nodes.map(r=>[r,gr(r)]),d=>d[0]).join("circle").attr("class","node")
-    .each(d=>d.r=4+Math.sqrt(d[1]/gmx)*10).attr("cx",d=>A[d[0]][0]).attr("cy",d=>A[d[0]][1]).attr("fill",d=>IO?(within?css("--muted"):css("--in")):rcol(d[0],sch)).style("cursor","pointer").on("click",(e,d)=>setRegion(d[0]));
-  if(IO&&!within)gP.selectAll("circle").data(nodes.filter(r=>outT.get(r))).join("circle").attr("class","pie")
-    .datum(r=>({k:r,r:4+Math.sqrt(gr(r)/gmx)*10,f:(outT.get(r)||0)/(gr(r)||1)})).attr("cx",d=>A[d.k][0]).attr("cy",d=>A[d.k][1])
-    .attr("fill","none").attr("stroke",css("--out")).attr("transform",d=>`rotate(-90 ${A[d.k][0]} ${A[d.k][1]})`);
-  setLabels(nodes.map(r=>within?{id:"R"+r,kind:"reg",x:A[r][0],y:A[r][1],r:4+Math.sqrt(gr(r)/gmx)*10,pri:gr(r),force:S.region===r,l1:r,l2:(pp?fP(priceOf({t:gr(r),usd:wu.get(r)||0})):fmt(gr(r),m))+" within",c2:IO?css("--ink"):rcol(r,sch)}
-    :{id:"R"+r,kind:"reg",dyn:true,m:pp?"ppt":m,vin:inT.get(r)||0,vout:outT.get(r)||0,uin:inU.get(r)||0,uout:outU.get(r)||0,x:A[r][0],y:A[r][1],r:4+Math.sqrt(gr(r)/gmx)*10,pri:gr(r),force:S.region===r,l1:r}));
-  rescale();
-  const total=within?d3.sum(nodes,gr):d3.sum(flows,f=>f[m]),all=d3.sum(rs,r=>r[m]);
-  const totU=within?d3.sum(nodes,r=>wu.get(r)||0):d3.sum(flows,f=>f.usd),avg=fP(priceOf({t:total,usd:totU}));
-  $("#maptitle").textContent=pp?(S.region?`${S.region}: ${PW()} ${({both:"traded with other regions",out:"exported to other regions",in:"imported from other regions",within:"traded within the region"})[S.rdir]} sold for ${avg} on average in ${YL}`
-      :`${PW()[0].toUpperCase()+PW().slice(1)} traded ${within?"within":"between"} ${SCHEMES[sch]} sold for ${avg} on average in ${YL}`)
-    :S.region?`${S.region}: ${fmt(total,m)} of ${PW()} ${({both:"traded with other regions",out:"exported to other regions",in:"imported from other regions",within:"traded within the region"})[S.rdir]}, ${YL}`
-    :`${fmt(total,m)} of ${PW()} ${within?"was traded within":"was traded between"} ${SCHEMES[sch]}, ${YL} (${d3.format(".0%")(total/all)} of all trade)`;
-  const regs={h:SCHEMES[sch].replace(/s$/,""),items:nodes.slice().sort((a,b)=>a.localeCompare(b)).map(r=>KI.sq(rcol(r,sch),r))};
-  setKey(pp?[within?null:PR.key,IO&&!within?{h:"Region markers",items:[KI.pie()]}:null,keyFrom("ppt"),IO?null:regs]
-    :IO?[within?null:{h:"Routes",items:[KI.line("--out","--in","exporter","importer")]},within?null:{h:"Region markers",items:[KI.pie()]},keyFrom(m)]:[regs,keyFrom(m)]);
-  $("#mapnote").textContent=within?"Each circle is trade between countries in the same region. Click a region to focus on it.":"Trade between countries in the same region is excluded. Click a region to focus on it.";
-}
 
 // ---------- SIDE PANEL ----------
 // arr: [key, value, total?]; a price from a total under 500 t is a small trade, faded and labelled
@@ -2131,17 +2084,6 @@ function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(
 function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn">HS codes included<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><dl>${mapCodes().map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
 function side(){
   const el=$("#side"),m=S.measure;
-  if(S.mapMode==="regions"){
-    const sch=S.scheme,rs=R.filter(r=>r.v===S.view&&passInc(r)),mm=m==="ppt"?"t":m,fl=regionFlows(sch,rs);
-    const out=d3.rollups(fl,v=>d3.sum(v,f=>f[mm]),f=>f.a).sort((a,b)=>b[1]-a[1]),inn=d3.rollups(fl,v=>d3.sum(v,f=>f[mm]),f=>f.b).sort((a,b)=>b[1]-a[1]);
-    const top=fl.slice().sort((a,b)=>b[mm]-a[mm]).slice(0,8).map(f=>[f.a+" → "+f.b,f[mm]]);
-    el.innerHTML=`<div class="col"><div><span class="pill">${SCHEMES[sch]} · ${YL} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(d3.sum(fl,f=>f[mm]),mm)}</h3><div class="sub">traded between regions, with trade inside each region excluded</div></div>
-      <div><h4>Biggest region-to-region flows</h4><div class="bars">${bars(top,css("--out"),mm,k=>k)}</div></div></div>
-      <div><h4>Exports to other regions</h4><div class="bars">${bars(out,k=>rcol(k,sch),mm,k=>k)}</div></div>
-      <div><h4>Imports from other regions</h4><div class="bars">${bars(inn,k=>rcol(k,sch),mm,k=>k)}</div></div>`;
-    el.querySelectorAll(".row[data-c]").forEach(r=>r.onclick=()=>{if(regionNames(sch).includes(r.dataset.c))setRegion(r.dataset.c)});
-    addSave(el);return;
-  }
   if(!S.sel){
     const rs=routes(),tot=agg(rs);
     el.innerHTML=`<div class="col"><div><span class="pill">${esc(S.region||"World")} · ${YL} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div>${codesBox()}</div>
@@ -2985,13 +2927,11 @@ document.addEventListener("click",async e=>{
 async function makeFile(what,f){
   {
     if(what==="map"){
-      const title=$("#maptitle").textContent,base="gwt-map-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR;
+      const title=$("#maptitle").textContent,base="gwt-map-"+slug(S.sel?name(S.sel):S.region||"world")+"-"+YEAR;
       if(f==="csv"||f==="json"||f==="xlsx"){const T=["Net weight (tonnes)","t","net_weight_t"],U=["Value (US$)","usd","value_usd"];let o;
-        if(S.sel&&S.fgrp==="r"&&S.mapMode!=="regions")o={what:"trade by partner region",eachRow:"One partner region: what the country exported to it or imported from it",
+        if(S.sel&&S.fgrp==="r")o={what:"trade by partner region",eachRow:"One partner region: what the country exported to it or imported from it",
           cols:[["country","Country","text"],["direction","Direction","text"],["partner_region","Partner region","text"],["partner_countries","Partner countries","int"],["t",...T],["usd",...U]],
           rows:mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,partner_countries:r.n,t:r.t,usd:r.usd}))};
-        else if(S.mapMode==="regions")o={what:"region to region",place:SCHEMES[S.scheme],eachRow:`One pair of regions (${SCHEMES[S.scheme]}): what one region exported to another`,
-          cols:[["a","Exporter region","text","from_region"],["b","Importer region","text","to_region"],["t",...T],["usd",...U]],rows:mapRows.map(r=>({a:r.a,b:r.b,t:r.t,usd:r.usd}))};
         else o={what:`top ${mapRows.length} routes`,title:`${cap1(PW())} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YL}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
           rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:r.imp?IMPHOW[r.imp]:""}))};
@@ -3000,7 +2940,7 @@ async function makeFile(what,f){
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="side"){
-      const base="gwt-summary-"+slug(S.mapMode==="regions"?SCHEMES[S.scheme]:S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=(()=>{const el=$("#side");el.classList.add("exporting");try{return panelSVG(el,mapCaption())}finally{el.classList.remove("exporting")}})();
+      const base="gwt-summary-"+slug(S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=(()=>{const el=$("#side");el.classList.add("exporting");try{return panelSVG(el,mapCaption())}finally{el.classList.remove("exporting")}})();
       return f==="svg"?[base+".svg",sv]:[base+".png",await svgToPNG(sv)];
     }
     if(what==="chart"){
@@ -3062,13 +3002,12 @@ function idleUI(){const data=TAB==="data",cov=covShowing(),sc=TAB==="single"&&B.
   set($("#resmethod"),cov||sc,T)}
 function routeUI(){pressed("#incf","f",TAB==="time"&&window.GWTTS?GWTTS.route(S.incf):S.incf)}
 if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();idleUI()};
-segment("#mapmode","v",v=>{S.mapMode=v;S.sel=null;partnerVals=new Map();render()});
 $("#ly-nrep input").checked=S.hatch;$("#ly-nrep input").addEventListener("change",e=>{S.hatch=e.target.checked;render()});
 const fitFocus=()=>{if(S.sel&&S.fgrp==="r"&&mapRows.length)zoomToPts(mapRows.map(f=>f.a).concat([pos[S.sel]]),4)};
 segment("#globe","v",v=>{D.globe=v;applyDesign();setProj();fitMap();placeCountries();anchorCache={};sphereP.attr("d",path({type:"Sphere"}));gratP.attr("d",path(d3.geoGraticule10()));bordersDraw();waterDraw();
   countries.attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null);svg.call(zoom.transform,d3.zoomIdentity);render()});
 segment("#dec","v",v=>{D.dec=+v;applyDesign();render()});
-segment("#rcolmode","v",v=>{D.rcol=v;applyDesign();render()});
+
 segment("#lval","v",v=>{if(v==="none"){D.lab="none"}else{D.lval=v;if(D.lab==="none"||D.lab==="name")D.lab="both"}applyDesign();drawMap()});
 segment("#fdir","v",v=>{S.fdir=v;render()});
 segment("#fgrp","v",v=>{S.fgrp=v;render();fitFocus()});
@@ -3338,7 +3277,7 @@ $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);sv
   const show=()=>{hits=typed?cMatch(inp.value):ALLC;hi=Math.max(0,typed?0:hits.findIndex(o=>o.k===S.sel));paint();sug.hidden=false;inp.setAttribute("aria-expanded","true");
     if(!typed){const b=$("#fndo"+hi);if(b)sug.scrollTop=b.offsetTop-sug.clientHeight/2+b.offsetHeight/2;else sug.scrollTop=0}};
   const hide=()=>{sug.hidden=true;inp.setAttribute("aria-expanded","false")};
-  const pick=k=>{typed=false;hide();inp.blur();if(k!==S.sel){if(S.mapMode==="regions"){S.mapMode="routes";pressed("#mapmode","v","routes")}select(k)}if(pos[k])zoomToPts([pos[k]],3);findSync()};
+  const pick=k=>{typed=false;hide();inp.blur();if(k!==S.sel)select(k);if(pos[k])zoomToPts([pos[k]],3);findSync()};
   inp.addEventListener("focus",()=>{typed=false;if(S.sel||S.region){inp.placeholder=S.sel?name(S.sel):S.region;inp.value=""}show()});
   inp.addEventListener("input",()=>{typed=true;show()});
   inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement===inp)return;hide();if(typed&&!cNorm(inp.value))clearPick();typed=false;findSync()},150));
@@ -3407,7 +3346,7 @@ $("#resetall").onclick=()=>{try{for(const k of Object.keys(localStorage))if(/^gw
 // ---------- SHARING ----------
 // A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.
 // Opening it replays those choices through the page's own controls.
-const VQ=[["mode","#mapmode","v"],["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
+const VQ=[["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
   ["bt","#btype","t"],["bs","#bside","v"],["bms","#bmsplit","v"],["bmd","#bmdir","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["bas","#basis"],["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
 const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;
