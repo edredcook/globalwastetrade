@@ -40,14 +40,26 @@ class CountryStreamsTest(unittest.TestCase):
     def test_old_leave_out_links_fall_back(self):
         # Ed 2026-12-20: 'Leave out trade' removed. Old lo= links open within-region exclusion as Trade: Between regions
         # and drop the income-group and OECD choices.
-        fb = self.html[self.html.index('p.get("lo")') - 80:][:400]
-        self.assertIn('p.set("rd","between")', fb)
+        fb = self.html[self.html.index('p.get("lo")') - 80:][:700]
+        self.assertIn('p.set("wr","ex")', fb)
         self.assertIn('p.delete("lo")', fb)
 
     def test_no_region_to_region_map(self):
         # Ed 2026-12-20: the Map's Region to region view is removed; old mode=regions links open the country map.
         for gone in ('id="mapmode"', "drawRegionMap", "S.mapMode", 'id="rcolbox"'):
             self.assertNotIn(gone, self.html)
+
+    def test_map_trade_ticks_and_within_regions_setting(self):
+        # Ed 2026-12-20: Trade is two tick boxes (Exports, Imports); Trade within regions and Region type move to
+        # More settings; the map's Region drop-down is gone (+ Group covers regions).
+        self.assertIn('<div class="seg tick" id="rdir"', self.html)
+        self.assertNotIn('data-d="between"', self.html)
+        self.assertNotIn('id="region"', self.html)
+        more = self.html[self.html.index('id="moreset"'):self.html.index('id="grpcard"')]
+        self.assertIn('id="wr"', more)
+        self.assertIn('id="scheme"', more)
+        old = self.html[self.html.index("rd===\"between\"||rd===\"within\"){"):][:200]
+        self.assertIn('p.set("wr",rd==="within"?"only":"ex")', old)
 
     def test_mirror_check_follows_the_country(self):
         sc = self.html[self.html.index("function scatter"):][:900]
