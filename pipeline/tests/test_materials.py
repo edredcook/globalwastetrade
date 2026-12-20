@@ -66,7 +66,10 @@ class Materials(unittest.TestCase):
             self.assertIn('id="mgroups"', html, page)
             self.assertIn('id="mcount"', html, page)
             self.assertIn('id="resmethod"', html, page)
-            self.assertIn('id="lout"', html, page)
+            # Routes is the one-way presets only (Ed, 20 Dec 2026): the 'Leave out trade' menu is gone
+            self.assertIn('id="incf"', html, page)
+            self.assertNotIn('id="lout"', html, page)
+            self.assertNotIn('id="blout"', html, page)
             # shares are fixed for readers (Ed, 30 Nov 2026): no share editing or loading
             for gone in ('id="hpreset"', 'id="hpsave"', 'id="hpload"', 'data-kf=', 'data-kb='):
                 self.assertNotIn(gone, html, (page, gone))

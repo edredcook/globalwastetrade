@@ -35,7 +35,7 @@ const q=new URLSearchParams(location.search);
 const toks=s=>(s||"").split(",").filter(t=>/^(c|g|r):/.test(t));
 const pick=(v,ok,d)=>ok.includes(v)?v:d;
 const DEF={sch:"wb",ts:0,tr:0,from:["g:H"],to:["g:U","g:M","g:L"],split:"sx",ctype:"area",smooth:"off",ev:["china","bplas","bew","eu"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
-const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",lo:[],imp:"1",basis:"split",hk:"cn",focus:null,tab:"totals",gq:"",
+const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",imp:"1",basis:"split",hk:"cn",focus:null,tab:"totals",gq:"",
   sch:pick(q.get("tsch"),Object.keys(SCHEMES),"wb"),
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))),tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
   from:q.has("from")?toks(q.get("from")):DEF.from.slice(),to:q.has("to")?toks(q.get("to")):DEF.to.slice(),
@@ -197,10 +197,10 @@ function focusMask(){if(!S.focus)return null;const m=new Uint8Array(D.nc);for(co
 
 // One pass over the routes of view v with every filter applied.
 function agg(v,lim,meas,pair){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch],usd=(meas||S.m)==="usd",sk=S.split,doSplit=sk!=="rep"&&sk!=="none";
-  const lo=S.lo,LW=x=>x==="U"||x==="M"||x==="L",FM=focusMask(),fd=S.fdir;
+  const LW=x=>x==="U"||x==="M"||x==="L",FM=focusMask(),fd=S.fdir;
   const tot=new Float64Array(NY),ti=new Float64Array(NY),out=new Float64Array(nc*NY),inn=new Float64Array(nc*NY),split=new Map();
   const ml=matList();
-  for(let i=I0;i<=I1;i++){const fm=mask(S.from,i),tm=mask(S.to,i),inc=D.incY[i],oe=lo.includes("e")||S.incf==="oe"?oecdMask(i):null;
+  for(let i=I0;i<=I1;i++){const fm=mask(S.from,i),tm=mask(S.to,i),inc=D.incY[i],oe=S.incf==="oe"?oecdMask(i):null;
    for(const [id,mk,w0] of ml){const w=typeof w0==="number"?w0:w0[i];if(!w)continue;for(const im of S.imp==="1"&&v!==2?[0,1]:[0]){const a=v===2?resolvedArr(mk,i):D.mats[mk][im?"FI":"F"][v][i];
     const RMa=v===2?D.mats[mk].RM[S.res+i]:null,Pm=v<2?D.mats[mk].P[v][i]:null,BS=S.basis;
     for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1];
@@ -209,10 +209,6 @@ function agg(v,lim,meas,pair){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch]
       if(lim&&(lim.ex&&!lim.ex[e]||lim.rc&&!lim.rc[r]))continue;
       if(S.incf==="hl"&&!(inc[e]==="H"&&LW(inc[r])))continue;
       if(S.incf==="oe"&&!(oe[e]&&!oe[r]))continue;
-      if(lo.includes("r")&&R[e]&&R[e]===R[r])continue;
-      if(lo.includes("i")&&inc[e]===inc[r])continue;
-      if(lo.includes("m")&&LW(inc[e])&&LW(inc[r]))continue;
-      if(lo.includes("e")&&oe[e]&&oe[r])continue;
       if(pair&&!(a[p+2]>0&&a[p+3]>0))continue;
       // the route's modelled part (fm), and what the Reported and modelled setting keeps of it
       const mfr=im?0:v===2?(a[p+2]>0?Math.min(1,RMa[p/4]/a[p+2]):0):1-(Pm.get(v===0?e:r)??1);
@@ -433,7 +429,7 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
 // The Global E-waste Monitor's estimate of e-waste shipped as used goods, added as a band to the
 // world total of e-waste in whole tonnes. It has no routes, so any filter or other material hides it.
 const EWK=["eprec","epcb","weee","weeeo"];
-function greyRows(){if(!GREY||S.m!=="t"||S.content||S.groups.join()!=="ewaste"||!EWK.every(k=>!HON[k]||HON[k].on)||S.from.length||S.to.length||S.focus||S.ts||S.tr||S.lo.length||S.incf!=="all")return null;
+function greyRows(){if(!GREY||S.m!=="t"||S.content||S.groups.join()!=="ewaste"||!EWK.every(k=>!HON[k]||HON[k].on)||S.from.length||S.to.length||S.focus||S.ts||S.tr||S.incf!=="all")return null;
   const by=new Map(GREY.years.map(r=>[r.year,r]));if(!Y.every(y=>by.has(y)))return null;return Y.map(y=>by.get(y))}
 
 // ---------- year by year ----------
@@ -752,7 +748,7 @@ function caption(c){const p=[];
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.ts)p.push(`Top ${TOPS[S.ts]} exporters.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} importers.`);
     if(S.incf==="hl")p.push("Only trade from high-income to middle- and low-income countries.");if(S.incf==="oe")p.push("Only trade from OECD to non-OECD countries (membership by year).");
-    if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]}).`);if(S.lo.includes("i"))p.push("Trade within an income group excluded.");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded.");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year).");if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
+    if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
     const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" partly imputed.")}
   p.push(`Source: UN Comtrade${c==="V"?" and national statistics offices":c==="W"||c==="S"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
 const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage: ${wName(wKey())}`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
@@ -848,7 +844,6 @@ const trFilters=()=>{const p=[];
   if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", "));if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", "));
   if(S.ts)p.push(`Top ${TOPS[S.ts]} exporters`);if(S.tr)p.push(`Top ${TOPS[S.tr]} importers`);
   if(S.incf==="hl")p.push("Only trade from high-income to middle- and low-income countries");if(S.incf==="oe")p.push("Only trade from OECD to non-OECD countries (membership by year)");
-  if(S.lo.includes("r"))p.push(`Trade within a region excluded (${SCHEMES[S.sch]})`);if(S.lo.includes("i"))p.push("Trade within an income group excluded");if(S.lo.includes("m"))p.push("Trade among middle- and low-income countries excluded");if(S.lo.includes("e"))p.push("Trade among OECD countries excluded (membership by year)");
   p.push(S.hk==="cn"?"Hong Kong trade counted with mainland China":"Hong Kong shown separately");p.push(S.imp==="1"?"Gaps imputed":"As reported, no gaps imputed");return p.join("; ")};
 const trYears=()=>{const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);return `${Y[0]} to ${LAST}`+(md.length?`; ${md.join(", ")} partly imputed from monthly returns, provisional`:"")};
 const WHAT={T:"totals",E:"year by year",F:"at a glance",G:"compare years"};
@@ -979,14 +974,14 @@ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>drawTab
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>drawTab());
 
 // What the Explorer hands over; a change redraws now if the tab is showing, otherwise when it next shows.
-function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.lo=x.lo.slice();S.imp=x.imp?"1":"0";S.focus=x.focus;MINT=x.pmin??MFULL;
+function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.imp=x.imp?"1":"0";S.focus=x.focus;MINT=x.pmin??MFULL;
   // Split on the Explorer splits Totals into reported, modelled and imputed; leaving it puts the last split back
   // the Explorer opens with Show imputed data on (Ed, 14 Dec 2026): only turning the switch on picks Reported and imputed as the split
   const bs=x.basis||"all";if(bs==="split"&&S.basis!=="split"&&S.split!=="bs"){S.split0=S.split;S.split="bs";if(S.ctype==="lines")S.ctype="area"}
   else if(bs!=="split"&&S.basis==="split"&&S.split==="bs")S.split=S.split0||DEF.split;S.basis=bs;
   PON={...x.pon};SCRAP=x.scrap;XHON=x.hon;INOFF.clear();for(const k of x.inoff)INOFF.add(k);
   for(const vk in HON)HON[vk].on=XHON[vk]!==false;ATC.clear();
-  const sig=JSON.stringify([S.v,S.m,MINT,S.res,S.incf,S.lo,S.imp,S.basis,S.split,S.focus,PON,SCRAP,XHON,x.inoff]);const ch=sig!==SIG;SIG=sig;return ch}
+  const sig=JSON.stringify([S.v,S.m,MINT,S.res,S.incf,S.imp,S.basis,S.split,S.focus,PON,SCRAP,XHON,x.inoff]);const ch=sig!==SIG;SIG=sig;return ch}
 let SETT=0;
 window.GWTTS={
   // first look at the tab: load the data

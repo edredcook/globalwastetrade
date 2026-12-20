@@ -189,15 +189,6 @@ header.mast .wrap{max-width:1934px}
 .seg.idle button{opacity:.45}
 .seg button small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.dd{position:relative}
-.dd summary{list-style:none;cursor:pointer;padding-right:30px;border-color:var(--border);background:var(--panel);color:var(--ink);white-space:nowrap;position:relative;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-.dd summary::-webkit-details-marker{display:none}
-.dd summary::after{content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
-.dd .ddm{position:absolute;left:0;top:calc(100% + 4px);z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 0;min-width:min(330px,calc(100vw - 32px))}
-.dd .ddm label{display:flex;gap:9px;align-items:center;padding:6px 14px;font-size:14px;cursor:pointer}
-.dd .ddm label:hover{background:var(--raise)}
-.dd .ddm label.idle,.chk label.idle{opacity:.45;cursor:default}
-.dd .ddm input{accent-color:var(--out);margin:0}
 button:focus-visible,select:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--out);outline-offset:2px}
 select,input[type=search],input[type=number],#find{border-color:var(--border);background-color:var(--panel);color:var(--ink)}
 select{font-weight:600}
@@ -543,7 +534,7 @@ tbody tr:hover td{background:var(--raise)}
 .btn.sm{padding-inline:var(--ctl-px)}
 .note{font-size:12px;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="controls.css?v=5c7a3d476e">
+<link rel="stylesheet" href="controls.css?v=cda943242b">
 <style>
 .count{font-family:var(--mono);font-size:13px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
@@ -598,7 +589,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .dual input::-moz-range-track{background:none}
 .dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--out);border:2px solid var(--panel);margin-top:3px;cursor:pointer}
 .dual input::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:var(--out);border:2px solid var(--panel);cursor:pointer}
-/* the chart builder follows the bar's reporter type, measure and leave out trade */
+/* the chart builder follows the bar's reporter type and measure */
 .bopts .ctl.follow{display:none!important}
 /* Time series: one chart per sub-tab, its controls in the panel on the left */
 .tsgrid.nopanel{grid-template-columns:minmax(0,1fr)}
@@ -790,12 +781,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <option value="high">High case: mean plus persistent one-way gaps</option>
         <option value="max">Larger report (ceiling)</option>
       </select></div>
-    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade exported from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade exported from OECD members to other countries, counting membership from the year a country joined.">Routes</span><details class="dd lnk" id="lout"><summary id="loutsum" title="Exclude these flows from the map, summary, charts, country table and Get the data. Income groups are each country's World Bank group in that year, regions follow the map's region type, and OECD membership counts from the year a country joined.">Leave out trade</summary><div class="ddm">
-        <label><input type="checkbox" value="r"><span>Within a region</span></label>
-        <label><input type="checkbox" value="i"><span>Within an income group</span></label>
-        <label><input type="checkbox" value="m"><span>Among middle- and low-income countries</span></label>
-        <label><input type="checkbox" value="e"><span>Among OECD countries</span></label>
-      </div></details></div>
+    <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade exported from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade exported from OECD members to other countries, counting membership from the year a country joined.">Routes</span></div>
       <div class="seg" id="incf"><button data-f="all" aria-pressed="true">All</button><button data-f="hl" aria-pressed="false">High → middle- and low-income</button><button data-f="oe" aria-pressed="false">OECD → non-OECD</button></div></div>
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="infolink" href="#reporting-coverage"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>Reporting coverage</a></div>
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
@@ -913,11 +899,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl follow" data-for="sankey bars treemap stack value"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button><button data-v="3" aria-pressed="false" data-only="bars">All three</button></div></div>
         <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span>Measure</span><div class="seg" id="bmeasure"><button data-v="t" aria-pressed="true">Tonnes</button><button data-v="usd" aria-pressed="false">US$</button><button data-v="ppt" aria-pressed="false" data-only="bars">US$/t</button></div></div>
         <div class="ctl" data-for="sankey bars treemap stack value"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
-        <div class="ctl follow" data-for="sankey bars treemap scatter stack value"><span class="hint" tabindex="0" data-tip="The same choices as Leave out trade in the Routes box at the top, which change together. In charts, within a region uses the chart's region type.">Leave out trade</span><div class="chk" id="blout" style="flex-direction:column;align-items:flex-start">
-          <label><input type="checkbox" value="r"> <span>Within a region</span></label>
-          <label><input type="checkbox" value="i"> <span>Within an income group</span></label>
-          <label><input type="checkbox" value="m"> <span>Among middle- and low-income countries</span></label>
-          <label><input type="checkbox" value="e"> <span>Among OECD countries</span></label></div></div>
         <details class="ctl cdes" id="cdes"><summary>Chart design</summary>
           <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" id="d-font" min="9" max="18" step="1"></label>
           <div class="ctl"><span>Values on labels</span><div class="seg" id="vals"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div></div>
@@ -1048,7 +1029,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=c9051363b9"></script>
+<script src="timeseries.js?v=fa89305d4a"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
@@ -1149,7 +1130,11 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   let sv=null;try{sv=JSON.parse(localStorage.getItem(GSTORE(g))||"null")}catch(e){}sv=sv&&sv.streams?sv:{streams:{}};
   for(const k of ks)sv.streams[HS[k].sk]={on:HON[k].on};try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
-const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",lo:(new URLSearchParams(location.search).get("lo")||"").split(",").filter(x=>x&&"rime".includes(x)),sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
+// Links and remembered views from before 2026-12-20 may carry lo= (the old 'Leave out trade' menu). Its 'within a region'
+// choice opens as the map's Trade: Between regions; the income-group and OECD choices are dropped.
+{const u=new URL(location.href),p=u.searchParams,lo=p.get("lo");
+ if(lo!=null){if(lo.split(",").includes("r")&&!p.has("rd")&&!p.has("reg"))p.set("rd","between");p.delete("lo");history.replaceState(history.state,"",u)}}
+const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",scheme:"wb",mapMode:"routes",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
@@ -1458,7 +1443,7 @@ function matNote(cap){const off=Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].l
   if(CONTENT&&(S.scrap&&GROUPS.includes("plastic")||embOn().some(k=>HS[k].np)))a.push("Non-plastic in plastic scrap (assumption): "+PKEYS.map(p=>`${POLY[p].s} ${d3.format(".2~r")(NPY[p].np*100)}%`).join(", ")+` (paper, metal and other non-plastic)`);if(cl.length)a.push("Embedded material: "+cl.map(hDesc).join(", "));
   return cap?" "+a.join(". ")+".":" · "+a.join(" · ")}
 function mapCaption(){const on=hidOn(),v=VIEWS[S.view];
-  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+(S.lo.length?" "+loNote():"")+(S.measure==="ppt"||PMIN!==PFULL?` ${GWTC.pminNote(PMIN)}.`:"")+` Source: ${verOf(mapCodeS())}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
+  return `${v[0].toUpperCase()+v.slice(1)}${S.view===2?" ("+RMETH[S.resolve]+")":""}${S.imp?", with gaps imputed":", as reported"}.`+matNote(true)+polyNote()+(S.incf==="oe"?" Only trade from OECD to non-OECD countries.":S.incf==="hl"?" Only trade from high-income to middle- and low-income countries.":"")+rdirNote(". ")+(S.measure==="ppt"||PMIN!==PFULL?` ${GWTC.pminNote(PMIN)}.`:"")+` Source: ${verOf(mapCodeS())}.${layerSrc()} Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`}
 // Sources of the base layers in the Layers menu, when they are showing.
 const layerSrc=()=>(D.look==="relief"?" Relief: Terrain Tiles on AWS (Mapzen; USGS, NOAA, Copernicus and other elevation data).":"")+(D.water?" Lakes and rivers: Natural Earth.":"");
 function hpNote(){const p=polyAll()||!S.scrap?"":" · plastic scrap: "+listAnd(polyOn().map(k=>POLY[k].s))+" only";return matNote(false)+p}
@@ -1584,17 +1569,10 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;
 // ---------- filters ----------
 const isOECD=c=>{const a=OECD[c];return a!=null&&a<=YEAR};
 const passInc=r=>S.incf==="all"||(S.incf==="oe"?isOECD(r.ex)&&!isOECD(r.rc):inc(r.ex)==="HIC"&&LOWER.has(inc(r.rc)));
-// "Leave out trade": within a region (map's region type), within an income group, among middle- and low-income countries, among OECD countries.
-const passLO=(r,sch=S.scheme)=>{const L=S.lo;if(!L.length)return true;
-  if(L.includes("r")){const a=regOf(r.ex,sch),b=regOf(r.rc,sch);if(a&&a===b)return false}
-  if(L.includes("i")&&inc(r.ex)===inc(r.rc))return false;
-  if(L.includes("m")&&LOWER.has(inc(r.ex))&&LOWER.has(inc(r.rc)))return false;
-  if(L.includes("e")&&isOECD(r.ex)&&isOECD(r.rc))return false;
-  return true};
-const LON={r:"within a region",i:"within an income group",m:"among middle- and low-income countries",e:"among OECD countries"};
-const loNote=(sch=S.scheme)=>S.lo.length?`Trade excluded: ${S.lo.map(k=>k==="r"?`within ${SCHEMES[sch]}`:LON[k]).join("; ")}.`:"";
 const passReg=r=>{if(!S.region){if(S.rdir!=="within"&&S.rdir!=="between")return true;const a=regOf(r.ex),b=regOf(r.rc);return !!a&&!!b&&(S.rdir==="within"?a===b:a!==b)}const a=regOf(r.ex)===S.region,b=regOf(r.rc)===S.region;return S.rdir==="out"?a:S.rdir==="in"?b:S.rdir==="within"?a&&b:a||b};
-const pass=r=>passInc(r)&&passReg(r)&&passLO(r);
+const pass=r=>passInc(r)&&passReg(r);
+// Map controls > Trade > Between regions or Within regions, with no region picked, for captions and file notes
+const rdirNote=end=>S.region||S.rdir!=="between"&&S.rdir!=="within"?"":`${end?" ":""}Only trade ${S.rdir} ${SCHEMES[S.scheme]}${end.trim()}`;
 const routes=(view=S.view)=>R.filter(r=>r.v===view&&pass(r));
 
 // ---------- MAP ----------
@@ -2208,7 +2186,7 @@ function side(){
   addSave(el);
 }
 // E-waste shipped as used goods: the Global E-waste Monitor's estimate, world total only (it has no routes).
-function greyKpi(){const g=GREY&&(GREY.years||[]).find(r=>r.year===YEAR);if(!g||GROUPS.join()!=="ewaste"||CONTENT||S.region||S.incf!=="all"||(S.lo||[]).length||!Object.keys(HS).every(k=>HON[k].on))return "";
+function greyKpi(){const g=GREY&&(GREY.years||[]).find(r=>r.year===YEAR);if(!g||GROUPS.join()!=="ewaste"||CONTENT||S.region||S.incf!=="all"||!Object.keys(HS).every(k=>HON[k].on))return "";
   return `<div class="kpi"><span class="hint" tabindex="0" data-tip="Estimate, not customs records. The Global E-waste Monitor's method (Baldé et al. 2022): exports of electrical goods from high-income countries priced far below normal, scaled so that 2019 matches its 3.3 Mt, of which 33 to 70% is e-waste.">Shipped as used goods (estimate)</span><b>${fT(g.low_t)} to ${fT(g.high_t)}</b><em>not in the map or the totals</em></div>`}
 function addSave(el){el.insertAdjacentHTML("afterbegin",`<span class="save sidesave"><span class="lab">Save panel</span><button type="button" data-save="side" data-fmt="png">PNG</button><button type="button" data-save="side" data-fmt="svg">SVG</button><button type="button" data-share="side">Share</button></span>`);window.GWTShare&&GWTShare.upgrade(el)}
 // Draws the summary panel as a plain SVG (boxes, bars, text and the trend chart) from its on-screen layout,
@@ -2287,7 +2265,7 @@ const chart=d3.select("#chart");let chartRows=[],chartCols=[];
 // The place the Single year charts are limited to: the country picked, else the region or group picked; with neither, the whole world.
 // (Before 2026-12-18 an 'Only trade involving' box switched this on and off; old links' bf= is ignored.)
 const FOC=()=>S.sel?{n:name(S.sel),has:c=>c===S.sel}:S.region?{n:S.region,has:c=>regOf(c)===S.region}:null;
-function bRoutes(v=B.view){let rs=R.filter(r=>r.v===v&&passInc(r)&&passReg(r)&&passLO(r,B.scheme));if(S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel);return rs}
+function bRoutes(v=B.view){let rs=R.filter(r=>r.v===v&&passInc(r)&&passReg(r));if(S.sel)rs=rs.filter(r=>r.ex===S.sel||r.rc===S.sel);return rs}
 // Income-group charts leave out records whose partner has no World Bank income group (unspecified "nes" areas,
 // free zones, bunkers and a few territories), so there is no "Not classified" group.
 const dropNS=(rs,sides)=>{sides=sides.filter(Boolean);return sides.length?rs.filter(r=>sides.every(sd=>inc(r[sd])!=="NS")):rs};
@@ -2298,10 +2276,9 @@ const BCOL={rep:"#4e79a7",mod:"#bab0ac",imp:"#bab0ac"},BNAME={rep:"Reported",mod
 const klabel=k=>k.startsWith("b:")?BNAME[k.slice(2)]:k==="other"?"Everyone else":k==="s:scrap"?"Plastic scrap":k.startsWith("m:")?GWTC.GLAB[k.slice(2)].replace(/&amp;/g,"&"):k.startsWith("s:")?(POLY[k.slice(2)]&&HASP?POLY[k.slice(2)].n:HS[k.slice(2)].n):k.startsWith("g:")?INC[k.slice(2)]:k.startsWith("r:")?k.slice(2):name(k);
 const kcolor=(k,fallback)=>k.startsWith("b:")?BCOL[k.slice(2)]:k.startsWith("s:")?HSCOL[k.slice(2)]:k.startsWith("m:")?GWTC.gcol(k.slice(2)):k.startsWith("g:")?gcol(k.slice(2)):k.startsWith("r:")?rcol(k.slice(2),B.scheme):k==="other"?css("--g-ns"):fallback;
 // Controls that only belong to some of the Show choices (Materials has its own; Group by is for countries).
-// Region type only shows when the chart uses regions: a regions level, Group by or Split by Region, treemap colours by region,
-// or Leave out trade within a region.
+// Region type only shows when the chart uses regions: a regions level, Group by or Split by Region, or treemap colours by region.
 function schemeUI(){const t=B.type,box=$("#bschbox");if(!box)return;
-  const use=S.lo.includes("r")||(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||B.split==="r":false);
+  const use=(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||B.split==="r":false);
   box.hidden=!box.dataset.for.split(" ").includes(t)||!use}
 function sideUI(){document.querySelectorAll(".bopts [data-side],.bopts [data-noside]").forEach(d=>{if(!d.dataset.for.split(" ").includes(B.type))return;d.hidden=d.dataset.side?B.side!==d.dataset.side:B.side===d.dataset.noside})}
 // Direction needs one country's trade; side by side exports and imports cannot sit with three reporter types' bars.
@@ -2478,7 +2455,7 @@ function sankey(m,who,scope){
   chartRows=g.links.filter(d=>d.value>=0.5).map(d=>({from_level:LN(lvl(d.source.id)),from:nlab(d.source.id),to_level:LN(lvl(d.target.id)),to:nlab(d.target.id),[mlabel(m)]:Math.round(d.value)}));chartCols=["from_level","from","to_level","to",mlabel(m)];
   $("#ctitle").textContent=`Where ${PW()} ${PWS("flows","flow")}, ${mlabel(m)}, ${CYL}${scope}`;
   const rest=[...new Set(g.nodes.filter(d=>nodeKey(d.id)==="other").map(d=>`"${nlab(d.id)}"`))];
-  $("#cnote").textContent=`${LV.map(lvName).join(" → ")}. Top ${N} in each level${rest.length?`; the rest are grouped as ${andList(rest)}`:""}. Based on ${who}.${S.lo.length?" "+loNote(B.scheme):""}${hpNote()}`;
+  $("#cnote").textContent=`${LV.map(lvName).join(" → ")}. Top ${N} in each level${rest.length?`; the rest are grouped as ${andList(rest)}`:""}. Based on ${who}.${hpNote()}`;
   const shown=g.nodes.map(d=>nodeKey(d.id));const kinds=new Set(LV.map(l=>({sp:"s",mg:LV.some(x=>x==="s"||x==="sp")?"":"mg"})[l]??lvGrp(l)));setCKey([...kinds].flatMap(k=>k?keyFor(k,shown):[]));
 }
 let SKW=0;
@@ -2833,7 +2810,7 @@ const DLCOLS=()=>[["year","Year","year","year"],["material","Material","text","m
 // all 13 materials, or more than three, would make a file name of up to 250 characters
 const MATN=()=>(GROUPS.length===GORD.length?"all materials":GROUPS.length>3?GROUPS.length+" materials":GROUPS.map(g=>MCFG[g].n).join(" and "))+(CONTENT?" material content":"");
 const placeN=()=>S.sel?name(S.sel):S.region||"world";
-const dlFilters=(extra,off)=>[...(off?[]:[S.incf==="hl"?"Only trade from high-income to middle- and low-income countries":S.incf==="oe"?"Only trade from OECD to non-OECD countries (membership by year)":"",S.region?"Region: "+S.region+" ("+SCHEMES[S.scheme]+")":"",S.lo.length?loNote().replace(/\.$/,""):""]),...(extra||[]),HKCN?"Hong Kong trade counted with mainland China":"Hong Kong shown separately",S.imp?"Gaps imputed":"As reported, no gaps imputed"].filter(Boolean).join("; ");
+const dlFilters=(extra,off)=>[...(off?[]:[S.incf==="hl"?"Only trade from high-income to middle- and low-income countries":S.incf==="oe"?"Only trade from OECD to non-OECD countries (membership by year)":"",S.region?"Region: "+S.region+" ("+SCHEMES[S.scheme]+")":"",rdirNote("")].filter(Boolean)),...(extra||[]),HKCN?"Hong Kong trade counted with mainland China":"Hong Kong shown separately",S.imp?"Gaps imputed":"As reported, no gaps imputed"].filter(Boolean).join("; ");
 const dlMaterials=(code=CODE)=>`${MC.n}, ${CONTENT?"material content":"whole shipments"}, ${code}.`+matNote(true).replace(/^ Count: [^.]*\. Material: [^.]*\./,"")+polyNote();
 const dlSource=()=>`UN Comtrade${NATL}${data.meta.built?", data built "+data.meta.built:""}. Importers' values converted from CIF to free on board.`;
 // spec for GWTDown.make: v = the reporter type shown (0, 1, 2) or "all"
@@ -3084,20 +3061,7 @@ function idleUI(){const data=TAB==="data",cov=covShowing(),sc=TAB==="single"&&B.
   document.querySelectorAll("#incf button").forEach(b=>set(b,cov,T));
   set($("#resmethod"),cov||sc,T)}
 function routeUI(){pressed("#incf","f",TAB==="time"&&window.GWTTS?GWTTS.route(S.incf):S.incf)}
-const LOS={r:"Within a region",i:"Within an income group",m:"Among middle- and low-income countries",e:"Among OECD countries"};
-const loBoxes=(sel="#lout input, #blout input")=>[...document.querySelectorAll(sel)];
-// A Leave out choice that cannot change anything on the routes chosen is greyed out.
-function loIdle(){const LW=x=>"UML".includes(x);let F=null,T=null;if(S.incf==="hl"){F=["H"];T=["U","M","L"]}
-  if(TAB==="time"&&window.GWTTS){const s=GWTTS.incomeSets();if(s.F)F=F?F.filter(x=>s.F.includes(x)):s.F;if(s.T)T=T?T.filter(x=>s.T.includes(x)):s.T}
-  if(covShowing())return {r:true,i:true,m:true,e:true};
-  return {r:false,i:!!(F&&T&&!F.some(x=>T.includes(x))),m:!!(F&&!F.some(LW)||T&&!T.some(LW)),e:S.incf==="oe"}}
-function loUI(){const idle=loIdle();loBoxes().forEach(i=>{i.checked=S.lo.includes(i.value);i.disabled=idle[i.value];const l=i.closest("label");l.classList.toggle("idle",idle[i.value]);l.title=idle[i.value]?(covShowing()?"Not used in this chart":"No trade of this kind on the routes chosen"):""});$("#loutsum").textContent=S.lo.length?`Leaving out ${S.lo.length}`:"Leave out trade";$("#lout").classList.toggle("on",!!S.lo.length);schemeUI()}
-const loChange=box=>{S.lo=["r","i","m","e"].filter(k=>loBoxes(box+" input").some(i=>i.checked&&i.value===k));loUI();const u=new URL(location.href);if(S.lo.length)u.searchParams.set("lo",S.lo.join(","));else u.searchParams.delete("lo");history.replaceState(null,"",u);render();hpRefresh()};
-$("#lout").addEventListener("change",()=>loChange("#lout"));$("#blout").addEventListener("change",()=>loChange("#blout"));
-document.addEventListener("click",e=>{const d=$("#lout");if(d.open&&!d.contains(e.target))d.open=false});
-$("#lout").addEventListener("toggle",()=>{const d=$("#lout"),m=d.querySelector(".ddm");if(!d.open)return;m.classList.remove("flip");const r=m.getBoundingClientRect();if(r.right>innerWidth-8)m.classList.add("flip")});
-loUI();
-if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();loUI();idleUI()};
+if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();idleUI()};
 segment("#mapmode","v",v=>{S.mapMode=v;S.sel=null;partnerVals=new Map();render()});
 $("#ly-nrep input").checked=S.hatch;$("#ly-nrep input").addEventListener("change",e=>{S.hatch=e.target.checked;render()});
 const fitFocus=()=>{if(S.sel&&S.fgrp==="r"&&mapRows.length)zoomToPts(mapRows.map(f=>f.a).concat([pos[S.sel]]),4)};
@@ -3395,7 +3359,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c)part
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();rank();if(TAB==="data")buildDL();moreUI();routeUI();loUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
+  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();rank();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
 fillRegions();setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
@@ -3410,7 +3374,7 @@ function routeOf(h){h=(h||"").replace(/^#/,"");
   if(window.GWTTS)for(const s in GWTTS.hash)if(GWTTS.hash[s]===h)return ["time",s];
   if(h==="rankings")return ["map",null,"rankings"];
   return ["map"]}
-function tsState(){return {groups:GROUPS,content:CONTENT,hk:HKM,v:S.view,m:S.measure,pmin:PMIN,res:S.resolve,incf:S.incf,lo:S.lo,imp:S.imp,basis:S.basis,
+function tsState(){return {groups:GROUPS,content:CONTENT,hk:HKM,v:S.view,m:S.measure,pmin:PMIN,res:S.resolve,incf:S.incf,imp:S.imp,basis:S.basis,
   focus:S.sel?{name:name(S.sel),codes:[S.sel]}:S.region?{name:S.region,codes:Object.keys(C).filter(c=>regOf(c)===S.region)}:null,
   pon:{...PON},scrap:S.scrap,hon:Object.fromEntries(Object.keys(HS).map(k=>[k,HON[k].on])),inoff:[...INOFF],url:h=>viewURL(h,true)}}
 function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
@@ -3420,7 +3384,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   $("#linebox").hidden=t!=="map";moreUI();
   hideTip();
   if(time){GWTTS.start(tsState());GWTTS.show(sub||GWTTS.sub())}else if(window.GWTTS)GWTTS.hide();
-  routeUI();loUI();idleUI();
+  routeUI();idleUI();
   if(t==="map")requestAnimationFrame(()=>{fitMap();if(was!=="map")drawMap()});
   if(t==="single")drawChart();
   if(t==="data")buildDL();
@@ -3429,7 +3393,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
 document.querySelector(".xtabs").addEventListener("click",e=>{const a=e.target.closest("[data-tab]");if(!a)return;e.preventDefault();setTab(a.dataset.tab)});
 addEventListener("hashchange",()=>{const [t,sub,id]=routeOf(location.hash);setTab(t,sub,true);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())});
 // More settings: closed unless a choice in it differs from its default; the button counts those choices.
-function moreN(){return (TAB==="map"&&D.line!==DDEF.line)+(S.view!==2)+(S.basis!=="split")+(S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.lo.length>0)+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
+function moreN(){return (TAB==="map"&&D.line!==DDEF.line)+(S.view!==2)+(S.basis!=="split")+(S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
 function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o));$("#morel").textContent=o?"Fewer settings":"More settings"}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
