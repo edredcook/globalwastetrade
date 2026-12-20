@@ -434,7 +434,7 @@ function setTyArc(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),k=.2;
 function setTyYear(y,instant){
   tyYear=y; document.getElementById("ty-range").value=y; const yl=Math.floor(y+1e-6); document.getElementById("ty-yr").textContent=yl>=2026?"2026*":yl;
   if(!TY) return;
-  // glide between years: each route's tonnage is interpolated, so lines swell and fade smoothly
+  // glide between years: each route's quantity is interpolated, so lines swell and fade smoothly
   const {svg,cen,w,h,narrow,df,proj}=TY, v=S.pv, n=D.years.length, i0=Math.max(0,Math.min(n-1,Math.floor(y-2008+1e-6))), i1=Math.min(n-1,i0+1), fr=Math.max(0,Math.min(1,y-2008-i0));
   const M={}; [[i0,1-fr],[i1,fr]].forEach(([ii,wt])=>D.tyreRoutes[v][ii].forEach(r=>{if(!cen[r[0]]||!cen[r[1]])return;const k=r[0]+"-"+r[1];(M[k]=M[k]||[r[0],r[1],0])[2]+=r[2]*wt}));
   const Rt=Object.values(M).filter(r=>r[2]>=300).sort((a,b)=>b[2]-a[2]);
