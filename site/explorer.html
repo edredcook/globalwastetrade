@@ -536,6 +536,21 @@ tbody tr:hover td{background:var(--raise)}
 .btn.ghost:hover{border-color:var(--ink);background:var(--raise)}
 .btn.sm{padding-inline:var(--ctl-px)}
 .note{font-size:12px;color:var(--muted)}
+/* No white (Ed 2026-12-20): the choices sit on the blue-grey page; map, charts, summary and Get the data are dark
+   slate cards, as on Overview. Saved pictures take White, Clear or Dark (html.xlight / html.xdark while one is built). */
+body .xband{background:transparent;border-bottom:0;box-shadow:none}
+@media (prefers-color-scheme:light){
+  .xbar,#moreset,.grpcard{--panel:#e9eff2;--raise:#d5dfe4;--border:#b3c1c7}
+  body :is(.xbar,#moreset,.grpcard){background:transparent;border-color:transparent}
+  #map,.layers{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
+  .layers{background:var(--panel);color:var(--ink)}}
+:root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
+:root:not(.xlight) :is(.mapside,.mapbox.noside .sidetab){background:#16232b}
+:root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl) :is(.seg button[aria-pressed="true"],.ctlbtn[aria-pressed="true"],.charttype button[aria-pressed="true"],.charttype button[aria-selected="true"]){background:#4d6573;color:#fff;border-color:#7d97a5}
+.mapbox .bar svg{background:none}
+select.savebg{width:auto;flex:0 0 auto;align-self:center}
+:root.xlight{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
+:root.xdark{--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark}
 </style>
 <link rel="stylesheet" href="controls.css?v=cda943242b">
 <style>
@@ -1032,7 +1047,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=fa89305d4a"></script>
+<script src="timeseries.js?v=ec00581521"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
@@ -2140,7 +2155,7 @@ function side(){
 // E-waste shipped as used goods: the Global E-waste Monitor's estimate, world total only (it has no routes).
 function greyKpi(){const g=GREY&&(GREY.years||[]).find(r=>r.year===YEAR);if(!g||GROUPS.join()!=="ewaste"||CONTENT||S.region||S.incf!=="all"||!Object.keys(HS).every(k=>HON[k].on))return "";
   return `<div class="kpi"><span class="hint" tabindex="0" data-tip="Estimate, not customs records. The Global E-waste Monitor's method (Baldé et al. 2022): exports of electrical goods from high-income countries priced far below normal, scaled so that 2019 matches its 3.3 Mt, of which 33 to 70% is e-waste.">Shipped as used goods (estimate)</span><b>${fT(g.low_t)} to ${fT(g.high_t)}</b><em>not in the map or the totals</em></div>`}
-function addSave(el){el.insertAdjacentHTML("afterbegin",`<span class="save sidesave"><span class="lab">Save panel</span><button type="button" data-save="side" data-fmt="png">PNG</button><button type="button" data-save="side" data-fmt="svg">SVG</button><button type="button" data-share="side">Share</button></span>`);window.GWTShare&&GWTShare.upgrade(el)}
+function addSave(el){el.insertAdjacentHTML("afterbegin",`<span class="save sidesave"><span class="lab">Save panel</span><button type="button" data-save="side" data-fmt="png">PNG</button><button type="button" data-save="side" data-fmt="svg">SVG</button><button type="button" data-share="side">Share</button></span>`);window.GWTShare&&GWTShare.upgrade(el);bgAdd(el)}
 // Draws the summary panel as a plain SVG (boxes, bars, text and the trend chart) from its on-screen layout,
 // so it opens in any editor; the PNG is rendered from that SVG.
 function panelSVG(el,note){
@@ -2167,14 +2182,14 @@ function panelSVG(el,note){
     const bg=cs.backgroundColor,rad=parseFloat(cs.borderTopLeftRadius)||0,bw=parseFloat(cs.borderTopWidth)||0,bc=cs.borderTopColor,bs=cs.borderTopStyle;
     const sameB=["Right","Bottom","Left"].every(k=>parseFloat(cs["border"+k+"Width"])===bw&&cs["border"+k+"Style"]===bs);
     const rx=Math.min(rad,r.height/2,r.width/2);
-    if(!clear(bg)||(sameB&&bw&&bs!=="none")){const h=sameB&&bw&&bs!=="none"?bw/2:0;
+    if(!(node===el&&SAVEBG==="clear")&&(!clear(bg)||(sameB&&bw&&bs!=="none"))){const h=sameB&&bw&&bs!=="none"?bw/2:0;
       out.push(`<rect x="${X(r.left+h)}" y="${Y(r.top+h)}" width="${(r.width-2*h).toFixed(1)}" height="${(r.height-2*h).toFixed(1)}" rx="${rx}" fill="${clear(bg)?"none":col(bg)}"${h?` stroke="${col(bc)}" stroke-width="${bw}"${bs==="dashed"?' stroke-dasharray="4 3"':""}`:""}/>`)}
     else if(!sameB)for(const [k,x1,y1,x2,y2] of [["Top",r.left,r.top,r.right,r.top],["Bottom",r.left,r.bottom,r.right,r.bottom],["Left",r.left,r.top,r.left,r.bottom],["Right",r.right,r.top,r.right,r.bottom]]){const w=parseFloat(cs["border"+k+"Width"]);if(w&&cs["border"+k+"Style"]!=="none")out.push(`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="${col(cs["border"+k+"Color"])}" stroke-width="${w}"/>`)}
     const clip=cs.overflow==="hidden"||cs.textOverflow==="ellipsis"?r.right-(parseFloat(cs.paddingRight)||0):clipR;
     for(const ch of node.childNodes)walk(ch,clip)};
   walk(el,null);
   const H=Math.ceil(R.height),cap=wrapTxt(note||"",Math.max(60,Math.floor(W/6.4))),bot=cap.length?14+cap.length*15:0;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+bot}" viewBox="0 0 ${W} ${H+bot}"><rect width="${W}" height="${H+bot}" fill="${col(css("--panel"))}"/>${out.join("")}${cap.map((l,i)=>`<text x="16" y="${H+16+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${col(css("--muted"))}">${esc(l)}</text>`).join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+bot}" viewBox="0 0 ${W} ${H+bot}"><rect width="${W}" height="${H+bot}" fill="${SAVEBG==="clear"?"none":col(css("--panel"))}"/>${out.join("")}${cap.map((l,i)=>`<text x="16" y="${H+16+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${col(css("--muted"))}">${esc(l)}</text>`).join("")}</svg>`;
 }
 function drawTrend(){
   const el=$("#trend");if(!el||(!TR&&TRWAIT))return;if(!TR||TR.years.length<2){el.remove();return}
@@ -2901,6 +2916,17 @@ function buildDL(){if(DLW)return;
 
 // ---------- SAVING ----------
 let dlCap=null;
+// Saved pictures (PNG, SVG) have a White, Clear or Dark background: one choice for every save bar, kept in this browser.
+// The picture is built with html.xlight (light colours) or html.xdark (the dark card colours) set for that moment only.
+var SBG_K="gwt-savebg",SAVEBG="white";try{const v=localStorage.getItem(SBG_K);if(["white","clear","dark"].includes(v))SAVEBG=v}catch(e){}
+window.GWTSaveBG={get:()=>SAVEBG,run(fn){const h=document.documentElement,c=SAVEBG==="dark"?"xdark":"xlight";h.classList.add(c);try{return fn()}finally{h.classList.remove(c)}}};
+function bgAdd(root=document){root.querySelectorAll(".save").forEach(sv=>{if(sv.querySelector(".savebg")||!sv.querySelector('[data-fmt="png"]'))return;
+  const at=sv.querySelector(".lab");const h=`<select class="savebg" aria-label="Background of saved pictures"><option value="white">White</option><option value="clear">Clear</option><option value="dark">Dark</option></select>`;
+  if(at)at.insertAdjacentHTML("afterend",h);else sv.insertAdjacentHTML("afterbegin",h)});
+  document.querySelectorAll("select.savebg").forEach(x=>x.value=SAVEBG)}
+document.addEventListener("change",e=>{if(!e.target.matches("select.savebg"))return;SAVEBG=e.target.value;try{localStorage.setItem(SBG_K,SAVEBG)}catch(err){}
+  document.querySelectorAll("select.savebg").forEach(x=>x.value=SAVEBG)});
+bgAdd();
 async function saveFile(filename,data){
   const type=filename.endsWith(".json")?"application/json":filename.endsWith(".csv")?"text/csv":filename.endsWith(".xlsx")?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":filename.endsWith(".svg")?"image/svg+xml":filename.endsWith(".png")?"image/png":"application/octet-stream";
   const blob=data instanceof Blob?data:new Blob([data],{type:type+(typeof data==="string"?";charset=utf-8":"")});
@@ -2909,7 +2935,8 @@ async function saveFile(filename,data){
 }
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(line&&(line+" "+w).length>n){out.push(line);line=w}else line=line?line+" "+w:w}if(line)out.push(line);return out}
-function standaloneSVG(svgEl,title,note,key){
+function standaloneSVG(...a){return GWTSaveBG.run(()=>standaloneSVG0(...a))}
+function standaloneSVG0(svgEl,title,note,key){
   const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,[kSvg,kH]=key?keySVG(key,W):["",0],tl=wrapTxt(title||"",Math.max(40,Math.floor((W-32)/10.5))),TX=(tl.length-1)*25,top=44+TX+(kH?kH+8:0),cap=wrapTxt(note||"",150),bot=26+cap.length*15;
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
   clone.querySelectorAll("image.relief").forEach(im=>{if(reliefCanvas)im.setAttribute("href",reliefCanvas.toDataURL("image/png"));else im.remove()});
@@ -2917,7 +2944,7 @@ function standaloneSVG(svgEl,title,note,key){
   orig.forEach((el,i)=>{const cs=getComputedStyle(el),t=cl[i];for(const p of props){let v=cs.getPropertyValue(p);if(p==="stroke-dasharray"&&el.classList.contains("flow"))v="none";if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""});
   const ns="http://www.w3.org/2000/svg",out=document.createElementNS(ns,"svg");
   out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${H+top+bot}`);out.setAttribute("width",W);out.setAttribute("height",H+top+bot);
-  const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",W);bg.setAttribute("height",H+top+bot);bg.setAttribute("fill",css("--panel"));out.appendChild(bg);
+  const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",W);bg.setAttribute("height",H+top+bot);bg.setAttribute("fill",SAVEBG==="clear"?"none":css("--panel"));out.appendChild(bg);
   const tx=(s,y,size,col,w)=>{const t=document.createElementNS(ns,"text");t.setAttribute("x",16);t.setAttribute("y",y);t.setAttribute("font-size",size);t.setAttribute("fill",col);t.setAttribute("font-family","Archivo, Arial, sans-serif");if(w)t.setAttribute("font-weight",w);t.textContent=s;out.appendChild(t)};
   tl.forEach((l,i)=>tx(l,30+i*25,20,css("--ink"),700));
   if(kSvg){const g=document.createElementNS(ns,"g");g.setAttribute("transform",`translate(0,${48+TX})`);g.innerHTML=kSvg;out.appendChild(g)}
@@ -2950,7 +2977,7 @@ async function makeFile(what,f){
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
     if(what==="side"){
-      const base="gwt-summary-"+slug(S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=(()=>{const el=$("#side");el.classList.add("exporting");try{return panelSVG(el,mapCaption())}finally{el.classList.remove("exporting")}})();
+      const base="gwt-summary-"+slug(S.sel?name(S.sel):S.region||"world")+"-"+YEAR,sv=(()=>{const el=$("#side");el.classList.add("exporting");try{return GWTSaveBG.run(()=>panelSVG(el,mapCaption()))}finally{el.classList.remove("exporting")}})();
       return f==="svg"?[base+".svg",sv]:[base+".png",await svgToPNG(sv)];
     }
     if(what==="chart"){
