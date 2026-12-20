@@ -27,15 +27,27 @@ class CountryStreamsTest(unittest.TestCase):
         self.assertNotIn('id="bfocus"', self.html)
         self.assertNotIn("B.focus", self.html)
         br = self.html[self.html.index("function bRoutes"):][:300]
-        self.assertIn("passReg(r)&&passLO", br)
+        self.assertIn("passInc(r)&&passReg(r))", br)
         self.assertIn("if(S.sel)rs=rs.filter", br)
         self.assertIn("clr.hidden=!(S.sel||S.region)", self.html)
 
     def test_region_type_only_when_regions_are_used(self):
         ui = self.html[self.html.index("function schemeUI"):][:500]
         self.assertIn('lvGrp(l)==="r"', ui)
-        self.assertIn('S.lo.includes("r")', ui)
+        self.assertNotIn("S.lo", self.html)
         self.assertIn('id="bschbox"', self.html)
+
+    def test_old_leave_out_links_fall_back(self):
+        # Ed 2026-12-20: 'Leave out trade' removed. Old lo= links open within-region exclusion as Trade: Between regions
+        # and drop the income-group and OECD choices.
+        fb = self.html[self.html.index('p.get("lo")') - 80:][:400]
+        self.assertIn('p.set("rd","between")', fb)
+        self.assertIn('p.delete("lo")', fb)
+
+    def test_no_region_to_region_map(self):
+        # Ed 2026-12-20: the Map's Region to region view is removed; old mode=regions links open the country map.
+        for gone in ('id="mapmode"', "drawRegionMap", "S.mapMode", 'id="rcolbox"'):
+            self.assertNotIn(gone, self.html)
 
     def test_mirror_check_follows_the_country(self):
         sc = self.html[self.html.index("function scatter"):][:900]

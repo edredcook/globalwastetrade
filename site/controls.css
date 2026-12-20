@@ -1,14 +1,5 @@
-/* Shared by the Explorer and Trends pages: the Material card (Count, Material, the detail panel and its share pop-out),
- the Leave out trade menu and the Resolve by pop-out. Each page sets the base .ctl, .seg, .hint, .ctlbtn and .infolink styles. */
-.dd.on summary{border-color:var(--out)}
-/* Leave out trade: a small pill with a down arrow, like the other controls (.ctlbtn). */
-.dd.lnk summary{border-color:var(--border);background:var(--panel);color:var(--ink);padding-right:28px;max-width:none}
-.dd.lnk summary:hover{border-color:var(--ink);background:var(--raise)}
-.dd.lnk summary::after{right:10px;width:5px;height:5px;border-width:1.5px;border-color:var(--ink)}
-.dd.lnk[open] summary::after{transform:translateY(-20%) rotate(-135deg)}
-.dd.lnk.on summary{border-color:var(--out);color:var(--out);background:color-mix(in srgb,var(--out) 9%,var(--panel))}
-.dd.lnk.on summary::after{border-color:var(--out)}
-.dd.lnk .ddm.flip{left:auto;right:0}
+/* Shared by the Explorer and Trends pages: the Material card (Count, Material, the detail panel and its share pop-out)
+ and the Resolve by pop-out. Each page sets the base .ctl, .seg, .hint, .ctlbtn and .infolink styles. */
 .rmpop{position:fixed;z-index:60;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:var(--box-r);padding:10px 14px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #0003}
 .rmpop dl{margin:0}.rmpop dt{font-weight:600;margin-top:10px}.rmpop dt.on::before{content:"\25B8 ";color:var(--res)}.rmpop dd{margin:2px 0 0}
 .rmpop .ex{color:var(--muted);margin:0}.rmpop .src{display:block;color:var(--muted);font-size:12px;margin-top:2px}.rmpop ol{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--muted)}.rmpop a{color:var(--out)}
