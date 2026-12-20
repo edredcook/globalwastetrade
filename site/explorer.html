@@ -188,6 +188,9 @@ header.mast .wrap{max-width:1934px}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .seg.idle button{opacity:.45}
 .seg button small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+#rdir.tick button{display:inline-flex;align-items:center;gap:6px}
+#rdir.tick button::before{content:"";flex:none;width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;font-size:10px;line-height:11px;text-align:center;box-sizing:border-box}
+#rdir.tick button[aria-pressed="true"]::before{content:"\2713"}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 button:focus-visible,select:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--out);outline-offset:2px}
 select,input[type=search],input[type=number],#find{border-color:var(--border);background-color:var(--panel);color:var(--ink)}
@@ -783,6 +786,10 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       </select></div>
     <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade exported from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade exported from OECD members to other countries, counting membership from the year a country joined.">Routes</span></div>
       <div class="seg" id="incf"><button data-f="all" aria-pressed="true">All</button><button data-f="hl" aria-pressed="false">High → middle- and low-income</button><button data-f="oe" aria-pressed="false">OECD → non-OECD</button></div></div>
+    <div class="ctl" id="wrbox"><span class="hint" tabindex="0" data-tip="Trade between two countries in the same region, by the region type chosen. Excluded keeps only trade between regions; Only keeps only trade inside regions.">Trade within regions</span>
+      <div class="seg" id="wr"><button data-w="all" aria-pressed="true">Included</button><button data-w="ex" aria-pressed="false">Excluded</button><button data-w="only" aria-pressed="false">Only</button></div></div>
+    <div class="ctl" id="schemebox"><span class="hint" tabindex="0" data-tip="Which regions count for Trade within regions and for Group partners: By region on the map.">Region type</span><select id="scheme" aria-label="Region type">
+        <option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="infolink" href="#reporting-coverage"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>Reporting coverage</a></div>
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
@@ -850,10 +857,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <aside class="mapside" id="mapside" aria-label="Map controls"><div class="msin">
       <div class="mshd"><b>Map controls</b><button class="ctlbtn" type="button" id="mapreset"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" type="button" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
     <div class="maptools">
-      <div class="tbox"><div class="ctl"><span>Region type</span><select id="scheme" aria-label="Region type">
-        <option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
-        <div class="ctl"><span>Region</span><select id="region" aria-label="Focus on a region"><option value="">Whole world</option></select></div></div>
-      <div class="tbox"><div class="ctl" id="rdirbox"><span>Trade</span><div class="seg" id="rdir"><button data-d="both" aria-pressed="true">Exports and imports</button><button data-d="out" aria-pressed="false">Exports</button><button data-d="in" aria-pressed="false">Imports</button><button data-d="between" aria-pressed="false" hidden>Between regions</button><button data-d="within" aria-pressed="false">Within</button></div></div></div>
+      <div class="tbox"><div class="ctl" id="rdirbox"><span>Trade</span><div class="seg tick" id="rdir" role="group" aria-label="Trade"><button data-d="out" aria-pressed="true">Exports</button><button data-d="in" aria-pressed="true">Imports</button></div></div></div>
       <div class="tbox"><div class="ctl" id="focusbox" hidden><span>Selected country</span><div class="seg" id="fdir"><button data-v="out" aria-pressed="false">Exports</button><button data-v="in" aria-pressed="false">Imports</button><button data-v="both" aria-pressed="true">Both</button></div></div>
         <div class="ctl" id="fgrpbox" hidden><span>Group partners</span><div class="seg" id="fgrp"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">By region</button></div></div></div>
     </div>
@@ -1129,12 +1133,16 @@ function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>
   let sv=null;try{sv=JSON.parse(localStorage.getItem(GSTORE(g))||"null")}catch(e){}sv=sv&&sv.streams?sv:{streams:{}};
   for(const k of ks)sv.streams[HS[k].sk]={on:HON[k].on};try{localStorage.setItem(GSTORE(g),JSON.stringify(sv))}catch(e){}}}
 const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g)?c.inc[g]:c.f)/100};
-// Links and remembered views from before 2026-12-20 may carry lo= (the old 'Leave out trade' menu) or mode= (the map's
-// old Region to region view). Leave out 'within a region' opens as the map's Trade: Between regions; the income-group and
-// OECD choices are dropped; mode= is dropped, so the map opens as country to country.
-{const u=new URL(location.href),p=u.searchParams,lo=p.get("lo");
- if(lo!=null||p.has("mode")){if(lo&&lo.split(",").includes("r")&&!p.has("rd")&&!p.has("reg"))p.set("rd","between");p.delete("lo");p.delete("mode");history.replaceState(history.state,"",u)}}
-const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",scheme:"wb",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
+// Links and remembered views from before 2026-12-20 may carry lo= (the old 'Leave out trade' menu), mode= (the map's old
+// Region to region view) or rd=between / rd=within (the map's old Trade buttons). Leave out 'within a region' and
+// Between regions open as Trade within regions: Excluded, Within as Only; the income-group and OECD choices and mode= are
+// dropped. A reg= that is not the reader's group is ignored, so the map opens on the whole world.
+{const u=new URL(location.href),p=u.searchParams,lo=p.get("lo"),rd=p.get("rd");
+ if(lo!=null||p.has("mode")||rd==="between"||rd==="within"){
+  if(rd==="between"||rd==="within"){if(!p.has("wr"))p.set("wr",rd==="within"?"only":"ex");p.delete("rd")}
+  if(lo&&lo.split(",").includes("r")&&!p.has("wr"))p.set("wr","ex");
+  p.delete("lo");p.delete("mode");history.replaceState(history.state,"",u)}}
+const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",wr:"all",scheme:"wb",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
@@ -1569,10 +1577,12 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;
 // ---------- filters ----------
 const isOECD=c=>{const a=OECD[c];return a!=null&&a<=YEAR};
 const passInc=r=>S.incf==="all"||(S.incf==="oe"?isOECD(r.ex)&&!isOECD(r.rc):inc(r.ex)==="HIC"&&LOWER.has(inc(r.rc)));
-const passReg=r=>{if(!S.region){if(S.rdir!=="within"&&S.rdir!=="between")return true;const a=regOf(r.ex),b=regOf(r.rc);return !!a&&!!b&&(S.rdir==="within"?a===b:a!==b)}const a=regOf(r.ex)===S.region,b=regOf(r.rc)===S.region;return S.rdir==="out"?a:S.rdir==="in"?b:S.rdir==="within"?a&&b:a||b};
+const passReg=r=>{if(S.wr!=="all"){const a=regOf(r.ex),b=regOf(r.rc);if(!a||!b||(a===b)!==(S.wr==="only"))return false}
+  if(!S.region)return true;const a=regOf(r.ex)===S.region,b=regOf(r.rc)===S.region;return S.rdir==="out"?a:S.rdir==="in"?b:a||b};
 const pass=r=>passInc(r)&&passReg(r);
-// Map controls > Trade > Between regions or Within regions, with no region picked, for captions and file notes
-const rdirNote=end=>S.region||S.rdir!=="between"&&S.rdir!=="within"?"":`${end?" ":""}Only trade ${S.rdir} ${SCHEMES[S.scheme]}${end.trim()}`;
+// More settings > Trade within regions, for captions and file notes
+const WRW=()=>S.wr==="only"?"within":S.wr==="ex"?"between":"";
+const rdirNote=end=>WRW()?`${end?" ":""}Only trade ${WRW()} ${SCHEMES[S.scheme]}${end.trim()}`:"";
 const routes=(view=S.view)=>R.filter(r=>r.v===view&&pass(r));
 
 // ---------- MAP ----------
@@ -2002,10 +2012,10 @@ function drawMap(){lineCols();
   const sr=S.sel?rs.filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):rs,tot=agg(rs),MYL=YLS(sr);
   $("#maptitle").textContent=S.sel?(S.fdir==="in"?`Where ${name(S.sel)}'s ${PW()} ${PWS("comes","come")} from, ${MYL}`:S.fdir==="out"?`Where ${name(S.sel)}'s ${PW()} ${PWS("goes","go")}, ${MYL}`:`${name(S.sel)}: its ${list.length} largest ${PW()} routes, ${MYL}`)
     :m==="ppt"?pptTitle(fP(mval(tot,"ppt")))
-    :S.region?`${S.region}: ${fmt(mval(tot,m),m)} of ${PW()} ${({both:"exported and imported",out:"exported",in:"imported",within:"traded within the region"})[S.rdir]}, ${MYL}`
-    :S.incf!=="all"?`${fmt(mval(tot,m),m)} of ${PW()} went from ${S.incf==="oe"?"OECD to non-OECD":"high-income to middle- and low-income"} countries${S.rdir==="within"?` within the same ${SCHEMES[S.scheme].replace(/s$/,"")}`:S.rdir==="between"?` in another ${SCHEMES[S.scheme].replace(/s$/,"")}`:""} in ${MYL}`
-    :S.rdir==="within"?`${fmt(mval(tot,m),m)} of ${PW()} was traded within ${SCHEMES[S.scheme]} in ${MYL}`
-    :S.rdir==="between"?`${fmt(mval(tot,m),m)} of ${PW()} was traded between ${SCHEMES[S.scheme]} in ${MYL}`
+    :S.region?`${S.region}: ${fmt(mval(tot,m),m)} of ${PW()} ${({both:"exported and imported",out:"exported",in:"imported",})[S.rdir]}${S.wr==="only"?" within the region":S.wr==="ex"?" with other regions":""}, ${MYL}`
+    :S.incf!=="all"?`${fmt(mval(tot,m),m)} of ${PW()} went from ${S.incf==="oe"?"OECD to non-OECD":"high-income to middle- and low-income"} countries${S.wr==="only"?` within the same ${SCHEMES[S.scheme].replace(/s$/,"")}`:S.wr==="ex"?` in another ${SCHEMES[S.scheme].replace(/s$/,"")}`:""} in ${MYL}`
+    :S.wr==="only"?`${fmt(mval(tot,m),m)} of ${PW()} was traded within ${SCHEMES[S.scheme]} in ${MYL}`
+    :S.wr==="ex"?`${fmt(mval(tot,m),m)} of ${PW()} was traded between ${SCHEMES[S.scheme]} in ${MYL}`
     :S.rdir==="out"?`Where ${fmt(mval(tot,m),m)} of ${PW()} came from in ${MYL}`
     :S.rdir==="in"?`Where ${fmt(mval(tot,m),m)} of ${PW()} went in ${MYL}`:`${fmt(mval(tot,m),m)} of ${PW()} was traded in ${MYL}`;
   if(S.imp&&S.view!==2&&m!=="ppt"){const it=agg(sr.filter(r=>r.imp));if(it.t)$("#maptitle").textContent+=`, ${fmt(mval(it,w),w)} of it imputed`}
@@ -2034,9 +2044,9 @@ function drawMap(){lineCols();
 }
 // Map title for US$ per tonne: the same scope as the tonnes and US$ titles
 function pptTitle(p){const P=PW()[0].toUpperCase()+PW().slice(1),sch=SCHEMES[S.scheme],one=sch.replace(/s$/,"");
-  if(S.region)return `${S.region}: ${PW()} ${({both:"exported and imported",out:"exported",in:"imported",within:"traded within the region"})[S.rdir]} sold for ${p} on average in ${YL}`;
-  if(S.incf!=="all")return `${P} from ${S.incf==="oe"?"OECD to non-OECD":"high-income to middle- and low-income"} countries${S.rdir==="within"?` within the same ${one}`:S.rdir==="between"?` in another ${one}`:""} sold for ${p} on average in ${YL}`;
-  if(S.rdir==="within"||S.rdir==="between")return `${P} traded ${S.rdir} ${sch} sold for ${p} on average in ${YL}`;
+  if(S.region)return `${S.region}: ${PW()} ${({both:"exported and imported",out:"exported",in:"imported",})[S.rdir]}${S.wr==="only"?" within the region":S.wr==="ex"?" with other regions":""} sold for ${p} on average in ${YL}`;
+  if(S.incf!=="all")return `${P} from ${S.incf==="oe"?"OECD to non-OECD":"high-income to middle- and low-income"} countries${S.wr==="only"?` within the same ${one}`:S.wr==="ex"?` in another ${one}`:""} sold for ${p} on average in ${YL}`;
+  if(WRW())return `${P} traded ${WRW()} ${sch} sold for ${p} on average in ${YL}`;
   return `${P} sold for ${p} on average in ${YL}`}
 function drawFocusRegions(rs,w){
   const c0=S.sel,P=pos[c0],sch=S.scheme,g=new Map();
@@ -3144,13 +3154,12 @@ mgUI();
 {const sw=$("#cntsw");sw.checked=CONTENT;sw.onchange=()=>{const b=$(`#mcount [data-count="${sw.checked?"content":"whole"}"]`);if(b.disabled){sw.checked=CONTENT;return}b.click()}}
 document.querySelectorAll("#mcount [data-count]").forEach(b=>{const c=b.dataset.count==="content";b.setAttribute("aria-pressed",c===CONTENT);b.onclick=()=>{if(c===CONTENT)return;document.querySelectorAll("#mcount [data-count]").forEach(x=>x.setAttribute("aria-pressed",x===b));const gone=!c&&!$("#mdet").hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches?[...document.querySelectorAll("#hpgrid .mc[data-in]")].concat(Object.keys(HS).filter(k=>HS[k].claim).map(k=>$(`#hpgrid .mc[data-k="${k}"]`)).filter(Boolean)):[];if(gone.length){for(const el of gone)el.classList.add("mleave");document.querySelectorAll("#hpgrid .msub").forEach(m=>{let n=m.nextElementSibling;if(n&&n.classList.contains("mleave"))m.classList.add("mleave")});setTimeout(()=>goMat(NOMAT?[]:GROUPS,c),450)}else goMat(NOMAT?[]:GROUPS,c)}});
 hpUI();mdetFlash();polyTR();
-function fillRegions(){const sel=$("#region");sel.innerHTML=`<option value="">Whole world</option>`+regionNames(S.scheme).map(r=>`<option>${esc(r)}</option>`).join("");sel.value=S.region||""}
-$("#scheme").onchange=e=>{S.scheme=e.target.value;B.scheme=S.scheme;$("#bscheme").value=B.scheme;S.region=null;rdirUI();fillRegions();render();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)};
-$("#region").onchange=e=>setRegion(e.target.value||null);
-function rdirUI(){const reg=!!S.region;
-  if(reg&&S.rdir==="between")S.rdir="both";
-  document.querySelectorAll("#rdir button").forEach(b=>{const d=b.dataset.d;b.hidden=reg&&d==="between";if(d==="within")b.textContent=reg?"Within":"Within regions"});
-  pressed("#rdir","d",S.rdir)}
+$("#scheme").onchange=e=>{S.scheme=e.target.value;B.scheme=S.scheme;$("#bscheme").value=B.scheme;if(S.region&&!(GRP&&S.region===GRP.name))setRegion(null);else render()};
+// Trade: Exports and Imports are tick boxes; both ticked shows both, and the last tick can't be taken off.
+function rdirUI(){document.querySelectorAll("#rdir button").forEach(b=>b.setAttribute("aria-pressed",String(S.rdir==="both"||S.rdir===b.dataset.d)))}
+function setRdir(v){S.rdir=v;rdirUI();render()}
+document.querySelectorAll("#rdir button").forEach(b=>b.addEventListener("click",()=>{const d=b.dataset.d,o=d==="out"?"in":"out";
+  if(S.rdir==="both")setRdir(o);else if(S.rdir===o)setRdir("both")}));
 // ---------- COUNTRY LISTS ----------
 // Select a country and the group's Add a country share one list: every country on the map, narrowed as you type by
 // name, ISO code or another name (UK, USA, Ivory Coast...), exact and starts-with matches first.
@@ -3188,7 +3197,7 @@ function cMatch(q,skip){q=cNorm(q);const L=skip&&skip.size?ALLC.filter(o=>!skip.
  try{const sv=JSON.parse(localStorage.getItem("gwt-group")||"null");if(sv&&Array.isArray(sv.members))draft={name:String(sv.name||"").slice(0,40),members:sv.members.filter(c=>C[c])}}catch(e){}
  // the group in force travels in the address (grp=Name~DEU,GBR), so a link, a reload or a change of year keeps it
  {const gq=new URLSearchParams(location.search).get("grp")||"",i=gq.lastIndexOf("~"),nm=gq.slice(0,Math.max(0,i)).trim().slice(0,40),mem=[...new Set(gq.slice(i+1).split(",").map(x=>byIso[x]).filter(Boolean))];
-  if(i>0&&nm&&mem.length){GRP={name:nm,members:mem};draft={name:nm,members:mem.slice()};applyGroup();fillRegions();lvUI()}}
+  if(i>0&&nm&&mem.length){GRP={name:nm,members:mem};draft={name:nm,members:mem.slice()};applyGroup();lvUI()}}
  const card=$("#grpcard"),btn=$("#grpbtn");
  // Places, not Comtrade's catch-all areas ("Other Africa, nes", "Bunkers"); Taiwan is S19.
  const real=c=>/^[A-Z]{3}$/.test(iso(c))||iso(c)==="S19";
@@ -3237,14 +3246,14 @@ function cMatch(q,skip){q=cNorm(q);const L=skip&&skip.size?ALLC.filter(o=>!skip.
  $("#grpgo").onclick=()=>{grpPending();if(!draft.members.length)return;let nm=(draft.name||"My group").trim()||"My group";
    const taken=new Set(Object.values(SCH0).flatMap(m=>Object.values(m)));if(taken.has(nm))nm+=" (group)";
    GRP={name:nm,members:draft.members.slice()};draft.name=nm;try{localStorage.setItem("gwt-group",JSON.stringify(draft))}catch(e){}
-   applyGroup();S.region=null;fillRegions();open(false);ui();lvUI();
+   applyGroup();S.region=null;open(false);ui();lvUI();
    setRegion(GRP.name);toast(`Showing ${nm}: ${GRP.members.length} countries`)};
- $("#grpoff").onclick=()=>{GRP=null;applyGroup();S.region=null;fillRegions();ui();open(false);
+ $("#grpoff").onclick=()=>{GRP=null;applyGroup();S.region=null;ui();open(false);
    B.lv=[...new Set(B.lv.map(l=>lvGrp(l)==="k"?lvSide(l)+":c":l))];if(B.lv.length<2)B.lv=["ex:c","rc:c"];lvUI();setRegion(null)};
  ui()}
-function setRegion(r){S.region=r;$("#region").value=r||"";rdirUI();S.sel=null;partnerVals=new Map();render();
+function setRegion(r){S.region=r;S.sel=null;partnerVals=new Map();render();
   if(r){const mem=Object.keys(C).filter(c=>regOf(c)===r&&pos[c]);const big=mem.filter(c=>!["RUS","USA","CAN","GRL","FRA","NOR"].includes(iso(c)));zoomToPts((big.length?big:mem).map(c=>pos[c]),5)}else svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)}
-segment("#rdir","d",v=>{S.rdir=v;render()});rdirUI();
+segment("#wr","w",v=>{S.wr=v;render()});rdirUI();
 segment("#rankmode","r",v=>{S.rank=v;S.rankSort=null;rank()});
 segment("#dlfmt","f",v=>{S.fmt=v;buildDL()});
 segment("#bside","v",v=>{B.side=v;sideUI();drawChart()});
@@ -3299,7 +3308,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c)part
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
   basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();rank();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
-fillRegions();setType("sankey");render();
+setType("sankey");render();
 // ---------- TABS ----------
 // Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
 // The address keeps the tab: #map, #single-year, #time-series (or one of its sub-tabs) and #get-the-data. Older links
@@ -3332,7 +3341,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
 document.querySelector(".xtabs").addEventListener("click",e=>{const a=e.target.closest("[data-tab]");if(!a)return;e.preventDefault();setTab(a.dataset.tab)});
 addEventListener("hashchange",()=>{const [t,sub,id]=routeOf(location.hash);setTab(t,sub,true);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())});
 // More settings: closed unless a choice in it differs from its default; the button counts those choices.
-function moreN(){return (TAB==="map"&&D.line!==DDEF.line)+(S.view!==2)+(S.basis!=="split")+(S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
+function moreN(){return (TAB==="map"&&D.line!==DDEF.line)+(S.view!==2)+(S.basis!=="split")+(S.view===2&&S.resolve!=="rel")+(S.incf!=="all")+(S.wr!=="all")+(S.scheme!=="wb")+(S.view!==2&&!S.imp)+(!HKCN)+(PMIN!==PFULL)}
 function moreUI(){const n=moreN(),em=$("#moren");em.hidden=!n;em.textContent=n}
 function moreSet(o){$("#moreset").hidden=!o;$("#morebtn").setAttribute("aria-expanded",String(o));$("#morel").textContent=o?"Fewer settings":"More settings"}
 $("#morebtn").onclick=()=>moreSet($("#moreset").hidden);
@@ -3346,10 +3355,10 @@ $("#resetall").onclick=()=>{try{for(const k of Object.keys(localStorage))if(/^gw
 // ---------- SHARING ----------
 // A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.
 // Opening it replays those choices through the page's own controls.
-const VQ=[["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["rd","#rdir","d"],["rk","#rankmode","r"],
+const VQ=[["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["wr","#wr","w"],["rk","#rankmode","r"],
   ["bt","#btype","t"],["bs","#bside","v"],["bms","#bmsplit","v"],["bmd","#bmdir","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
-const VS=[["bas","#basis"],["rm","#resmethod"],["sch","#scheme"],["reg","#region"],["bsch","#bscheme"],["top","#btopn"]];
-const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;
+const VS=[["bas","#basis"],["rm","#resmethod"],["sch","#scheme"],["bsch","#bscheme"],["top","#btopn"]];
+const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;o.rd=S.rdir;o.reg=S.region||"";
   for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.nr=S.hatch?"on":"off";o.lv=B.lv.join(".");return o};
 const VDEF=viewState();
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
@@ -3363,6 +3372,8 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   for(const [k,sel,a] of VQ){const v=q.get(k);if(v==null)continue;const b=[...document.querySelectorAll(sel+" button")].find(x=>x.dataset[a]===v);if(b&&b.getAttribute("aria-pressed")!=="true"&&!b.disabled)b.click()}
   for(const [k,sel] of VS){const v=q.get(k),el=$(sel);if(v==null||!el||String(el.value)===v)continue;
     if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===v))continue;el.value=v;el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"change"))}
+  {const rd=q.get("rd");if((rd==="out"||rd==="in")&&S.rdir!==rd)setRdir(rd)}
+  {const rg=q.get("reg");if(rg&&GRP&&rg===GRP.name&&S.region!==rg)setRegion(rg)}
   if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
 // the address bar follows the view, so a copied address works too
