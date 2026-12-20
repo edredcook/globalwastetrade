@@ -49,7 +49,7 @@ let PON=Object.fromEntries(PKEYS.map(k=>[k,true])),SCRAP=true,XHON={};const INOF
 let X=null,STARTED=false,READY=false,VISIBLE=false,DIRTY=true,SIG="";
 
 // ---------- helpers ----------
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css=n=>getComputedStyle(document.getElementById("tsview")||document.documentElement).getPropertyValue(n).trim();
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
 // Site rounding rule: whole numbers from 10 up, one decimal place below 10
 const r10=n=>Math.abs(n)<9.95?n.toFixed(1):d3.format(",.0f")(n);
@@ -587,11 +587,11 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
     g.append("rect").attr("x",x(d.year)-2).attr("width",bw+4).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent");
     BK.forEach(k=>{if(!d[k])return;g.append("rect").attr("x",x(d.year)).attr("width",bw).attr("y",y(acc+d[k])).attr("height",Math.max(.5,y(acc)-y(acc+d[k]))).attr("fill",FILL[k][0]).attr("opacity",FILL[k][1]);acc+=d[k]});
     ["partner","line","trend"].forEach(k=>{if(!d[k])return;const v=d[k]/d.tot;g.append("rect").attr("x",x(d.year)).attr("width",bw).attr("y",ys(sa+v)).attr("height",Math.max(.5,ys(sa)-ys(sa+v))).attr("fill",FILL[k][0]).attr("opacity",FILL[k][1]);sa+=v});
-    const lx=x(d.year)+bw/2,ly=ys(sa)-4,t=fp(d.imp/d.tot),txt=lg.append("text").attr("fill",css("--ink")).style("font-family","var(--mono)");
+    const lx=x(d.year)+bw/2,ly=ys(sa)-4,t=fp(d.imp/d.tot),txt=lg.append("text").attr("fill","var(--ink)").style("font-family","var(--mono)");
     if(bw>=30)txt.attr("x",lx).attr("y",ly).attr("text-anchor","middle").style("font-size","10.5px").text(t);
     else txt.attr("transform",`translate(${lx+3.5},${ly}) rotate(-90)`).attr("text-anchor","start").style("font-size","9.5px").text(t);
     svg.append("text").attr("x",lx).attr("y",H-m.b+16).attr("text-anchor","middle").attr("fill",muted).style("font-family","var(--mono)").style("font-size","11px").text(bw<16&&(d.year-rows[0].year)%2?"":bw<24?"’"+String(d.year).slice(2):d.year)});
-  for(const yy of [m.t+Ht,b0+Hb])svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",yy).attr("y2",yy).attr("stroke",css("--ink")).attr("stroke-width",1);
+  for(const yy of [m.t+Ht,b0+Hb])svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",yy).attr("y2",yy).attr("stroke","var(--ink)").attr("stroke-width",1);
   const chip=k=>`<span><i style="background:${FILL[k][0]};opacity:${FILL[k][1]}"></i><span${REC&&REC.method[k]?` data-def="rec-m-${k}" tabindex="0"`:""}>${esc(bName(k))}</span></span>`;
   $("#lV").innerHTML=BK.filter(k=>rows.some(d=>d[k]>0)).map(chip).join("");
   methodsTable()}
@@ -663,7 +663,7 @@ function chartF(){const el=$("#cF");el.innerHTML="";const P=PPT(),out=S.gdir==="
     svg.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",1.8).attr("d",d3.line().defined(full).x((v,i)=>x(Y[i])).y(v=>y(v)).curve(GWTChart.curve)(s));
     if(P)GWTChart.dots(svg,s.map((v,i)=>[Y[i],v]).filter((p,i)=>full(p[1],i)&&!full(s[i-1],i-1)&&!full(s[i+1],i+1)),x,y,c,{r:1.8});// a lone year with a price
     svg.append("circle").attr("cx",x(Y[d.pk])).attr("cy",y(d.peak)).attr("r",3).attr("fill",c).attr("fill-opacity",sm[d.pk]?.35:null);
-    if(def(d.last))svg.append("circle").attr("cx",x(LAST)).attr("cy",y(d.last)).attr("r",2.5).attr("fill",css("--ink")).attr("fill-opacity",sm[N-1]?.35:null);
+    if(def(d.last))svg.append("circle").attr("cx",x(LAST)).attr("cy",y(d.last)).attr("r",2.5).attr("fill","var(--ink)").attr("fill-opacity",sm[N-1]?.35:null);
     svg.append("rect").attr("width",W).attr("height",H).attr("fill","transparent").on("mousemove",e=>{const yr=Math.round(x.invert(d3.pointer(e)[0])),i=Y.indexOf(yr);if(i>=0)showTip(e,`<b>${esc(name(d.j))}</b>, ${yr}<br>${fVs(s[i],d.w[i])} ${verb} (${VN[S.v]})`)}).on("mouseleave",hideTip)}}
 
 // ---------- compare two years ----------
@@ -703,9 +703,9 @@ function dumbbell(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<60
     const g=svg.append("g").on("mousemove",e=>showTip(e,`<b>${esc(r.lab)}</b> · ${VN[S.v]}<br>${S.ya}: ${fVs(r.a,r.ta)}<br>${S.yb}: ${fVs(r.b,r.tb)}${r.a?"<br>"+pct((r.b-r.a)/r.a):""}`)).on("mouseleave",hideTip);
     g.append("rect").attr("x",0).attr("y",yy-rh/2).attr("width",W).attr("height",rh).attr("fill","transparent");
     if(r.col)g.append("rect").attr("x",m.l-14).attr("y",yy-4).attr("width",8).attr("height",8).attr("rx",2).attr("fill",r.col);
-    g.append("text").attr("class","lbl").attr("x",m.l-(r.col?20:10)).attr("y",yy+4).attr("text-anchor","end").attr("fill",css("--ink")).style("font-weight",500).text(narrow&&r.lab.length>15?r.lab.slice(0,14)+"…":r.lab);
+    g.append("text").attr("class","lbl").attr("x",m.l-(r.col?20:10)).attr("y",yy+4).attr("text-anchor","end").attr("fill","var(--ink)").style("font-weight",500).text(narrow&&r.lab.length>15?r.lab.slice(0,14)+"…":r.lab);
     g.append("line").attr("x1",x(r.a)).attr("x2",x(r.b)).attr("y1",yy).attr("y2",yy).attr("stroke",c).attr("stroke-width",3).attr("opacity",sa||sb?.25:.55);
-    g.append("circle").attr("cx",x(r.a)).attr("cy",yy).attr("r",5).attr("fill",css("--panel")).attr("stroke",css("--muted")).attr("stroke-width",1.5).attr("stroke-opacity",sa?.35:null);
+    g.append("circle").attr("cx",x(r.a)).attr("cy",yy).attr("r",5).attr("fill","var(--panel)").attr("stroke","var(--muted)").attr("stroke-width",1.5).attr("stroke-opacity",sa?.35:null);
     g.append("circle").attr("cx",x(r.b)).attr("cy",yy).attr("r",5).attr("fill",c).attr("fill-opacity",sb?.35:null);
     g.append("text").attr("class","lbl").attr("x",W-m.r+10).attr("y",yy+4).attr("fill",c).text(narrow?fV(r.b):`${fV(r.a)} → ${fV(r.b)}${r.a?"  "+pct((r.b-r.a)/r.a):""}`)})}
 function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H=Math.max(240,rows.length*24+60),m={l:narrow?118:200,r:narrow?118:200,t:28,b:12};
@@ -713,7 +713,7 @@ function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H
   const mx=d3.max(rows,r=>Math.max(r.a,r.b))||1;
   const y=(S.cscale==="log"?d3.scaleSymlog().constant(Math.max(1,mx/1e4)):d3.scaleLinear()).domain([0,mx]).range([H-m.b,m.t]);
   const xa=m.l,xb=W-m.r;
-  [[xa,S.ya],[xb,S.yb]].forEach(([xx,yr])=>{svg.append("text").attr("x",xx).attr("y",14).attr("text-anchor","middle").attr("class","lbl").attr("fill",css("--muted")).text(yr);
+  [[xa,S.ya],[xb,S.yb]].forEach(([xx,yr])=>{svg.append("text").attr("x",xx).attr("y",14).attr("text-anchor","middle").attr("class","lbl").attr("fill","var(--muted)").text(yr);
     svg.append("line").attr("x1",xx).attr("x2",xx).attr("y1",m.t-6).attr("y2",H-m.b).attr("stroke",css("--grid"))});
   const place=vals=>{const s=vals.slice().sort((p,q)=>p.y-q.y);for(let k=1;k<s.length;k++)if(s[k].y-s[k-1].y<14)s[k].y=s[k-1].y+14;const over=s.length?s.at(-1).y-(H-m.b+4):0;if(over>0)s.forEach(v=>v.y-=over);return new Map(s.map(v=>[v.k,v.y]))};
   const la=place(rows.map(r=>({k:r.k,y:y(r.a)}))),lb=place(rows.map(r=>({k:r.k,y:y(r.b)})));
@@ -722,7 +722,7 @@ function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H
     svg.append("line").attr("x1",xa).attr("x2",xb).attr("y1",y(r.a)).attr("y2",y(r.b)).attr("stroke",c).attr("stroke-width",2).attr("opacity",sa||sb?.3:.85)
       .on("mousemove",e=>showTip(e,`<b>${esc(nm)}</b> · ${VN[S.v]}<br>${S.ya}: ${fVs(r.a,r.ta)}<br>${S.yb}: ${fVs(r.b,r.tb)}`)).on("mouseleave",hideTip);
     [[xa,r.a,sa],[xb,r.b,sb]].forEach(([xx,v,sm])=>svg.append("circle").attr("cx",xx).attr("cy",y(v)).attr("r",3.5).attr("fill",c).attr("fill-opacity",sm?.35:null));
-    svg.append("text").attr("class","lbl").attr("x",xa-8).attr("y",la.get(r.k)+4).attr("text-anchor","end").attr("fill",css("--ink")).text(narrow?`${fV(r.a)} ${nm.slice(0,12)}`:`${nm} ${fV(r.a)}`);
+    svg.append("text").attr("class","lbl").attr("x",xa-8).attr("y",la.get(r.k)+4).attr("text-anchor","end").attr("fill","var(--ink)").text(narrow?`${fV(r.a)} ${nm.slice(0,12)}`:`${nm} ${fV(r.a)}`);
     svg.append("text").attr("class","lbl").attr("x",xb+8).attr("y",lb.get(r.k)+4).attr("fill",c).text(narrow?`${fV(r.b)} ${nm.slice(0,12)}`:`${fV(r.b)} ${nm}`)}}
 
 // ---------- saving ----------
@@ -777,7 +777,7 @@ function standalone(svgEl,title,note,lgEl,raw){
   const out=document.createElementNS(ns,"svg");out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${TH}`);out.setAttribute("width",W);out.setAttribute("height",TH);
   const el=(tag,at,parent)=>{const e=document.createElementNS(ns,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||out).appendChild(e);return e};
   const tx=(t,x,y,size,col,w,fam)=>{const e=el("text",{x,y,"font-size":size,fill:col,"font-family":fam||"IBM Plex Sans, Arial, sans-serif"});if(w)e.setAttribute("font-weight",w);e.textContent=t;return e};
-  el("rect",{width:W,height:TH,fill:css("--panel")});
+  el("rect",{width:W,height:TH,fill:window.GWTSaveBG&&GWTSaveBG.get()==="clear"?"none":css("--panel")});
   tl.forEach((l,i)=>tx(l,16,30+i*25,20,css("--ink"),700,"Archivo, Arial Narrow, Arial, sans-serif"));
   const clone=svgEl.cloneNode(true);
   if(!raw){const orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
@@ -823,8 +823,9 @@ async function makeFile(c,f){
     if(c==="V")return GWTDown.make(vSpec(),f);
     if(!ROWS[c]){toast("Nothing to save for this selection.");return null}
     return GWTDown.make(dlSpec(c),f)}
-  const svg=c==="F"?glanceSVG():$(`#c${c} svg`);if(!svg){toast("Nothing to save for this selection.");return null}
-  const st=standalone(svg,title,caption(c),LEG[c]&&$(LEG[c]),c==="F");
+  const run=window.GWTSaveBG?GWTSaveBG.run:f=>f();
+  const st=run(()=>{const svg=c==="F"?glanceSVG():$(`#c${c} svg`);return svg?standalone(svg,title,caption(c),LEG[c]&&$(LEG[c]),c==="F"):null});
+  if(!st){toast("Nothing to save for this selection.");return null}
   return f==="svg"?[base+".svg",st]:[base+".png",await svgToPNG(st)]}
 // ---------- data files (GWTDown, download.js): plain names in Excel, code names in CSV ----------
 // a column name in words: resolved_t -> Resolved (tonnes), 2008 -> 2008, share -> Share (%)
@@ -878,7 +879,7 @@ function options(){const g=[["Income groups",["H","U","M","L"].map(x=>[GN[x],"g:
   GROUPS=g}
 function tokLabel(t){if(t[0]==="g")return [GN[t.slice(2)]||t,css(GC[t.slice(2)]||"--g-ns")];
   if(t[0]==="c"){const j=D.idx.get(t.slice(2));return [j!=null?name(j):"Code "+t.slice(2),null]}
-  const p=t.indexOf(":",2),r=t.slice(p+1);return [r,t.slice(2,p)===S.sch?regCol(r):css("--g-ns")]}
+  const p=t.indexOf(":",2),r=t.slice(p+1);return [r,t.slice(2,p)===S.sch?regCol(r):"var(--g-ns)"]}
 function chips(){$$(".pickbox").forEach(box=>{const k=box.dataset.p;box.querySelectorAll(".chip").forEach(c=>c.remove());const inp=box.querySelector("input");
   S[k].forEach(t=>{const [l,c]=tokLabel(t);const ch=document.createElement("span");ch.className="chip";ch.innerHTML=`${c?`<i style="background:${c}"></i>`:""}${esc(l)}<button type="button" aria-label="Remove ${esc(l)}">×</button>`;
     ch.querySelector("button").onclick=()=>{S[k]=S[k].filter(x=>x!==t);update()};box.insertBefore(ch,inp)})})}
