@@ -70,7 +70,9 @@ class ImputedNote(unittest.TestCase):
 
     def test_saved_caption(self):
         h = self.html
-        self.assertIn("were imputed.", h)
+        self.assertIn("was imputed.", h)
+        self.assertIn("of the quantity shown", h)
+        self.assertNotIn("of the tonnes shown", h)
         self.assertIn("impSentence(MAPIMP)+` Source:", h)
         self.assertIn("impSentence(CIMP)", h)
         self.assertIn("MAPKEY.filter(g=>!g.nosave)", h)

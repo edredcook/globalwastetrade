@@ -1264,10 +1264,10 @@ const ylOf=(t,mt)=>({rep:YEAR+" (reported only)",mod:YEAR+" (rest of the year on
 // Titles carry the year only (Ed, 20 Dec 2026): the imputed part is a note under the map or chart and a sentence in saved captions.
 const ylT=()=>({rep:YEAR+" (reported only)",mod:YEAR+" (rest of the year only)",imp:YEAR+" (imputed only)"})[S.basis]||String(YEAR);
 const impPart=rs=>{let t=0,mt=0;for(const r of rs){if(r.ex===r.rc)continue;t+=r.t;mt+=(r.mt||0)+(r.it||0)}return [t,mt]};
-// The note: "0.2% of the tonnes shown", or "" when nothing shown is imputed or a Reported and imputed choice keeps one part only
-const impNote=(t,mt)=>S.basis in {rep:1,mod:1,imp:1}?"":!HASPART?(MOD?"all of the tonnes shown":""):t>0&&mt>0?`${pcR(mt/t)} of the tonnes shown`:"";
+// The note: "0.2% of the quantity shown" (a part of the tonnes, also when the map or chart shows US$), or "" when nothing shown is imputed or a Reported and imputed choice keeps one part only
+const impNote=(t,mt)=>S.basis in {rep:1,mod:1,imp:1}?"":!HASPART?(MOD?"all of the quantity shown":""):t>0&&mt>0?`${pcR(mt/t)} of the quantity shown`:"";
 const impNoteOf=rs=>impNote(...impPart(rs));
-const impSentence=n=>n?` ${n[0].toUpperCase()+n.slice(1)} were imputed.`:"";
+const impSentence=n=>n?` ${n[0].toUpperCase()+n.slice(1)} was imputed.`:"";
 const impKey=n=>n?{h:"Imputed",items:[KI.tx(n)],nosave:true}:null;
 const YLS=rs=>ylOf(...impPart(rs));
 let YLT=String(YEAR),MAPIMP="",CIMP="";
