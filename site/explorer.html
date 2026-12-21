@@ -1048,8 +1048,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=b0e2eb4e1a"></script>
-<script src="valuebars.js?v=8c2833c974"></script>
+<script src="timeseries.js?v=5f4ef2fbe0"></script>
+<script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
@@ -2236,7 +2236,7 @@ function drawTrend(){
   svg.on("click",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px));if(yrs.includes(yr)&&yr!==YEAR)goYear(yr)})
      .on("mousemove",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px)),i=yrs.indexOf(yr);if(i<0)return;
        showTip(e,`<b>${yr}</b>`+ser.map(s=>`<br>${esc(s.k)}: ${s.ys[i]==null?"—":f(s.ys[i])+(s.ys.sm[i]?` (${SMALLT})`:"")}`).join(""))}).on("mouseleave",hideTip);
-  el.innerHTML=`<h4>${({t:"Quantity",usd:"Value",ppt:"Price"})[m]}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
+  el.innerHTML=`<h4>${({t:"Quantity per year",usd:"Value per year",ppt:"Price per tonne"})[m]}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
   el.insertAdjacentHTML("beforeend",`<div class="leg">${ser.map(s=>`<span><i class="${s.dash?"dash":""}" style="border-color:${s.col}"></i>${esc(s.k)}</span>`).join("")}${ser.some(s=>s.ys.sm.some(Boolean))?`<span><i style="border-color:var(--muted);opacity:.4"></i>Faded: ${SMALLT}</span>`:""}</div>`);
 }
 

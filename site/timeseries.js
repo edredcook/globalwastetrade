@@ -304,10 +304,10 @@ function hover(f,fn){const {svg,W,H,m,x}=f;const guide=svg.append("line").attr("
 function ensureHatch(svg){if(svg.select("#mhatch").size())return;
   svg.append("defs").html(`<pattern id="mhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--muted)" stroke-width=".8" opacity=".35"/></pattern>`)}
 const empty=(el,lg)=>{el.innerHTML=`<div class="empty">No trade for this selection.</div>`;if(lg)lg.innerHTML=""};
-// The y axis in a unit that suits the largest value, named in full on the axis label.
+// The y axis in a unit that suits the largest value, named in full on the axis label: each year's value is a flow, so per year.
 function yUnit(mx){if(PPT())return mx>=1e5?[1e3,"US$ thousand per tonne"]:[1,"US$ per tonne"];
-  if(S.m==="usd")return mx>=1e9?[1e9,"US$ billion"]:mx>=1e6?[1e6,"US$ million"]:mx>=1e3?[1e3,"US$ thousand"]:[1,"US$"];
-  return mx>=1e6?[1e6,"Million tonnes"]:mx>=1e3?[1e3,"Thousand tonnes"]:[1,"Tonnes"]}
+  if(S.m==="usd")return mx>=1e9?[1e9,"US$ billion per year"]:mx>=1e6?[1e6,"US$ million per year"]:mx>=1e3?[1e3,"US$ thousand per year"]:[1,"US$ per year"];
+  return mx>=1e6?[1e6,"Million tonnes per year"]:mx>=1e3?[1e3,"Thousand tonnes per year"]:[1,"Tonnes per year"]}
 
 // The key's series in aligned columns, read down then across: as many columns as fit the width.
 const LG_SW=15,LG_GAP=22;
@@ -402,7 +402,7 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   else{const rows=Y.map((yr,i)=>Object.fromEntries(ser.map((s,j)=>[j,s.d[i]])));stacked=d3.stack().keys(ser.map((_,j)=>j)).offset(share?d3.stackOffsetExpand:d3.stackOffsetNone)(rows);mx=share?1:d3.max(stacked.at(-1),d=>d[1])}
   const gr=rep||S.split==="none"?greyRows():null,gs=gr?sl(A[S.v].tot):null,ghi=gr?Y.map((yy,i)=>gs[i]+gr[i].high_t):[];
   if(gr)mx=Math.max(mx,d3.max(ghi));
-  const [dv,ul]=share?[1,"Share of the total"]:yUnit(mx||1);
+  const [dv,ul]=share?[1,"Percentage of the total"]:yUnit(mx||1);
   const y=d3.scaleLinear().domain([0,(mx||1)*(share?1:1.06)]).nice().range([H-m.b,m.t]);
   axes(f,y,share?d3.format(".0%"):v=>d3.format(",~r")(+(v/dv).toPrecision(6)));
   axisLabels(f,ul,"Year");
@@ -565,7 +565,7 @@ function chartS(){const el=$("#cS");if(!el)return;$("#hS").textContent=sTitle();
   GWTChart.y(g,y,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:4,fmt:d=>y.domain()[1]<=.05?p1(d):pf(d)});
   const step=ys.length>12?(Wd<600?4:2):1;
   GWTChart.x(g,x,H-m.b,{values:ys.filter(v=>(v-ys[0])%step===0),fmt:d3.format("d"),minor:ys,span:[m.l,Wd-m.r]});
-  svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Share of tonnes (%)");
+  svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Percentage of the quantity (%)");
   const c=css("--in");
   g.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",2).attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve)(pts));
   GWTChart.dots(g,pts,x,y,c,{r:3});
@@ -601,7 +601,7 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   const b0=m.t+Ht+gap,ys=d3.scaleLinear().domain([0,Math.max(.02,d3.max(rows,d=>d.imp/d.tot)*1.2)]).nice().range([b0+Hb,b0+30]);
   GWTChart.y(svg,y,Wd-m.r,{ticks:5,fmt:t=>d3.format("~g")(t/1e6),at:m.l,gridFrom:m.l});
   GWTChart.y(svg,ys,Wd-m.r,{ticks:3,fmt:d3.format(".0%"),at:m.l,gridFrom:m.l});
-  svg.append("text").attr("class","axl").attr("transform",`translate(12,${m.t+Ht/2}) rotate(-90)`).attr("text-anchor","middle").text("Million tonnes");
+  svg.append("text").attr("class","axl").attr("transform",`translate(12,${m.t+Ht/2}) rotate(-90)`).attr("text-anchor","middle").text("Million tonnes per year");
   svg.append("text").attr("class","axl").attr("transform",`translate(12,${b0+Hb/2}) rotate(-90)`).attr("text-anchor","middle").text("Imputed (%)");
   const vc=css(VCOL[WV()]),muted=css("--muted");
   svg.append("text").attr("x",m.l).attr("y",b0+12).attr("fill",css("--ink")).style("font-size","12px").style("font-weight",600).text("Imputed share of the year's tonnes");
@@ -712,7 +712,7 @@ function chartG(){const el=$("#cG");el.innerHTML="";$("#cnv").textContent=S.cn;c
   $("#hG").textContent=`${S.cdir==="in"?"Importers":"Exporters"} of ${matLow()}${routeTxt()}, ${S.ya} and ${S.yb} compared${PPT()?", price per tonne":""}, ${VN[S.v]}${BTAG()}`;
   {const u=unit(),a=S.ya+"_"+u,b=S.yb+"_"+u,who=(S.cdir==="in"?"receiver_":"sender_")+{c:"country",r:"region",g:"income_group"}[S.cgrp];
     ROWS.G=rows.length?()=>[[who,"reporter_type",a,b,"change_"+u,"change_pct"],rows.map(r=>({[who]:r.lab,reporter_type:GWTDown.RT[S.v],[a]:rnd(r.a),[b]:rnd(r.b),["change_"+u]:rnd(r.b-r.a),change_pct:r.a?+((r.b-r.a)/r.a*100).toFixed(1):""}))]:null}
-  $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span><span>${MNAME[S.m]}</span>`
+  $("#lG").innerHTML=(S.cchart==="dumb"?`<span><i style="border:1.5px solid var(--muted);border-radius:50%"></i>${S.ya}</span><span><i style="background:var(--ink);border-radius:50%"></i>${S.yb}</span>`:"")+`<span><i style="background:var(--in)"></i>Rise</span><span><i style="background:var(--out)"></i>Fall</span><span>${MNAME[S.m]}${PPT()?"":" per year"}</span>`
     +(PPT()&&rows.some(r=>smallT(r.ta)||smallT(r.tb))?`<span><i style="background:var(--muted);opacity:.35"></i>Faded: ${SMALLT}</span>`:"");
   if(!rows.length)return empty(el,$("#lG"));
   (S.cchart==="slope"?slope:dumbbell)(el,rows)}
@@ -767,7 +767,7 @@ const focusNote=()=>S.focus?(S.fdir==="out"?`Exports from ${S.focus.name}`:S.fdi
 function caption(c){const p=[];
   if(c==="S")p.push(wMat(wKey()));
   else if(c==="W"||c==="V")p.push(`${wMat(wKey())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
-  else{p.push(matDesc()+".",(S.v===2?`Resolved reports (${RMETH[S.res]}).`:`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$.":PPT()?`US$ per tonne: value ÷ net weight. ${GWTC.pminNote(MINT)}.`:"Tonnes.");
+  else{p.push(matDesc()+".",(S.v===2?`Resolved reports (${RMETH[S.res]}).`:`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$ per year.":PPT()?`US$ per tonne: value ÷ net weight. ${GWTC.pminNote(MINT)}.`:"Tonnes per year.");
     if(S.focus)p.push(focusNote()+".");
     if(S.from.length)p.push("From "+S.from.map(t=>tokLabel(t)[0]).join(", ")+".");
     if(S.to.length)p.push("To "+S.to.map(t=>tokLabel(t)[0]).join(", ")+".");

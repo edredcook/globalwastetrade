@@ -32,7 +32,7 @@ function draw(el,rows,o={}){
   const x=d3.scaleLinear().domain([0,Math.max(.1,d3.max(R,r=>Math.max(r.wt,r.vu))||0)]).nice(5).range([0,iw]);
   const n=nar?4:5;GWTChart.grid(g,x,"x",ih,n);GWTChart.x(g,x,ih,{ticks:n,fmt:d3.format(".0%")});
   const px=nar?iw+m.r-4:iw+(wide?140:88);
-  g.append("text").attr("x",px).attr("y",-4).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600).style("fill",mu).text("US$ a tonne");
+  g.append("text").attr("x",px).attr("y",-4).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600).style("fill",mu).text("US$ per tonne");
   R.forEach(r=>{const row=g.append("g").attr("transform",`translate(0,${r.y})`),c=r.col,rh=r.h,yl=17;
     const [y1,y2]=nar?[r.lines.length*17+9,r.lines.length*17+25]:[rh/2-15,rh/2+1];
     if(nar){r.lines.forEach((l,j)=>row.append("text").attr("x",4).attr("y",yl+j*17).attr("font-size",fs-.5).attr("font-weight",600).style("fill",ink).text(l));

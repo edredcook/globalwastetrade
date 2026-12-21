@@ -134,7 +134,7 @@ GWTData.fetch("validation.json").then(function(r){return r.json()}).then(functio
 function drawWorld(v){
   var S=v.sources,el=document.getElementById("worldchart");el.innerHTML="";
   var W=Math.max(320,el.clientWidth),H=Math.round(Math.min(420,Math.max(260,W*0.42)));
-  var m={t:12,r:16,b:28,l:46},w=W-m.l-m.r,h=H-m.t-m.b;
+  var m={t:12,r:16,b:28,l:58},w=W-m.l-m.r,h=H-m.t-m.b;
   var yrs=v.world.years,out=css("--out"),inn=css("--in"),ink=css("--ink");
   var pts=v.checks.filter(function(c){return c.group==="World"&&c.unit==="t"&&c.agg!=="sum"});
   var x=d3.scaleLinear().domain(d3.extent(yrs)).range([0,w]);
@@ -142,7 +142,8 @@ function drawWorld(v){
   var y=d3.scaleLinear().domain([0,ymax*1.05]).nice().range([h,0]);
   var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label","World trade in plastic waste: the site's reports and published studies");
   var g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
-  GWTChart.y(g,y,w,{ticks:5,fmt:function(d){return d/1e6+" Mt"},cls:"axis"});
+  GWTChart.y(g,y,w,{ticks:5,fmt:function(d){return d/1e6},cls:"axis"});
+  svg.append("text").attr("class","ytitle").attr("transform","translate(14,"+(m.t+h/2)+") rotate(-90)").attr("text-anchor","middle").text("Million tonnes per year");
   GWTChart.x(g,x,h,{ticks:Math.min(yrs.length,Math.floor(w/48)),fmt:d3.format("d"),cls:"axis",minor:yrs});
   var line=d3.line().x(function(d,i){return x(yrs[i])}).y(function(d){return y(d)}).curve(GWTChart.curve);
   [["x",out,"Exporters' reports"],["m",inn,"Importers' reports"]].forEach(function(s){

@@ -139,7 +139,7 @@ function stackChart(sel,keys,get,o={}){
   const x=d3.scaleLinear().domain([2008,Y1]).range([0,f.iw]);
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
-  yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Share of exported tonnes":"Million tonnes");
+  yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Percentage of the quantity exported":"Million tonnes per year");
   f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)).attr("fill",(d,i)=>kcol(keys[i][2]));
   f.g.append("rect").attr("x",x(Y1-1)).attr("y",0).attr("width",x(Y1)-x(Y1-1)).attr("height",f.ih).attr("fill",`url(#${hid})`);
   // event labels sit in a band above the plot: year on one line, the event below, each kept clear of the others
@@ -172,7 +172,7 @@ function lines(sel,series,o={}){
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const max=d3.max(series.flatMap(s=>s.v));
   const y=d3.scaleLinear().domain([0,max*1.08]).nice(3).range([f.ih,0]);
-  yAxis(f,y,3,mt,o.ytitle||"Million tonnes");
+  yAxis(f,y,3,mt,o.ytitle||"Million tonnes per year");
   series.forEach(s=>{
     const pts=s.v.map((v,i)=>[D.years[i],v]);
     if(s.fill) f.g.append("path").attr("d",d3.area().x(d=>x(d[0])).y0(f.ih).y1(d=>y(d[1])).curve(GWTChart.curve)(pts)).attr("fill",s.c).attr("opacity",.18);
@@ -211,7 +211,7 @@ function twoLines(sel,series,o={}){
   const f=frame(sel,wide?300:240,{t:o.event?36:24,r:wide?104:84,b:34,l:62});
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const y=d3.scaleLinear().domain([0,o.ymax]).range([f.ih,0]);
-  yAxis(f,y,4,mt,"Million tonnes");
+  yAxis(f,y,4,mt,"Million tonnes per year");
   const gid=sel.slice(1)+"g", defs=f.svg.append("defs");
   const gr=defs.append("linearGradient").attr("id",gid).attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
   gr.append("stop").attr("offset",0).attr("stop-color",series[0].c).attr("stop-opacity",.22);
@@ -340,7 +340,7 @@ function drawPlastics(){
     const st=d3.stack().keys(MKEYS.map(m=>m[0]))(D.years.map((y,i)=>Object.fromEntries([["y",y],...MKEYS.map(m=>[m[0],g[m[0]]?g[m[0]][i]:0])])));
     const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
     const y=d3.scaleLinear().domain([0,d3.max(st[st.length-1],d=>d[1])*1.08]).nice(3).range([f.ih,0]);
-    yAxis(f,y,3,v=>v?String(+(v/1e6).toFixed(2)):"0","Million tonnes");
+    yAxis(f,y,3,v=>v?String(+(v/1e6).toFixed(2)):"0","Mt per year");
     f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)).attr("fill",(d,i)=>kcol(MKEYS[i][2]));
     GWTChart.x(f.g,x,f.ih,{values:d3.range(2008,2027,innerWidth<400?6:3),fmt:d3.format("d"),minor:D.years});
   });
@@ -501,7 +501,7 @@ function tyShare(T){
   const df=f.svg.append("defs"), gi=df.append("linearGradient").attr("id","tyA").attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
   gi.append("stop").attr("offset",0).attr("stop-color","#ff7a3d").attr("stop-opacity",.95);gi.append("stop").attr("offset",1).attr("stop-color","#ff4d2e").attr("stop-opacity",.35);
   GWTChart.y(f.g,y,f.iw,{ticks:4,fmt:d=>d?+(d/1e6).toFixed(1):"0"}).attr("font-size",13.5).style("font-family","var(--mono)");
-  f.g.append("text").attr("x",-f.m.l).attr("y",-12).attr("text-anchor","start").style("fill","var(--hero-muted)").attr("font-size",13.5).text("Million tonnes");
+  f.g.append("text").attr("x",-f.m.l).attr("y",-12).attr("text-anchor","start").style("fill","var(--hero-muted)").attr("font-size",13.5).text("Million tonnes per year");
   const ar=(lo,hi)=>d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo(i))).y1((d,i)=>y(hi(i))).curve(GWTChart.curve)(T.world);
   f.g.append("path").attr("d",ar(()=>0,i=>T.world[i])).style("fill","var(--hero-land)");
   f.g.append("path").attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(GWTChart.curve)(T.world)).style("fill","none").attr("stroke","var(--hero-muted)").attr("stroke-width",1.2);
@@ -867,7 +867,7 @@ function drawTextiles(){
     `<div class="all"><b class="num">${fmtMt(cl[i23])}<small>Mt</small></b><span>Used clothing</span></div>`+
     `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All used and waste textiles</span></div>`+
     `<div><b class="num">${Math.round(ml/cl[i23]*100)}%</b><span>Of used clothing, received by middle- and low-income countries</span></div>`+
-    `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)))}</b><span>US$ a tonne, used clothing</span></div>`;
+    `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)))}</b><span>US$ per tonne, used clothing</span></div>`;
   // 1. every textile stream
   legend("#x-all-leg",XKEYS);
   stackChart("#x-all",XKEYS,(k,i)=>xsum(v,k,"streams")(i),{});
@@ -895,7 +895,7 @@ function priceChart(sel,v){
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const S2=K.map(k=>({k,v:D.years.map((y,i)=>xprice(v,k[0],i))}));
   const y=d3.scaleLinear().domain([0,d3.max(S2.flatMap(s=>s.v))*1.1]).nice(5).range([f.ih,0]);
-  yAxis(f,y,5,d3.format(","),"US$ a tonne");
+  yAxis(f,y,5,d3.format(","),"US$ per tonne");
   const ln=d3.line().defined(d=>d[1]!=null).x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve);
   const hid=hatch(f,sel.slice(1)+"h");
   f.g.append("rect").attr("x",x(2025)).attr("y",0).attr("width",x(2026)-x(2025)).attr("height",f.ih).attr("fill",`url(#${hid})`);
@@ -921,7 +921,7 @@ function estChart(sel){
   const x=d3.scaleLinear().domain([0,Math.max(50,d3.max(E,e=>e.high))]).nice(5).range([0,f.iw]);
   GWTChart.grid(f.g,x,"x",E.length*rh,5);
   GWTChart.x(f.g,x,E.length*rh,{ticks:5,fmt:v=>v+"%",pad:8});
-  f.g.append("text").attr("class","ytitle").attr("x",f.iw/2).attr("y",E.length*rh+40).attr("text-anchor","middle").text("Share of imported used clothing (%)");
+  f.g.append("text").attr("class","ytitle").attr("x",f.iw/2).attr("y",E.length*rh+40).attr("text-anchor","middle").text("Percentage of imported used clothing");
   const col=k=>kcol((XEST.find(z=>z[0]===k)||XEST[1])[1]);
   E.forEach((e,i)=>{
     const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), yy=wide?rh/2:rh-22, c=col(e.kind);
