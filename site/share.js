@@ -61,11 +61,78 @@ window.GWTShare=(function(){
     const ext=name.split(".").pop(),blob=data instanceof Blob?data:new Blob([data],{type:(TYPES[ext]||"application/octet-stream")+";charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);note(`Saved ${name}`)}
-  function svgToPNG(str,scale=2){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=img.width*scale;c.height=img.height*scale;const x=c.getContext("2d");x.scale(scale,scale);x.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error("png")),"image/png")};img.onerror=rej;img.src="data:image/svg+xml;charset=utf-8,"+enc(str)})}
+  function svgToPNG(str,scale=2){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=img.width*scale;c.height=img.height*scale;const x=c.getContext("2d");x.scale(scale,scale);x.drawImage(img,0,0);c.toBlob(b=>b?res(pngMeta(b)):rej(new Error("png")),"image/png")};img.onerror=rej;img.src="data:image/svg+xml;charset=utf-8,"+enc(str)})}
   const cell=v=>{const t=v==null?"":String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
   const csv=(keys,rows,foot)=>[keys.map(cell).join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(",")),...(foot&&foot.length?["",...foot.map(cell)]:[])].join("\n");
   const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,60).replace(/^-|-$/g,"");
   function wrap(t,n){const out=[];let line="";for(const w of String(t||"").split(" ")){if(line&&(line+" "+w).length>n){out.push(line);line=w}else line=line?line+" "+w:w}if(line)out.push(line);return out}
+
+  // ---------- credit on maps and charts: 'globalwastetrade.org · CC BY 4.0' ----------
+  // On screen and in saved pictures: inside the map's bottom-left corner, in a line under each chart on the right.
+  // The Watermark switch in every save bar turns it off for this visit, after a card that shows the citation.
+  // Saved files carry the citation in their own details either way (PNG text fields, SVG metadata).
+  const CITE="Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org. Licence: CC BY 4.0";
+  const CREDIT="globalwastetrade.org \u00b7 CC BY 4.0",CW=CREDIT.length*5.55;
+  let WM=true;
+  const LOGO=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="1.5" y="1.5" width="25" height="15" rx="2" fill="none" stroke="#ff7a3d" stroke-width="3"/><path d="M9.5 4.5v9M18.5 4.5v9" stroke="#ff7a3d" stroke-width="2.2"/></g>`;
+  // the credit as SVG: its box is 18 high, its top at y, its left (side "left") or right edge at x; back = a box behind it
+  function creditSVG(x,y,o={}){if(!WM)return "";const w=CW+22+(o.back?10:0),x0=o.side==="left"?x:x-w,p=o.back?5:0;
+    return `<g class="gwt-credit">${o.back?`<rect x="${x0}" y="${y}" width="${w}" height="18" rx="4" fill="${o.back}" fill-opacity=".78"/>`:""}${LOGO(x0+p,y+4.6,.4)}<text x="${x0+p+17}" y="${y+12.6}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="10.5" fill="${o.ink||"#5a6b74"}" textLength="${CW.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(CREDIT)}</text></g>`}
+  // the citation in an SVG file's own details
+  const svgMeta=str=>str.replace(/^(<svg\b[^>]*>)/,`$1<metadata>${esc(CITE)} (https://creativecommons.org/licenses/by/4.0/)</metadata>`);
+  // and in a PNG's: text fields after the header
+  const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  const crc=b=>{let c=0xffffffff;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xffffffff)>>>0};
+  const PNGTXT=[["Author","Cook, E."],["Source","https://globalwastetrade.org"],["Copyright","CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"],["Description",CITE]];
+  function chunk(k,v){const d=new TextEncoder().encode(k+"\0"+v),o=new Uint8Array(12+d.length),dv=new DataView(o.buffer);
+    dv.setUint32(0,d.length);o.set([116,69,88,116],4);o.set(d,8);dv.setUint32(8+d.length,crc(o.subarray(4,8+d.length)));return o}
+  async function pngMeta(blob){try{const b=new Uint8Array(await blob.arrayBuffer());if(b[12]!==73||b[13]!==72)return blob;// IHDR first, as always
+    return new Blob([b.subarray(0,33),...PNGTXT.map(([k,v])=>chunk(k,v)),b.subarray(33)],{type:"image/png"})}catch(e){return blob}}
+
+  // on screen: maps get the credit in a corner, charts a line under them; a chart drawn again gets a new one
+  const TARGETS=[["#map","map"],["#chart",".chartbox"],["#tsview .chart > svg","parent"],["svg.chart[id]:not([id^=pc])","self"],["#worldchart > svg","parent"]];
+  function creditHTML(){return `<svg viewBox="0 0 28 18" width="12" height="8" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="15" rx="2" fill="none" stroke="#ff7a3d" stroke-width="3"/><path d="M9.5 4.5v9M18.5 4.5v9" stroke="#ff7a3d" stroke-width="2.2"/></svg><span>${esc(CREDIT)}</span>`}
+  function credits(){
+    document.querySelectorAll(".gwt-credit[data-for]").forEach(c=>{if(!c._for||!c._for.isConnected)c.remove()});
+    for(const [sel,how] of TARGETS)document.querySelectorAll(sel).forEach(svg=>{
+      const a=how==="self"||how==="map"?svg:how==="parent"?svg.parentElement:svg.closest(how)||svg;if(a._credit&&a._credit.isConnected)return;
+      const c=document.createElement("div");c.className="gwt-credit";c.dataset.for=how;c.setAttribute("aria-hidden","true");c.innerHTML=creditHTML();c._for=a;a._credit=c;
+      if(how==="map"){c.classList.add("onmap");const p=svg.parentElement;if(getComputedStyle(p).position==="static")p.style.position="relative";p.appendChild(c)}
+      else a.insertAdjacentElement("afterend",c)})}
+  let cq=0;const creditsSoon=()=>{if(!cq)cq=requestAnimationFrame(()=>{cq=0;credits();wmAdd()})};
+
+  // the Watermark switch, in every save bar that saves pictures
+  const BOX_ON='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>';
+  const BOX_OFF='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>';
+  function wmPaint(b){b.setAttribute("aria-pressed",String(WM));b.innerHTML=(WM?BOX_ON:BOX_OFF)+"<span>Watermark</span>"}
+  function wmAdd(){document.querySelectorAll(".save").forEach(sv=>{if(!sv.querySelector('[data-fmt="png"]'))return;let b=sv.querySelector(".gwt-wm");
+    if(!b){b=document.createElement("button");b.type="button";b.className="gwt-wm";b.title="Credit on saved pictures";wmPaint(b)}
+    const at=sv.querySelector("select.savebg")||sv.querySelector("[data-fmt]");if(at&&b.nextElementSibling!==at)sv.insertBefore(b,at)})}
+  function wmSet(v){WM=v;document.documentElement.classList.toggle("gwt-nowm",!v);document.querySelectorAll(".gwt-wm").forEach(wmPaint)}
+  let card=null,cardFor=null;
+  function cardClose(){if(!card||card.hidden)return;card.hidden=true;if(cardFor){cardFor.setAttribute("aria-expanded","false");cardFor.focus({preventScroll:true})}cardFor=null}
+  function cardOpen(btn){
+    if(!card){card=document.createElement("div");card.className="gwt-wmcard";card.hidden=true;card.setAttribute("role","dialog");card.setAttribute("aria-label","Saving without the watermark");
+      card.innerHTML=`<b>Saving without the watermark</b><p>Credit needed wherever it is used (CC BY 4.0):</p><div class="gw-cite">${esc(CITE)}</div>
+        <div class="gw-btns"><button type="button" class="gw-copy">Copy citation</button><button type="button" class="gw-off">Turn off</button><button type="button" class="gw-keep">Keep it</button></div>`;
+      document.body.appendChild(card);
+      card.querySelector(".gw-copy").onclick=async e=>{const l=e.currentTarget;let ok=false;try{await navigator.clipboard.writeText(CITE);ok=true}catch(err){}
+        if(!ok){const r=document.createRange();r.selectNodeContents(card.querySelector(".gw-cite"));const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand("copy")}catch(e2){}}
+        l.textContent=ok?"Copied":"Press Ctrl+C";clearTimeout(l.t);l.t=setTimeout(()=>l.textContent="Copy citation",2200)};
+      card.querySelector(".gw-off").onclick=()=>{wmSet(false);cardClose()};
+      card.querySelector(".gw-keep").onclick=cardClose;
+      card.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();cardClose()}});
+      document.addEventListener("pointerdown",e=>{if(card&&!card.hidden&&!card.contains(e.target)&&!e.target.closest(".gwt-wm"))cardClose()},true);
+      addEventListener("resize",()=>{if(card&&!card.hidden&&cardFor)cardPlace(cardFor)});
+      addEventListener("scroll",()=>{if(card&&!card.hidden&&cardFor&&!card.classList.contains("sheet"))cardPlace(cardFor)},{passive:true})}
+    cardFor=btn;btn.setAttribute("aria-expanded","true");card.hidden=false;cardPlace(btn);card.querySelector(".gw-keep").focus({preventScroll:true})}
+  function cardPlace(btn){const r=btn.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+    if(vw<560){card.classList.add("sheet");card.style.left=card.style.top="";return}
+    card.classList.remove("sheet");const w=card.offsetWidth,h=card.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8),y=r.top-h-8;if(y<8)y=Math.min(vh-h-8,r.bottom+8);
+    card.style.left=x+"px";card.style.top=y+"px"}
+  document.addEventListener("click",e=>{const b=e.target.closest(".gwt-wm");if(!b)return;e.preventDefault();
+    if(WM){if(cardFor===b&&card&&!card.hidden)cardClose();else cardOpen(b)}else wmSet(true)});
 
   // ---------- any block of the page as one SVG ----------
   // Boxes, borders, text and inner SVGs are redrawn from their on-screen layout, so the picture matches the page.
@@ -109,8 +176,8 @@ window.GWTShare=(function(){
     // bottom: the caption (what is counted, source, licence), the site's name and address
     const cs=getComputedStyle(el),bg=clear(cs.backgroundColor)?(o.bg||"#ffffff"):col(cs.backgroundColor),mut=col(cs.getPropertyValue(o.mutedVar||"--muted").trim()||"#5a6b74");
     const ink=col(cs.getPropertyValue(o.inkVar||"--ink").trim()||"#13212a"),tl=o.title?wrap(o.title,Math.max(30,Math.floor((W-32)/11))):[],top=tl.length?16+tl.length*26:0;
-    const H=Math.ceil(R.height),cap=wrap(o.note||"",Math.max(60,Math.floor((W-32)/6.2))),bot=cap.length?14+cap.length*15:0,TH=top+H+bot;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}"><rect width="${W}" height="${TH}" fill="${bg}"/>${tl.map((l,i)=>`<text x="16" y="${30+i*26}" font-family="Archivo, Arial Narrow, Arial, sans-serif" font-size="21" font-weight="800" fill="${ink}">${esc(l)}</text>`).join("")}<g transform="translate(0,${top})">${out.join("")}${pics.join("")}${txt.join("")}</g>${cap.map((l,i)=>`<text x="16" y="${top+H+12+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${mut}">${esc(l)}</text>`).join("")}</svg>`}}
+    const H0=Math.ceil(R.height),cr=WM&&![...el.querySelectorAll(".gwt-credit")].some(c=>c.getClientRects().length)?22:0,H=H0+cr,cap=wrap(o.note||"",Math.max(60,Math.floor((W-32)/6.2))),bot=cap.length?14+cap.length*15:0,TH=top+H+bot;
+    return svgMeta(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}"><rect width="${W}" height="${TH}" fill="${bg}"/>${tl.map((l,i)=>`<text x="16" y="${30+i*26}" font-family="Archivo, Arial Narrow, Arial, sans-serif" font-size="21" font-weight="800" fill="${ink}">${esc(l)}</text>`).join("")}<g transform="translate(0,${top})">${out.join("")}${pics.join("")}${txt.join("")}</g>${cr?creditSVG(W-12,top+H0+2,{ink:mut}):""}${cap.map((l,i)=>`<text x="16" y="${top+H+12+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${mut}">${esc(l)}</text>`).join("")}</svg>`)}}
 
   // ---------- the standard bar ----------
   const ICON='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/><path d="M5.8 7l4.4-2.5M5.8 9l4.4 2.5"/></svg>';
@@ -219,7 +286,7 @@ window.GWTShare=(function(){
       if(!has){r=document.createElementNS("http://www.w3.org/2000/svg","rect");r.setAttribute("class","lbg");r.setAttribute("pointer-events","none");r.setAttribute("rx",2);this.parentNode.insertBefore(r,this)}
       r.setAttribute("x",b.x-px);r.setAttribute("y",b.y-py);r.setAttribute("width",b.width+2*px);r.setAttribute("height",b.height+2*py);r.style.fill=fill||"var(--panel)"});
     return sel}
-  const ready=()=>{upgrade();pageBand()};
+  const ready=()=>{upgrade();pageBand();credits();wmAdd();new MutationObserver(creditsSoon).observe(document.body,{childList:true,subtree:true})};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
-  return Object.assign(api,{labelBg,download,svgToPNG,domSVG,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
+  return Object.assign(api,{labelBg,download,svgToPNG,domSVG,creditSVG,svgMeta,cite:CITE,wm:()=>WM,csv,slug,wrap,bar,shareButton,upgrade,arrive,note,open});
 })();

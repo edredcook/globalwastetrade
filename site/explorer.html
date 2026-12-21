@@ -736,7 +736,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
   .btop .charttype{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
 </style>
-<link rel="stylesheet" href="share.css?v=aec664d6af">
+<link rel="stylesheet" href="share.css?v=ebeb4b45cf">
 <link rel="stylesheet" href="chart.css?v=39424b869b">
 <script src="swipe.js?v=a7fc791ff0"></script>
 <script src="usage.js?v=3566bf54b5" defer></script>
@@ -1041,13 +1041,13 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="vendor/topojson-client.min.js?v=25cd02ae48"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js?v=8286db5d6a"></script>
 <script src="gwtdata.js?v=6e3916862f"></script>
-<script src="share.js?v=2a35f4991e"></script>
+<script src="share.js?v=8414481b88"></script>
 <script src="download.js?v=e6c1a9ad73"></script>
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=ec00581521"></script>
+<script src="timeseries.js?v=2527b622c2"></script>
 <script src="valuebars.js?v=8c2833c974"></script>
 <script>
 (async function(){
@@ -2198,8 +2198,8 @@ function panelSVG(el,note){
     const clip=cs.overflow==="hidden"||cs.textOverflow==="ellipsis"?r.right-(parseFloat(cs.paddingRight)||0):clipR;
     for(const ch of node.childNodes)walk(ch,clip)};
   walk(el,null);
-  const H=Math.ceil(R.height),cap=wrapTxt(note||"",Math.max(60,Math.floor(W/6.4))),bot=cap.length?14+cap.length*15:0;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+bot}" viewBox="0 0 ${W} ${H+bot}"><rect width="${W}" height="${H+bot}" fill="${SAVEBG==="clear"?"none":col(css("--panel"))}"/>${out.join("")}${cap.map((l,i)=>`<text x="16" y="${H+16+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${col(css("--muted"))}">${esc(l)}</text>`).join("")}</svg>`;
+  const H0=Math.ceil(R.height),cd=GWTShare.wm()?22:0,H=H0+cd,cap=wrapTxt(note||"",Math.max(60,Math.floor(W/6.4))),bot=cap.length?14+cap.length*15:0;
+  return GWTShare.svgMeta(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+bot}" viewBox="0 0 ${W} ${H+bot}"><rect width="${W}" height="${H+bot}" fill="${SAVEBG==="clear"?"none":col(css("--panel"))}"/>${out.join("")}${GWTShare.creditSVG(W-12,H0+2,{ink:col(css("--muted"))})}${cap.map((l,i)=>`<text x="16" y="${H+16+i*15}" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" fill="${col(css("--muted"))}">${esc(l)}</text>`).join("")}</svg>`);
 }
 function drawTrend(){
   const el=$("#trend");if(!el||(!TR&&TRWAIT))return;if(!TR||TR.years.length<2){el.remove();return}
@@ -2947,7 +2947,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").sl
 function wrapTxt(t,n){const out=[];let line="";for(const w of t.split(" ")){if(line&&(line+" "+w).length>n){out.push(line);line=w}else line=line?line+" "+w:w}if(line)out.push(line);return out}
 function standaloneSVG(...a){return GWTSaveBG.run(()=>standaloneSVG0(...a))}
 function standaloneSVG0(svgEl,title,note,key){
-  const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,[kSvg,kH]=key?keySVG(key,W):["",0],tl=wrapTxt(title||"",Math.max(40,Math.floor((W-32)/10.5))),TX=(tl.length-1)*25,top=44+TX+(kH?kH+8:0),cap=wrapTxt(note||"",150),bot=26+cap.length*15;
+  const vb=svgEl.viewBox.baseVal,VX=vb.x,VY=vb.y,W=vb.width,H=vb.height,[kSvg,kH]=key?keySVG(key,W):["",0],tl=wrapTxt(title||"",Math.max(40,Math.floor((W-32)/10.5))),TX=(tl.length-1)*25,top=44+TX+(kH?kH+8:0),cap=wrapTxt(note||"",150),bot=26+cap.length*15+(GWTShare.wm()&&svgEl.id!=="map"?22:0);
   const clone=svgEl.cloneNode(true),orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
   clone.querySelectorAll("image.relief").forEach(im=>{if(reliefCanvas)im.setAttribute("href",reliefCanvas.toDataURL("image/png"));else im.remove()});
   const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
@@ -2962,10 +2962,13 @@ function standaloneSVG0(svgEl,title,note,key){
   // the map's sea fills its whole frame, as on screen, beyond the curved edge of the world
   if(svgEl.id==="map"){const sea=document.createElementNS(ns,"rect");sea.setAttribute("x",VX);sea.setAttribute("y",VY);sea.setAttribute("width",W);sea.setAttribute("height",H);sea.setAttribute("fill",getComputedStyle(svgEl).getPropertyValue("--sea").trim());inner.appendChild(sea)}
   while(clone.firstChild)inner.appendChild(clone.firstChild);out.appendChild(inner);
-  cap.forEach((l,i)=>tx(l,H+top+20+i*15,11,css("--muted")));
-  return new XMLSerializer().serializeToString(out);
+  // the credit: in the map's bottom-left corner, under a chart on the right
+  const cr=document.createElementNS(ns,"g"),isMap=svgEl.id==="map",cd=GWTShare.wm()&&!isMap?22:0;
+  cr.innerHTML=isMap?GWTShare.creditSVG(8,top+H-26,{side:"left",back:"#ffffff",ink:"#13212a"}):GWTShare.creditSVG(W-12,top+H+2,{ink:css("--muted")});out.appendChild(cr);
+  cap.forEach((l,i)=>tx(l,H+top+cd+20+i*15,11,css("--muted")));
+  return GWTShare.svgMeta(new XMLSerializer().serializeToString(out));
 }
-function svgToPNG(str){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=2,c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;const x=c.getContext("2d");x.scale(s,s);x.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error("png")),"image/png")};img.onerror=rej;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str)})}
+function svgToPNG(str){return GWTShare.svgToPNG(str,2)}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-save]");if(!b||window.GWTTS&&GWTTS.keys[b.dataset.save])return;
   try{const [n,d]=await makeFile(b.dataset.save,b.dataset.fmt);saveFile(n,d)}catch(err){toast("Couldn't build that file. Try another format.")}

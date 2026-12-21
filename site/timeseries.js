@@ -773,7 +773,7 @@ function standalone(svgEl,title,note,lgEl,raw){
     ly+=fit.rows*20;lrows+=fit.rows}
   const rest=all.filter(it=>!it.grid);if(rest.length)lrows++;
   for(const it of rest){const w=it.ramp?126:(it.sw||it.num?LG_SW+1:0)+tw(it.text,12)+16;if(lx+w>W-16&&lx>16){lx=16;ly+=20;lrows++}items.push(it);pos.push([lx,ly]);lx+=w}
-  const lgH=lrows?lrows*20+6:0,cap=wrapTxt(note||"",W-32,11),bot=lgH+18+cap.length*15,TH=H+top+bot;
+  const cd=GWTShare.wm()?22:0,lgH=lrows?lrows*20+6:0,cap=wrapTxt(note||"",W-32,11),bot=cd+lgH+18+cap.length*15,TH=H+top+bot;
   const out=document.createElementNS(ns,"svg");out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${TH}`);out.setAttribute("width",W);out.setAttribute("height",TH);
   const el=(tag,at,parent)=>{const e=document.createElementNS(ns,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||out).appendChild(e);return e};
   const tx=(t,x,y,size,col,w,fam)=>{const e=el("text",{x,y,"font-size":size,fill:col,"font-family":fam||"IBM Plex Sans, Arial, sans-serif"});if(w)e.setAttribute("font-weight",w);e.textContent=t;return e};
@@ -785,7 +785,9 @@ function standalone(svgEl,title,note,lgEl,raw){
     orig.forEach((o,i)=>{const cs=getComputedStyle(o),t=cl[i];for(const p of props){const v=cs.getPropertyValue(p);if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""})}
   const inner=el("svg",{x:(W-VW)/2,y:top,width:VW,height:H,viewBox:`${vb.x} ${vb.y} ${VW} ${H}`,overflow:"visible"});
   while(clone.firstChild)inner.appendChild(clone.firstChild);
-  const ly0=H+top+12;
+  // the credit, in a line under the chart on the right
+  const cr=el("g",{});cr.innerHTML=GWTShare.creditSVG((W+VW)/2-4,H+top+2,{ink:css("--muted")});
+  const ly0=H+top+cd+12;
   items.forEach((it,k)=>{const [x,y]=pos[k],yy=ly0+y;
     if(it.ramp){const id="lgr"+k,g=el("linearGradient",{id},el("defs",{}));it.ramp.forEach((c,n)=>el("stop",{offset:n/Math.max(1,it.ramp.length-1),"stop-color":c},g));el("rect",{x,y:yy,width:110,height:10,rx:2,fill:`url(#${id})`});return}
     let tx0=x;if(it.num){el("circle",{cx:x+7,cy:yy+5,r:7.5,fill:css("--muted")});const nt=tx(it.num,x+7,yy+8.5,10,css("--panel"),700);nt.setAttribute("text-anchor","middle");tx0+=LG_SW+3}
@@ -794,9 +796,9 @@ function standalone(svgEl,title,note,lgEl,raw){
         el("rect",{x,y:yy,width:12,height:10,fill:`url(#${pid})`,stroke:css("--border"),"stroke-width":1})}
       else{const r=el("rect",{x,y:yy+5-h/2,width:10,height:h,rx:s.round?5:2,fill:s.fill,opacity:s.op});if(s.stroke){r.setAttribute("stroke",s.stroke);r.setAttribute("stroke-width",1.5)}}tx0+=LG_SW+1}
     tx(it.text,tx0,yy+9.5,12,css("--muted"))});
-  cap.forEach((l,i)=>tx(l,16,H+top+lgH+20+i*15,11,css("--muted")));
-  return new XMLSerializer().serializeToString(out)}
-function svgToPNG(str){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=2,c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.scale(k,k);x.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error("png")),"image/png")};img.onerror=rej;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str)})}
+  cap.forEach((l,i)=>tx(l,16,H+top+cd+lgH+20+i*15,11,css("--muted")));
+  return GWTShare.svgMeta(new XMLSerializer().serializeToString(out))}
+function svgToPNG(str){return GWTShare.svgToPNG(str,2)}
 // At a glance: the small charts laid out as one picture, in the grid's columns.
 function glanceSVG(){const el=$("#cF"),boxes=[...el.querySelectorAll(".m")];if(!boxes.length)return null;
   const ns="http://www.w3.org/2000/svg",cols=Math.max(1,getComputedStyle(el).gridTemplateColumns.split(" ").length),cw=176,chh=104;
