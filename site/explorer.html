@@ -1036,7 +1036,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/d3-7.8.5.min.js?v=d6b03aefc9"></script>
-<script src="chart.js?v=f51655dcf4"></script>
+<script src="chart.js?v=9a3e6f1cf8"></script>
 <script src="vendor/topojson-client.min.js?v=25cd02ae48"></script>
 <script src="vendor/d3-sankey-0.12.3.min.js?v=8286db5d6a"></script>
 <script src="gwtdata.js?v=6e3916862f"></script>
@@ -1521,6 +1521,8 @@ const fT=v=>v>=1e6?(v/1e6).toFixed(DEC())+" Mt":v>=1e3?d3.format(",.0f")(v/1e3)+
 const fU=v=>v>=1e9?"$"+(v/1e9).toFixed(DEC())+"bn":v>=1e6?"$"+(v/1e6).toFixed(1)+"m":v>=1e3?"$"+d3.format(",.0f")(v/1e3)+"k":"$"+d3.format(",.0f")(v);
 const fP=v=>v==null?"—":"$"+d3.format(",.0f")(v)+"/t";
 const fmt=(v,m)=>v==null?"—":m==="t"?fT(v):m==="usd"?fU(v):fP(v);
+// Axis ticks: as many decimals as the tick needs, whatever the Decimals setting (10 Mt, 2.5 Mt, 0.25 Mt).
+const fAx=(v,m)=>{const d=d3.format(",.2f");return GWTChart.trim(m==="t"?(v>=1e6?d(v/1e6)+" Mt":v>=1e3?d(v/1e3)+" kt":fT(v)):m==="usd"?(v>=1e9?"$"+d(v/1e9)+"bn":v>=1e6?"$"+d(v/1e6)+"m":v>=1e3?"$"+d(v/1e3)+"k":fU(v)):fP(v))};
 // a total's price, with 'small trade' after it when under 500 t
 const fPa=a=>{const v=mval(a,"ppt");return v==null?"—":fP(v)+(small(a.t)?` (${SMALLT})`:"")};
 const underTxt=()=>PMIN?`under ${fT(PMIN)}`:"no weight reported";
@@ -2216,7 +2218,7 @@ function drawTrend(){
   const ymax=d3.max(ser,s=>d3.max(s.ys,v=>v||0))||1,y=d3.scaleLinear().domain([0,ymax]).nice(3).range([H-Bm,T]);
   const svg=d3.create("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label",`${CODE} by year, ${yrs[0]} to ${yrs[yrs.length-1]}`);
   for(const t of y.ticks(3)){if(t)svg.append("line").attr("class","grid gc-gridline").attr("x1",L).attr("x2",W-Rm).attr("y1",y(t)).attr("y2",y(t));
-    svg.append("text").attr("class","ax").attr("x",L-4).attr("y",y(t)+3).attr("text-anchor","end").text(t?f(t):"0")}
+    svg.append("text").attr("class","ax").attr("x",L-4).attr("y",y(t)+3).attr("text-anchor","end").text(t?fAx(t,m):"0")}
   svg.append("line").attr("class","gc-axisline").attr("x1",L).attr("x2",W-Rm).attr("y1",H-Bm).attr("y2",H-Bm);
   svg.append("line").attr("class","gc-axisline").attr("x1",L).attr("x2",L).attr("y1",T).attr("y2",H-Bm);
   const step=yrs.length>10?4:2;
@@ -2470,7 +2472,7 @@ function barChart(m,who,scope){
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,d3.max(items,d=>d.v)]).nice().range([lw,W-110]);
   GWTChart.grid(chart,x,"x",H-24,6,{from:4});
-  GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11);
+  GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fAx(v,m)}).attr("font-size",11);
   chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${8+i*rowH})`).style("cursor","pointer")
     .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.label)}</b><br>${fT(d.a.t)} · ${fU(d.a.usd)} · ${fPa(d.a)}${bTip(d.a,m)}`)).on("mouseleave",hideTip).on("click",(e,d)=>{if(C[d.link])select(d.link)});
@@ -2509,7 +2511,7 @@ function multiBars(m,items,ser,pri,o={}){
      const tx=kg.append("text").attr("x",kx+17).attr("y",14).attr("dy","0.35em").text(s.t);if(s.def)tx.attr("data-def","res");kx+=17+ktw(s.t,FS()-1)+22})}
   // no scale when every bar is under the price minimum
   if(items.some(d=>d.vs.some(v=>v!=null))){GWTChart.grid(chart,x,"x",H-24,6,{from:one?4:KH});
-    GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fmt(v,m).replace(/\.00 /," ")}).attr("font-size",11)}
+    GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fAx(v,m)}).attr("font-size",11)}
   chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",one?4:KH).attr("y2",H-24);
   const line=a=>`${fT(a.t)} · ${fU(a.usd)} · ${fPa(a)}`,
     tip=d=>`<b>${esc(d.label)}</b>`+(one?"<br>"+line(d.a[0]):d.a.map((a,i)=>`<br><span style="color:${col(i,d)}">■</span> ${ser[i].t}: ${hasT(a)?line(a):ser[i].none||"no report"}`).join(""));
@@ -2639,7 +2641,7 @@ function stacked(m,who,scope){
   const W=960,rowH=Math.round((FS()+12)*D.h),H=items.length*rowH+40,lw=Math.min(380,16*FS()*.62+20);
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,pct?1:d3.max(items,d=>d.v)]).nice().range([lw,W-(pct?20:110)]);
-  const tf=v=>pct?d3.format(".0%")(v):fmt(v,m).replace(/\.00 /," ");
+  const tf=v=>pct?d3.format(".0%")(v):fAx(v,m);
   GWTChart.grid(chart,x,"x",H-24,6,{from:4});
   GWTChart.x(chart,x,H-24,{ticks:6,fmt:tf}).attr("font-size",11);
   chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",4).attr("y2",H-24);
@@ -2670,7 +2672,7 @@ function scatter(m){
   const d0=x.domain();
   chart.append("path").attr("d",`M${x(d0[0])},${y(d0[0]*1.5)}L${x(d0[1]/1.5)},${y(d0[1])}L${x(d0[1])},${y(d0[1])}L${x(d0[1])},${y(d0[1]/1.5)}L${x(d0[0]*1.5)},${y(d0[0])}L${x(d0[0])},${y(d0[0])}Z`).attr("fill","var(--ok)").attr("opacity",.08);
   chart.append("line").attr("x1",x(d0[0])).attr("y1",y(d0[0])).attr("x2",x(d0[1])).attr("y2",y(d0[1])).attr("stroke","var(--muted)").attr("stroke-dasharray","4 4");
-  const dec=v=>Number.isInteger(Math.round(Math.log10(v)*1e6)/1e6),tf=v=>dec(v)?fmt(v,m).replace(/\.00 /," "):"";
+  const dec=v=>Number.isInteger(Math.round(Math.log10(v)*1e6)/1e6),tf=v=>dec(v)?fAx(v,m):"";
   GWTChart.grid(chart,x,"x",H-mb,x.ticks(8).filter(dec),{from:14});
   GWTChart.y(chart,y,W-20,{values:y.ticks(8),fmt:tf,at:ml,grid:false}).attr("font-size",11);
   GWTChart.grid(chart,y,"y",W-20,y.ticks(8).filter(dec),{from:ml});

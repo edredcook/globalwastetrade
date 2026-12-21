@@ -16,6 +16,8 @@ function hideTip(){tip.hidden=true}
 // Site rounding rule: whole numbers from 10 up, one decimal place below 10
 function rnd(n){var a=Math.abs(n);
   return a<9.95?n.toLocaleString("en-GB",{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(n).toLocaleString("en-GB")}
+// Axis ticks drop a decimal that only shows zeros (5.0 Mt -> 5 Mt)
+function tk(t){return String(t).replace(/\.(\d*?)0+(?!\d)/g,function(m,a){return a?"."+a:""})}
 function fmt(v){if(v==null)return "–";var a=Math.abs(v);
   if(a>=999500)return rnd(v/1e6)+" Mt";if(a>=999.5)return rnd(v/1e3)+" kt";return rnd(v)+" t"}
 function seg(el,opts,cur,on){
@@ -83,7 +85,7 @@ function drawYear(P,el,st){
   var y=d3.scaleLinear().domain([0,top]).nice().range([H-m.b,m.t]);
   var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
   svg.append("g").attr("class","grid").attr("transform","translate("+m.l+",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(""));
-  svg.append("g").attr("class","axis").attr("transform","translate("+m.l+",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function(v){return fmt(v).replace(" t","")+(v<1000?" t":"")}));
+  svg.append("g").attr("class","axis").attr("transform","translate("+m.l+",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function(v){return tk(fmt(v).replace(" t","")+(v<1000?" t":""))}));
   var every=Math.ceil(rows.length/Math.max(4,Math.floor((W-m.l)/46)));
   svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-m.b)+")").call(d3.axisBottom(x).tickValues(x.domain().filter(function(d,i){return i%every===0})).tickSizeOuter(0));
   var g=svg.append("g");
@@ -116,7 +118,7 @@ function drawRank(P,el,st){
   var y=d3.scaleBand().domain(rows.map(function(r){return r.iso})).range([m.t,H-m.b]).padding(.22);
   var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
   svg.append("g").attr("class","grid").attr("transform","translate(0,"+(H-m.b)+")").call(d3.axisBottom(x).ticks(5).tickSize(-(H-m.t-m.b)).tickFormat(""));
-  svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-m.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(function(v){return fmt(v)}));
+  svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-m.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(function(v){return tk(fmt(v))}));
   rows.forEach(function(r){var x0=0;
     svg.append("text").attr("class","lab").attr("x",m.l-8).attr("y",y(r.iso)+y.bandwidth()/2).attr("dy",".35em").attr("text-anchor","end").text(P.names[r.iso]||r.iso);
     P2.forEach(function(p){var v=r.parts[p[0]];if(!v)return;
@@ -287,7 +289,7 @@ function initDest(S,PCT){
       var yb=d3.scaleBand().domain(top.map(function(r){return r.iso})).range([mg.t,H-mg.b]).padding(.22);
       var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
       svg.append("g").attr("class","grid").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickSize(-(H-mg.t-mg.b)).tickFormat(""));
-      svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(fmt));
+      svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(function(v){return tk(fmt(v))}));
       top.forEach(function(r){var col=r.eu==null?"var(--g-ns)":r.eu?"var(--res)":"var(--out)";
         svg.append("text").attr("class","lab").attr("x",mg.l-8).attr("y",yb(r.iso)+yb.bandwidth()/2).attr("dy",".35em").attr("text-anchor","end").text(r.name.length>24?r.name.slice(0,23)+"…":r.name);
         svg.append("rect").attr("x",x(0)).attr("width",Math.max(0,x(r.t)-x(0))).attr("y",yb(r.iso)).attr("height",yb.bandwidth()).attr("fill",col);
@@ -305,7 +307,7 @@ function initDest(S,PCT){
         y=d3.scaleLinear().domain([0,d3.max(rows,function(r){return r.eu+r.other})||1]).nice().range([H-mg.b,mg.t]);
     var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
     svg.append("g").attr("class","grid").attr("transform","translate("+mg.l+",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(W-mg.l-mg.r)).tickFormat(""));
-    svg.append("g").attr("class","axis").attr("transform","translate("+mg.l+",0)").call(d3.axisLeft(y).ticks(5).tickFormat(fmt));
+    svg.append("g").attr("class","axis").attr("transform","translate("+mg.l+",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function(v){return tk(fmt(v))}));
     var every=Math.ceil(ys.length/Math.max(4,Math.floor((W-mg.l)/46)));
     svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).tickValues(ys.filter(function(d,i){return i%every===0})).tickSizeOuter(0));
     rows.forEach(function(r){svg.append("rect").attr("x",x(r.year)).attr("width",x.bandwidth()).attr("y",y(r.eu)).attr("height",y(0)-y(r.eu)).attr("fill","var(--res)");
@@ -332,7 +334,7 @@ function initDest(S,PCT){
     var yb=d3.scaleBand().domain(top.map(function(r){return r.iso})).range([mg.t,H-mg.b]).padding(.22);
     var svg=d3.select(el).html("").append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-label",ttl);
     svg.append("g").attr("class","grid").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickSize(-(H-mg.t-mg.b)).tickFormat(""));
-    svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(fmt));
+    svg.append("g").attr("class","axis").attr("transform","translate(0,"+(H-mg.b)+")").call(d3.axisBottom(x).ticks(5).tickFormat(function(v){return tk(fmt(v))}));
     top.forEach(function(r){
       svg.append("text").attr("class","lab").attr("x",mg.l-8).attr("y",yb(r.iso)+yb.bandwidth()/2).attr("dy",".35em").attr("text-anchor","end").text(r.name.length>24?r.name.slice(0,23)+"…":r.name);
       svg.append("rect").attr("x",x(0)).attr("width",Math.max(0,x(r.t)-x(0))).attr("y",yb(r.iso)).attr("height",yb.bandwidth()).attr("fill",r.eu==null?"var(--g-ns)":"var(--in)");
