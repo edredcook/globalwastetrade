@@ -32,14 +32,15 @@
 .mtop{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px}
 .mparts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .mparts label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
-.mparts input{accent-color:var(--res);margin:0}
+.mparts input{accent-color:var(--ink);margin:0}
 .mov{display:inline-flex;align-items:center;gap:8px}
 .mov .seg button{padding-inline:var(--ctl-px)}
 #mgroups button,#mcount button{display:inline-flex;align-items:center;gap:6px}
 #mgroups button::before{content:"";flex:none;width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;font-size:10px;line-height:11px;text-align:center;box-sizing:border-box}
 #mgroups button[aria-pressed="true"]::before{content:"✓"}
 .seg button.hint{text-decoration:none;cursor:pointer;align-self:auto}
-.mbox.mgbox{border-top:3px solid var(--gc)}
+.mgh b{display:inline-flex;align-items:center;gap:7px}
+.mbox.mgbox .mgh b::before{content:"";width:10px;height:10px;background:var(--gc);flex:none}
 .mgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 2px}
 .mgh b{font-size:14px}
 .mgh span{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -53,20 +54,19 @@
 .mcomp{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
 .mcomp .lab{display:block;margin-bottom:6px}
 .mboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.mbox{border:1px solid var(--border);border-radius:var(--box-r);padding:8px 10px 6px;background:var(--panel);min-width:0}
+.mbox{border:0;border-top:1px solid var(--ink);border-radius:0;padding:8px 0 6px;background:none;min-width:0}
 .mbox>b{display:block;font-size:13px;margin:0 0 4px}
-.mc{display:flex;align-items:center;gap:6px;border-radius:6px;font-size:13px;min-width:0;padding:1px 0}
-.mc.on{background:color-mix(in srgb,var(--res) 8%,transparent)}
+.mc{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);font-size:13px;min-width:0;padding:1px 0}
 .mc label{display:flex;align-items:center;gap:7px;padding:4px 6px;cursor:pointer;flex:1;min-width:0}
 .mc label .nm{overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .mc label .nm small{display:block;font-size:11.5px;color:var(--muted)}
-.mc input{accent-color:var(--res);margin:0;flex:none}
+.mc input{accent-color:var(--ink);margin:0;flex:none}
 .mc .q{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
-.mc.on .q{color:var(--res);font-weight:600}
+.mc.on .q{color:var(--ink);font-weight:600}
 .mscrap{display:flex}
 .msubh{display:block;font-size:12px;color:var(--muted);margin:2px 0 0 6px}
-.mscrap .mc{border:1px solid var(--border);border-radius:8px;padding:2px 6px;background:var(--panel)}
-.mscrap .mc.on{border-color:var(--res)}
+.mscrap .mc{border:1px solid var(--border);border-radius:4px;padding:2px 6px;background:var(--panel)}
+.mscrap .mc.on{border-color:var(--ink)}
 .mc .gear{border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:6px;display:grid;place-items:center;flex:none}
 .mc .gear:hover,.mc .gear[aria-expanded="true"]{color:var(--ink);background:var(--raise);border-color:var(--border)}
 .mc .gear svg{width:14px;height:14px}
@@ -78,7 +78,7 @@
 .hpop small{font-size:12px;color:var(--muted)}
 .hpop .f{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;row-gap:2px}
 .hpop .f .fl{font-size:12px;color:var(--muted);width:100%}
-.hpop .f input[type=range]{flex:1;min-width:0;accent-color:var(--res)}
+.hpop .f input[type=range]{flex:1;min-width:0;accent-color:var(--ink)}
 .hpop input[type=number]{width:76px;border-color:var(--border);background-color:var(--panel);color:var(--ink)}
 .hpop .incg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;color:var(--muted)}
 .hpop .incg label{display:flex;flex-direction:column;gap:2px}
@@ -101,7 +101,7 @@
 .hpop .add{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--border);padding-top:9px;font-size:13px}
 .hpop .add b{font-size:18px;color:var(--res);font-variant-numeric:tabular-nums}
 .hpop .incl{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
-.hpop .incl input{accent-color:var(--res)}
+.hpop .incl input{accent-color:var(--ink)}
 .hpop .shv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
 .hpop .shv span{color:var(--muted);font-size:12px}
 .hpop .shv b{font-size:16px;font-variant-numeric:tabular-nums}
