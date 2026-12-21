@@ -643,6 +643,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .axl{fill:var(--ink);font-size:12.5px;font-weight:600;font-family:var(--body)}
 #timeseries .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);justify-content:flex-start;flex:none;padding:0}
 #timeseries .legend span{display:flex;align-items:center;gap:5px}
+#timeseries .incnote{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);max-width:80ch}
 #timeseries .legend .lgc{display:grid;grid-auto-flow:column;gap:5px 22px;flex:1 0 100%}
 #timeseries .legend .lgc span{white-space:nowrap}
 #timeseries .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
@@ -953,6 +954,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
           <div class="ctl"><span>Split by</span><div class="seg" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="bs">Reported and imputed</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
           <div class="ctl"><span>Chart</span><div class="seg" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
           <div class="ctl"><span>Smoothing</span><div class="seg" data-k="smooth"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+          <div class="ctl" id="incctl" hidden><span>Shaded years note</span><div class="seg" data-k="incn"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
           <div class="ctl"><span>Events</span><div class="seg" id="tsev"><button data-ev="china">China import ban, 2018</button><button data-ev="bplas">Basel plastic amendments, 2021</button><button data-ev="bew">Basel e-waste amendments, 2025</button><button data-ev="eu">EU waste shipment rules, 2026</button></div></div>
         </div>
         <div class="tsp" data-for="years" hidden>
@@ -990,7 +992,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       </aside>
       <button class="sidetab" id="tsopen" type="button" aria-controls="tspanel" aria-expanded="false" title="Show chart controls"><span class="st-arr" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span><span class="st-txt">Chart controls</span></button>
       <div class="tsmain">
-        <section class="card tsc" id="p-totals"><div class="hd"><h2 id="hT">Totals</h2></div><div class="chart" id="cT"></div><div class="legend" id="lT"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="T" data-fmt="png">PNG</button><button type="button" data-save="T" data-fmt="svg">SVG</button><button type="button" data-save="T" data-fmt="csv">CSV</button><button type="button" data-save="T" data-fmt="xlsx">Excel</button><button type="button" data-save="T" data-fmt="json">JSON</button><button type="button" data-share="T">Share</button></span></div></section>
+        <section class="card tsc" id="p-totals"><div class="hd"><h2 id="hT">Totals</h2></div><div class="chart" id="cT"></div><div class="legend" id="lT"></div><p class="incnote" id="nT" hidden></p><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="T" data-fmt="png">PNG</button><button type="button" data-save="T" data-fmt="svg">SVG</button><button type="button" data-save="T" data-fmt="csv">CSV</button><button type="button" data-save="T" data-fmt="xlsx">Excel</button><button type="button" data-save="T" data-fmt="json">JSON</button><button type="button" data-share="T">Share</button></span></div></section>
         <section class="card tsc" id="p-years" hidden><div class="hd"><h2 id="hE">Importers year by year</h2></div><div class="chart scroll" id="cE"></div><div class="legend" id="lE"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="E" data-fmt="png">PNG</button><button type="button" data-save="E" data-fmt="svg">SVG</button><button type="button" data-save="E" data-fmt="csv">CSV</button><button type="button" data-save="E" data-fmt="xlsx">Excel</button><button type="button" data-save="E" data-fmt="json">JSON</button><button type="button" data-share="E">Share</button></span></div></section>
         <section class="card tsc" id="p-glance" hidden><div class="hd"><h2 id="hF">Exporters at a glance</h2><span class="count" id="fcount"></span></div><div class="small many" id="cF"></div><div class="sbar"><span class="save"><span class="lab">Save charts</span><button type="button" data-save="F" data-fmt="png">PNG</button><button type="button" data-save="F" data-fmt="svg">SVG</button><button type="button" data-save="F" data-fmt="csv">CSV</button><button type="button" data-save="F" data-fmt="xlsx">Excel</button><button type="button" data-save="F" data-fmt="json">JSON</button><button type="button" data-share="F">Share</button></span></div></section>
         <section class="card tsc" id="p-compare" hidden><div class="hd"><h2 id="hG">Compare two years</h2></div><div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-save="G" data-fmt="xlsx">Excel</button><button type="button" data-save="G" data-fmt="json">JSON</button><button type="button" data-share="G">Share</button></span></div></section>
@@ -1046,7 +1048,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=808e96e0e0"></script>
+<script src="timeseries.js?v=5f4ef2fbe0"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
@@ -2459,10 +2461,16 @@ if(window.ResizeObserver)new ResizeObserver(()=>{const w=$(".chartbox").clientWi
  let open=true;try{open=localStorage.getItem("gwt-tside")!=="0"}catch(e){}set(open,false)}
 // income groups always run High, Upper-middle, Lower-middle, Low, whatever their size
 const byInc=(a,b)=>GORDER.indexOf(a.k.slice(2))-GORDER.indexOf(b.k.slice(2));
+// Ranking with a country picked: Exporters ranks the countries sending to it, Importers those receiving from it
+// (Ed 2026-12-21: one list mixing the country's own exports with its suppliers read as the country trading with itself).
+const rankDir=()=>S.sel&&(B.side==="ex"||B.side==="rc")?B.side:null;
+const rankRoutes=v=>{const rs=bRoutes(v),d=rankDir();return d==="ex"?rs.filter(r=>r.rc===S.sel&&r.ex!==S.sel):d==="rc"?rs.filter(r=>r.ex===S.sel&&r.rc!==S.sel):rs};
+function rankWhat(what,scope){const d=rankDir();if(!d)return [what,scope];const n=name(S.sel),c=B.group!=="g"&&B.group!=="r";
+  return [what+(d==="ex"?(c?" to ":" exporting to "):(c?" from ":" importing from "))+n,scope.replace(` involving ${n}`,"")]}
 function barChart(m,who,scope){
   if(B.side==="mt")return matChart(m,who);
   if(B.view===3)return barCompare(m,who,scope);
-  const rs=dropNS(bRoutes(),[B.side!=="rt"&&B.group==="g"&&B.side]),N=B.top;let items;
+  const rs=dropNS(rankRoutes(),[B.side!=="rt"&&B.group==="g"&&B.side]),N=B.top;let items;
   if(B.side==="rt")items=d3.rollups(rs,agg,r=>r.ex+">"+r.rc).map(([k,a])=>{const [x,y]=k.split(">");return{k,label:`${name(x)} → ${name(y)}`,a,col:css(VCOL[B.view]),link:x}});
   else items=d3.rollups(rs,agg,r=>key(r,B.side,B.group)).map(([k,a])=>({k,label:klabel(k),a,col:kcolor(k,B.side==="ex"?css("--out"):css("--in")),link:k}));
   items.forEach(d=>d.v=mval(d.a,m));items=items.filter(d=>d.v!=null);
@@ -2483,7 +2491,7 @@ function barChart(m,who,scope){
   row.each(function(d){const r=bBar(d3.select(this),lw,Math.max(lw+1,x(d.v)),3,Math.max(4,rowH-9),d.col,BS?d.a:null,m,2);if(r&&sm(d))r.attr("fill-opacity",.35)});
   if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Mono, monospace").attr("fill","var(--muted)").text(d=>fmt(d.v,m)+(sm(d)?" · small trade":"")));
   chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:pOK(d.a.t)?Math.round(d.a.usd/d.a.t):"",...(BS?{reported_tonnes:Math.round(d.a.t-d.a.mt-d.a.it),modelled_tonnes:Math.round(d.a.mt),imputed_tonnes:Math.round(d.a.it)}:{})}));chartCols=["name","tonnes","usd","usd_per_tonne",...(BS?["reported_tonnes","modelled_tonnes","imputed_tonnes"]:[])];
-  const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
+  const [what,scp]=rankWhat(B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers"),scope);scope=scp;
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what} of ${PW()}, ${CYL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${CYL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, ${pminC()}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")setCKey([...keyFor(B.group,items.map(d=>d.k)),...(BS?[bKey()]:[])]);else if(BS)setCKey([bKey()]);
@@ -2538,12 +2546,12 @@ function multiBars(m,items,ser,pri,o={}){
 // Items are the largest by the resolved reports (by weight for US$ per tonne); a country that only one side reports still counts.
 function barCompare(m,who,scope){
   const drop=[B.side!=="rt"&&B.group==="g"&&B.side],kf=B.side==="rt"?r=>r.ex+">"+r.rc:r=>key(r,B.side,B.group);
-  const M=[0,1,2].map(v=>new Map(d3.rollups(dropNS(bRoutes(v),drop),agg,kf))),E={t:0,usd:0,est:0,n:0};
+  const M=[0,1,2].map(v=>new Map(d3.rollups(dropNS(rankRoutes(v),drop),agg,kf))),E={t:0,usd:0,est:0,n:0};
   const items=[...new Set(M.flatMap(x=>[...x.keys()]))].map(k=>{const a=M.map(x=>x.get(k)||E);
     if(B.side==="rt"){const [x,y]=k.split(">");return {k,label:`${name(x)} → ${name(y)}`,a,link:x}}
     return {k,label:klabel(k),a,link:k}});
   const shown=multiBars(m,items,VSHORT.map((t,i)=>({t,col:css(VCOL[i]),key:VKEY[i],def:i===2})),2);if(!shown)return;
-  const what=B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers");
+  const [what,scp]=rankWhat(B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers"),scope);scope=scp;
   $("#ctitle").textContent=m==="ppt"?`Price paid per tonne of ${PW()} by reporter type: the ${shown.length} largest ${what}, ${CYL}${scope}`:`Top ${shown.length} ${what} of ${PW()} by ${mlabel(m)}, by reporter type, ${CYL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by resolved weight, ${pminC()}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
 }
