@@ -53,7 +53,7 @@
 #hpoff[aria-pressed="true"]::before{content:"✓"}
 .mcomp{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
 .mcomp .lab{display:block;margin-bottom:6px}
-.mboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.mboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px 40px}
 .mbox{border:0;border-top:1px solid var(--ink);border-radius:0;padding:8px 0 6px;background:none;min-width:0}
 .mbox>b{display:block;font-size:13px;margin:0 0 4px}
 .mc{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);font-size:13px;min-width:0;padding:1px 0}
