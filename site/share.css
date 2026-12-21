@@ -79,10 +79,17 @@ footer.gf .gf-nav{grid-area:nav;display:flex;flex-wrap:wrap;gap:4px 18px;font-si
 @media (max-width:700px){footer.gf .gf-mid{grid-template-columns:repeat(2,minmax(0,1fr))}footer.gf .gf-nav{justify-content:flex-start;padding-top:14px;margin-top:18px;border-top:1px solid var(--fl)}}
 @media print{footer.gf{display:none}}
 
-/* Masthead: Data Explorer in orange on every page, like the Explorer button on Home */
-header.mast nav.top a.navx{opacity:1;background:#ff7a3d;color:#1a0d05;font-weight:650;border-radius:6px}
-header.mast nav.top a.navx:hover,header.mast nav.top a.navx:focus-visible{background:#ff9a66;color:#1a0d05}
-header.mast nav.top a.navx[aria-current]{background:#ff7a3d;box-shadow:0 0 0 2px #13212a,0 0 0 4px #ffc4a3}
+/* Masthead, every page (Ed 2026-12-21): name in sentence case in the body font, Beta as plain text,
+   the current page underlined, Data Explorer in orange text with an orange underline */
+header.mast a.brand{font-family:var(--body);font-stretch:100%;font-weight:600;font-size:19px;letter-spacing:0;text-transform:none}
+@media (max-width:759px){header.mast a.brand{font-size:17px}}
+@media (max-width:430px){header.mast a.brand{font-size:15px}}
+header.mast span.betab{border:0;border-radius:0;padding:0;font:400 14px/1 var(--body);letter-spacing:0;text-transform:none;color:#9fb0b8}
+header.mast nav.top a{border-radius:0}
+header.mast nav.top a[aria-current]{opacity:1;background:none;box-shadow:inset 0 -2px 0 currentColor}
+header.mast nav.top a.navx{opacity:1;color:#ffb38f;font-weight:600}
+header.mast nav.top a.navx:hover,header.mast nav.top a.navx:focus-visible{color:#ffd1b5}
+header.mast nav.top a.navx[aria-current]{background:none;box-shadow:inset 0 -2px 0 #ff7a3d}
 
 /* ONE CONTROL STANDARD, every page (Ed 2026-12-18): every button, pill, drop-down and text box is the same
    height, corner rounding, outline and type. Change the look here, through these values, and nowhere else:
