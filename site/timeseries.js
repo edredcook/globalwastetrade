@@ -804,7 +804,7 @@ function standalone(svgEl,title,note,lgEl,raw){
   const el=(tag,at,parent)=>{const e=document.createElementNS(ns,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||out).appendChild(e);return e};
   const tx=(t,x,y,size,col,w,fam)=>{const e=el("text",{x,y,"font-size":size,fill:col,"font-family":fam||"IBM Plex Sans, Arial, sans-serif"});if(w)e.setAttribute("font-weight",w);e.textContent=t;return e};
   el("rect",{width:W,height:TH,fill:window.GWTSaveBG&&GWTSaveBG.get()==="clear"?"none":css("--panel")});
-  tl.forEach((l,i)=>tx(l,16,30+i*25,20,css("--ink"),700,"Archivo, Arial Narrow, Arial, sans-serif"));
+  tl.forEach((l,i)=>tx(l,16,30+i*25,20,css("--ink"),600,"IBM Plex Sans, Arial, sans-serif"));
   const clone=svgEl.cloneNode(true);
   if(!raw){const orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
     const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility","shape-rendering"];
@@ -833,7 +833,7 @@ function glanceSVG(){const el=$("#cF"),boxes=[...el.querySelectorAll(".m")];if(!
   boxes.forEach((b,n)=>{const g=document.createElementNS(ns,"g"),x=(n%cols)*cw,y=Math.floor(n/cols)*chh;g.setAttribute("transform",`translate(${x},${y})`);svg.appendChild(g);
     const t=(s,yy,size,col,w,fam)=>{const e=document.createElementNS(ns,"text");e.setAttribute("x",0);e.setAttribute("y",yy);e.setAttribute("font-size",size);e.setAttribute("fill",col);e.setAttribute("font-family",fam||"IBM Plex Sans, Arial, sans-serif");if(w)e.setAttribute("font-weight",w);e.textContent=s;g.appendChild(e)};
     let nmT=b.querySelector("b").textContent;while(nmT.length>3&&tw(nmT,12.5,600)>cw-12)nmT=nmT.slice(0,-2)+"…";
-    t(nmT,12,12.5,ink,600);[...b.querySelectorAll("small")].forEach((sm,i)=>t(sm.textContent,27+i*13,10.5,mut,null,"IBM Plex Mono, Menlo, monospace"));
+    t(nmT,12,12.5,ink,600);[...b.querySelectorAll("small")].forEach((sm,i)=>t(sm.textContent,27+i*13,10.5,mut,null,"IBM Plex Sans, Arial, sans-serif"));
     const s=b.querySelector("svg").cloneNode(true),inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",44);inner.setAttribute("width",160);inner.setAttribute("height",50);inner.setAttribute("viewBox","0 0 160 50");
     while(s.firstChild)inner.appendChild(s.firstChild);g.appendChild(inner)});
   return svg}

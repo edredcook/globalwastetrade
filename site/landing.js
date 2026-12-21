@@ -78,7 +78,7 @@
     $("#ld-bands").innerHTML=(C.tiles||[]).map((t,i)=>{
       const n=fill(t.number,T),u=fill(t.unit,T),title=window.GWTDef?GWTDef.wrap(esc(fill(t.title,T))):esc(fill(t.title,T));
       let ch="";try{ch=CH[t.chart]?CH[t.chart](L):""}catch(e){console.error(e)}
-      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n ld-rv${String(n).length>4?" wide":""}" data-n="${esc(n)}">${esc(n)}<small class="${u.trim().length>8?"long":/^\s/.test(u)?"sp":""}">${esc(u.trim())}</small></div>`+
+      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n${String(n).length>4?" wide":""}" data-n="${esc(n)}">${esc(n)}<small class="${u.trim().length>8?"long":/^\s/.test(u)?"sp":""}">${esc(u.trim())}</small></div>`+
         `<div class="ld-rv"><h2>${title}</h2>${ch}${t.link?`<a class="more" href="${esc(t.link)}">${esc(t.link_text||t.link)}</a>`:""}</div></div></section>`;
     }).join("");
   }
@@ -87,13 +87,6 @@
   function fitBars(){
     document.querySelectorAll(".lg-bar span").forEach(sp=>{const d=sp.parentNode;sp.style.visibility="";
       if(sp.scrollWidth>d.clientWidth-8||sp.offsetHeight>d.clientHeight-8)sp.style.visibility="hidden"});
-  }
-  // count up from zero when a tile scrolls into view
-  function count(el){
-    const t=el.dataset.n,v=parseFloat(String(t).replace(/,/g,""));if(isNaN(v)||reduce||!/^[\d.,]+$/.test(t))return;
-    const dp=(String(t).split(".")[1]||"").length,u=el.querySelector("small"),uh=u?u.outerHTML:"",t0=performance.now();
-    const f=now=>{const k=Math.min(1,(now-t0)/1100),e=1-(1-k)**3;el.innerHTML=(k<1?num(v*e,dp):esc(t))+uh;if(k<1)requestAnimationFrame(f)};
-    requestAnimationFrame(f);
   }
   // copy an address from the AI band
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lg-cp");if(!b)return;
@@ -105,10 +98,10 @@
     // stagger each chart's parts so they build in order, the whole chart within about a second
     document.querySelectorAll(".ld-band").forEach(b=>{
       const v=b.querySelectorAll(".lg-vb b");v.forEach((e,j)=>e.style.transitionDelay=(300+j*180)+"ms");
-      [".lg-yr i",".lg-sq i",".lg-dots i",".lg-chips span",".lg-ai>div"].forEach(sel=>{const P=b.querySelectorAll(sel),step=Math.min(45,900/Math.max(1,P.length));
+      [".lg-yr i",".lg-sq i",".lg-dots i"].forEach(sel=>{const P=b.querySelectorAll(sel),step=Math.min(45,900/Math.max(1,P.length));
         P.forEach((e,j)=>e.style.transitionDelay=Math.round(300+j*step)+"ms")})});
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("shown");
-      if(e.target.dataset.n)count(e.target);io.unobserve(e.target)}),{threshold:.15});
+      io.unobserve(e.target)}),{threshold:.15});
     document.querySelectorAll(".ld-rv").forEach(e=>io.observe(e));
   }
 

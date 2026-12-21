@@ -1,7 +1,7 @@
 /* Save and share: the same bar and menu on every page */
 .gwt-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:10px}
 .gwt-bar .save{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.gwt-bar .save .lab{font:600 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.gwt-bar .save .lab{font:600 13px/1 var(--body,system-ui,sans-serif);color:var(--muted);margin-right:4px}
 .gwt-bar .save button{border-color:var(--border);background:var(--gwt-btnbg,var(--panel,transparent));color:var(--ink);cursor:pointer}
 .gwt-bar .save button:hover{border-color:var(--ink);background:var(--raise,transparent)}
 .gwt-sharebtn{display:inline-flex;align-items:center;gap:6px;border-color:var(--border);background:var(--gwt-btnbg,var(--panel,transparent));color:var(--ink);padding:0 var(--ctl-px) 0 10px!important;cursor:pointer;margin-left:6px}
@@ -13,7 +13,7 @@
 .gwt-share[hidden]{display:none}
 .gwt-share.sheet{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto;max-width:none}
 .gwt-share .gs-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.gwt-share .gs-hd b{font:600 12px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#5a6b74)}
+.gwt-share .gs-hd b{font:600 13px/1 var(--body,system-ui,sans-serif);color:var(--muted,#5a6b74)}
 .gwt-share .gs-x{border:0;background:none;color:var(--muted,#5a6b74);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
 .gwt-share .gs-link{display:flex;gap:6px;margin-bottom:12px}
 .gwt-share .gs-link input{flex:1;min-width:0;font-family:var(--mono,ui-monospace,monospace);border-color:var(--border,#c3cfd4);background:var(--raise,#eef3f5);color:var(--ink,#13212a)}
@@ -27,7 +27,7 @@
 .gwt-share .gs-masto{display:flex;gap:6px;align-items:flex-end;margin-top:8px}
 .gwt-share .gs-masto[hidden]{display:none}
 .gwt-share .gs-masto label{flex:1;min-width:0;display:grid;gap:4px}
-.gwt-share .gs-masto label span{font:600 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5a6b74)}
+.gwt-share .gs-masto label span{font:600 13px/1 var(--body,system-ui,sans-serif);color:var(--muted,#5a6b74)}
 .gwt-share .gs-masto input{border-color:var(--border,#c3cfd4);background:var(--panel,#fff);color:var(--ink,#13212a);min-width:0}
 .gwt-share .gs-more{display:flex;width:100%;margin-top:10px;background:transparent;color:var(--ink,#13212a);border-color:var(--border,#c3cfd4)}
 .gwt-share .gs-more[hidden]{display:none}
@@ -43,7 +43,7 @@ footer.gf{--ink:#eef3f5;--fm:#9fb0b8;--fl:#2c3d48;--sea:#18262f;--border:#34474f
 footer.gf .gf-in{max-width:1360px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"share" "mid" "nav"}
 footer.gf a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ul)}
 footer.gf a:hover{text-decoration-color:currentColor}
-footer.gf h2{margin:0 0 6px;font:700 11.5px/1.2 var(--body,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:var(--fm)}
+footer.gf h2{margin:0 0 6px;font:700 13px/1.2 var(--body,system-ui,sans-serif);color:var(--fm)}
 footer.gf .gf-share{grid-area:share;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:16px}
 footer.gf .gf-share:not(:has(.gps-row)){display:none}
 footer.gf .gps-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -63,7 +63,7 @@ footer.gf .gf-btn:hover{border-color:var(--fm)}
 footer.gf .gc-sel{border-color:var(--border);background-color:var(--sea);color:var(--ink);cursor:pointer}
 footer.gf .gc-sel:hover,footer.gf .gc-sel:focus-visible{border-color:var(--fm)}
 footer.gf .gc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-footer.gf .gc-lab{font:700 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--fm);margin-right:4px}
+footer.gf .gc-lab{font:700 13px/1 var(--body,system-ui,sans-serif);color:var(--fm);margin-right:4px}
 footer.gf .gc-dl button{border-color:var(--border);background:transparent;color:var(--ink);cursor:pointer}
 footer.gf .gc-dl button:hover,footer.gf .gc-dl button:focus-visible{border-color:var(--out)}
 footer.gf .gf-row .gc-dl{margin-top:0}
@@ -79,15 +79,22 @@ footer.gf .gf-nav{grid-area:nav;display:flex;flex-wrap:wrap;gap:4px 18px;font-si
 @media (max-width:700px){footer.gf .gf-mid{grid-template-columns:repeat(2,minmax(0,1fr))}footer.gf .gf-nav{justify-content:flex-start;padding-top:14px;margin-top:18px;border-top:1px solid var(--fl)}}
 @media print{footer.gf{display:none}}
 
-/* Masthead: Data Explorer in orange on every page, like the Explorer button on Home */
-header.mast nav.top a.navx{opacity:1;background:#ff7a3d;color:#1a0d05;font-weight:650;border-radius:6px}
-header.mast nav.top a.navx:hover,header.mast nav.top a.navx:focus-visible{background:#ff9a66;color:#1a0d05}
-header.mast nav.top a.navx[aria-current]{background:#ff7a3d;box-shadow:0 0 0 2px #13212a,0 0 0 4px #ffc4a3}
+/* Masthead, every page (Ed 2026-12-21): name in sentence case in the body font, Beta as plain text,
+   the current page underlined, Data Explorer in orange text with an orange underline */
+header.mast a.brand{font-family:var(--body);font-stretch:100%;font-weight:600;font-size:19px;letter-spacing:0;text-transform:none}
+@media (max-width:759px){header.mast a.brand{font-size:17px}}
+@media (max-width:430px){header.mast a.brand{font-size:15px}}
+header.mast span.betab{border:0;border-radius:0;padding:0;font:400 14px/1 var(--body);letter-spacing:0;text-transform:none;color:#9fb0b8}
+header.mast nav.top a{border-radius:0}
+header.mast nav.top a[aria-current]{opacity:1;background:none;box-shadow:inset 0 -2px 0 currentColor}
+header.mast nav.top a.navx{opacity:1;color:#ffb38f;font-weight:600}
+header.mast nav.top a.navx:hover,header.mast nav.top a.navx:focus-visible{color:#ffd1b5}
+header.mast nav.top a.navx[aria-current]{background:none;box-shadow:inset 0 -2px 0 #ff7a3d}
 
 /* ONE CONTROL STANDARD, every page (Ed 2026-12-18): every button, pill, drop-down and text box is the same
    height, corner rounding, outline and type. Change the look here, through these values, and nowhere else:
    page style sheets set only colours and layout for controls. Boxes that hold controls use --box-r and --box-pad. */
-:root{--ctl-h:32px;--ctl-r:16px;--ctl-bw:1px;--ctl-px:12px;--ctl-fs:13px;--ctl-fw:600;--ctl-lh:1.2;--box-r:10px;--box-pad:4px;
+:root{--ctl-h:32px;--ctl-r:4px;--ctl-bw:1px;--ctl-px:12px;--ctl-fs:13px;--ctl-fw:600;--ctl-lh:1.2;--box-r:6px;--box-pad:4px;
   --ctl-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23778' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 /* buttons and pills: the shape wins over page rules; padding and layout can be adjusted by a page */
 :is(.seg button,.ctlbtn,.dd summary,.save button,.gwt-sharebtn,.charttype button,.btn,.copy,.sk-play,.b-play,.lg-cp,.mc-again,.gc-dl button,.grpchips button,.presets button,.jump a,
@@ -120,7 +127,7 @@ html.gwt-nowm .gwt-credit{display:none}
 .gwt-wmcard{position:fixed;z-index:60;width:360px;max-width:calc(100vw - 16px);background:var(--panel,#fff);color:var(--ink,#13212a);border:1px solid var(--border,#c3cfd4);border-radius:var(--box-r);box-shadow:0 10px 32px rgba(0,0,0,.25);padding:14px 16px;font:400 14px/1.45 var(--body,system-ui,sans-serif);text-align:left}
 .gwt-wmcard[hidden]{display:none}
 .gwt-wmcard.sheet{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto;max-width:none}
-.gwt-wmcard>b{display:block;font:800 17px/1.2 var(--display,"Archivo","Arial Narrow",sans-serif);font-stretch:80%;margin-bottom:8px}
+.gwt-wmcard>b{display:block;font:600 17px/1.2 var(--body,"IBM Plex Sans",sans-serif);margin-bottom:8px}
 .gwt-wmcard p{margin:0 0 6px;color:var(--muted,#5a6b74)}
 .gwt-wmcard .gw-cite{background:var(--raise,#eef3f5);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:12px;user-select:text;-webkit-user-select:text}
 .gwt-wmcard .gw-btns{display:flex;gap:6px;flex-wrap:wrap}
