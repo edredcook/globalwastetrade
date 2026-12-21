@@ -278,7 +278,7 @@ SCRAP_RANGE = (100.0, 1500.0)   # World Bank (2010): US$120 to 700 per LDT over 
 
 
 def scrap_price(selected):
-    """Tonnage-weighted US$ per tonne of importers' own-weight records of at least
+    """Quantity-weighted US$ per tonne of importers' own-weight records of at least
     SCRAP_MIN_T, or None with fewer than SCRAP_MIN_RECORDS or outside SCRAP_RANGE."""
     rs = [v for (rep, flow, par), v in selected.items()
           if flow == "M" and v["t"] >= SCRAP_MIN_T and v["usd"] > 0 and not v["est"]]
@@ -335,7 +335,7 @@ STREAMS = {
 
 
 # The other material groups. Each stream belongs to one group, which counts its whole
-# tonnage. "borrow" lists streams of other groups (already in plastic_<year>.json) that
+# quantity. "borrow" lists streams of other groups (already in plastic_<year>.json) that
 # the group also shows: in full where they belong to it (textiles: clothing, rags,
 # synthetic fibre; e-waste: assemblies and other electrical scrap), or as a share of
 # them (metals in e-waste, paper and textiles in refuse-derived fuel), set on the page.
