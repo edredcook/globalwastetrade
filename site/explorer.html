@@ -574,7 +574,7 @@ select.savebg{width:auto;flex:0 0 auto;align-self:center}
 .ccols{display:flex;flex-wrap:wrap;gap:8px 14px;flex:1 1 100%}
 .ccols label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
 .ccols input[type=color]{width:34px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--panel);padding:2px;cursor:pointer}
-.cdes{gap:10px}
+.cdes{gap:10px}.cdes:not([open]){gap:0}
 .cdes>summary{font-size:13px;font-weight:600;color:var(--ink)}
 .cdes .mini{min-width:0}.cdes .mini input[type=range]{width:100%}
 .cdes .ctl[hidden],.cdes .mini[hidden]{display:none}
@@ -916,7 +916,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl" data-for="bars treemap scatter stack"><span>Show</span><div class="seg" id="bside"><button data-v="ex" aria-pressed="true">Exporters</button><button data-v="rc" aria-pressed="false">Importers</button><button data-v="rt" aria-pressed="false" data-only="bars">Routes</button><button data-v="mt" aria-pressed="false" data-only="bars">Materials</button></div></div>
         <div class="ctl" data-for="bars" data-side="mt"><span>Each bar</span><div class="seg" id="bmsplit"><button data-v="g" aria-pressed="true">Material group</button><button data-v="s" aria-pressed="false">Stream</button><button data-v="sp" aria-pressed="false">Polymers as one stream</button></div></div>
         <div class="ctl" data-for="bars" data-side="mt"><span>Direction</span><div class="seg" id="bmdir"><button data-v="both" aria-pressed="true">Exports and imports</button><button data-v="ex" aria-pressed="false">Exports</button><button data-v="im" aria-pressed="false">Imports</button></div></div>
-        <div class="ctl" data-for="bars treemap stack" data-noside="mt"><span>Group by</span><div class="seg" id="bgroup"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">Regions</button><button data-v="g" aria-pressed="false">Income groups</button></div></div>
+        <div class="ctl" data-for="bars treemap stack" data-noside="mt rt"><span>Group by</span><div class="seg" id="bgroup"><button data-v="c" aria-pressed="true">Countries</button><button data-v="r" aria-pressed="false">Regions</button><button data-v="g" aria-pressed="false">Income groups</button></div></div>
         <div class="ctl" data-for="stack"><span class="hint" tabindex="0" data-tip="Each bar is divided by where its trade goes to (for exporters) or comes from (for importers).">Split by partner</span><div class="seg" id="bsplit"><button data-v="r" aria-pressed="true">Region</button><button data-v="g" aria-pressed="false">Income group</button></div></div>
         <div class="ctl" data-for="stack"><span>Bar length</span><div class="seg" id="bnorm"><button data-v="abs" aria-pressed="true">Amount</button><button data-v="pct" aria-pressed="false">Share (100%)</button></div></div>
         <div class="ctl" data-for="treemap"><span>Colours</span><div class="seg" id="btcol"><button data-v="shade" aria-pressed="true">One colour</button><button data-v="reg" aria-pressed="false">By region</button><button data-v="inc" aria-pressed="false">By income group</button><button data-v="mix" aria-pressed="false">Mixed</button></div></div>
@@ -2260,12 +2260,12 @@ function key(r,side,grp){if(grp==="b")return "b:"+r.b;if(grp==="s")return "s:"+r
 const BCOL={rep:"#4e79a7",mod:"#bab0ac",imp:"#bab0ac"},BNAME={rep:"Reported",mod:"Imputed",imp:"Imputed"};
 const klabel=k=>k.startsWith("b:")?BNAME[k.slice(2)]:k==="other"?"Everyone else":k==="s:scrap"?"Plastic scrap":k.startsWith("m:")?GWTC.GLAB[k.slice(2)].replace(/&amp;/g,"&"):k.startsWith("s:")?(POLY[k.slice(2)]&&HASP?POLY[k.slice(2)].n:HS[k.slice(2)].n):k.startsWith("g:")?INC[k.slice(2)]:k.startsWith("r:")?k.slice(2):name(k);
 const kcolor=(k,fallback)=>k.startsWith("b:")?BCOL[k.slice(2)]:k.startsWith("s:")?HSCOL[k.slice(2)]:k.startsWith("m:")?GWTC.gcol(k.slice(2)):k.startsWith("g:")?gcol(k.slice(2)):k.startsWith("r:")?rcol(k.slice(2),B.scheme):k==="other"?css("--g-ns"):fallback;
-// Controls that only belong to some of the Show choices (Materials has its own; Group by is for countries).
+// Controls that only belong to some of the Show choices (Materials has its own; Group by is for exporters and importers, not routes).
 // Region type only shows when the chart uses regions: a regions level, Group by or Split by Region, or treemap colours by region.
 function schemeUI(){const t=B.type,box=$("#bschbox");if(!box)return;
-  const use=(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||B.split==="r":false);
+  const use=(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.side!=="rt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||B.split==="r":false);
   box.hidden=!box.dataset.for.split(" ").includes(t)||!use}
-function sideUI(){document.querySelectorAll(".bopts [data-side],.bopts [data-noside]").forEach(d=>{if(!d.dataset.for.split(" ").includes(B.type))return;d.hidden=d.dataset.side?B.side!==d.dataset.side:B.side===d.dataset.noside})}
+function sideUI(){document.querySelectorAll(".bopts [data-side],.bopts [data-noside]").forEach(d=>{if(!d.dataset.for.split(" ").includes(B.type))return;d.hidden=d.dataset.side?B.side!==d.dataset.side:d.dataset.noside.split(" ").includes(B.side)})}
 // Direction needs one country's trade; side by side exports and imports cannot sit with three reporter types' bars.
 function mdirUI(){const on=!!FOC(),seg=$("#bmdir"),both=seg.querySelector('[data-v="both"]');
   seg.classList.toggle("idle",!on);seg.title=on?"":"Pick a country or a group";
