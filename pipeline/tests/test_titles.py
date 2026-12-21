@@ -40,5 +40,43 @@ class Titles(unittest.TestCase):
             self.assertNotIn("waste", g["t"])
 
 
+class ImputedNote(unittest.TestCase):
+    """Ed, 20 Dec 2026: 'were traded'; the imputed part sits in a note under the map or chart, not in the title,
+    and saved pictures carry it in the caption."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (SITE / "explorer.html").read_text(encoding="utf-8")
+
+    def test_were_traded(self):
+        self.assertNotIn("${PW()} was traded", self.html)
+        self.assertEqual(self.html.count("of ${PW()} were traded"), 3)
+
+    def test_titles_carry_year_only(self):
+        h = self.html
+        self.assertIn("MYL=ylT();MAPIMP=impNoteOf(sr);", h)
+        self.assertIn("CYL=ylT();CIMP=impNoteOf(", h)
+        self.assertNotIn("of it imputed", h)
+        # titles use the plain year; YL (with the imputed part) is left for the year list and download notes
+        import re
+        self.assertEqual(re.findall(r"\$\{YL\}", h), [])
+        self.assertIn("years:YL", h)
+
+    def test_note_under_map_and_chart(self):
+        h = self.html
+        self.assertIn('impKey=n=>n?{h:"Imputed",items:[KI.tx(n)],nosave:true}:null', h)
+        self.assertIn("KEY.push(impKey(MAPIMP));", h)
+        self.assertIn("impKey(CIMP)]", h)
+
+    def test_saved_caption(self):
+        h = self.html
+        self.assertIn("was imputed.", h)
+        self.assertIn("of the quantity shown", h)
+        self.assertNotIn("of the tonnes shown", h)
+        self.assertIn("impSentence(MAPIMP)+` Source:", h)
+        self.assertIn("impSentence(CIMP)", h)
+        self.assertIn("MAPKEY.filter(g=>!g.nosave)", h)
+
+
 if __name__ == "__main__":
     unittest.main()
