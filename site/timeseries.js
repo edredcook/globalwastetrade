@@ -34,13 +34,13 @@ const SUBHASH={totals:"time-series",years:"year-by-year",glance:"at-a-glance",co
 const q=new URLSearchParams(location.search);
 const toks=s=>(s||"").split(",").filter(t=>/^(c|g|r):/.test(t));
 const pick=(v,ok,d)=>ok.includes(v)?v:d;
-const DEF={sch:"wb",ts:0,tr:0,from:["g:H"],to:["g:U","g:M","g:L"],split:"sx",ctype:"area",smooth:"off",ev:["china","bplas","bew","eu"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
+const DEF={sch:"wb",ts:0,tr:0,from:[],to:[],split:"sx",ctype:"area",smooth:"off",ev:["china","bplas","bew","eu"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
 const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",imp:"1",basis:"split",hk:"cn",focus:null,tab:"totals",gq:"",
   sch:pick(q.get("tsch"),Object.keys(SCHEMES),"wb"),
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))),tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
   from:q.has("from")?toks(q.get("from")):DEF.from.slice(),to:q.has("to")?toks(q.get("to")):DEF.to.slice(),
   y0:+q.get("y0")||0,y1:+q.get("y1")||0,ya:+q.get("ya")||0,yb:+q.get("yb")||0,
-  split:pick(q.get("split"),Object.keys(SPLITN),DEF.split),ctype:pick(q.get("ct"),["lines","area","bars","pct"],DEF.ctype),smooth:q.get("sm")==="on"?"on":"off",
+  split:pick(q.get("split"),Object.keys(SPLITN),DEF.split),ctype:pick(q.get("ct"),["lines","area","bars","pct"],DEF.ctype),smooth:q.get("sm")==="on"?"on":"off",incn:q.get("incn")==="off"?"off":"on",
   ev:q.has("ev")?q.get("ev").split(",").filter(k=>EVENTS.some(e=>e[0]===k)):DEF.ev.slice(),
   fdir:pick(q.get("tfd"),["out","in","both"],"both"),
   hdir:pick(q.get("hdir"),["in","out"],"in"),gdir:pick(q.get("gdir"),["in","out"],"out"),cdir:pick(q.get("cdir"),["in","out"],"in"),cgrp:pick(q.get("cgrp"),["c","r","g"],"c")};
@@ -336,6 +336,28 @@ const placeTxt=a=>{if(a.length&&a.every(t=>t[0]==="g"&&GW[t[2]])){const g=a.map(
   return a.length>3?a.length+" places":andList(a.map(t=>tokLabel(t)[0]))};
 const routeTxt=()=>S.incf==="hl"||HLF()?" from high-income to middle- and low-income countries":S.incf==="oe"?" from OECD to non-OECD countries"
   :(S.from.length?" from "+placeTxt(S.from):"")+(S.to.length?" to "+placeTxt(S.to):"");
+// A picked country whose income group (or OECD membership) changes over the years shown, on a route set by income
+// group or by OECD: the years it sits on the route's exporting side are shaded, named in the key, and explained in a
+// note the reader can switch off (Chart controls > Shaded years note).
+const runTxt=ys=>{const r=[];for(const y of ys){const l=r[r.length-1];if(l&&y===l[1]+1)l[1]=y;else r.push([y,y])}
+  return andList(r.map(([a,b])=>a===b?String(a):`${a}–${b}`))};
+function incShade(){const F=S.focus;if(!F||F.codes.length!==1)return null;const j=D.idx.get(String(F.codes[0]));if(j==null)return null;
+  let on,lab,kind;
+  if(S.incf==="oe"){on=i=>!!oecdMask(i)[j];lab="in the OECD";kind="oe"}
+  else if(S.incf==="hl"||HLF()){on=i=>D.incY[i][j]==="H";lab="high-income";kind="hl"}
+  else{const gs=a=>a.filter(t=>t[0]==="g"&&GW[t[2]]),gf=gs(S.from),g=gf.length?gf:gs(S.to);if(!g.length)return null;
+    const k=g.map(t=>t[2]);on=i=>k.includes(D.incY[i][j]);lab=placeTxt(g).replace(/ countries$/,"");kind="g"}
+  const ys=Y.filter((y,k)=>on(I0+k));if(!ys.length||ys.length===N)return null;
+  const nm=F.name,when=runTxt(ys);
+  const note=kind==="hl"?`Shaded: years ${nm} was high-income (World Bank, by year): ${when}. In those years this route counts only ${nm}'s exports; in the other years only its imports from high-income countries.`
+    :kind==="oe"?`Shaded: years ${nm} was an OECD member: ${when}. In those years this route counts only ${nm}'s exports; in the other years only its imports from OECD countries.`
+    :`Shaded: years ${nm} was ${lab} (World Bank, by year): ${when}.`;
+  return {ys,key:`${nm} ${lab}`,note}}
+function drawShade(f,sh){const {svg,W,H,m,x}=f,st=N>1?x(Y[1])-x(Y[0]):40,g=svg.insert("g",":first-child").attr("data-k","incshade"),lw=[];
+  for(const y of sh.ys){const l=lw[lw.length-1];if(l&&y===l[1]+1)l[1]=y;else lw.push([y,y])}
+  for(const [a,b] of lw){const L=Math.max(m.l,x(a)-st/2),R=Math.min(W-m.r,x(b)+st/2);
+    g.append("rect").attr("x",L).attr("y",m.t).attr("width",Math.max(0,R-L)).attr("height",H-m.t-m.b).style("fill",css("--ink")).style("opacity",.09).style("stroke","none");
+    if(R-L-10>=tw(sh.key,11))g.append("text").attr("x",L+5).attr("y",m.t+13).style("fill",css("--muted")).style("font-size","11px").text(sh.key)}}
 function totTitle(){const rep=S.split==="rep";
   return `${PPT()?"Price per tonne of "+matLow():cap1(matLow())} traded${routeTxt()}${focusTxt()}${rep?", by reporter type":`, ${VN[S.v]}${S.split==="none"?"":", by "+SPLITN[S.split]}`}, ${Y[0]===LAST?Y[0]:Y[0]+"–"+LAST}${BTAG()}`}
 // what the Explorer's Reported and modelled setting keeps
@@ -385,6 +407,8 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   axes(f,y,share?d3.format(".0%"):v=>d3.format(",~r")(+(v/dv).toPrecision(6)));
   axisLabels(f,ul,"Year");
   EL.draw();
+  const sh=incShade();if(sh){drawShade(f,sh);svg.select('[data-k="incshade"]').lower()}
+  {const n=$("#nT"),c=$("#incctl"),show=!!sh&&S.incn==="on";if(c)c.hidden=!sh;if(n){n.hidden=!show;n.textContent=show?sh.note:""}}
   if(gr){const c=css("--res"),at=k=>Y.map((yy,i)=>gs[i]+gr[i][k]),lo=at("low_t"),mid=at("central_t");
     const g=svg.append("g").attr("data-k","grey");g.append("title").text("Estimate, not customs records: the Global E-waste Monitor's method (Baldé et al. 2022). Exports of electrical goods from high-income countries priced far below normal, scaled so that 2019 matches its 3.3 Mt, of which 33 to 70% is e-waste. The band is that range, added to the customs records.");
     g.append("path").attr("fill",c).attr("opacity",.16).attr("stroke","none").attr("d",d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo[i])).y1((d,i)=>y(ghi[i])).curve(cv)(Y));
@@ -425,7 +449,8 @@ function chartT(){const el=$("#cT"),lg=$("#lT");$("#hT").textContent=totTitle();
   const anySmall=P&&ser.some(s=>s.w&&s.d.some((v,i)=>v!=null&&smallT(s.w[i])));
   lg.innerHTML=(endLab?"":lgGrid(ser,lg.clientWidth||el.clientWidth||600))
     +(anySmall?`<span><i style="background:var(--muted);opacity:.35"></i>Faded: ${SMALLT}</span>`:"")
-    +(gr?`<span><i style="background:var(--res);opacity:.3"></i>With e-waste shipped as used goods (estimate)</span>`:"")+EL.key()}
+    +(gr?`<span><i style="background:var(--res);opacity:.3"></i>With e-waste shipped as used goods (estimate)</span>`:"")+EL.key()
+    +(sh?`<span><i style="background:var(--ink);opacity:.18"></i>${esc(sh.key)}</span>`:"")}
 // The Global E-waste Monitor's estimate of e-waste shipped as used goods, added as a band to the
 // world total of e-waste in whole tonnes. It has no routes, so any filter or other material hides it.
 const EWK=["eprec","epcb","weee","weeeo"];
@@ -749,7 +774,8 @@ function caption(c){const p=[];
     if(S.ts)p.push(`Top ${TOPS[S.ts]} exporters.`);if(S.tr)p.push(`Top ${TOPS[S.tr]} importers.`);
     if(S.incf==="hl")p.push("Only trade from high-income to middle- and low-income countries.");if(S.incf==="oe")p.push("Only trade from OECD to non-OECD countries (membership by year).");
     if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
-    const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" partly imputed.")}
+    const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" partly imputed.");
+    if(c==="T"&&S.incn==="on"){const sh=incShade();if(sh)p.push(sh.note)}}
   p.push(`Source: UN Comtrade${c==="V"?" and national statistics offices":c==="W"||c==="S"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
 const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage: ${wName(wKey())}`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
 const LEG={T:"#lT",E:"#lE",W:"#lW",S:null,V:"#lV",F:null,G:"#lG"};
@@ -935,7 +961,7 @@ function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,
   for(const k of ["tab","sub","w","xr","xi","xm","xe"])p.delete(k);
   set("tsch",S.sch,"wb");set("ts",S.ts?TOPS[S.ts]:"","");set("tr",S.tr?TOPS[S.tr]:"","");const lst=(k,a)=>{if(a.join()===DEF[k].join())p.delete(k);else p.set(k,a.join(",")||"-")};lst("from",S.from);lst("to",S.to);
   set("y0",I0!==D.span[0]?Y[0]:"","");set("y1",I1!==D.span[1]?LAST:"","");
-  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");p.delete("hs");set("tfd",S.fdir,"both");
+  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");p.delete("hs");set("tfd",S.fdir,"both");
   if(S.ev.join(",")===DEF.ev.join(","))p.delete("ev");else p.set("ev",S.ev.join(","));
   set("hdir",S.hdir,"in");set("cgrp",S.cgrp,"c");set("cdir",S.cdir,"in");set("gdir",S.gdir,"out");
   set("ya",S.tab==="compare"?S.ya:"","");set("yb",S.tab==="compare"?S.yb:"","");
