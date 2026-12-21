@@ -2123,7 +2123,7 @@ function side(){
   if(!S.sel){
     const rs=routes(),tot=agg(rs);
     el.innerHTML=`<div class="col lead"><div><span class="pill">${esc(S.region||"World")} · ${YLT} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div>${codesBox()}</div>
-    <div class="kpis"><div class="kpi"><span>Weight</span><b>${fT(tot.t)}</b></div><div class="kpi"><span>Value</span><b>${fU(tot.usd)}</b><em>${fP(mval(tot,"ppt"))} average</em></div>${greyKpi()}</div>
+    <div class="kpis"><div class="kpi"><span>Quantity</span><b>${fT(tot.t)}</b></div><div class="kpi"><span>Value</span><b>${fU(tot.usd)}</b><em>${fP(mval(tot,"ppt"))} average</em></div>${greyKpi()}</div>
     <div class="trend" id="trend"></div>
     <div class="mirror">${ledger()} ${tot.t?d3.format(".0%")(tot.est/tot.t)+" of the amount here is estimated.":""}</div></div>${(()=>{const h=hidBars(rs);return h?`<div class="brk">${h}</div>`:""})()}
     <div><h4>Biggest exporters ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"ex",m,10),css("--out"),m)}</div></div>
@@ -2234,7 +2234,7 @@ function drawTrend(){
   svg.on("click",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px));if(yrs.includes(yr)&&yr!==YEAR)goYear(yr)})
      .on("mousemove",e=>{const [px]=d3.pointer(e);const yr=Math.round(x.invert(px)),i=yrs.indexOf(yr);if(i<0)return;
        showTip(e,`<b>${yr}</b>`+ser.map(s=>`<br>${esc(s.k)}: ${s.ys[i]==null?"—":f(s.ys[i])+(s.ys.sm[i]?` (${SMALLT})`:"")}`).join(""))}).on("mouseleave",hideTip);
-  el.innerHTML=`<h4>${({t:"Weight",usd:"Value",ppt:"Price"})[m]}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
+  el.innerHTML=`<h4>${({t:"Quantity",usd:"Value",ppt:"Price"})[m]}, ${yrs[0]} to ${yrs[yrs.length-1]}</h4>`;el.append(svg.node());
   el.insertAdjacentHTML("beforeend",`<div class="leg">${ser.map(s=>`<span><i class="${s.dash?"dash":""}" style="border-color:${s.col}"></i>${esc(s.k)}</span>`).join("")}${ser.some(s=>s.ys.sm.some(Boolean))?`<span><i style="border-color:var(--muted);opacity:.4"></i>Faded: ${SMALLT}</span>`:""}</div>`);
 }
 
