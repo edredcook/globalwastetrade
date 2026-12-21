@@ -2265,9 +2265,9 @@ const kcolor=(k,fallback)=>k.startsWith("b:")?BCOL[k.slice(2)]:k.startsWith("s:"
 function schemeUI(){const t=B.type,box=$("#bschbox");if(!box)return;
   const use=(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.side!=="rt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||!S.sel&&B.split==="r":false);
   box.hidden=!box.dataset.for.split(" ").includes(t)||!use}
-// Show names the direction: with a country picked, 'Sending to Russia' and 'Receiving from Russia' (Ed 2026-12-21)
+// Show names the direction: with a country picked, 'Exporting to Russia' and 'Importing from Russia' (Ed 2026-12-21)
 function dirUI(){const n=S.sel&&["bars","stack","treemap"].includes(B.type)?name(S.sel):null;
-  $('#bside [data-v="ex"]').textContent=n?`Sending to ${n}`:"Exporters";$('#bside [data-v="rc"]').textContent=n?`Receiving from ${n}`:"Importers";
+  $('#bside [data-v="ex"]').textContent=n?`Exporting to ${n}`:"Exporters";$('#bside [data-v="rc"]').textContent=n?`Importing from ${n}`:"Importers";
   const sp=$("#bsplit").closest(".ctl");sp.querySelector("span").textContent=B.side==="rc"?"Split by origin":"Split by destination";
   if(B.type==="stack")sp.hidden=!!S.sel}
 function sideUI(){document.querySelectorAll(".bopts [data-side],.bopts [data-noside]").forEach(d=>{if(!d.dataset.for.split(" ").includes(B.type))return;d.hidden=d.dataset.side?B.side!==d.dataset.side:d.dataset.noside.split(" ").includes(B.side)})}
@@ -2476,7 +2476,7 @@ const byInc=(a,b)=>GORDER.indexOf(a.k.slice(2))-GORDER.indexOf(b.k.slice(2));
 const rankDir=()=>S.sel&&(B.side==="ex"||B.side==="rc")?B.side:null;
 const rankRoutes=v=>{const rs=bRoutes(v),d=rankDir();return d==="ex"?rs.filter(r=>r.rc===S.sel&&r.ex!==S.sel):d==="rc"?rs.filter(r=>r.ex===S.sel&&r.rc!==S.sel):rs};
 function rankWhat(what,scope){const d=rankDir();if(!d)return [what,scope];const n=name(S.sel),c=B.group!=="g"&&B.group!=="r";
-  return [(c?"countries":what)+(d==="ex"?` sending ${PW()} to `:` receiving ${PW()} from `)+n,scope.replace(` involving ${n}`,"")]}
+  return [(c?"countries":what)+(d==="ex"?` exporting ${PW()} to `:` importing ${PW()} from `)+n,scope.replace(` involving ${n}`,"")]}
 function barChart(m,who,scope){
   if(B.side==="mt")return matChart(m,who);
   if(B.view===3)return barCompare(m,who,scope);
@@ -2563,7 +2563,7 @@ function barCompare(m,who,scope){
     return {k,label:klabel(k),a,link:k}});
   const shown=multiBars(m,items,VSHORT.map((t,i)=>({t,col:css(VCOL[i]),key:VKEY[i],def:i===2})),2);if(!shown)return;
   const [what,scp]=rankWhat(B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers"),scope);scope=scp;
-  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne of ${PW()} by reporter type: the ${shown.length} largest ${what}, ${CYL}${scope}`:`Top ${shown.length} ${what} of ${PW()} by ${mlabel(m)}, by reporter type, ${CYL}${scope}`;
+  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne of ${PW()} by reporter type: the ${shown.length} largest ${what}, ${CYL}${scope}`:`Top ${shown.length} ${what}${rankDir()?"":` of ${PW()}`} by ${mlabel(m)}, by reporter type, ${CYL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by resolved weight, ${pminC()}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
 }
 // Ranking by material: one bar per material group or stream. With one country's trade, its exports and its imports
@@ -2641,7 +2641,7 @@ function treemap(m,who,scope){
     const vt=`${fmt(d.value,m)} · ${d3.format(".0%")(d.value/total)}`,vf=Math.max(7,L.f-1);
     if(D.vals&&!L.rot&&h>=(big?8:2)+L.f*1.15+vf*1.3&&vt.length*vf*.6<=w-6)g.append("text").attr("x",big?8:3).attr("y",(big?8:2)+L.f*.9+vf*1.25).attr("font-size",vf).attr("fill","#fff").attr("opacity",.9).text(vt)});
   chartRows=top.map(([k,v])=>({name:klabel(k),[mlabel(m)]:Math.round(v),share:+(v/total).toFixed(4)}));chartCols=["name",mlabel(m),"share"];
-  $("#ctitle").textContent=S.sel?`Who ${B.side==="rc"?`receives ${PW()} from`:`sends ${PW()} to`} ${name(S.sel)}: shares of ${mlabel(m)}, ${CYL}${scope.replace(` involving ${name(S.sel)}`,"")}`:`Who ${B.side==="rc"?"receives":"sends"} ${PW()}: shares of ${mlabel(m)}, ${CYL}${scope}`;
+  $("#ctitle").textContent=S.sel?`Who ${B.side==="rc"?`imports ${PW()} from`:`exports ${PW()} to`} ${name(S.sel)}: shares of ${mlabel(m)}, ${CYL}${scope.replace(` involving ${name(S.sel)}`,"")}`:`Who ${B.side==="rc"?"receives":"sends"} ${PW()}: shares of ${mlabel(m)}, ${CYL}${scope}`;
   $("#cnote").textContent=`Top ${B.top}, then everyone else. Based on ${who}.`;
   {const tk=B.group!=="c"?top.map(d=>d[0]):B.tcol==="reg"?top.map(d=>"r:"+(regOf(d[0],B.scheme)||"Unallocated")):B.tcol==="inc"?top.map(d=>"g:"+inc(d[0])):[];setCKey([...keyFor(B.group==="c"?B.tcol==="reg"?"r":B.tcol==="inc"?"g":"c":B.group,tk),...(BS?[bKey()]:[])])}
 }
@@ -2650,7 +2650,7 @@ function treemap(m,who,scope){
 function stacked(m,who,scope){
   if(m==="ppt")m="t";
   const sd=B.side==="rc"?"rc":"ex",od=sd==="ex"?"rc":"ex",pct=B.norm==="pct";
-  // A country picked: the countries sending to it (or receiving from it), as in Ranking. Their partner is always the
+  // A country picked: the countries exporting to it (or importing from it), as in Ranking. Their partner is always the
   // picked country, so the bars are split by material group instead.
   const MS=!!S.sel,rs=dropNS(MS?rankRoutes():bRoutes(),[B.group==="g"&&sd,!MS&&B.split==="g"&&od]);
   const bk=r=>key(r,sd,B.group),sk=r=>B.split==="g"?"g:"+inc(r[od]):"r:"+(regOf(r[od],B.scheme)||"Unallocated");
@@ -2684,7 +2684,7 @@ function stacked(m,who,scope){
   chartRows=items.map(d=>Object.assign({name:d.label,[`total_${m==="t"?"tonnes":"usd"}`]:Math.round(d.v)},...d.parts.map(([c,v])=>({[MS?mLabel(c):klabel(c)]:Math.round(v)}))));chartCols=["name",`total_${m==="t"?"tonnes":"usd"}`,...cats.map(MS?mLabel:klabel)];
   const end=sd==="ex"?"destination":"origin",sp=MS?"material group":`${end} ${B.split==="g"?"income group":"region"}`;
   let what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"exporters":"importers");
-  if(MS){what=(B.group==="c"?"countries":what)+(sd==="ex"?` sending ${PW()} to `:` receiving ${PW()} from `)+name(S.sel);scope=scope.replace(` involving ${name(S.sel)}`,"")}
+  if(MS){what=(B.group==="c"?"countries":what)+(sd==="ex"?` exporting ${PW()} to `:` importing ${PW()} from `)+name(S.sel);scope=scope.replace(` involving ${name(S.sel)}`,"")}
   $("#ctitle").textContent=`Top ${B.top} ${what}${MS?"":` of ${PW()}`}, split by ${sp}, ${pct?"share of ":""}${mlabel(m)}, ${CYL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.`;
   setCKey(MS?[{h:"Material group",rows:krows(cats.length),items:cats.map(c=>KI.sq(mColor(c),mLabel(c)))}]:[...keyFor(B.split,cats,`${end[0].toUpperCase()+end.slice(1)} ${B.split==="g"?"income group":"region"}`),...(BS?[bKey()]:[])]);
