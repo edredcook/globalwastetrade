@@ -61,7 +61,7 @@
       "reference": "Gaulier, G. and Zignago, S. (2010) *BACI: International Trade Database at the Product-Level. The 1994–2007 Version*. CEPII Working Paper 2010-23. Paris: CEPII.",
       "link": "",
       "accessed": "",
-      "used_for": "checking the 2023 tonnages of the wastes that contain embedded plastic, and as a model for the cleaning rules and for the reliability-weighted mean. BACI data appear only on the Validation page.",
+      "used_for": "checking the 2023 quantities of the wastes that contain embedded plastic, and as a model for the cleaning rules and for the reliability-weighted mean. BACI data appear only on the Validation page.",
       "anchor": ""
     },
     {
@@ -110,7 +110,7 @@
       "reference": "OECD (2022) *Global Plastics Outlook: Economic Drivers, Environmental Impacts and Policy Options*. Paris: OECD Publishing.",
       "link": "https://doi.org/10.1787/de747aef-en",
       "accessed": "",
-      "used_for": "the tonnage of plastic in e-waste in 2022, the numerator of the e-waste plastic share.",
+      "used_for": "the quantity of plastic in e-waste in 2022, the numerator of the e-waste plastic share.",
       "anchor": ""
     },
     {
