@@ -75,8 +75,8 @@ function rankYears(P,mat){var ys={};Object.keys(P.eurostat).forEach(function(iso
 function drawYear(P,el,st){
   var rows=yearRows(P,st.place,st.mat),uk=st.place==="GBR",parts=uk?UKPARTS:PARTS,name=P.names[st.place]||st.place;
   var mlab=MATN[st.mat].toLowerCase(),ttl;
-  if(uk)ttl=(st.mat==="glass"?"Glass (re-melt)":st.mat==="all"?"All":MATN[st.mat])+" packaging exported for recycling, "+name+", tonnes";
-  else ttl=(st.mat==="all"?"Packaging":MATN[st.mat]+" packaging")+" recycled, by where it was recycled, "+name+", tonnes";
+  if(uk)ttl=(st.mat==="glass"?"Glass (re-melt)":st.mat==="all"?"All":MATN[st.mat])+" packaging exported for recycling, "+name+", tonnes per year";
+  else ttl=(st.mat==="all"?"Packaging":MATN[st.mat]+" packaging")+" recycled, by where it was recycled, "+name+", tonnes per year";
   document.getElementById("rep-title").textContent=ttl;R.title=ttl;
   if(!rows.length){el.innerHTML='<p class="empty">No report for '+esc(name)+", "+esc(mlab)+".</p>";legend([],null);return}
   var W=Math.max(320,el.clientWidth||800),H=Math.round(Math.min(440,Math.max(280,W*.5))),m={t:12,r:12,b:28,l:58};
@@ -298,7 +298,7 @@ function initDest(S,PCT){
           .on("mousemove",function(e){showTip(e,"<b>"+esc(r.name)+", "+y+"</b><br>"+esc(m.name)+" packaging received, modelled: "+fmt(r.t)+"<br>"+rnd(r.t/total*100)+"% of the total from "+esc(exName(S,st.ex)))}).on("mouseleave",hideTip)});
       dLegend([["EU partner"+(y<=2020?" (with the UK)":""),"var(--res)"],["Outside the EU","var(--out)"]].concat(rest>0?[["Other destinations","var(--g-ns)"]]:[]))})}
   function drawDTime(S){var m=DM[st.mat],c=((S.streams[st.mat]||{})[st.view])||{},ys=dYears(S);
-    var ttl=m.name+" packaging sent abroad from "+exName(S,st.ex)+", by year, tonnes (modelled)";
+    var ttl=m.name+" packaging sent abroad from "+exName(S,st.ex)+", tonnes per year (modelled)";
     document.getElementById("dst-title").textContent=ttl;D.title=ttl;
     var rows=ys.map(function(y){var a=0,b=0;Object.keys(c).forEach(function(i){if(!inSet(i,st.ex))return;var v=c[i][y];if(v){a+=v[0];b+=v[1]}});return {year:y,eu:a,other:b}});
     D.rows=rows;D.kind="time";var last=ys.filter(function(y){return y<=2024}).pop();document.getElementById("dst-cov").textContent=cov(last);
