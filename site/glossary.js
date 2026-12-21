@@ -6,14 +6,14 @@
 // GWTDef.wrap(html) marks each 'resolved' and 'embedded plastic' in page text, so text edited at /admin
 // needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
 window.GWTDef=(function(){
-  const LINK="about.html#resolved",EMB="about.html#embedded-materials";
+  const LINK="about.html#resolved",EMB="about.html#embedded-materials",IMP="about.html#imputation";
   // The Resolved pop-out's words: content/terms.json, edited at /admin. {method} and {how} in
   // resolved_chosen are filled from resolved_methods for the Resolve by choice.
   let T=null;
   try{fetch(new URL("content/terms.json",document.currentScript&&document.currentScript.src||location.href),{cache:"no-cache"})
     .then(r=>r.ok?r.json():null).then(j=>{if(!j)return;T=j;if(on&&pop&&!pop.hidden)show(on)}).catch(()=>{})}catch(e){}
   // Other terms: GWTDef.add("key", () => html) and data-def="key" on the element.
-  const DEFS={emb:embHtml,used:()=>TAGS.used,product:()=>TAGS.product,byproduct:()=>TAGS.byproduct};
+  const DEFS={imp:impHtml,emb:embHtml,used:()=>TAGS.used,product:()=>TAGS.product,byproduct:()=>TAGS.byproduct};
   // Tags after stream names (Ed, 16 Dec 2026): '(used goods)', '(product)', '(by-product)'.
   // GWTDef.tag("(used goods)") gives the data-def key for a tag, or "" for any other bracket.
   const TAGS={
@@ -38,6 +38,11 @@ window.GWTDef=(function(){
     const how=(t.resolved_methods||[]).find(x=>x.key===m);
     const text=how?String(t.resolved_chosen||"").replace(/\{method\}/g,how.name||"").replace(/\{how\}/g,how.how||""):t.resolved_default;
     return `<b>${esc(t.resolved_title||"Resolved")}</b>${paras(text)}<a href="${LINK}">${esc(t.resolved_link||"How reports are resolved")}</a>`;
+  }
+  // Imputed (Ed, 21 Dec 2026): the Imputed column of the Data Explorer's key, in content/terms.json (edited at /admin)
+  function impHtml(){
+    const t=T||{};
+    return `<b>${esc(t.imputed_title||"Imputed")}</b>${paras(t.imputed_text||"")}<a href="${IMP}">${esc(t.imputed_link||"How data were imputed")}</a>`;
   }
   // 'resolved' and 'embedded plastic' in HTML text (not in tags or link text) become terms with the pop-out
   function wrap(s){
