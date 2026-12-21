@@ -1566,7 +1566,8 @@ segment("#shade","v",v=>{D.shade=v;applyDesign();drawMap()});
 segment("#linc","v",v=>{D.linc=v==="on";applyDesign();drawMap()});
 segment("#vals","v",v=>{D.vals=v==="on";applyDesign();drawChart()});
 $("#d-lcol").onchange=e=>{D.lcol=e.target.value;applyDesign();drawChart()};
-for(const [id,key] of [["cdes","gwt-cdes"]]){const el=$("#"+id);try{el.open=localStorage.getItem(key)==="1"}catch(e){}el.addEventListener("toggle",()=>{try{localStorage.setItem(key,el.open?"1":"0")}catch(e){}})}
+// Chart design starts closed on every visit (Ed 2026-12-21); the old remembered choice is cleared.
+try{localStorage.removeItem("gwt-cdes")}catch(e){}
 applyDesign();
 
 // ---------- geometry ----------
