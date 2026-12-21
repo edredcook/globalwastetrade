@@ -2263,8 +2263,13 @@ const kcolor=(k,fallback)=>k.startsWith("b:")?BCOL[k.slice(2)]:k.startsWith("s:"
 // Controls that only belong to some of the Show choices (Materials has its own; Group by is for exporters and importers, not routes).
 // Region type only shows when the chart uses regions: a regions level, Group by or Split by Region, or treemap colours by region.
 function schemeUI(){const t=B.type,box=$("#bschbox");if(!box)return;
-  const use=(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.side!=="rt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||B.split==="r":false);
+  const use=(t==="sankey"?B.lv.some(l=>lvGrp(l)==="r"):t==="bars"?B.side!=="mt"&&B.side!=="rt"&&B.group==="r":t==="treemap"?B.group==="r"||B.group==="c"&&B.tcol==="reg":t==="stack"?B.group==="r"||!S.sel&&B.split==="r":false);
   box.hidden=!box.dataset.for.split(" ").includes(t)||!use}
+// Show names the direction: with a country picked, 'Sending to Russia' and 'Receiving from Russia' (Ed 2026-12-21)
+function dirUI(){const n=S.sel&&["bars","stack","treemap"].includes(B.type)?name(S.sel):null;
+  $('#bside [data-v="ex"]').textContent=n?`Sending to ${n}`:"Exporters";$('#bside [data-v="rc"]').textContent=n?`Receiving from ${n}`:"Importers";
+  const sp=$("#bsplit").closest(".ctl");sp.querySelector("span").textContent=B.side==="rc"?"Split by origin":"Split by destination";
+  if(B.type==="stack")sp.hidden=!!S.sel}
 function sideUI(){document.querySelectorAll(".bopts [data-side],.bopts [data-noside]").forEach(d=>{if(!d.dataset.for.split(" ").includes(B.type))return;d.hidden=d.dataset.side?B.side!==d.dataset.side:d.dataset.noside.split(" ").includes(B.side)})}
 // Direction needs one country's trade; side by side exports and imports cannot sit with three reporter types' bars.
 function mdirUI(){const on=!!FOC(),seg=$("#bmdir"),both=seg.querySelector('[data-v="both"]');
@@ -2365,7 +2370,7 @@ let CYL=YLT;
 function drawChart(){
   CYL=ylT();CIMP=impNoteOf(bRoutes(B.view===3?2:B.view));
   chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);CSMALL=false;
-  mdirUI();schemeUI();
+  mdirUI();schemeUI();dirUI();
   const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
   if(CSMALL){if(B.type==="value")$("#cleg").insertAdjacentHTML("beforeend",keyItem(KI.fade("var(--muted)","faded: "+SMALLT)));else setCKey([...CKEY,{h:"Prices",items:[KI.fade("var(--muted)","faded: "+SMALLT)]}])}
@@ -2471,7 +2476,7 @@ const byInc=(a,b)=>GORDER.indexOf(a.k.slice(2))-GORDER.indexOf(b.k.slice(2));
 const rankDir=()=>S.sel&&(B.side==="ex"||B.side==="rc")?B.side:null;
 const rankRoutes=v=>{const rs=bRoutes(v),d=rankDir();return d==="ex"?rs.filter(r=>r.rc===S.sel&&r.ex!==S.sel):d==="rc"?rs.filter(r=>r.ex===S.sel&&r.rc!==S.sel):rs};
 function rankWhat(what,scope){const d=rankDir();if(!d)return [what,scope];const n=name(S.sel),c=B.group!=="g"&&B.group!=="r";
-  return [what+(d==="ex"?(c?" to ":" exporting to "):(c?" from ":" importing from "))+n,scope.replace(` involving ${n}`,"")]}
+  return [(c?"countries":what)+(d==="ex"?` sending ${PW()} to `:` receiving ${PW()} from `)+n,scope.replace(` involving ${n}`,"")]}
 function barChart(m,who,scope){
   if(B.side==="mt")return matChart(m,who);
   if(B.view===3)return barCompare(m,who,scope);
@@ -2497,7 +2502,8 @@ function barChart(m,who,scope){
   if(D.vals)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Sans, sans-serif").attr("fill","var(--muted)").text(d=>fmt(d.v,m)+(sm(d)?" · small trade":"")));
   chartRows=items.map(d=>({name:d.label,tonnes:Math.round(d.a.t),usd:Math.round(d.a.usd),usd_per_tonne:pOK(d.a.t)?Math.round(d.a.usd/d.a.t):"",...(BS?{reported_tonnes:Math.round(d.a.t-d.a.mt-d.a.it),modelled_tonnes:Math.round(d.a.mt),imputed_tonnes:Math.round(d.a.it)}:{})}));chartCols=["name","tonnes","usd","usd_per_tonne",...(BS?["reported_tonnes","modelled_tonnes","imputed_tonnes"]:[])];
   const [what,scp]=rankWhat(B.side==="rt"?"routes":B.group==="g"?"income groups":B.group==="r"?"regions":(B.side==="ex"?"exporters":"importers"),scope);scope=scp;
-  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what} of ${PW()}, ${CYL}${scope}`:`Top ${N} ${what} of ${PW()} by ${mlabel(m)}, ${CYL}${scope}`;
+  const ofW=rankDir()?"":` of ${PW()}`;
+  $("#ctitle").textContent=m==="ppt"?`Price paid per tonne: the ${N} largest ${what}${ofW}, ${CYL}${scope}`:`Top ${N} ${what}${ofW} by ${mlabel(m)}, ${CYL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.${m==="ppt"?` Price is value ÷ weight; shown for the largest by weight, ${pminC()}.`:""}${B.side!=="rt"&&B.group!=="c"?` Grouped by where they ${B.side==="ex"?"send from":"receive"}.`:""}`;
   if(B.side!=="rt")setCKey([...keyFor(B.group,items.map(d=>d.k)),...(BS?[bKey()]:[])]);else if(BS)setCKey([bKey()]);
 }
@@ -2603,7 +2609,7 @@ function valueChart(who,scope){
 }
 function treemap(m,who,scope){
   if(m==="ppt")m="t";
-  const rs=dropNS(bRoutes(),[B.group==="g"&&(B.side==="rt"?"ex":B.side)]);let items=d3.rollups(rs,v=>d3.sum(v,r=>r[m]),r=>key(r,B.side==="rt"?"ex":B.side,B.group)).sort((a,b)=>b[1]-a[1]);
+  const rs=dropNS(S.sel?rankRoutes():bRoutes(),[B.group==="g"&&(B.side==="rt"?"ex":B.side)]);let items=d3.rollups(rs,v=>d3.sum(v,r=>r[m]),r=>key(r,B.side==="rt"?"ex":B.side,B.group)).sort((a,b)=>b[1]-a[1]);
   const BS=BSPLIT(),TA=BS?d3.rollup(rs,agg,r=>key(r,B.side==="rt"?"ex":B.side,B.group)):null;if(BS)bStripeDefs();
   const top=items.slice(0,B.top),rest=d3.sum(items.slice(B.top),d=>d[1]);if(rest>0)top.push(["other",rest]);
   const W=960,H=Math.round(520*D.h);chart.attr("viewBox",`0 0 ${W} ${H}`);if(!top.length){emptyChart(W,H);return}
@@ -2635,7 +2641,7 @@ function treemap(m,who,scope){
     const vt=`${fmt(d.value,m)} · ${d3.format(".0%")(d.value/total)}`,vf=Math.max(7,L.f-1);
     if(D.vals&&!L.rot&&h>=(big?8:2)+L.f*1.15+vf*1.3&&vt.length*vf*.6<=w-6)g.append("text").attr("x",big?8:3).attr("y",(big?8:2)+L.f*.9+vf*1.25).attr("font-size",vf).attr("fill","#fff").attr("opacity",.9).text(vt)});
   chartRows=top.map(([k,v])=>({name:klabel(k),[mlabel(m)]:Math.round(v),share:+(v/total).toFixed(4)}));chartCols=["name",mlabel(m),"share"];
-  $("#ctitle").textContent=`Who ${B.side==="rc"?"receives":"sends"} ${PW()}: shares of ${mlabel(m)}, ${CYL}${scope}`;
+  $("#ctitle").textContent=S.sel?`Who ${B.side==="rc"?`receives ${PW()} from`:`sends ${PW()} to`} ${name(S.sel)}: shares of ${mlabel(m)}, ${CYL}${scope.replace(` involving ${name(S.sel)}`,"")}`:`Who ${B.side==="rc"?"receives":"sends"} ${PW()}: shares of ${mlabel(m)}, ${CYL}${scope}`;
   $("#cnote").textContent=`Top ${B.top}, then everyone else. Based on ${who}.`;
   {const tk=B.group!=="c"?top.map(d=>d[0]):B.tcol==="reg"?top.map(d=>"r:"+(regOf(d[0],B.scheme)||"Unallocated")):B.tcol==="inc"?top.map(d=>"g:"+inc(d[0])):[];setCKey([...keyFor(B.group==="c"?B.tcol==="reg"?"r":B.tcol==="inc"?"g":"c":B.group,tk),...(BS?[bKey()]:[])])}
 }
@@ -2644,11 +2650,21 @@ function treemap(m,who,scope){
 function stacked(m,who,scope){
   if(m==="ppt")m="t";
   const sd=B.side==="rc"?"rc":"ex",od=sd==="ex"?"rc":"ex",pct=B.norm==="pct";
-  const rs=dropNS(bRoutes(),[B.group==="g"&&sd,B.split==="g"&&od]);
+  // A country picked: the countries sending to it (or receiving from it), as in Ranking. Their partner is always the
+  // picked country, so the bars are split by material group instead.
+  const MS=!!S.sel,rs=dropNS(MS?rankRoutes():bRoutes(),[B.group==="g"&&sd,!MS&&B.split==="g"&&od]);
   const bk=r=>key(r,sd,B.group),sk=r=>B.split==="g"?"g:"+inc(r[od]):"r:"+(regOf(r[od],B.scheme)||"Unallocated");
-  const tot=d3.rollups(rs,v=>d3.sum(v,r=>r[m]),bk).sort((a,b)=>b[1]-a[1]).slice(0,B.top),keep=new Set(tot.map(d=>d[0]));
-  const cell=d3.rollup(rs.filter(r=>keep.has(bk(r))),v=>d3.sum(v,r=>r[m]),bk,sk),BS=BSPLIT(),cellA=BS?d3.rollup(rs.filter(r=>keep.has(bk(r))),agg,bk,sk):null;if(BS)bStripeDefs();
-  const all=B.split==="g"?["HIC","UMC","LMC","LIC"].map(g=>"g:"+g):[...regionNames(B.scheme),"Unallocated"].map(r=>"r:"+r);
+  let tot,cell;
+  if(MS){cell=new Map();for(const r of rs){const k=bk(r),c=cell.get(k)||new Map();cell.set(k,c);
+      const add=(s,t,u)=>{const g="m:"+streamGroup(s),v=m==="t"?t:u;if(v>0)c.set(g,(c.get(g)||0)+v)};
+      if(S.scrap)for(const [s,t,u] of scrapParts(r))add(s,t,u);
+      if(r.hs)for(const s in r.hs){const v=r.hs[s];add(s,v,r.hsu?r.hsu[s]||0:r.t>0?r.usd*v/r.t:0)}}
+    tot=[...cell].map(([k,c])=>[k,d3.sum([...c.values()])]).sort((a,b)=>b[1]-a[1]).slice(0,B.top)}
+  else{tot=d3.rollups(rs,v=>d3.sum(v,r=>r[m]),bk).sort((a,b)=>b[1]-a[1]).slice(0,B.top)}
+  const keep=new Set(tot.map(d=>d[0]));
+  if(!MS)cell=d3.rollup(rs.filter(r=>keep.has(bk(r))),v=>d3.sum(v,r=>r[m]),bk,sk);
+  const BS=BSPLIT()&&!MS,cellA=BS?d3.rollup(rs.filter(r=>keep.has(bk(r))),agg,bk,sk):null;if(BS)bStripeDefs();
+  const all=MS?Object.keys(GWTC.GLAB).map(g=>"m:"+g):B.split==="g"?["HIC","UMC","LMC","LIC"].map(g=>"g:"+g):[...regionNames(B.scheme),"Unallocated"].map(r=>"r:"+r);
   const cats=all.filter(c=>tot.some(([k])=>(cell.get(k)?.get(c)||0)>0));
   const items=tot.map(([k,v])=>({k,label:klabel(k),v,parts:cats.map(c=>[c,cell.get(k)?.get(c)||0])}));
   const W=960,rowH=Math.round((FS()+12)*D.h),H=items.length*rowH+40,lw=Math.min(380,16*FS()*.62+20);
@@ -2663,13 +2679,15 @@ function stacked(m,who,scope){
   row.append("text").attr("x",lw-8).attr("y",rowH/2-2).attr("dy","0.35em").attr("text-anchor","end").attr("font-size",FS()).attr("fill","var(--ink)").style("cursor",d=>C[d.k]?"pointer":null).text(d=>d.label.length>maxc?d.label.slice(0,maxc-1)+"…":d.label).on("click",(e,d)=>{if(C[d.k])select(d.k)});
   row.each(function(d){let acc=0;const g=d3.select(this);for(const [c,v] of d.parts){if(!(v>0))continue;const a=pct?acc/d.v:acc,b=pct?(acc+v)/d.v:acc+v;acc+=v;
     const ca=BS?cellA.get(d.k)?.get(c):null,sg=g.append("g").style("cursor","default");bBar(sg,x(a),x(a)+Math.max(.5,x(b)-x(a)-.5),3,Math.max(4,rowH-9),kcolor(c),ca,m);
-      sg.on("mousemove",e=>showTip(e,`<b>${esc(d.label)} ${sd==="ex"?"→":"←"} ${esc(klabel(c))}</b><br>${fmt(v,m)} · ${d3.format(".0%")(v/d.v)} of ${esc(d.label)}'s ${sd==="ex"?"exports":"imports"}${bTip(ca,m)}`)).on("mouseleave",hideTip)}});
+      sg.on("mousemove",e=>showTip(e,`<b>${esc(d.label)} ${MS?"· "+esc(mLabel(c)):(sd==="ex"?"→ ":"← ")+esc(klabel(c))}</b><br>${fmt(v,m)} · ${d3.format(".0%")(v/d.v)} of ${esc(d.label)}'s ${sd==="ex"?"exports":"imports"}${bTip(ca,m)}`)).on("mouseleave",hideTip)}});
   if(D.vals&&!pct)GWTShare.labelBg(row.append("text").attr("x",d=>x(d.v)+6).attr("y",rowH/2-2).attr("dy","0.35em").attr("font-size",FS()-1).attr("font-family","IBM Plex Sans, sans-serif").attr("fill","var(--muted)").text(d=>fmt(d.v,m)));
-  chartRows=items.map(d=>Object.assign({name:d.label,[`total_${m==="t"?"tonnes":"usd"}`]:Math.round(d.v)},...d.parts.map(([c,v])=>({[klabel(c)]:Math.round(v)}))));chartCols=["name",`total_${m==="t"?"tonnes":"usd"}`,...cats.map(klabel)];
-  const what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"exporters":"importers");
-  $("#ctitle").textContent=`Top ${B.top} ${what} of ${PW()}, ${sd==="ex"?"by where it goes":"by where it comes from"} (partner ${B.split==="g"?"income group":"region"}), ${pct?"share of ":""}${mlabel(m)}, ${CYL}${scope}`;
+  chartRows=items.map(d=>Object.assign({name:d.label,[`total_${m==="t"?"tonnes":"usd"}`]:Math.round(d.v)},...d.parts.map(([c,v])=>({[MS?mLabel(c):klabel(c)]:Math.round(v)}))));chartCols=["name",`total_${m==="t"?"tonnes":"usd"}`,...cats.map(MS?mLabel:klabel)];
+  const end=sd==="ex"?"destination":"origin",sp=MS?"material group":`${end} ${B.split==="g"?"income group":"region"}`;
+  let what=B.group==="g"?"income groups":B.group==="r"?"regions":(sd==="ex"?"exporters":"importers");
+  if(MS){what=(B.group==="c"?"countries":what)+(sd==="ex"?` sending ${PW()} to `:` receiving ${PW()} from `)+name(S.sel);scope=scope.replace(` involving ${name(S.sel)}`,"")}
+  $("#ctitle").textContent=`Top ${B.top} ${what}${MS?"":` of ${PW()}`}, split by ${sp}, ${pct?"share of ":""}${mlabel(m)}, ${CYL}${scope}`;
   $("#cnote").textContent=`Based on ${who}.`;
-  setCKey([...keyFor(B.split,cats,sd==="ex"?(B.split==="g"?"Importer income group":"Importer region"):(B.split==="g"?"Exporter income group":"Exporter region")),...(BS?[bKey()]:[])]);
+  setCKey(MS?[{h:"Material group",rows:krows(cats.length),items:cats.map(c=>KI.sq(mColor(c),mLabel(c)))}]:[...keyFor(B.split,cats,`${end[0].toUpperCase()+end.slice(1)} ${B.split==="g"?"income group":"region"}`),...(BS?[bKey()]:[])]);
 }
 function scatter(m){
   if(m==="ppt")m="t";
