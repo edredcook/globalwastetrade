@@ -237,6 +237,10 @@
       "meaning": "Blank: weight as reported. 'reporter': the importer or UN Comtrade estimated the weight. 'cleaning': we re-estimated the weight in cleaning (see the Validation page)."
     },
     {
+      "name": "Mirror ratio, importers' to exporters' report",
+      "meaning": "Importers' report (tonnes) divided by exporters' report (tonnes) for the same row. 1 means both sides report the same quantity. Above 1, the importer reports more; below 1, the exporter reports more. Blank where either side reported nothing. The two sides can differ because a shipment sent late in one year may be recorded by the importer in the next, the two countries may record the same goods under different codes, or goods shipped through a third country may be recorded as trade with that country."
+    },
+    {
       "name": "Imputed by",
       "meaning": "How the imputed tonnes in each report were filled in: 'from partner reports' (the partner's report scaled by the usual gap between the two), 'straight line between reported years' (gaps of one or two years), 'trend from nearest reported year', 'rest of the year scaled up from the months filed' or 'whole year imputed'. Blank: nothing imputed."
     }

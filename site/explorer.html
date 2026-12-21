@@ -512,8 +512,6 @@ td.res{color:var(--res)}
 tbody tr{cursor:pointer}
 tbody tr:hover td{background:var(--raise)}
 .inc{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;color:#fff}
-.ratio.warn{color:var(--warn);font-weight:600}
-.spark{display:inline-block;height:6px;border-radius:3px;vertical-align:middle;margin-left:6px;opacity:.75}
 
 .dl{display:flex;flex-direction:column}
 .card.dl{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
@@ -1004,13 +1002,6 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     </div>
   </section>
 
-  <section class="block" id="rankings" data-panel="map">
-    <div class="hd"><div><h2>Countries</h2></div>
-      <div class="seg" id="rankmode"><button data-r="exp" aria-pressed="true">Exporters</button><button data-r="imp" aria-pressed="false">Importers</button></div></div>
-    <div class="card"><div class="tbl"><table id="rank"><thead></thead><tbody></tbody></table></div>
-      <div class="bar"><span></span><span class="save"><span class="lab">Save table</span><button data-save="table" data-fmt="csv">CSV</button><button data-save="table" data-fmt="xlsx">Excel</button><button data-save="table" data-fmt="json">JSON</button><button type="button" data-share="table">Share</button></span></div></div>
-  </section>
-
   <section class="block" id="getdata" data-panel="data" hidden>
     <div class="vhd"><h2>Get the data</h2></div>
     <div class="card dl">
@@ -1050,7 +1041,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="vendor/d3-sankey-0.12.3.min.js?v=8286db5d6a"></script>
 <script src="gwtdata.js?v=6e3916862f"></script>
 <script src="share.js?v=8414481b88"></script>
-<script src="download.js?v=e6c1a9ad73"></script>
+<script src="download.js?v=d573babef0"></script>
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=def9895d18"></script>
 <script src="matcol.js?v=d2b5945535"></script>
@@ -1165,7 +1156,7 @@ const shareOf=(k,e)=>{const c=CNT[k],g=C[e]?C[e][2]:"NS";return (INCS.includes(g
   if(rd==="between"||rd==="within"){if(!p.has("wr"))p.set("wr",rd==="within"?"only":"ex");p.delete("rd")}
   if(lo&&lo.split(",").includes("r")&&!p.has("wr"))p.set("wr","ex");
   p.delete("lo");p.delete("mode");history.replaceState(history.state,"",u)}}
-const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",wr:"all",scheme:"wb",hl:"none",resolve:"rel",rank:"exp",rankSort:null,fmt:"csv"};
+const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0",hatch:true,scrap:true,fdir:"both",fgrp:"c",view:2,measure:"t",incf:"all",sel:null,region:null,rdir:"both",wr:"all",scheme:"wb",hl:"none",resolve:"rel",fmt:"csv"};
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
@@ -2712,34 +2703,6 @@ function scatter(m){
 }
 function emptyChart(W,H){chart.attr("viewBox",`0 0 ${W} ${H}`).append("text").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").attr("fill","var(--muted)").attr("font-size",14).text("Nothing matches these choices. Try fewer filters.");chartRows=[];$("#ctitle").textContent="No trade matches";$("#cnote").textContent=""}
 
-// ---------- RANKINGS ----------
-let rankRows=[];
-// Pop-outs on the Countries table's column headings (glossary.js): content/explorer.json, edited at /admin.
-const COLDEF={};
-const colDef=c=>`<b>${esc(c.name)}</b>${window.GWTText?GWTText.blocks(c.what||""):`<p>${esc(c.what||"")}</p>`}`;
-fetch("content/explorer.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{
-  for(const c of j.columns||[]){COLDEF[c.key]=c;if(window.GWTDef)GWTDef.add("col-"+c.key,()=>colDef(COLDEF[c.key]))}
-  if($("#rank thead").innerHTML)rank()}).catch(()=>{});
-function rank(){
-  const k=S.rank==="exp",side=k?"ex":"rc",own=k?0:1,rows=[];
-  const by=d3.group(R.filter(r=>!r.imp&&pass(r)),r=>r[side]);
-  for(const [code,A] of by){
-    const a=aggS(A.filter(r=>r.v===own)),b=aggS(A.filter(r=>r.v===1-own)),c=agg(A.filter(r=>r.v===2)),h=d3.sum(A.filter(r=>r.v===2),r=>(PLAS?r.hid:r.emb)||0);
-    if(!a.t&&!b.t&&!c.t)continue;
-    rows.push({code,name:name(code),iso:iso(code),inc:inc(code),region:regOf(code)||"",own:a.t,mir:b.t,ratio:a.t>0&&b.t>0?b.t/a.t:null,res:c.t,usd:c.usd,ppt:pOK(c.t)?c.usd/c.t:null,pts:pOK(c.t)&&small(c.t),np:new Set(A.filter(r=>r.v===2).map(r=>k?r.rc:r.ex)).size,est:a.t>0?a.est/a.t:0,hid:h});
-  }
-  const sort=S.rankSort||{k:"res",d:-1};
-  rows.sort((x,y)=>{const a=x[sort.k],b=y[sort.k];if(a==null)return 1;if(b==null)return -1;return(a>b?1:a<b?-1:0)*sort.d});
-  rankRows=rows;
-  const cols=[["name","Country"],["inc","Income"],["region",SCHEMES[S.scheme].replace(/s$/,"")],["own",k?"Exports, own report":"Imports, own report",1],["mir","Partners' reports",1],["ratio","Mirror ratio",1],["res","Resolved",1],...((PLAS?hidOn():embOn()).length?[["hid","Of which embedded "+embNoun(),1]]:[]),["usd","Value (resolved)",1],["ppt","US$ per tonne",1],["np",k?"Destinations":"Origins",1],["est","Estimated weight",1]];
-  const dk={inc:"inc",own:k?"own_ex":"own_im",mir:k?"mir_ex":"mir_im",ratio:"ratio",hid:"hid",usd:"usd",ppt:"ppt",np:k?"np_ex":"np_im",est:"est"},defOf=key=>key==="res"?' data-def="res"':COLDEF[dk[key]]?` data-def="col-${dk[key]}"`:"";
-  $("#rank thead").innerHTML="<tr>"+cols.map(([key,l,n])=>(l=key==="hid"?(COLDEF.hid?.name||"Of which embedded")+" "+embNoun():COLDEF[dk[key]]?.name||l,`<th class="${n?"n":""}" data-k="${key}"${defOf(key)} ${sort.k===key?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${esc(l)}</th>`)).join("")+"</tr>";
-  const m=d3.max(rows,r=>r.res)||1;
-  $("#rank tbody").innerHTML=rows.map(r=>`<tr data-c="${esc(r.code)}"><td>${esc(r.name)}</td><td><span class="inc" style="background:var(--g-${r.inc.toLowerCase()})">${r.inc}</span></td><td>${esc(r.region)}</td><td class="n">${r.own?fT(r.own):"—"}</td><td class="n">${r.mir?fT(r.mir):"—"}</td><td class="n"><span class="ratio ${r.ratio!=null&&(r.ratio<0.67||r.ratio>1.5)?"warn":""}">${r.ratio==null?"—":r.ratio.toFixed(2)}</span></td><td class="n res">${fT(r.res)}<span class="spark" style="width:${r.res/m*50}px;background:var(--res)"></span></td>${(PLAS?hidOn():embOn()).length?`<td class="n">${r.hid?fT(r.hid):"—"}</td>`:""}<td class="n">${r.usd?fU(r.usd):"—"}</td><td class="n">${r.pts?`<span class="sml" title="${SMALLT}">${fP(r.ppt)}</span>`:fP(r.ppt)}</td><td class="n">${r.np||"—"}</td><td class="n">${r.est>0.005?d3.format(".0%")(r.est):"—"}</td></tr>`).join("");
-  $("#rank thead").querySelectorAll("th").forEach(th=>th.onclick=()=>{const kk=th.dataset.k;S.rankSort={k:kk,d:(S.rankSort&&S.rankSort.k===kk)?-S.rankSort.d:(["name","inc","region"].includes(kk)?1:-1)};rank()});
-  $("#rank tbody").querySelectorAll("tr").forEach(tr=>tr.onclick=()=>{select(tr.dataset.c);$("#explore").scrollIntoView()});
-}
-
 // ---------- GET THE DATA ----------
 // One file with every column (Ed, 17 Dec 2026). It follows the top bar: materials, count, country or group, years and
 // More settings. Each row is one route and HS code, or one route and material, with the exporters', importers' and
@@ -2782,14 +2745,14 @@ function dlItems(det,sel){const G=new Map(),SC=sel?new Set(Object.keys(C).filter
       importer_iso:iso(o.rc),importer:name(o.rc),importer_income:inc(o.rc),importer_region:reg(o.rc),
       res_t:r2(s.t),res_usd:Math.round(s.u),res_ppt:s.t>0?Math.round(s.u/s.t):"",res_imp:r2(s.i),
       res_basis:[...o.b].map(b=>b==="both reported"?`${b} (${RMETH[S.resolve]})`:b).join("; "),
-      ex_t:r2(x.t),ex_usd:Math.round(x.u),ex_imp:r2(x.i),ex_est:EST[x.e],im_t:r2(m.t),im_usd:Math.round(m.u),im_imp:r2(m.i),im_est:EST[m.e],
+      ex_t:r2(x.t),ex_usd:Math.round(x.u),ex_imp:r2(x.i),ex_est:EST[x.e],im_t:r2(m.t),im_usd:Math.round(m.u),im_imp:r2(m.i),im_est:EST[m.e],mirror:x.t>0&&m.t>0?Math.round(m.t/x.t*1000)/1000:"",
       how,source:src}}).sort((a,b)=>b._k-a._k)}
 const DLCOLS=()=>[["year","Year","year","year"],["material","Material","text","material"],...(DLD.det==="hs"?[["stream","Stream","text","stream"]]:[]),...(EMB?[["counted","Counted as","text","counted_as"]]:[]),["codes","Commodity codes","text","hs_codes"],
   ["exporter_iso","Exporter ISO3 code","text","exporter_iso3"],["exporter","Exporter","text","exporter"],["exporter_income","Exporter income group","text","exporter_income_group"],["exporter_region","Exporter region","text","exporter_region"],
   ["importer_iso","Importer ISO3 code","text","importer_iso3"],["importer","Importer","text","importer"],["importer_income","Importer income group","text","importer_income_group"],["importer_region","Importer region","text","importer_region"],
   ["res_t","Resolved (tonnes)","t","resolved_t"],["res_usd","Resolved (US$)","usd","resolved_usd"],["res_ppt","Resolved price (US$ per tonne)","usd","resolved_usd_per_t"],["res_imp","Resolved, imputed (tonnes)","t","resolved_imputed_t"],["res_basis","Resolved basis","text","resolved_basis"],
   ["ex_t","Exporters' report (tonnes)","t","exporter_report_t"],["ex_usd","Exporters' report (US$)","usd","exporter_report_usd"],["ex_imp","Exporters' report, imputed (tonnes)","t","exporter_report_imputed_t"],["ex_est","Exporters' report, weight estimated","text","exporter_report_weight_estimated"],
-  ["im_t","Importers' report (tonnes)","t","importer_report_t"],["im_usd","Importers' report (US$)","usd","importer_report_usd"],["im_imp","Importers' report, imputed (tonnes)","t","importer_report_imputed_t"],["im_est","Importers' report, weight estimated","text","importer_report_weight_estimated"],
+  ["im_t","Importers' report (tonnes)","t","importer_report_t"],["im_usd","Importers' report (US$)","usd","importer_report_usd"],["im_imp","Importers' report, imputed (tonnes)","t","importer_report_imputed_t"],["im_est","Importers' report, weight estimated","text","importer_report_weight_estimated"],["mirror","Mirror ratio, importers' to exporters' report","ratio","mirror_ratio"],
   ["how","Imputed by","text","imputed_by"],["source","Source and version","text","source"]];
 // ---------- DOWNLOADS: one notes block, file name and column guide for every file (GWTDown, download.js) ----------
 // all 13 materials, or more than three, would make a file name of up to 250 characters
@@ -2879,18 +2842,31 @@ function dlPrev(rows,one){DLPR=[rows,one];const t=$("#dlprev"),cols=dlPrevCols()
   const fixed=cols.some(c=>DLV.w[c[0]]),W=c=>Math.round(DLV.w[c[0]]||140);
   t.style.cssText=fixed?`table-layout:fixed;width:${cols.reduce((a,c)=>a+W(c),0)}px;min-width:0`:"";
   t.innerHTML=(fixed?`<colgroup>${cols.map(c=>`<col style="width:${W(c)}px">`).join("")}</colgroup>`:"")
-    +`<thead><tr>${cols.map(c=>`<th data-k="${c[0]}" tabindex="0"${c[2]==="text"?"":' class="n"'}${DLV.sort&&DLV.sort.k===c[0]?` aria-sort="${DLV.sort.d>0?"ascending":"descending"}"`:""}>${esc(c[1])}<span class="rz" aria-hidden="true"></span></th>`).join("")}</tr></thead>`
-    +`<tbody>${dlSorted(rows).slice(0,PREVMAX).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("")}</tbody>`}
+    +`<thead><tr>${cols.map(c=>`<th data-k="${c[0]}" tabindex="0"${c[2]==="text"?"":' class="n"'}${DLV.sort&&DLV.sort.k===c[0]?` aria-sort="${DLV.sort.d>0?"ascending":"descending"}"`:""}>${dlHead(c)}<span class="rz" aria-hidden="true"></span></th>`).join("")}</tr></thead>`
+    +`<tbody>${dlBody(rows,cols)}</tbody>`}
+const dlBody=(rows,cols)=>dlSorted(rows).slice(0,PREVMAX).map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return `<td${c[2]==="text"?"":' class="n"'}>${esc(typeof v==="number"&&c[2]==="ratio"?v.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}):typeof v==="number"&&c[2]!=="year"?GWTDown.whole(v).toLocaleString("en-GB"):v??"")}</td>`}).join("")}</tr>`).join("");
 const dlRedraw=()=>{if(DLPR)dlPrev(...DLPR)};
+// Each preview heading has a pop-out with its column's meaning, from content/downloads.json (edited at /admin), the
+// same words as the notes block of the file.
+let DLM=null;GWTDown.meanings().then(M=>{DLM=M;dlRedraw()});
+function dlHead(c){const m=DLM&&GWTDown.meaning(DLM,c);if(!m||!window.GWTDef)return esc(c[1]);
+  GWTDef.add("dl-"+c[0],()=>`<b>${esc(c[1])}</b>${window.GWTText?GWTText.blocks(m):`<p>${esc(m)}</p>`}`);
+  return `<span data-def="dl-${c[0]}">${esc(c[1])}</span>`}
 function dlSort(k){const c=DLCOLS().find(c=>c[0]===k);if(!c)return;
-  DLV.sort=DLV.sort&&DLV.sort.k===k?{k,d:-DLV.sort.d}:{k,d:c[2]==="text"?1:-1};dlvSave();dlRedraw()}
-{const t=$("#dlprev"),box=t.parentNode;let g=null;
+  DLV.sort=DLV.sort&&DLV.sort.k===k?{k,d:-DLV.sort.d}:{k,d:c[2]==="text"?1:-1};dlvSave();
+  const t=$("#dlprev"),tb=t.tBodies[0];if(!DLPR||!DLPR[0].length||!tb||!t.tHead){dlRedraw();return}
+  t.tHead.querySelectorAll("th[data-k]").forEach(th=>{if(th.dataset.k===k)th.setAttribute("aria-sort",DLV.sort.d>0?"ascending":"descending");else th.removeAttribute("aria-sort")});
+  tb.innerHTML=dlBody(DLPR[0],dlPrevCols())}
+{const t=$("#dlprev"),box=t.parentNode;let g=null,later=null;
+ // A tap on a heading's words opens its pop-out (glossary.js, on the click that follows) and then sorts: sorting
+ // first can move the words from under the finger before the click lands.
+ const sortSoon=k=>{clearTimeout(later);later=setTimeout(()=>{later=null;dlSort(k)},600);t.addEventListener("click",()=>{if(!later)return;clearTimeout(later);later=null;setTimeout(()=>dlSort(k),0)},{once:true})};
  t.addEventListener("pointerdown",e=>{const th=e.target.closest("th[data-k]");if(!th||e.button>0)return;
    const ths=[...t.querySelectorAll("thead th")];
    if(e.target.classList.contains("rz")){e.preventDefault();
      if(!ths.some(h=>DLV.w[h.dataset.k]))ths.forEach(h=>DLV.w[h.dataset.k]=Math.ceil(h.getBoundingClientRect().width)+2);
      g={rz:th.dataset.k,x:e.clientX,w0:DLV.w[th.dataset.k]||th.getBoundingClientRect().width};dlRedraw()}
-   else g={mv:th.dataset.k,x:e.clientX,y:e.clientY,on:false};
+   else g={mv:th.dataset.k,x:e.clientX,y:e.clientY,on:false,def:e.pointerType!=="mouse"&&!!e.target.closest("[data-def]")};
    g.id=e.pointerId;try{t.setPointerCapture(e.pointerId)}catch(_){}});
  t.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;
    if(g.rz){const w=Math.max(48,g.w0+e.clientX-g.x),i=[...t.querySelectorAll("thead th")].findIndex(h=>h.dataset.k===g.rz),col=t.querySelectorAll("col")[i];
@@ -2904,7 +2880,7 @@ function dlSort(k){const c=DLCOLS().find(c=>c[0]===k);if(!c)return;
  const end=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;t.classList.remove("moving");
    t.querySelectorAll("thead th").forEach(h=>h.classList.remove("dropl","dropr","drag"));
    if(G.rz){dlvSave();return}
-   if(!G.on){if(e.type==="pointerup")dlSort(G.mv);return}
+   if(!G.on){if(e.type==="pointerup")(G.def?sortSoon:dlSort)(G.mv);return}
    if(e.type!=="pointerup"||G.to==null)return;
    const o=dlPrevCols().map(c=>c[0]),from=o.indexOf(G.mv);let to=G.to;if(from<to)to--;
    o.splice(from,1);o.splice(to,0,G.mv);DLV.order=o;dlvSave();dlRedraw()};
@@ -3008,17 +2984,6 @@ async function makeFile(what,f){
           filters:[n.split(" · ")[0].replace(/ ?Based on [^.]*\./,"").replace(/\.$/,"")].filter(Boolean),cols:chartCols.map(chartColSpec),rows:chartRows}),f)}
       const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+impSentence(CIMP).trim()+(CIMP?" ":"")+`Source: ${verOf(chartCodeS())}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`,CKEY);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
-    }
-    if(what==="table"){
-      const ex=S.rank==="exp",who=ex?"Exporter":"Importer",hc=PLAS?hidOn().length:embOn().length;
-      const cols=[["name",who,"text",ex?"exporter":"importer"],["iso","ISO3 code","text","iso3"],["inc","Income group","text","income_group"],["region","Region","text","region"],
-        ["own",(ex?"Exports":"Imports")+", own report (tonnes)","t","own_report_t"],["mir","Partners' reports (tonnes)","t","partners_reports_t"],["ratio","Mirror ratio","ratio","mirror_ratio"],["res","Resolved (tonnes)","t","resolved_t"],
-        ...(hc?[["hid","Of which embedded "+embNoun()+" (tonnes)","t","of_which_embedded_"+embNoun().replace(/\W+/g,"_")+"_t"]]:[]),
-        ["usd","Value, resolved (US$)","usd","resolved_usd"],["ppt","Price (US$ per tonne)","usd","usd_per_t"],["np",ex?"Number of destinations":"Number of origins","int",ex?"destinations":"origins"],["est","Weight estimated (%)","share","weight_estimated_pct"]];
-      const rows=rankRows.map(r=>({...r,inc:INC[r.inc]||r.inc,ratio:r.ratio==null?"":r.ratio,ppt:r.ppt==null?"":r.ppt}));
-      return GWTDown.make(dlSpec({v:"all",reporter:`Own report, partners' reports and resolved side by side; resolved by ${RMETH[S.resolve]}`+(S.imp?"; gaps imputed":""),
-        title:`${ex?"Exporters":"Importers"} of ${PW()}, ranked, ${YLT}`,what:ex?"exporters ranked":"importers ranked",place:S.region||"world",hash:"#rankings",
-        eachRow:`One ${ex?"exporting":"importing"} country, with its totals for the year`,cols,rows}),f);
     }
   }
   throw new Error("nothing to save");
@@ -3302,7 +3267,6 @@ function cMatch(q,skip){q=cNorm(q);const L=skip&&skip.size?ALLC.filter(o=>!skip.
 function setRegion(r){S.region=r;S.sel=null;partnerVals=new Map();render();
   if(r){const mem=Object.keys(C).filter(c=>regOf(c)===r&&pos[c]);const big=mem.filter(c=>!["RUS","USA","CAN","GRL","FRA","NOR"].includes(iso(c)));zoomToPts((big.length?big:mem).map(c=>pos[c]),5)}else svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)}
 segment("#wr","w",v=>{S.wr=v;render()});rdirUI();
-segment("#rankmode","r",v=>{S.rank=v;S.rankSort=null;rank()});
 segment("#dlfmt","f",v=>{S.fmt=v;buildDL()});
 segment("#bside","v",v=>{B.side=v;sideUI();drawChart()});
 segment("#bmsplit","v",v=>{B.msplit=v;drawChart()});
@@ -3355,10 +3319,10 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c)part
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();rank();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
+  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
 setType("sankey");render();
 // ---------- TABS ----------
-// Map (map, summary and Countries), Single year (chart builder), Time series and Get the data, under one control bar.
+// Map (map and summary), Single year (chart builder), Time series and Get the data, under one control bar.
 // The address keeps the tab: #map, #single-year, #time-series (or one of its sub-tabs) and #get-the-data. Older links
 // (#build, #getdata, #rankings, #reported) still land in the right place.
 const TSK=k=>!!(window.GWTTS&&GWTTS.keys[k]);
@@ -3368,7 +3332,7 @@ function routeOf(h){h=(h||"").replace(/^#/,"");
   if(h==="get-the-data"||h==="getdata")return ["data"];
   if(h==="reported")return ["time","coverage"];
   if(window.GWTTS)for(const s in GWTTS.hash)if(GWTTS.hash[s]===h)return ["time",s];
-  if(h==="rankings")return ["map",null,"rankings"];
+  if(h==="rankings")return ["data"];
   return ["map"]}
 function tsState(){return {groups:GROUPS,content:CONTENT,hk:HKM,v:S.view,m:S.measure,pmin:PMIN,res:S.resolve,incf:S.incf,imp:S.imp,basis:S.basis,
   focus:S.sel?{name:name(S.sel),codes:[S.sel]}:S.region?{name:S.region,codes:Object.keys(C).filter(c=>regOf(c)===S.region)}:null,
@@ -3403,7 +3367,7 @@ $("#resetall").onclick=()=>{try{for(const k of Object.keys(localStorage))if(/^gw
 // ---------- SHARING ----------
 // A shared link carries the view: every choice that differs from the page's defaults, the country, year and Hong Kong setting.
 // Opening it replays those choices through the page's own controls.
-const VQ=[["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["wr","#wr","w"],["rk","#rankmode","r"],
+const VQ=[["v","#view","v"],["m","#measure","m"],["pm","#pmin","p"],["inc","#incf","f"],["fd","#fdir","v"],["fg","#fgrp","v"],["wr","#wr","w"],
   ["bt","#btype","t"],["bs","#bside","v"],["bms","#bmsplit","v"],["bmd","#bmdir","v"],["bg","#bgroup","v"],["bsp","#bsplit","v"],["bn","#bnorm","v"],["bv","#bview","v"],["bm","#bmeasure","v"],["btc","#btcol","v"],["blt","#blabt","v"]];
 const VS=[["bas","#basis"],["rm","#resmethod"],["sch","#scheme"],["bsch","#bscheme"],["top","#btopn"]];
 const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;o.rd=S.rdir;o.reg=S.region||"";
@@ -3425,10 +3389,10 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
 // the address bar follows the view, so a copied address works too
-{let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest("main,.mapfull,#build,#rankings,#side"))sync()});document.addEventListener("change",sync)}
+{let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest("main,.mapfull,#build,#side"))sync()});document.addEventListener("change",sync)}
 GWTShare.page={
-  title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:k==="table"?`${S.rank==="exp"?"Exporters":"Importers"} of ${PW()}, ${YLT}`:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
-  link:k=>TSK(k)?GWTTS.page.link(k):viewURL(k==="chart"?"#single-year":k==="table"?"#rankings":"",true),
+  title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
+  link:k=>TSK(k)?GWTTS.page.link(k):viewURL(k==="chart"?"#single-year":"",true),
   file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):makeFile(k,f)};
 {const q=new URLSearchParams(location.search);let qc=q.get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
 {const [t,sub,id]=routeOf(location.hash);if(t!=="map"||id)setTab(t,sub,!id);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())}
