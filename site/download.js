@@ -170,5 +170,5 @@ window.GWTDown=(function(){
     if(fmt==="json")return [name,json(s,M)];
     if(fmt==="xlsx")return [name,zip(xlsxParts(s,M))];
     return [name,csv(s,M)]}
-  return {make,whoSpec,fileName,reporter,RT,VIEW,whole,shown,cite,part,code}
+  return {make,whoSpec,fileName,reporter,RT,VIEW,whole,shown,cite,part,code,meanings:loadMeanings,meaning:meaningOf}
 })();
