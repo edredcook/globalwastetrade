@@ -346,13 +346,13 @@ function drawPlastics(){
   });
   // embedded table
   const SH=[["Plastic scrap","HS 3915","100%",["Plastic scrap",1],"By definition"],
-    ["Used clothing","HS 6309","65%",null,"Textile Exchange (2023), synthetic share of fibre","tex"],
+    ["Used clothing","HS 6309","65%",null,"Assumption, using Textile Exchange (2023)","tex"],
     ["Rags, twine and rope","HS 6310","65%",null,"Assumption, using Textile Exchange (2023)","tex"],
     ["Synthetic fibres","HS 5505.10","100%",null,"Assumption: synthetic fibre is plastic",""],
     ["Used tyres","HS 4012.20","100%",null,"Assumption: the whole tyre counts as plastic",""],
     ["Rubber waste and scrap","HS 4004","100%",null,"Assumption: all rubber counts as plastic",""],
-    ["Refuse-derived fuel","HS 3825.10","33.25%",["Refuse-derived fuel",1],"Gerassimidou et al. (2020), Table 1","ger"],
-    ["Electronic and electrical waste","HS 8549.31, .39, .91, .99","24.7%",["E-waste",1],"OECD (2022) and Baldé et al. (2024)","oecd"],
+    ["Refuse-derived fuel","HS 3825.10","33.25%",["Refuse-derived fuel",1],"Assumption, close to the UK study in Gerassimidou et al. (2020), Table 1","ger"],
+    ["Electronic and electrical waste","HS 8549.31, .39, .91, .99","27.4%",["E-waste",1],"Baldé et al. (2024), p. 11","gem"],
     ["Paper and card bales","HS 4707","2%",["Paper and card",1],"Assumption, for illustration",""]];
   if(document.getElementById("p-tbl"))document.getElementById("p-tbl").innerHTML=SH.map(r=>{
     const val=r[3]?fmtMt(D.streams[v][r[3][0]][i23]).replace(/^0\.0$/,"<0.1")+" Mt":"";

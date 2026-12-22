@@ -2,17 +2,19 @@
 // default shares and sources, polymers, group colours, the Resolve by methods and their "How each works" pop-out.
 (function(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals.";
+const GEM="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11 (March 2024 edition): 31 of the 62 Mt of e-waste generated in 2022 were metals.";
+const GEMP="Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11 (March 2024 edition): 17 of the 62 Mt of e-waste generated in 2022 were plastics, or 27.4% (our calculation).";
 const GER="Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1";
 // Non-plastic content of HS 3915 plastic scrap (Ed, 27 Nov and 2 Dec 2026): per cent of traded weight by polymer code and
 // period, as [last year, paper and labels, metal, other non-plastic (glass, dirt, moisture and the rest)]. Fixed and shown
 // read-only. Counting material content takes it out of Plastics: paper goes to Paper and card, metal to Metals, and
 // other non-plastic sits in no group. Whole shipments count plastic scrap at its full weight.
 const NP={pe:[[9999,2,.5,4.5]],ps:[[9999,1,.5,3.5]],pvc:[[9999,.5,1,1.5]],pother:[[2020,4,2.5,8.5],[9999,3,1.5,5.5]]};
-const NPWHY={pe:"Assumption, from film bale audits (about 6% loose non-plastic) and stuck-on residue on LDPE film (about 8%), set lower because much PE scrap is clean industrial film (CEC 2024; Schmuck et al. 2026).",
+const NPWHY={pe:"Assumption, from contamination in US retail film bales (about 6%, our calculation from More Recycling 2019, p. 10) and stuck-on residue on LDPE film (about 8%, Schmuck et al. 2026), set lower because much PE scrap is clean industrial film.",
   ps:"Assumption: mostly industrial scrap and foam; no bale audit found.",pvc:"Assumption: mostly industrial scrap such as profiles, pipe and cable; no bale audit found.",
   pother:"Assumption, from mixed rigid bale audits (13 to 18% loose non-plastic) plus stuck-on residue, lower from 2021 as fewer mixed bales were traded (CEC 2024; Schmuck et al. 2026)."};
-const NPREF=[["Commission for Environmental Cooperation (CEC) (2024) Milestone study on plastics waste management in the US and Canada. Montreal: CEC.","https://www.cec.org/wp-content/uploads/Plastics_Full-Study.pdf"],
+const NPREF=[["More Recycling (2019) 2017 National Post-consumer Plastic Bag & Film Recycling Report. Washington, DC: American Chemistry Council.","https://www.americanchemistry.com/content/download/8115/file/2017-National-Post-Consumer-Plastic-Bag-and-Film-Recycling-Reports.pdf"],
+  ["Commission for Environmental Cooperation (CEC) (2024) Milestone study on plastics waste management in the US and Canada. Montreal: CEC.","https://www.cec.org/wp-content/uploads/Plastics_Full-Study.pdf"],
   ["Schmuck, A. et al. (2026) Analysis of trade-offs of post-sorting plastic packaging. Nature 654, 383–390.","https://doi.org/10.1038/s41586-026-10606-4"]];
 const NPSRC="Assumption, by polymer and year, from hand-sort audits of plastic bales (Commission for Environmental Cooperation 2024) and stuck-on residue (Schmuck et al. 2026, Nature 654).";
 // Other material inside other groups' own shipments (Ed, 2 Dec 2026): per cent of traded weight that is neither the
@@ -32,40 +34,40 @@ const RNG={fe:{nh:[.3,1,3]},ss:{nh:[.1,.5,1.5]},al:{nh:[1,3,8]},cu:{nh:[.5,2,6]}
   bpba:{metals:[59,64,67],plastic:[5,7.5,10],shape:"pert"},vship:{metals:[80,90,94],shape:"pert"}};
 // Worn footwear in used clothing (HS 6309): its share of the weight and the plastic share of the footwear.
 const FOOT={f:8,p:62};
-const EFR="EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR).";
+const EFR="EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR, no date).";
 const ISRI="ISRI Scrap Specifications Circular 2022";
 const NFE="China's 2018 import limit for non-ferrous scrap was 1% (BIR, 2018).";
-const PAPW="EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits are 1 to 2% prohibitive material ("+ISRI+", pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions.";
+const PAPW="EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits on prohibitive material are 1% for corrugated boxes and magazines and 2% for mixed paper ("+ISRI+", pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions.";
 const JAIN="Jain et al. 2016, Resources, Conservation and Recycling, Table 5";
 const VEST="Vest 2002, GTZ";
 // Where each share inside a group's own shipments comes from, for the pop-out.
 const OWHY={fe:EFR+" Plastic 0.2% and other 0.8% are assumptions.",ss:"Assumption: stainless scrap is sorted and clean.",
   al:ISRI+", p. 12: shredded grades allow 2% (Twitch) or 5% (Tweak) non-metallics, at most 1% rubber and plastics. Plastic 1.5% includes coatings (assumption).",
-  cu:"Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation by weight (Wędrychowicz et al., 2023).",
+  cu:"Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation and jacket by weight (our calculation from Wędrychowicz et al., 2023, section 2.1). Plastic 1.5% and other 0.5% are assumptions.",
   zn:ISRI+", p. 13: shredder zinc ('Scroll') allows trash, dirt, glass, rubber, oil and iron up to 5%.",
   pb:NFE,ni:NFE,sn:NFE,pm:NFE,om:NFE,omix:NFE,pkraft:PAPW,pbleach:PAPW,pmech:PAPW,pmixed:PAPW,
-  clothing:"Worn footwear is about 10% of French used-textile collections (Refashion, 2023) and 19% in another French study (Watson et al., 2020); 8% is used. Footwear is 62% plastic (UNIDO, 2003, Table 23). Other 0.5% is an assumption.",
-  rags:"Assumption.",gcullet:ISRI+", p. 25: paper labels at most 0.2%; a cullet plant's impurities were about 3% before cleaning (Bellopede et al., 2020). Split by material is an assumption.",
-  wsaw:"Assumption: no audit of traded loads found.",tyres:"PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight.",rubber:"Assumption: steel wire left in rubber waste.",
+  clothing:"Worn footwear is about 10% of French used-textile collections (Refashion, 2023) and 19% of textiles collected in France in 2018 (Watson et al., 2020, p. 28); 8% is used. Footwear is 62% plastic (our calculation from UNIDO, 2003, Table 23). Other 0.5% is an assumption.",
+  rags:"Assumption.",gcullet:ISRI+", p. 25: paper labels at most 0.2%; waste from impurities was about 3% at one cullet plant (Bellopede et al., 2020, p. 2). Split by material is an assumption.",
+  wsaw:"Assumption: no audit of traded loads found.",tyres:"PAS 107:2012, reported in Duda et al. (2020, Table 2): metal is 16.5% of a car tyre and 25% of a lorry tyre by weight.",rubber:"Assumption: steel wire left in rubber waste.",
   bpba:VEST+": lead parts 63.9%, polypropylene case 5%, separators 2.5%, acid 28.6%.",vship:JAIN+": ferrous metal, non-ferrous metal and machinery 93% of a bulk carrier's lightweight, plastics 1.2%, joinery 1.3%."};
 // Shares (0 to 1) of polymer p's scrap in year y: {paper, metal, other, np: all non-plastic}.
 const npOf=(p,y)=>{const r=(NP[p]||NP.pother).find(r=>y<=r[0]);return {paper:r[1]/100,metal:r[2]/100,other:r[3]/100,np:(r[1]+r[2]+r[3])/100}};
 const MCFG={
   plastic:{n:"Plastics",noun:"plastic",word:"plastic waste",core:"Plastic scrap",emb:"Embedded plastic",embHead:"Embedded plastic",only:"Plastic scrap only",
-    embTip:"Plastic traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of plastic in that waste.",
+    embTip:"Plastic traded inside other wastes. Its quantity was estimated by multiplying each waste's traded quantity by the percentage of plastic in that waste.",
     hs:{
   fibre:{n:"Synthetic fibres",codes:"HS 5505.10",f:100,shape:true,src:"Assumption: synthetic fibre is plastic."},
-  clothing:{n:"Used clothing (embedded plastic)",codes:"HS 6309",f:65,shape:true,src:"Source: Textile Exchange, Materials Market Report 2023, p10 (synthetic share of global fibre production, 2022)."},
+  clothing:{n:"Used clothing (embedded plastic)",codes:"HS 6309",f:65,shape:true,src:"Assumption, using Textile Exchange, Materials Market Report 2023, p10 (synthetic share of global fibre production, 2022)."},
   rags:{n:"Rags, twine and rope (embedded plastic)",codes:"HS 6310",f:65,shape:true,src:"Assumption, using Textile Exchange, Materials Market Report 2023, p10 (synthetic share of global fibre production, 2022)."},
-  weee:{n:"Electronic waste (embedded plastic)",codes:"HS 8549.31, 8549.39",f:24.7,shape:true,src:"Source: OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."},
-  weeeo:{n:"Electrical waste (embedded plastic)",codes:"HS 8549.91, 8549.99",f:24.7,shape:false,src:"Assumption, using OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."},
-  rdf:{n:"Refuse-derived fuel (embedded plastic)",codes:"HS 3825.10",f:33.25,shape:true,src:"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (30% plastic, 5% textiles × 65% synthetic)."},
+  weee:{n:"Electronic waste (embedded plastic)",codes:"HS 8549.31, 8549.39",f:27.4,shape:true,src:"Source: "+GEMP},
+  weeeo:{n:"Electrical waste (embedded plastic)",codes:"HS 8549.91, 8549.99",f:27.4,shape:false,src:"Assumption, using "+GEMP},
+  rdf:{n:"Refuse-derived fuel (embedded plastic)",codes:"HS 3825.10",f:33.25,shape:true,src:"Assumption: 30% plastic and 5% textiles × 65% synthetic, close to the UK study (31% plastic, 7% textiles) in "+GER+"."},
   tyres:{n:"Used tyres (used goods)",codes:"HS 4012.20",f:100,core:true,shape:false,src:"Assumption: the whole tyre (natural and synthetic rubber, fillers, additives and cords) is counted in the plastics family."},
   rubber:{n:"Rubber waste and scrap",codes:"HS 4004",f:100,core:true,shape:false,src:"Assumption: all rubber, natural and synthetic, is counted in the plastics family."},
   paper:{n:"Paper and card (embedded plastic)",codes:"HS 4707",f:2,shape:false,src:"Assumption, for illustration."},
   fe:{n:"Iron and steel scrap (embedded plastic)",codes:"HS 7204 (not 7204.21)",f:.2,shape:false,src:"Assumption, within 1% non-metal: "+EFR},
   al:{n:"Aluminium scrap (embedded plastic)",codes:"HS 7602",f:1.5,shape:false,src:"Source: "+ISRI+", p. 12: at most 1% rubber and plastics in shredded grades; coatings added (assumption)."},
-  cu:{n:"Copper scrap (embedded plastic)",codes:"HS 7404",f:1.5,shape:false,src:"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation (Wędrychowicz et al., 2023)."},
+  cu:{n:"Copper scrap (embedded plastic)",codes:"HS 7404",f:1.5,shape:false,src:"Assumption, above the 0.6 to 1.0% that two sources give together: insulated wire is about 2% of Japan's copper scrap exports (e-Stat, August to October 2026); cable is 30 to 48% insulation and jacket by weight (our calculation from Wędrychowicz et al., 2023, section 2.1)."},
   gcullet:{n:"Glass cullet (embedded plastic)",codes:"HS 7001",f:.15,shape:false,src:"Assumption: caps, closures and labels. "+ISRI+", p. 25, caps paper labels at 0.2%."},
   wsaw:{n:"Sawdust and wood scrap (embedded plastic)",codes:"HS 4401.41, 4401.49",f:.3,shape:false,src:"Assumption: no audit of traded loads found."},
   bpba:{n:"Lead-acid batteries (embedded plastic)",codes:"HS 8549.11",f:7.5,shape:false,src:"Source: "+VEST+": polypropylene case 5% and separators 2.5% of a lead-acid battery."},
@@ -74,17 +76,17 @@ const MCFG={
     grp:[["Textiles",["clothing","rags","fibre"]],["E-waste",["weee","weeeo"]],["Refuse-derived fuel",["rdf"]],["Rubber and tyres",["tyres","rubber"]],["Paper and card",["paper"]],["Metal scrap",["fe","al","cu"]],["Glass and wood",["gcullet","wsaw"]],["Batteries and ships",["bpba","vship"]]],
     dlk:{}},
   paper:{n:"Paper and card",noun:"paper",word:"recovered paper",core:"Recovered paper",emb:"Embedded paper",embHead:"Embedded paper",only:"Paper and card only",
-    embTip:"Paper traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of paper in that waste.",
+    embTip:"Paper traded inside other wastes. Its quantity was estimated by multiplying each waste's traded quantity by the percentage of paper in that waste.",
     hs:{pkraft:{n:"Kraft and corrugated",codes:"HS 4707.10",f:100,core:true},pbleach:{n:"Bleached paper and board",codes:"HS 4707.20",f:100,core:true},
       pmech:{n:"Newspapers and magazines",codes:"HS 4707.30",f:100,core:true},pmixed:{n:"Mixed and unsorted",codes:"HS 4707.90",f:100,core:true},
-      rdf:{n:"Refuse-derived fuel (embedded paper)",codes:"HS 3825.10",f:50,src:"Source: "+GER+" (50% paper and card)."},
+      rdf:{n:"Refuse-derived fuel (embedded paper)",codes:"HS 3825.10",f:50,src:"Assumption, close to the UK study (47% paper) in "+GER+"."},
       scrap:{n:"Paper and labels in plastic scrap",codes:"HS 3915",f:null,np:"paper",src:NPSRC},
       gcullet:{n:"Glass cullet (paper labels)",codes:"HS 7001",f:.05,src:"Assumption, below the 0.2% limit for paper labels in "+ISRI+", p. 25."}},
     col:{pkraft:"#9c755f",pbleach:"#edc948",pmech:"#76b7b2",pmixed:"#bab0ac",rdf:"#59a14f",scrap:"#0f7f86",gcullet:"#86bcb6"},
     grp:[["Grades",["pkraft","pbleach","pmech","pmixed"],1],["Refuse-derived fuel",["rdf"]],["Plastic scrap",["scrap"]],["Glass",["gcullet"]]],
     dlk:{plastic_scrap_t:"recovered_paper_t",hidden_plastic_t:"embedded_paper_t",hidden_detail:"by_stream"}},
   metals:{n:"Metals",noun:"metal",word:"metal scrap",core:"Metal scrap",emb:"Embedded metal",embHead:"Embedded metal",only:"Metal scrap only",
-    embTip:"Metal traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of metal in that waste.",
+    embTip:"Metal traded inside other wastes. Its quantity was estimated by multiplying each waste's traded quantity by the percentage of metal in that waste.",
     hs:{fe:{n:"Iron and steel",codes:"HS 7204 (not 7204.21)",f:100,core:true},ss:{n:"Stainless steel",codes:"HS 7204.21",f:100,core:true},
       al:{n:"Aluminium",codes:"HS 7602",f:100,core:true},cu:{n:"Copper",codes:"HS 7404",f:100,core:true},pb:{n:"Lead",codes:"HS 7802",f:100,core:true},
       zn:{n:"Zinc",codes:"HS 7902",f:100,core:true},ni:{n:"Nickel",codes:"HS 7503",f:100,core:true},sn:{n:"Tin",codes:"HS 8002",f:100,core:true},
@@ -94,9 +96,9 @@ const MCFG={
       weeeo:{n:"Other electrical scrap (embedded metal)",codes:"HS 8549.91, 8549.99",f:50,src:"Assumption, using "+GEM},
       scrap:{n:"Metal in plastic scrap",codes:"HS 3915",f:null,np:"metal",src:NPSRC},
       paper:{n:"Paper and card (embedded metal)",codes:"HS 4707",f:.5,src:"Assumption: staples, foil and wire. "+PAPW},
-      gcullet:{n:"Glass cullet (embedded metal)",codes:"HS 7001",f:.1,src:"Assumption: caps and rings, which specifications require removed ("+ISRI+", p. 25)."},
+      gcullet:{n:"Glass cullet (embedded metal)",codes:"HS 7001",f:.1,src:"Assumption: caps and rings. Metals must be removed when scrap glass is processed ("+ISRI+", p. 25)."},
       wsaw:{n:"Sawdust and wood scrap (embedded metal)",codes:"HS 4401.41, 4401.49",f:.5,src:"Assumption: nails and fixings; no audit of traded loads found."},
-      tyres:{n:"Used tyres (steel)",codes:"HS 4012.20",f:20,off:true,src:"Source: PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight."},
+      tyres:{n:"Used tyres (steel)",codes:"HS 4012.20",f:20,off:true,src:"Source: PAS 107:2012, reported in Duda et al. (2020, Table 2): metal is 16.5% of a car tyre and 25% of a lorry tyre by weight."},
       rubber:{n:"Rubber waste and scrap (steel)",codes:"HS 4004",f:5,off:true,src:"Assumption: steel wire left in rubber waste."},
       bpba:{n:"Lead-acid batteries (embedded metal)",codes:"HS 8549.11",f:64,src:"Source: "+VEST+": lead grids, posts and paste are 63.9% of a lead-acid battery's weight."},
       vship:{n:"Ships for breaking (embedded metal)",codes:"HS 8908",f:90,src:"Source: "+JAIN+": ferrous metal, non-ferrous metal and machinery are 93% of a bulk carrier's lightweight; 90% for ships in general is an assumption."}},
@@ -104,12 +106,12 @@ const MCFG={
     grp:[["Ferrous",["fe","ss"],1],["Non-ferrous",["al","cu","pb","zn","ni","sn"],1],["Precious and other",["pm","om","omix"],1],["E-waste",["weee","weeeo"]],["Plastic scrap",["scrap"]],["Paper, glass and wood",["paper","gcullet","wsaw"]],["Tyres and rubber",["tyres","rubber"]],["Batteries and ships",["bpba","vship"]]],
     dlk:{plastic_scrap_t:"metal_scrap_t",hidden_plastic_t:"embedded_metal_t",hidden_detail:"by_stream"}},
   textiles:{n:"Textiles",noun:"textiles",word:"used textiles",core:"Used textiles",emb:"Embedded textiles",embHead:"Embedded textiles",only:"Textiles only",
-    embTip:"Textiles traded inside other wastes. Their weight was estimated by multiplying each waste's traded weight by the percentage of textiles in that waste.",
+    embTip:"Textiles traded inside other wastes. Their quantity was estimated by multiplying each waste's traded quantity by the percentage of textiles in that waste.",
     hs:{clothing:{n:"Used clothing (used goods)",codes:"HS 6309",f:100,core:true},rags:{n:"Rags, twine and rope",codes:"HS 6310",f:100,core:true},
       fibre:{n:"Synthetic fibres",codes:"HS 5505.10",f:100,core:true},tartif:{n:"Artificial fibres",codes:"HS 5505.20",f:100,core:true},
       tcotton:{n:"Cotton",codes:"HS 5202",f:100,core:true},twool:{n:"Wool and animal hair",codes:"HS 5103, 5104",f:100,core:true},
       tsilk:{n:"Silk and flax",codes:"HS 5003, 5301.30",f:100,core:true},
-      rdf:{n:"Refuse-derived fuel (embedded textiles)",codes:"HS 3825.10",f:5,src:"Source: "+GER+" (5% textiles)."}},
+      rdf:{n:"Refuse-derived fuel (embedded textiles)",codes:"HS 3825.10",f:5,src:"Assumption, close to the UK study (7% textiles) in "+GER+"."}},
     col:{clothing:"#e15759",rags:"#ff9da7",fibre:"#b07aa1",tartif:"#d4a6c8",tcotton:"#4e79a7",twool:"#9c755f",tsilk:"#edc948",rdf:"#59a14f"},
     grp:[["Clothing and rags",["clothing","rags"],1],["Fibres",["fibre","tartif","tcotton","twool","tsilk"],1],["Refuse-derived fuel",["rdf"]]],
     dlk:{plastic_scrap_t:"used_textiles_t",hidden_plastic_t:"embedded_textiles_t",hidden_detail:"by_stream"}},
@@ -132,12 +134,12 @@ const MCFG={
     grp:[["Glass",["gcullet"],1]],
     dlk:{plastic_scrap_t:"glass_t",hidden_plastic_t:"other_t",hidden_detail:"by_stream"}},
   wood:{n:"Wood",noun:"wood",word:"wood waste",core:"Wood",emb:"Embedded wood",embHead:"Embedded wood",only:"Wood only",
-    embTip:"Wood traded inside other wastes. Its weight was estimated by multiplying each waste's traded weight by the percentage of wood in that waste.",
+    embTip:"Wood traded inside other wastes. Its quantity was estimated by multiplying each waste's traded quantity by the percentage of wood in that waste.",
     hs:{wsaw:{n:"Sawdust and wood scrap",codes:"HS 4401.41, 4401.49 (4401.40 in HS 2017; 4401.30 before 2012)",f:100,core:true},
       wpellet:{n:"Wood pellets (product)",codes:"HS 4401.31",f:100,core:true},
       wagglo:{n:"Briquettes, logs and other agglomerated wood",codes:"HS 4401.32, 4401.39 (4401.39 also loose sawdust and scrap in HS 2012)",f:100,core:true},
       wcork:{n:"Cork",codes:"HS 4501.90",f:100,core:true},
-      rdf:{n:"Refuse-derived fuel (embedded wood)",codes:"HS 3825.10",f:5,src:"Source: "+GER+" (5% wood)."},
+      rdf:{n:"Refuse-derived fuel (embedded wood)",codes:"HS 3825.10",f:5,src:"Assumption, close to the UK study (4% wood) in "+GER+"."},
       vship:{n:"Ships for breaking (embedded wood)",codes:"HS 8908",f:1.5,src:"Source: "+JAIN+": joinery 1.3% of a bulk carrier's lightweight; older cargo ships carry more wood."}},
     col:{wsaw:"#9c755f",wpellet:"#b6992d",wagglo:"#d4a6c8",wcork:"#f1ce63",rdf:"#59a14f",vship:"#3d5a73"},
     grp:[["Wood and cork",["wsaw","wpellet","wagglo","wcork"],1],["Refuse-derived fuel",["rdf"]],["Ships",["vship"]]],
