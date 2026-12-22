@@ -21,9 +21,9 @@ plastic,Plastics,weee,Electronic waste (embedded plastic),24.7,"Source: OECD Glo
 plastic,Plastics,weeeo,Electrical waste (embedded plastic),24.7,"Assumption, using OECD Global Plastics Outlook 2022 (e-waste plastics, 2022) ÷ Global E-waste Monitor 2024, Table A2.2 (e-waste, 2022)."
 plastic,Plastics,rdf,Refuse-derived fuel (embedded plastic),33.25,"Source: Gerassimidou et al. 2020, Waste Management & Research 38(9), Table 1 (30% plastic, 5% textiles × 65% synthetic)."
 plastic,Plastics,paper,Paper and card (embedded plastic),2,"Assumption, for illustration."
-plastic,Plastics,fe,Iron and steel scrap (embedded plastic),0.2,"Assumption, within 1% non-metal: EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR)."
+plastic,Plastics,fe,Iron and steel scrap (embedded plastic),0.2,"Assumption, within 1% non-metal: EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR, no date)."
 plastic,Plastics,al,Aluminium scrap (embedded plastic),1.5,"Source: ISRI Scrap Specifications Circular 2022, p. 12: at most 1% rubber and plastics in shredded grades; coatings added (assumption)."
-plastic,Plastics,cu,Copper scrap (embedded plastic),1.5,"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation (Wędrychowicz et al., 2023)."
+plastic,Plastics,cu,Copper scrap (embedded plastic),1.5,"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation and jacket by weight (our calculation from Wędrychowicz et al., 2023, section 2.1)."
 plastic,Plastics,gcullet,Glass cullet (embedded plastic),0.15,"Assumption: caps, closures and labels. ISRI Scrap Specifications Circular 2022, p. 25, caps paper labels at 0.2%."
 plastic,Plastics,wsaw,Sawdust and wood scrap (embedded plastic),0.3,Assumption: no audit of traded loads found.
 plastic,Plastics,bpba,Lead-acid batteries (embedded plastic),7.5,"Source: Vest 2002, GTZ: polypropylene case 5% and separators 2.5% of a lead-acid battery."
@@ -32,10 +32,10 @@ paper,Paper and card,rdf,Refuse-derived fuel (embedded paper),50,"Source: Gerass
 paper,Paper and card,gcullet,Glass cullet (paper labels),0.05,"Assumption, below the 0.2% limit for paper labels in ISRI Scrap Specifications Circular 2022, p. 25."
 metals,Metals,weee,Electronic assemblies and boards (embedded metal),50,"Source: Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals."
 metals,Metals,weeeo,Other electrical scrap (embedded metal),50,"Assumption, using Global E-waste Monitor 2024 (Baldé et al. 2024), p. 11: 31 of the 62 Mt of e-waste generated in 2022 were metals."
-metals,Metals,paper,Paper and card (embedded metal),0.5,"Assumption: staples, foil and wire. EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits are 1 to 2% prohibitive material (ISRI Scrap Specifications Circular 2022, pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions."
-metals,Metals,gcullet,Glass cullet (embedded metal),0.1,"Assumption: caps and rings, which specifications require removed (ISRI Scrap Specifications Circular 2022, p. 25)."
+metals,Metals,paper,Paper and card (embedded metal),0.5,"Assumption: staples, foil and wire. EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits on prohibitive material are 1% for corrugated boxes and magazines and 2% for mixed paper (ISRI Scrap Specifications Circular 2022, pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions."
+metals,Metals,gcullet,Glass cullet (embedded metal),0.1,"Assumption: caps and rings. Metals must be removed when scrap glass is processed (ISRI Scrap Specifications Circular 2022, p. 25)."
 metals,Metals,wsaw,Sawdust and wood scrap (embedded metal),0.5,Assumption: nails and fixings; no audit of traded loads found.
-metals,Metals,tyres,Used tyres (steel),20,Source: PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight.
+metals,Metals,tyres,Used tyres (steel),20,"Source: PAS 107:2012, reported in Duda et al. (2020, Table 2): metal is 16.5% of a car tyre and 25% of a lorry tyre by weight."
 metals,Metals,rubber,Rubber waste and scrap (steel),5,Assumption: steel wire left in rubber waste.
 metals,Metals,bpba,Lead-acid batteries (embedded metal),64,"Source: Vest 2002, GTZ: lead grids, posts and paste are 63.9% of a lead-acid battery's weight."
 metals,Metals,vship,Ships for breaking (embedded metal),90,"Source: Jain et al. 2016, Resources, Conservation and Recycling, Table 5: ferrous metal, non-ferrous metal and machinery are 93% of a bulk carrier's lightweight; 90% for ships in general is an assumption."

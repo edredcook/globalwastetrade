@@ -32,21 +32,21 @@ const RNG={fe:{nh:[.3,1,3]},ss:{nh:[.1,.5,1.5]},al:{nh:[1,3,8]},cu:{nh:[.5,2,6]}
   bpba:{metals:[59,64,67],plastic:[5,7.5,10],shape:"pert"},vship:{metals:[80,90,94],shape:"pert"}};
 // Worn footwear in used clothing (HS 6309): its share of the weight and the plastic share of the footwear.
 const FOOT={f:8,p:62};
-const EFR="EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR).";
+const EFR="EU-27 Steel Scrap Specification (EFR, 2007, Table 1): loose non-metallic material at most 0.3 to 1.5% by grade; shredded scrap under 2% (BIR, no date).";
 const ISRI="ISRI Scrap Specifications Circular 2022";
 const NFE="China's 2018 import limit for non-ferrous scrap was 1% (BIR, 2018).";
-const PAPW="EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits are 1 to 2% prohibitive material ("+ISRI+", pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions.";
+const PAPW="EN 643 allows at most 1.5% non-paper components for most grades (CEPI, 2013); US limits on prohibitive material are 1% for corrugated boxes and magazines and 2% for mixed paper ("+ISRI+", pp. 30 to 33). Plastic 2%, metal 0.5% and other 0.5% are assumptions.";
 const JAIN="Jain et al. 2016, Resources, Conservation and Recycling, Table 5";
 const VEST="Vest 2002, GTZ";
 // Where each share inside a group's own shipments comes from, for the pop-out.
 const OWHY={fe:EFR+" Plastic 0.2% and other 0.8% are assumptions.",ss:"Assumption: stainless scrap is sorted and clean.",
   al:ISRI+", p. 12: shredded grades allow 2% (Twitch) or 5% (Tweak) non-metallics, at most 1% rubber and plastics. Plastic 1.5% includes coatings (assumption).",
-  cu:"Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation by weight (Wędrychowicz et al., 2023).",
+  cu:"Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation and jacket by weight (our calculation from Wędrychowicz et al., 2023, section 2.1).",
   zn:ISRI+", p. 13: shredder zinc ('Scroll') allows trash, dirt, glass, rubber, oil and iron up to 5%.",
   pb:NFE,ni:NFE,sn:NFE,pm:NFE,om:NFE,omix:NFE,pkraft:PAPW,pbleach:PAPW,pmech:PAPW,pmixed:PAPW,
-  clothing:"Worn footwear is about 10% of French used-textile collections (Refashion, 2023) and 19% in another French study (Watson et al., 2020); 8% is used. Footwear is 62% plastic (UNIDO, 2003, Table 23). Other 0.5% is an assumption.",
-  rags:"Assumption.",gcullet:ISRI+", p. 25: paper labels at most 0.2%; a cullet plant's impurities were about 3% before cleaning (Bellopede et al., 2020). Split by material is an assumption.",
-  wsaw:"Assumption: no audit of traded loads found.",tyres:"PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight.",rubber:"Assumption: steel wire left in rubber waste.",
+  clothing:"Worn footwear is about 10% of French used-textile collections (Refashion, 2023) and 19% of textiles collected in France in 2018 (Watson et al., 2020, p. 28); 8% is used. Footwear is 62% plastic (our calculation from UNIDO, 2003, Table 23). Other 0.5% is an assumption.",
+  rags:"Assumption.",gcullet:ISRI+", p. 25: paper labels at most 0.2%; waste from impurities was about 3% at one cullet plant (Bellopede et al., 2020, p. 2). Split by material is an assumption.",
+  wsaw:"Assumption: no audit of traded loads found.",tyres:"PAS 107:2012, reported in Duda et al. (2020, Table 2): metal is 16.5% of a car tyre and 25% of a lorry tyre by weight.",rubber:"Assumption: steel wire left in rubber waste.",
   bpba:VEST+": lead parts 63.9%, polypropylene case 5%, separators 2.5%, acid 28.6%.",vship:JAIN+": ferrous metal, non-ferrous metal and machinery 93% of a bulk carrier's lightweight, plastics 1.2%, joinery 1.3%."};
 // Shares (0 to 1) of polymer p's scrap in year y: {paper, metal, other, np: all non-plastic}.
 const npOf=(p,y)=>{const r=(NP[p]||NP.pother).find(r=>y<=r[0]);return {paper:r[1]/100,metal:r[2]/100,other:r[3]/100,np:(r[1]+r[2]+r[3])/100}};
@@ -65,7 +65,7 @@ const MCFG={
   paper:{n:"Paper and card (embedded plastic)",codes:"HS 4707",f:2,shape:false,src:"Assumption, for illustration."},
   fe:{n:"Iron and steel scrap (embedded plastic)",codes:"HS 7204 (not 7204.21)",f:.2,shape:false,src:"Assumption, within 1% non-metal: "+EFR},
   al:{n:"Aluminium scrap (embedded plastic)",codes:"HS 7602",f:1.5,shape:false,src:"Source: "+ISRI+", p. 12: at most 1% rubber and plastics in shredded grades; coatings added (assumption)."},
-  cu:{n:"Copper scrap (embedded plastic)",codes:"HS 7404",f:1.5,shape:false,src:"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation (Wędrychowicz et al., 2023)."},
+  cu:{n:"Copper scrap (embedded plastic)",codes:"HS 7404",f:1.5,shape:false,src:"Source: Japan's trade statistics (e-Stat, August to October 2026): insulated wire is about 2% of Japan's copper scrap exports; cable is 30 to 48% insulation and jacket by weight (our calculation from Wędrychowicz et al., 2023, section 2.1)."},
   gcullet:{n:"Glass cullet (embedded plastic)",codes:"HS 7001",f:.15,shape:false,src:"Assumption: caps, closures and labels. "+ISRI+", p. 25, caps paper labels at 0.2%."},
   wsaw:{n:"Sawdust and wood scrap (embedded plastic)",codes:"HS 4401.41, 4401.49",f:.3,shape:false,src:"Assumption: no audit of traded loads found."},
   bpba:{n:"Lead-acid batteries (embedded plastic)",codes:"HS 8549.11",f:7.5,shape:false,src:"Source: "+VEST+": polypropylene case 5% and separators 2.5% of a lead-acid battery."},
@@ -94,9 +94,9 @@ const MCFG={
       weeeo:{n:"Other electrical scrap (embedded metal)",codes:"HS 8549.91, 8549.99",f:50,src:"Assumption, using "+GEM},
       scrap:{n:"Metal in plastic scrap",codes:"HS 3915",f:null,np:"metal",src:NPSRC},
       paper:{n:"Paper and card (embedded metal)",codes:"HS 4707",f:.5,src:"Assumption: staples, foil and wire. "+PAPW},
-      gcullet:{n:"Glass cullet (embedded metal)",codes:"HS 7001",f:.1,src:"Assumption: caps and rings, which specifications require removed ("+ISRI+", p. 25)."},
+      gcullet:{n:"Glass cullet (embedded metal)",codes:"HS 7001",f:.1,src:"Assumption: caps and rings. Metals must be removed when scrap glass is processed ("+ISRI+", p. 25)."},
       wsaw:{n:"Sawdust and wood scrap (embedded metal)",codes:"HS 4401.41, 4401.49",f:.5,src:"Assumption: nails and fixings; no audit of traded loads found."},
-      tyres:{n:"Used tyres (steel)",codes:"HS 4012.20",f:20,off:true,src:"Source: PAS 107:2012: steel is 16.5% of a car tyre and 25% of a lorry tyre by weight."},
+      tyres:{n:"Used tyres (steel)",codes:"HS 4012.20",f:20,off:true,src:"Source: PAS 107:2012, reported in Duda et al. (2020, Table 2): metal is 16.5% of a car tyre and 25% of a lorry tyre by weight."},
       rubber:{n:"Rubber waste and scrap (steel)",codes:"HS 4004",f:5,off:true,src:"Assumption: steel wire left in rubber waste."},
       bpba:{n:"Lead-acid batteries (embedded metal)",codes:"HS 8549.11",f:64,src:"Source: "+VEST+": lead grids, posts and paste are 63.9% of a lead-acid battery's weight."},
       vship:{n:"Ships for breaking (embedded metal)",codes:"HS 8908",f:90,src:"Source: "+JAIN+": ferrous metal, non-ferrous metal and machinery are 93% of a bulk carrier's lightweight; 90% for ships in general is an assumption."}},
