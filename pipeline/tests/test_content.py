@@ -166,6 +166,17 @@ class Content(unittest.TestCase):
         import build_stories, model_part_year
         self.assertEqual(set(model_part_year.SOURCE_NAMES.values()), set(build_stories.NATIONAL))
 
+    def test_home_method_buttons_match_the_explorer(self):
+        # the Resolve by buttons on Home are the methods the Explorer offers, each with a total, and the count says how many
+        js = (SITE / "landing.js").read_text(encoding="utf-8")
+        buttons = re.findall(r'\["(\w+)",', re.search(r"const METHODS=(\[.*?\]\]);", js).group(1))
+        sel = re.search(r'<select id="resmethod".*?</select>', (SITE / "explorer.html").read_text(encoding="utf-8"), re.S).group(0)
+        L = json.loads((SITE / "data" / "stories_landing.json").read_text(encoding="utf-8"))["landing"]
+        self.assertEqual(set(buttons), set(re.findall(r'value="(\w+)"', sel)))
+        self.assertEqual(set(buttons), set(L["resolved_by"]))
+        self.assertEqual(L["resolve_methods"], len(buttons))
+        self.assertEqual(L["resolved_by"]["rel"], L["total"]["2"][0])
+
     def test_editor_fields_match_the_files(self):
         try:
             import yaml
