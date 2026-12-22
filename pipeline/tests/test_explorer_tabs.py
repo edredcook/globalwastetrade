@@ -38,6 +38,10 @@ class ExplorerTabsTest(unittest.TestCase):
     def test_a_failed_load_says_so_on_every_tab(self):
         self.assertIn('GWTWait.fail("The data could not load.', self.html)
 
+    def test_open_material_details_do_not_stop_the_page(self):
+        # with More details remembered as open, mgSet(true) runs during start-up and reads HPLATE (Ed's freeze, 22 Dec 2026)
+        self.assertLess(self.html.index("HPLATE=false"), self.html.index("const mgSet="))
+
 
 if __name__ == "__main__":
     unittest.main()
