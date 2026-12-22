@@ -13,16 +13,12 @@
 .mall{display:inline-flex;gap:6px}
 @media (max-width:640px){.mtabs>.mcnt{flex:1 1 100%}}
 .mtabs .seg{flex-wrap:wrap}
-.mexp{position:relative;align-self:center;display:flex;text-decoration:none;align-items:center;justify-content:center;margin:0;border-color:var(--border);background:var(--panel);color:var(--ink);cursor:pointer}
-.mexp:hover,.mexp:focus-visible{background:var(--bg);color:var(--ink)}
-.mexp::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
-.mexp[aria-expanded="true"]::before{transform:translateY(1px) rotate(-135deg)}
-/* Material row: label, chips, Select all / Clear all and the details arrow on one line */
-.mtabs>.mmat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:12px;row-gap:6px;border:0;border-radius:0;background:none;padding:7px 12px}
+/* Material row: label, chips, Select all / Clear all and More details */
+.mtabs>.mmat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:6px;border:0;border-radius:0;background:none;padding:7px 12px}
 .mmat>.mmh{display:contents}
-.mmat .lab{order:0}.mmat #mgroups{order:1}.mmat .mall{order:2}.mmat .mexp{order:3}
+.mmat .lab{order:0}.mmat #mgroups{order:1}.mmat .mall{order:2}
 #mgroups{gap:4px}
-@media (max-width:640px){.mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto auto}.mmat .lab{grid-column:1}.mmat #mgroups{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.mmat #mgroups::-webkit-scrollbar{display:none}.mmat #mgroups>*{flex:none}}
+@media (max-width:640px){.mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto}.mmat .lab{grid-column:1}.mmat #mgroups{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.mmat #mgroups::-webkit-scrollbar{display:none}.mmat #mgroups>*{flex:none}}
 .mdet{margin:0 12px 8px;padding:8px 12px 12px}
 .mdet .mcomp{margin-top:8px;padding-top:0;border-top:0}
 .mtabs .seg button{font-weight:600}

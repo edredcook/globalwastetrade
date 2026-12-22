@@ -54,6 +54,7 @@ body{margin:0}
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
+.act{--act-1:color-mix(in srgb,var(--ink) 7%,transparent);--act-2:color-mix(in srgb,var(--ink) 15%,transparent);--act-3:color-mix(in srgb,var(--ink) 23%,transparent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --water:#2f6a8c; --sea:#0c151b; --land:#1b2730; --sea-n:#0f2638; --land-n:#22341f; --water-n:#2c6a94; --border-n:#3e5638; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
   --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --net:#e3b84f; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
@@ -96,11 +97,13 @@ header.mast .wrap{max-width:1934px}
 .xbar{margin:8px 0;overflow:visible}
 .xbar .mats{margin:0}
 /* No labels: each group of choices sits in its own box (Ed 2026-12-16) */
-.xbar .mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto auto;border:1px solid var(--border);border-radius:var(--box-r);margin:8px 8px 0;padding:6px 10px}
+.xbar .mtabs>.mmat{grid-template-columns:minmax(0,1fr) auto;border:1px solid var(--border);border-radius:var(--box-r);margin:8px 8px 0;padding:6px var(--box-pad) 6px 10px}
 .xbar .controls>.ctl,.xbar .controls>.xacts{border:1px solid var(--border);border-radius:var(--box-r);padding:var(--box-pad);gap:var(--box-pad);min-height:calc(var(--ctl-h) + 2*var(--box-pad) + 2px)}
 /* Allocate embedded material sits with the material choices, under Select all / Clear all (Ed 2026-12-17) */
 .mmat .mside{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.mmat .mside .mall{order:0}
+.mmat .mside .mall{order:0;gap:var(--box-pad)}
+.mside .tglbox{padding-right:8px}
+#mgplas,#morebtn{min-width:128px;justify-content:flex-end}
 .mside .tglbox #mcount[hidden]{display:none}
 /* Count switch and material changes reload the page: cross-fade instead of a blank, and pick out what changed */
 @view-transition{navigation:auto}
@@ -117,7 +120,7 @@ header.mast .wrap{max-width:1934px}
 @keyframes mqchg{0%,25%{color:var(--out)}100%{}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}#hpgrid .mnew,#hpgrid .mchg,#hpgrid .mqchg{animation:none}#hpgrid .mleave{transition:none}}
 .mside .hint:is(:hover,:focus-visible,:focus)::after{left:auto;right:-4px}
-@media (max-width:640px){.xbar .mmat .mside{grid-column:1/3;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}.xbar .mmat .mexp{grid-column:3;grid-row:1}.xbar .mmat #mgroups{margin-inline:-10px;padding-inline:10px}}
+@media (max-width:640px){.xbar .mmat .mside{grid-column:1/-1;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}.xbar .mmat #mgroups{margin-inline:-10px calc(-1*var(--box-pad));padding-inline:10px}}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
 .controls>.ctl{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;border:0;padding:0;background:none}
 .controls>.ctl>span,.controls .yrsh>span:first-child{align-self:center}
@@ -244,7 +247,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .mini input[type=range]{accent-color:var(--out);width:140px}
 .leader{fill:none;stroke:var(--muted);pointer-events:none}
 .mapwrap{position:relative}
-.mapbox svg{display:block;width:100%;height:auto;background:var(--sea);touch-action:none;cursor:grab}
+.mapbox svg:where(#map){display:block;width:100%;height:auto;background:var(--sea);touch-action:none;cursor:grab}
 .mapbox svg:active{cursor:grabbing}
 .country{fill:var(--land);stroke:var(--border);stroke-width:.5;cursor:pointer;transition:fill .2s,opacity .2s}
 /* Sea and land: Blue and green (the default) colours the sea blue and, while no shading colours the countries, the land green */
@@ -364,6 +367,21 @@ html.fslock,html.fslock body{overflow:hidden}
 .ctlbtn:hover{border-color:var(--ink);background:var(--raise)}
 .ctlbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .ctlbtn svg{width:11px;height:11px;flex:none}
+/* Actions are not choices (Ed 2026-12-22): no outline, so they read apart from the pills that pick something.
+   .exp opens or closes a panel: its name, then an arrow in an orange disc, like the tab of a hidden side panel.
+   .clr selects or clears: an icon on a soft tint. .rst puts everything back: the same with a deeper tint. */
+.act{background:none;border-color:transparent;padding-inline:8px}
+.act.clr,.act.clr:is(:hover,:disabled:hover){background:var(--act-1);padding-inline:9px 10px}.act.rst,.act.rst:hover{background:var(--act-2)}
+.act:is(:hover,:disabled:hover){border-color:transparent}.act.exp:hover{background:none}
+@media (hover:hover){.act.exp:hover{background:var(--act-1)}.act.clr:not(:disabled):hover{background:var(--act-2)}.act.rst:not(:disabled):hover{background:var(--act-3)}}
+.act svg{width:12px;height:12px}
+summary.act.exp{margin-left:-8px}
+@media (max-width:380px){.mside .act.clr svg{display:none}}
+.act.exp{gap:7px}
+.act.exp::after{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--out) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;transition:transform .15s}
+.act.exp[aria-expanded="true"]::after,details[open]>.act.exp::after{transform:rotate(180deg)}
+.act.exp.side::after{transform:rotate(90deg)}
+@media (max-width:900px){.act.exp.side::after{transform:rotate(180deg)}}
 .ctlbtn:disabled{opacity:.45;cursor:default}.ctlbtn:disabled:hover{border-color:var(--border);background:var(--panel)}
 .mnone{display:none;margin-top:12px;padding:56px 16px;text-align:center;color:var(--muted);font-size:15px}
 body.nomat .mnone{display:block}
@@ -387,7 +405,6 @@ aside.side.exporting{padding-top:16px}
 .codes{margin-top:8px}
 .codes summary{list-style:none;width:max-content}
 .codes summary::-webkit-details-marker{display:none}
-.codes[open] summary svg{transform:rotate(180deg)}
 .codes dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:8px 0 0;font-size:12px;line-height:1.35}
 .codes dt{color:var(--ink)}
 .codes dd{margin:0;color:var(--muted)}
@@ -548,8 +565,9 @@ tbody tr:hover td{background:var(--raise)}
    slate cards, as on Overview. Saved pictures take White, Clear or Dark (html.xlight / html.xdark while one is built). */
 body .xband{background:transparent;border-bottom:0;box-shadow:none}
 @media (prefers-color-scheme:light){
-  .xbar,#moreset,.grpcard{--panel:#e9eff2;--raise:#d5dfe4;--border:#b3c1c7}
-  body :is(.xbar,#moreset,.grpcard){background:transparent;border-color:transparent}
+  .xbar,#moreset,.grpcard,#mnone{--panel:#e9eff2;--raise:#d5dfe4;--border:#b3c1c7}
+  body :is(.xbar,#moreset,.grpcard,#mnone){background:transparent;border-color:transparent}
+  #moreset{margin-top:-10px;padding-top:0}
   #map,.layers{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
   .layers{background:var(--panel);color:var(--ink)}}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
@@ -560,22 +578,22 @@ select.savebg{width:auto;flex:0 0 auto;align-self:center}
 :root.xlight{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
 :root.xdark{--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark}
 </style>
-<link rel="stylesheet" href="controls.css?v=fd61a7afde">
+<link rel="stylesheet" href="controls.css?v=d3f1b6c19b">
 <style>
 .count{font-family:var(--mono);font-size:13px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100vw - 32px)}
 
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mdes>summary,.cdes>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+.mdes>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 .mdes>summary::-webkit-details-marker,.cdes>summary::-webkit-details-marker{display:none}
-.mdes>summary::before,.cdes>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
-.mdes[open]>summary::before,.cdes[open]>summary::before{transform:rotate(45deg)}
+.mdes>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.mdes[open]>summary::before{transform:rotate(45deg)}
 .mdes[open]>summary{margin-bottom:2px}
 .ccols{display:flex;flex-wrap:wrap;gap:8px 14px;flex:1 1 100%}
 .ccols label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
 .ccols input[type=color]{width:34px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--panel);padding:2px;cursor:pointer}
 .cdes{gap:10px}.cdes:not([open]){gap:0}
-.cdes>summary{font-size:13px;font-weight:600;color:var(--ink)}
+.cdes>summary{list-style:none}
 .cdes .mini{min-width:0}.cdes .mini input[type=range]{width:100%}
 .cdes .ctl[hidden],.cdes .mini[hidden]{display:none}
 .presets button{border-color:var(--border);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;gap:6px;align-items:center;text-align:left}
@@ -592,14 +610,16 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 @media (max-width:759px){.subbar .wrap{padding-block:2px}nav.xtabs{margin-left:0;flex:1 1 100%;justify-content:space-between}nav.xtabs a{padding:6px 4px 5px;font-size:13px}}
 [data-panel][hidden]{display:none!important}
 /* More settings: the less used data choices, folded under the bar */
-.morebtn::after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s;margin-left:1px}
-.morebtn[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
-.morebtn em{font-style:normal;font-size:10.5px;font-weight:700;background:var(--out);color:#fff;border-radius:4px;padding:0 6px;line-height:1.5}
-.moreset{display:flex;flex-wrap:wrap;gap:12px 22px;padding:12px 14px;margin:0 0 10px;align-items:flex-start}
+#morebtn em{font-style:normal;font-size:11px;background:var(--ink);color:var(--panel);border-radius:4px;padding:0 6px;line-height:1.5}
+/* each choice in its own box, like the groups in the bar above (Ed 2026-12-22); boxes in a row share one height */
+.moreset{display:flex;flex-wrap:wrap;gap:8px;padding:8px;margin:0 0 10px;align-items:stretch}
+.moreset>.ctl{border:1px solid var(--border);border-radius:var(--box-r);padding:calc(2*var(--box-pad));max-width:100%;box-sizing:border-box}
+.moreset>.tglbox{justify-content:center}
+.moreset .mini input[type=range]{width:160px;margin-block:auto}
+@media (max-width:640px){.moreset>.ctl{flex:1 1 100%}.moreset .mini input[type=range]{width:100%}}
 .moreset .seg button{white-space:nowrap}
 .moreset select{font-size:13px;max-width:100%}
 .moreset>.ctl[hidden]{display:none}
-.moreset .mini input[type=range]{width:160px}
 #yearsbox{gap:10px}
 .yrsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .yrsh>span:first-child{font-size:13px;color:var(--muted);font-weight:600}
@@ -713,7 +733,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .mapbox.noside,.builder.noside,.tsgrid.noside{grid-template-columns:40px minmax(0,1fr)}
 .bopts,.tspanel{background:var(--raise)}
 .mshd .ctlbtn:first-of-type{margin-left:auto}
-.mshd b{margin-right:0}
+.mshd b{margin-right:0;white-space:nowrap}
+.mshd{gap:4px}.mshd .act.side{padding-inline:7px 0}
 .maphead h2,.cstage h3,.tsmain h2{font-size:clamp(17px,1.7vw,20px);font-weight:700}
 .tsgrid{display:grid;align-items:stretch;padding:0}
 .tsgrid>.btop{order:-2}
@@ -745,7 +766,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
   .btop .charttype{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
 </style>
-<link rel="stylesheet" href="share.css?v=1a83c09fab">
+<link rel="stylesheet" href="share.css?v=85cdec14c0">
 <link rel="stylesheet" href="chart.css?v=39424b869b">
 <script src="swipe.js?v=9a348c9da9"></script>
 <script src="usage.js?v=3566bf54b5" defer></script>
@@ -767,19 +788,19 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <div class="card xbar">
   <section class="mats" id="explore" aria-label="Material" style="scroll-margin-top:104px">
     <div class="mtabs">
-      <div class="ctl mmat"><div class="mmh"><div class="mside"><span class="mall"><button class="ctlbtn" id="mgall" type="button">Select all</button><button class="ctlbtn" id="mgnone" type="button">Clear all</button></span><div class="tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
+      <div class="ctl mmat"><div class="mmh"><div class="mside"><span class="mall"><button class="ctlbtn act clr" id="mgall" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6l3.3 3.2L13 4.8"/></svg>Select all</button><button class="ctlbtn act clr" id="mgnone" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>Clear all</button><button type="button" class="ctlbtn act exp" id="mgplas" aria-expanded="false" aria-controls="mdet">More details</button></span><div class="tglbox" id="cntbox"><label class="tgl"><input type="checkbox" role="switch" id="cntsw"><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Off: trade as reported by customs, each product code at its full weight, counted once in its own group. On: what the shipments contain, each material in its own total, including embedded material, such as plastic in bales of paper. Percentages are estimated.">Allocate embedded material</span></label>
       <div class="seg" id="mcount" hidden><button data-count="whole" aria-pressed="true">Whole shipments</button><button data-count="content" aria-pressed="false">Material content</button></div></div></div></div>
       <div class="seg" id="mgroups"></div>
-      <button type="button" class="mexp hint" id="mgplas" aria-expanded="false" aria-controls="mdet" aria-label="Material details" data-tip="Details"></button></div>
+      </div>
     </div>
     <div class="card mdet" id="mdet" hidden>
-      <span class="macts"><button class="ctlbtn" id="hpshape" type="button">Select all</button><button class="ctlbtn" id="hpclear" type="button">Clear all</button><button class="ctlbtn" id="hpoff" type="button" aria-pressed="false">Own shipments only</button></span>
+      <span class="macts"><button class="ctlbtn act clr" id="hpshape" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6l3.3 3.2L13 4.8"/></svg>Select all</button><button class="ctlbtn act clr" id="hpclear" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>Clear all</button><button class="ctlbtn" id="hpoff" type="button" aria-pressed="false">Own shipments only</button></span>
       <div class="mcomp" id="hpgrid"></div>
     </div>
     <script>/* Changing the count or the materials reloads the page. If the material details were open, show them as they were
    until the new ones are ready, so they never vanish (Ed 2026-12-17). */
 (()=>{try{const s=JSON.parse(sessionStorage.getItem("gwt-mdet-snap")||"null");if(!s||s.u!==location.pathname+location.search||Date.now()-s.at>15e3||localStorage.getItem("gwt-mg2")!=="1")return;
-  const g=document.getElementById("hpgrid");g.innerHTML=s.html;g.classList.add("snap");document.getElementById("mdet").hidden=false;document.getElementById("mgplas").setAttribute("aria-expanded","true");
+  const g=document.getElementById("hpgrid");g.innerHTML=s.html;g.classList.add("snap");document.getElementById("mdet").hidden=false;document.getElementById("mgplas").setAttribute("aria-expanded","true");document.getElementById("mgplas").textContent="Fewer details";
   const sw=document.getElementById("cntsw");if(sw)sw.checked=new URLSearchParams(location.search).get("count")==="content";if(s.y)scrollTo(0,s.y)}catch(e){}})();</script>
   </section>
   <div class="controls">
@@ -787,7 +808,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
     <div class="ctl"><div class="seg" id="measure" role="group" aria-label="Measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
     <div class="ctl grow"><div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="Country" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
-    <span class="xacts"><button type="button" class="ctlbtn morebtn" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button><button type="button" class="ctlbtn resetall" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button></span>
+    <span class="xacts"><button type="button" class="ctlbtn act clr rst" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button><button type="button" class="ctlbtn act exp" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button></span>
   </div>
 </div>
   <div class="card mnone" id="mnone" role="status">No material selected</div>
@@ -810,14 +831,14 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       </select></div>
     <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade exported from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade exported from OECD members to other countries, counting membership from the year a country joined.">Routes</span></div>
       <div class="seg" id="incf"><button data-f="all" aria-pressed="true">All</button><button data-f="hl" aria-pressed="false">High → middle- and low-income</button><button data-f="oe" aria-pressed="false">OECD → non-OECD</button></div></div>
+    <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
+      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split" selected>Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
     <div class="ctl" id="wrbox"><span class="hint" tabindex="0" data-tip="Trade between two countries in the same region, by the region type chosen. Excluded keeps only trade between regions; Only keeps only trade inside regions.">Trade within regions</span>
       <div class="seg" id="wr"><button data-w="all" aria-pressed="true">Included</button><button data-w="ex" aria-pressed="false">Excluded</button><button data-w="only" aria-pressed="false">Only</button></div></div>
     <div class="ctl" id="schemebox"><span class="hint" tabindex="0" data-tip="Which regions count for Trade within regions and for Group partners: By region on the map.">Region type</span><select id="scheme" aria-label="Region type">
         <option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="infolink" href="#reporting-coverage"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>Reporting coverage</a></div>
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
-    <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
-      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split" selected>Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
     <label class="ctl mini" id="linebox"><span>Line width <output id="mo-line"></output></span><input type="range" id="m-line" min="0.3" max="3" step="0.1" aria-label="Line width"></label>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
           <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
@@ -831,7 +852,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <div class="ctl"><span>Name</span><input type="text" id="grpname" maxlength="40" aria-label="Group name"></div>
       <div class="ctl grpmem"><span>Countries <output id="grpn"></output></span><div class="grpchips" id="grpchips"></div>
         <div class="grpcombo"><input type="text" id="grpadd" placeholder="Add a country" aria-label="Add a country to the group" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="grpsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="grpsug" id="grpsug" role="listbox" aria-label="Countries" hidden></div></div></div>
-      <div class="actions"><button class="btn" id="grpgo" type="button">Show group</button><button class="btn ghost" id="grpoff" type="button">Clear group</button></div>
+      <div class="actions"><button class="btn" id="grpgo" type="button">Show group</button><button class="ctlbtn act clr" id="grpoff" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>Clear group</button></div>
     </div>
   </section>
 </main></div>
@@ -846,7 +867,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
         <div class="zoomctl" role="toolbar" aria-label="Map tools"><button id="zlayers" type="button" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zin" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zreset" type="button" aria-label="Whole map" title="Whole map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button><button class="fsbtn" id="zfull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
         <div class="layers" id="layers" role="dialog" aria-label="Layers" hidden>
-          <div class="lyhd"><b>Layers</b><button class="ctlbtn" type="button" id="lyclose" aria-label="Close layers">Close</button></div>
+          <div class="lyhd"><b>Layers</b><button class="ctlbtn act clr" type="button" id="lyclose" aria-label="Close layers"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>Close</button></div>
           <section class="lysec"><h3>Map look</h3>
             <div class="seg" id="look"><button data-v="plain" aria-pressed="true">Plain</button><button data-v="relief" aria-pressed="false">Relief</button></div>
             <div class="ctl"><span>Sea and land</span><div class="seg" id="tint"><button data-v="nat" aria-pressed="true">Blue and green</button><button data-v="grey" aria-pressed="false">Grey</button></div></div>
@@ -879,7 +900,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <span class="save"><span class="lab">Save map</span><button data-save="map" data-fmt="png">PNG</button><button data-save="map" data-fmt="svg">SVG</button><button data-save="map" data-fmt="csv">CSV</button><button data-save="map" data-fmt="xlsx">Excel</button><button data-save="map" data-fmt="json">JSON</button><button type="button" data-share="map">Share</button></span></div>
     </div>
     <aside class="mapside" id="mapside" aria-label="Map controls"><div class="msin">
-      <div class="mshd"><b>Map controls</b><button class="ctlbtn" type="button" id="mapreset"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" type="button" id="sideclose" aria-controls="mapside" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
+      <div class="mshd"><b>Map controls</b><button class="ctlbtn act clr rst" type="button" id="mapreset"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn act exp side" type="button" id="sideclose" aria-controls="mapside" aria-expanded="true">Hide</button></div>
     <div class="maptools">
       <div class="tbox"><div class="ctl" id="rdirbox"><span>Trade</span><div class="seg tick" id="rdir" role="group" aria-label="Trade"><button data-d="out" aria-pressed="true">Exports</button><button data-d="in" aria-pressed="true">Imports</button></div></div></div>
       <div class="tbox"><div class="ctl" id="focusbox" hidden><span>Selected country</span><div class="seg" id="fdir"><button data-v="out" aria-pressed="false">Exports</button><button data-v="in" aria-pressed="false">Imports</button><button data-v="both" aria-pressed="true">Both</button></div></div>
@@ -911,7 +932,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
           </div>
       </div>
       <div class="bopts" id="bopts">
-        <div class="mshd"><b>Chart controls</b><button class="ctlbtn" id="breset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" id="bclose" type="button" aria-controls="bopts" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
+        <div class="mshd"><b>Chart controls</b><button class="ctlbtn act clr rst" id="breset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn act exp side" id="bclose" type="button" aria-controls="bopts" aria-expanded="true">Hide</button></div>
         <div class="ctl" data-for="sankey"><span class="hint" tabindex="0" data-tip="Up to five levels, left to right. Each level groups the trade by the exporter, the material or the importer.">Levels</span><div class="lvs" id="blevels"></div><button class="ctlbtn lvadd" id="blvadd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add a level</button></div>
         <div class="ctl" data-for="bars treemap scatter stack"><span>Show</span><div class="seg" id="bside"><button data-v="ex" aria-pressed="true">Exporters</button><button data-v="rc" aria-pressed="false">Importers</button><button data-v="rt" aria-pressed="false" data-only="bars">Routes</button><button data-v="mt" aria-pressed="false" data-only="bars">Materials</button></div></div>
         <div class="ctl" data-for="bars" data-side="mt"><span>Each bar</span><div class="seg" id="bmsplit"><button data-v="g" aria-pressed="true">Material group</button><button data-v="s" aria-pressed="false">Stream</button><button data-v="sp" aria-pressed="false">Polymers as one stream</button></div></div>
@@ -926,7 +947,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="ctl follow" data-for="sankey bars treemap stack value"><span>Reporter type</span><div class="seg" id="bview"><button data-v="0" aria-pressed="false">Exporters'</button><button data-v="1" aria-pressed="false">Importers'</button><button data-v="2" aria-pressed="true" data-def="res">Resolved</button><button data-v="3" aria-pressed="false" data-only="bars">All three</button></div></div>
         <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span>Measure</span><div class="seg" id="bmeasure"><button data-v="t" aria-pressed="true">Tonnes</button><button data-v="usd" aria-pressed="false">US$</button><button data-v="ppt" aria-pressed="false" data-only="bars">US$/t</button></div></div>
         <div class="ctl" data-for="sankey bars treemap stack value"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
-        <details class="ctl cdes" id="cdes"><summary>Chart design</summary>
+        <details class="ctl cdes" id="cdes"><summary class="ctlbtn act exp">Chart design</summary>
           <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" id="d-font" min="9" max="18" step="1"></label>
           <div class="ctl"><span>Values on labels</span><div class="seg" id="vals"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div></div>
           <div class="ctl" data-for="sankey"><span>Colour flows by</span><select id="d-lcol" aria-label="Colour flows by"><option value="source">Exporter</option><option value="target">Importer</option><option value="grey">Plain grey</option></select></div>
@@ -951,7 +972,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
     <div class="card tsgrid" id="tsview">
       <div class="btop"><h2 class="vt">Time series</h2><div class="charttype tstabs" role="tablist" aria-label="Time series charts"><button role="tab" data-tab="totals" aria-selected="true"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 20C12 8 20 14 30 9S48 4 58 6" stroke="var(--res)" stroke-width="2.5" fill="none"/><path d="M2 23C14 15 22 19 32 15S48 12 58 13" stroke="var(--out)" stroke-width="2" fill="none"/><path d="M2 17C12 6 22 11 30 6S48 2 58 3" stroke="var(--in)" stroke-width="2" fill="none" stroke-dasharray="3 2"/></svg>Totals</button><button role="tab" data-tab="years" aria-selected="false"><svg viewBox="0 0 60 26" aria-hidden="true"><rect x="0" y="1" width="9" height="6" fill="var(--in)" opacity="0.47"/><rect x="0" y="9" width="9" height="6" fill="var(--in)" opacity="0.62"/><rect x="0" y="17" width="9" height="6" fill="var(--in)" opacity="0.78"/><rect x="10" y="1" width="9" height="6" fill="var(--in)" opacity="1.00"/><rect x="10" y="9" width="9" height="6" fill="var(--in)" opacity="0.33"/><rect x="10" y="17" width="9" height="6" fill="var(--in)" opacity="0.47"/><rect x="20" y="1" width="9" height="6" fill="var(--in)" opacity="0.70"/><rect x="20" y="9" width="9" height="6" fill="var(--in)" opacity="0.85"/><rect x="20" y="17" width="9" height="6" fill="var(--in)" opacity="1.00"/><rect x="30" y="1" width="9" height="6" fill="var(--in)" opacity="0.40"/><rect x="30" y="9" width="9" height="6" fill="var(--in)" opacity="0.55"/><rect x="30" y="17" width="9" height="6" fill="var(--in)" opacity="0.70"/><rect x="40" y="1" width="9" height="6" fill="var(--in)" opacity="0.93"/><rect x="40" y="9" width="9" height="6" fill="var(--in)" opacity="0.25"/><rect x="40" y="17" width="9" height="6" fill="var(--in)" opacity="0.40"/><rect x="50" y="1" width="9" height="6" fill="var(--in)" opacity="0.62"/><rect x="50" y="9" width="9" height="6" fill="var(--in)" opacity="0.78"/><rect x="50" y="17" width="9" height="6" fill="var(--in)" opacity="0.93"/></svg>Year by year</button><button role="tab" data-tab="glance" aria-selected="false"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M1 11L5 6L9 9L13 4L17 8" stroke="var(--out)" stroke-width="1.6" fill="none"/><path d="M22 10L26 9L30 4L34 7L38 6" stroke="var(--out)" stroke-width="1.6" fill="none"/><path d="M43 5L47 8L51 7L55 10L59 9" stroke="var(--out)" stroke-width="1.6" fill="none"/><path d="M1 24L5 21L9 22L13 17L17 19" stroke="var(--out)" stroke-width="1.6" fill="none"/><path d="M22 23L26 18L30 20L34 15L38 16" stroke="var(--out)" stroke-width="1.6" fill="none"/><path d="M43 18L47 21L51 19L55 23L59 22" stroke="var(--out)" stroke-width="1.6" fill="none"/></svg>At a glance</button><button role="tab" data-tab="compare" aria-selected="false"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M10 4H48M20 13H40M6 22H30" stroke="var(--in)" stroke-width="2" opacity=".55"/><circle cx="10" cy="4" r="3" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.4"/><circle cx="48" cy="4" r="3.2" fill="var(--in)"/><circle cx="20" cy="13" r="3" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.4"/><circle cx="40" cy="13" r="3.2" fill="var(--in)"/><circle cx="30" cy="22" r="3" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.4"/><circle cx="6" cy="22" r="3.2" fill="var(--out)"/></svg>Compare two years</button><button role="tab" data-tab="coverage" aria-selected="false"><svg viewBox="0 0 60 26" aria-hidden="true"><rect x="2" y="3" width="6" height="11" fill="var(--muted)" opacity=".55"/><rect x="2" y="15" width="6" height="3" fill="var(--out)"/><rect x="10" y="2" width="6" height="12" fill="var(--muted)" opacity=".55"/><rect x="10" y="15" width="6" height="3" fill="var(--out)"/><rect x="18" y="2" width="6" height="12" fill="var(--muted)" opacity=".55"/><rect x="18" y="15" width="6" height="4" fill="var(--out)"/><rect x="26" y="3" width="6" height="11" fill="var(--muted)" opacity=".55"/><rect x="26" y="15" width="6" height="3" fill="var(--out)"/><rect x="34" y="2" width="6" height="12" fill="var(--muted)" opacity=".55"/><rect x="34" y="15" width="6" height="4" fill="var(--out)"/><rect x="42" y="4" width="6" height="10" fill="var(--muted)" opacity=".55"/><rect x="42" y="15" width="6" height="6" fill="var(--out)"/><rect x="50" y="7" width="6" height="7" fill="var(--muted)" opacity=".55"/><rect x="50" y="15" width="6" height="10" fill="var(--out)"/></svg>Reporting coverage</button></div></div>
       <aside class="tspanel" id="tspanel" aria-label="Chart controls">
-        <div class="mshd"><b>Chart controls</b><button class="ctlbtn" id="tsreset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn" id="tsclose" type="button" aria-controls="tspanel" aria-expanded="true"><span aria-hidden="true">‹ </span>Hide</button></div>
+        <div class="mshd"><b>Chart controls</b><button class="ctlbtn act clr rst" id="tsreset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn act exp side" id="tsclose" type="button" aria-controls="tspanel" aria-expanded="true">Hide</button></div>
         <div class="tsp" data-for="totals">
           <div class="ctl"><span>Split by</span><div class="seg" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="bs">Reported and imputed</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
           <div class="ctl"><span>Chart</span><div class="seg" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
@@ -1050,7 +1071,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=6baaa9db7b"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=c41d834513"></script>
+<script src="timeseries.js?v=282b7f39c2"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
@@ -2124,7 +2145,7 @@ function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(
   return out+`<div><h4>${lab}</h4><div class="bars">${bars(sums,k=>HSCOL[k],"t",k=>klabel("s:"+k))}</div></div>`}
 // The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
 // in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
-function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn">HS codes included<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><dl>${mapCodes().map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
+function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn act exp">HS codes included</summary><dl>${mapCodes().map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
 function side(){
   const el=$("#side"),m=S.measure;
   if(!S.sel){
@@ -3072,7 +3093,7 @@ const SCRAPV=v=>v===2?d3.sum(pairUp(BASE),r=>r.t):d3.sum(S.imp?BASE.concat(BASEI
 const GEAR=GWTC.INFO;
 const hpop=$("#hpop");document.body.appendChild(hpop);
 let POP=null;
-const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#mdet").hidden=!o;if(!o)closePop()};
+const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#mgplas").textContent=o?"Fewer details":"More details";$("#mdet").hidden=!o;if(!o)closePop()};
 $("#mgplas").onclick=()=>{const o=$("#mgplas").getAttribute("aria-expanded")==="false";mgSet(o);try{localStorage.setItem("gwt-mg2",o?"1":"0")}catch(e){}};
 {let o=null;try{o=localStorage.getItem("gwt-mg2")}catch(e){}mgSet(o==="1")}// collapsed by default so the map sits higher; the reader's choice is remembered
 const addOf=k=>{let s=0;for(const h of hViews(k))if(h.v===S.view)s+=h.t*shareOf(k,h.ex);return s};
