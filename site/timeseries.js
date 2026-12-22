@@ -350,7 +350,7 @@ const routeTxt=()=>S.incf==="hl"||HLF()?" from high-income to middle- and low-in
   :(S.from.length?" from "+placeTxt(S.from):"")+(S.to.length?" to "+placeTxt(S.to):"");
 // A picked country whose income group (or OECD membership) changes over the years shown, on a route set by income
 // group or by OECD: the years it sits on the route's exporting side are shaded, named in the key, and explained in a
-// note the reader can switch off (Chart controls > Shaded years note).
+// note the reader can switch off (Time series controls > Shaded years note).
 const runTxt=ys=>{const r=[];for(const y of ys){const l=r[r.length-1];if(l&&y===l[1]+1)l[1]=y;else r.push([y,y])}
   return andList(r.map(([a,b])=>a===b?String(a):`${a}–${b}`))};
 function incShade(){const F=S.focus;if(!F||F.codes.length!==1)return null;const j=D.idx.get(String(F.codes[0]));if(j==null)return null;
