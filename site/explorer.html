@@ -244,7 +244,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .mini input[type=range]{accent-color:var(--out);width:140px}
 .leader{fill:none;stroke:var(--muted);pointer-events:none}
 .mapwrap{position:relative}
-.mapbox svg{display:block;width:100%;height:auto;background:var(--sea);touch-action:none;cursor:grab}
+.mapbox svg:where(#map){display:block;width:100%;height:auto;background:var(--sea);touch-action:none;cursor:grab}
 .mapbox svg:active{cursor:grabbing}
 .country{fill:var(--land);stroke:var(--border);stroke-width:.5;cursor:pointer;transition:fill .2s,opacity .2s}
 /* Sea and land: Blue and green (the default) colours the sea blue and, while no shading colours the countries, the land green */
@@ -550,6 +550,7 @@ body .xband{background:transparent;border-bottom:0;box-shadow:none}
 @media (prefers-color-scheme:light){
   .xbar,#moreset,.grpcard{--panel:#e9eff2;--raise:#d5dfe4;--border:#b3c1c7}
   body :is(.xbar,#moreset,.grpcard){background:transparent;border-color:transparent}
+  #moreset{margin-top:-10px;padding-top:0}
   #map,.layers{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
   .layers{background:var(--panel);color:var(--ink)}}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
@@ -595,11 +596,15 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 .morebtn::after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s;margin-left:1px}
 .morebtn[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
 .morebtn em{font-style:normal;font-size:10.5px;font-weight:700;background:var(--out);color:#fff;border-radius:4px;padding:0 6px;line-height:1.5}
-.moreset{display:flex;flex-wrap:wrap;gap:12px 22px;padding:12px 14px;margin:0 0 10px;align-items:flex-start}
+/* each choice in its own box, like the groups in the bar above (Ed 2026-12-22); boxes in a row share one height */
+.moreset{display:flex;flex-wrap:wrap;gap:8px;padding:8px;margin:0 0 10px;align-items:stretch}
+.moreset>.ctl{border:1px solid var(--border);border-radius:var(--box-r);padding:calc(2*var(--box-pad));max-width:100%;box-sizing:border-box}
+.moreset>.tglbox{justify-content:center}
+.moreset .mini input[type=range]{width:160px;margin-block:auto}
+@media (max-width:640px){.moreset>.ctl{flex:1 1 100%}.moreset .mini input[type=range]{width:100%}}
 .moreset .seg button{white-space:nowrap}
 .moreset select{font-size:13px;max-width:100%}
 .moreset>.ctl[hidden]{display:none}
-.moreset .mini input[type=range]{width:160px}
 #yearsbox{gap:10px}
 .yrsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .yrsh>span:first-child{font-size:13px;color:var(--muted);font-weight:600}
@@ -810,14 +815,14 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       </select></div>
     <div class="ctl"><div class="ctlh"><span class="hint" tabindex="0" data-tip="All shows every route. High → middle- and low-income keeps only trade exported from high-income countries to middle- and low-income countries, using each country's World Bank income group in that year. OECD → non-OECD keeps only trade exported from OECD members to other countries, counting membership from the year a country joined.">Routes</span></div>
       <div class="seg" id="incf"><button data-f="all" aria-pressed="true">All</button><button data-f="hl" aria-pressed="false">High → middle- and low-income</button><button data-f="oe" aria-pressed="false">OECD → non-OECD</button></div></div>
+    <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
+      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split" selected>Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
     <div class="ctl" id="wrbox"><span class="hint" tabindex="0" data-tip="Trade between two countries in the same region, by the region type chosen. Excluded keeps only trade between regions; Only keeps only trade inside regions.">Trade within regions</span>
       <div class="seg" id="wr"><button data-w="all" aria-pressed="true">Included</button><button data-w="ex" aria-pressed="false">Excluded</button><button data-w="only" aria-pressed="false">Only</button></div></div>
     <div class="ctl" id="schemebox"><span class="hint" tabindex="0" data-tip="Which regions count for Trade within regions and for Group partners: By region on the map.">Region type</span><select id="scheme" aria-label="Region type">
         <option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb" selected>World Bank regions</option><option value="oecd">OECD / non-OECD</option></select></div>
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="infolink" href="#reporting-coverage"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>Reporting coverage</a></div>
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
-    <div class="ctl tglbox" id="basiswrap"><label class="tgl"><input type="checkbox" role="switch" id="bassw" checked><span class="lysw" aria-hidden="true"></span><span class="hint" tabindex="0" data-tip="Picks out the part of each total that countries have not reported: trade filled in from partners' reports or the years either side, and the rest of a year still in progress, scaled up from the months filed so far.">Show imputed data</span></label>
-      <select id="basis" aria-label="Reported and imputed" hidden><option value="all">Together</option><option value="split" selected>Split</option><option value="rep">Reported only</option><option value="mod">Rest of the year only</option><option value="imp">Imputed only</option></select></div>
     <label class="ctl mini" id="linebox"><span>Line width <output id="mo-line"></output></span><input type="range" id="m-line" min="0.3" max="3" step="0.1" aria-label="Line width"></label>
     <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
           <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
