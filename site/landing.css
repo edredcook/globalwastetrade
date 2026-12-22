@@ -97,7 +97,7 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .lg-vb em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mu)}
 .lg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .lg-chips span{font-size:14px;padding:6px 11px;border:1px solid var(--ln);border-radius:3px;background:var(--pn);white-space:nowrap}
-.lg-chips.lg-first{margin:0 0 18px}
+.lg-meth{display:flex;gap:6px;margin:0 0 18px;--line2:#4a5f6b;--seg-on:#3d5361;--seg-on-ink:#fff}
 .lg-chips span.on{border-color:var(--or);color:var(--or)}
 .lg-dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--d,18px),1fr));gap:5px;max-width:520px}
 .lg-dots i{aspect-ratio:1;border-radius:50%;background:var(--c,#3fc1b5)}
@@ -118,7 +118,7 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 /* text is shown at once; charts build as their band scrolls in: bars fill from the left, columns rise, squares and dots pop in */
 .ld-js .ld-rv .lg-bar{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.2,.7,.2,1) .3s}
 .ld-js .ld-rv.shown .lg-bar{clip-path:inset(0 0 0 0)}
-.ld-js .ld-rv .lg-vb b{transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.ld-js .ld-rv .lg-vb b{transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.2,.7,.2,1),width .5s cubic-bezier(.2,.7,.2,1)}
 .ld-js .ld-rv .lg-yr i{transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .ld-js .ld-rv .lg-sq i,.ld-js .ld-rv .lg-dots i{transform:scale(0);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .ld-js .ld-rv.shown .lg-vb b,.ld-js .ld-rv.shown .lg-yr i,.ld-js .ld-rv.shown .lg-sq i,.ld-js .ld-rv.shown .lg-dots i{transform:none;opacity:1}
