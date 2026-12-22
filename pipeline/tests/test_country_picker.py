@@ -24,7 +24,9 @@ class CountryPickerTest(unittest.TestCase):
 
     def test_picked_country_names_only_its_codes(self):
         self.assertIn("function codesIn(rs)", self.html)
-        self.assertIn("${mapCodeS()}", self.html)
+        # the strip under the map leaves the codes to 'HS codes included'; saved pictures still write them in full
+        self.assertNotIn("${mapCodeS()}", self.html)
+        self.assertIn("Source: ${verOf(mapCodeS())}", self.html)
         self.assertIn("verOf(mapCodeS())", self.html)
         self.assertIn("mapCodes().map(", self.html)
         self.assertIn("materials:dlMaterials(o.code)", self.html)
