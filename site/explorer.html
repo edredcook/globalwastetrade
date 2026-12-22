@@ -3193,7 +3193,7 @@ segment("#fgrp","v",v=>{S.fgrp=v;render();fitFocus()});
 const SCRAPV=v=>v===2?d3.sum(pairUp(BASE),r=>r.t):d3.sum(S.imp?BASE.concat(BASEI):BASE,r=>r.v===v?r.t:0);
 const GEAR=GWTC.INFO;
 const hpop=$("#hpop");document.body.appendChild(hpop);
-let POP=null;
+let POP=null,HPLATE=false;// HPLATE: amounts changed while the details were closed
 const mgSet=o=>{$("#mgplas").setAttribute("aria-expanded",o);$("#mgplas").textContent=o?"Fewer details":"More details";$("#mdet").hidden=!o;if(!o)closePop();else if(HPLATE)hpRefresh()};
 $("#mgplas").onclick=()=>{const o=$("#mgplas").getAttribute("aria-expanded")==="false";mgSet(o);try{localStorage.setItem("gwt-mg2",o?"1":"0")}catch(e){}};
 {let o=null;try{o=localStorage.getItem("gwt-mg2")}catch(e){}mgSet(o==="1")}// collapsed by default so the map sits higher; the reader's choice is remembered
@@ -3247,7 +3247,6 @@ function insideOf(g){const T={},O={};let tot=0;
 function groupTotals(SCRAPT,adds){const on=hidOn(),A={};for(const g of GROUPS)A[g]=(g==="plastic"&&S.scrap?SCRAPT:0)+d3.sum(on.filter(k=>HS[k].own===g),k=>adds[k]);return A}
 const savePoly=()=>{try{localStorage.setItem("gwt-poly",JSON.stringify(PON))}catch(e){}};
 let HPUP=false;// the material details are filled once at start-up, whatever waits
-let HPLATE=false;
 function hpRefresh(){if(HOLD&&HPUP){DUE|=4;return}
   if($("#mdet").hidden){HPLATE=true;if(HASP)savePoly();$("#hpoff").setAttribute("aria-pressed",ownOnly());saveShares();return}HPLATE=false;
   const on=hidOn(),adds={};for(const k in HS)adds[k]=HROWS[k].length?addOf(k):0;
