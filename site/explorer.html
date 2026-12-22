@@ -645,7 +645,8 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 #timeseries .ctl{gap:5px}
 #timeseries .seg{gap:4px}
 #timeseries select,#timeseries input[type=search]{border-color:var(--border);background-color:var(--panel);color:var(--ink);max-width:100%;width:100%}
-#timeseries .pair select{width:auto}
+#timeseries :is(.pair select,select.savebg){width:auto}
+#tslev .seg[hidden],#tspanel .ctl[hidden]{display:none}
 #timeseries input[type=range]{accent-color:var(--out);width:100%}
 #timeseries .pair{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .tsmain{min-width:0}
@@ -974,7 +975,15 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
       <aside class="tspanel" id="tspanel" aria-label="Chart controls">
         <div class="mshd"><b>Chart controls</b><button class="ctlbtn act clr rst" id="tsreset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset</button><button class="ctlbtn act exp side" id="tsclose" type="button" aria-controls="tspanel" aria-expanded="true">Hide</button></div>
         <div class="tsp" data-for="totals">
-          <div class="ctl"><span>Split by</span><div class="seg" data-k="split"><button data-v="rep">Reporter type</button><button data-v="none">Nothing (total)</button><button data-v="bs">Reported and imputed</button><button data-v="gp">Material group</button><button data-v="mt">Material stream</button><button data-v="sx">Exporter</button><button data-v="rx">Importer</button><button data-v="rg">Importer's income group</button><button data-v="sg">Exporter's income group</button><button data-v="rr">Importer's region</button><button data-v="sr">Exporter's region</button></div></div>
+          <div class="ctl"><span>Split by</span><div class="seg" id="tsside"><button data-v="ex">Exporters</button><button data-v="rc">Importers</button><button data-v="mt">Materials</button><button data-v="rp">Reporting</button><button data-v="no">Nothing (total)</button></div></div>
+          <div class="ctl" id="tslev"><span>Group by</span><div class="seg" data-side="ex rc"><button data-v="c">Countries</button><button data-v="r">Regions</button><button data-v="g">Income groups</button></div><div class="seg" data-side="mt"><button data-v="gp">Material groups</button><button data-v="mt">Material streams</button></div><div class="seg" data-side="rp"><button data-v="rep">Reporter type</button><button data-v="bs">Reported and imputed</button></div></div>
+          <label class="ctl" id="tsreg"><span>Region type</span><select id="tssch"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb">World Bank regions</option><option value="oecd2">OECD / non-OECD</option><option value="oecd">OECD regions</option></select></label>
+        </div>
+        <div class="tsp" data-for="totals years glance compare" id="tscty">
+          <div class="ctl" id="tsfocus" hidden><span id="tsfocusn"></span><div class="seg" data-k="fdir"><button type="button" data-v="out">Exports</button><button type="button" data-v="in">Imports</button><button type="button" data-v="both">Both</button></div></div>
+          <div class="ctl pick" id="tswith"><span>Trade with</span><div class="pickbox" data-p="ptn"><input class="bare" placeholder="Country, region or income group" aria-label="Trade with" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
+        </div>
+        <div class="tsp" data-for="totals">
           <div class="ctl"><span>Chart</span><div class="seg" data-k="ctype"><button data-v="lines">Lines</button><button data-v="area">Stacked area</button><button data-v="bars">Stacked bars</button><button data-v="pct">Share (100%)</button></div></div>
           <div class="ctl"><span>Smoothing</span><div class="seg" data-k="smooth"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
           <div class="ctl" id="incctl" hidden><span>Shaded years note</span><div class="seg" data-k="incn"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
@@ -995,18 +1004,14 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
         <div class="tsp" data-for="compare" hidden>
           <div class="ctl"><span>Years</span><div class="pair"><select id="ya" aria-label="First year"></select>and<select id="yb" aria-label="Second year"></select></div></div>
           <div class="ctl"><span>Direction</span><div class="seg" data-k="cdir"><button data-v="out">Exporters</button><button data-v="in">Importers</button></div></div>
-          <div class="ctl"><span>Group</span><div class="seg" data-k="cgrp"><button data-v="c">Countries</button><button data-v="r">Regions</button><button data-v="g">Income groups</button></div></div>
+          <div class="ctl" id="tscgrp"><span>Group</span><div class="seg" data-k="cgrp"><button data-v="c">Countries</button><button data-v="r">Regions</button><button data-v="g">Income groups</button></div></div>
           <label class="ctl"><span>Sort</span><select id="csort"><option value="b">Largest in second year</option><option value="a">Largest in first year</option><option value="chg">Biggest change</option><option value="rise">Biggest rise</option><option value="fall">Biggest fall</option><option value="pct">Biggest % rise</option><option value="pctf">Biggest % fall</option></select></label>
           <label class="ctl"><span>Show<b id="cnv"></b></span><input type="range" id="cn" min="3" max="60" step="1"></label>
           <div class="ctl"><span>Chart</span><div class="seg" data-k="cchart"><button data-v="dumb">Dumbbell</button><button data-v="slope">Slope</button></div></div>
           <div class="ctl"><span>Scale</span><div class="seg" data-k="cscale"><button data-v="lin">Linear</button><button data-v="log">Log</button></div></div>
         </div>
-        <div class="tsp" data-for="totals years glance compare">
-          <label class="ctl"><span>Region type</span><select id="tssch"><option value="un">UN regions (M49)</option><option value="unsub">UN sub-regions (M49)</option><option value="wb">World Bank regions</option><option value="oecd2">OECD / non-OECD</option><option value="oecd">OECD regions</option></select></label>
-        </div>
-        <div class="tsp tsf" data-for="totals years glance compare">
+        <div class="tsp tsf" id="tsold" data-for="totals years glance compare">
           <b class="tbt">Filters</b>
-          <div class="ctl" id="tsfocus" hidden><span id="tsfocusn"></span><div class="seg" data-k="fdir"><button type="button" data-v="out">Exports</button><button type="button" data-v="in">Imports</button><button type="button" data-v="both">Both</button></div></div>
           <div class="ctl pick"><span>From</span><div class="pickbox" data-p="from"><input class="bare" placeholder="Country, region or income group" aria-label="Add exporters" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
           <div class="ctl pick"><span>To</span><div class="pickbox" data-p="to"><input class="bare" placeholder="Country, region or income group" aria-label="Add importers" role="combobox" aria-expanded="false" autocomplete="off"><div class="menu" role="listbox" hidden></div></div></div>
           <label class="ctl"><span>Top exporters<b id="tsv"></b></span><input type="range" id="tstop" min="0" max="8" step="1" value="0"></label>
@@ -1071,7 +1076,7 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 <script src="glossary.js?v=6baaa9db7b"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=00ff979d64"></script>
-<script src="timeseries.js?v=282b7f39c2"></script>
+<script src="timeseries.js?v=d26095df78"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
