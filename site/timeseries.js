@@ -34,6 +34,7 @@ const SUBHASH={totals:"time-series",years:"year-by-year",glance:"at-a-glance",co
 const q=new URLSearchParams(location.search);
 const toks=s=>(s||"").split(",").filter(t=>/^(c|g|r):/.test(t));
 const pick=(v,ok,d)=>ok.includes(v)?v:d;
+const OLDLINK=!q.has("tdir")&&location.hash==="#time-series";
 const DEF={sch:"wb",ts:0,tr:0,from:[],to:[],split:"sx",ctype:"area",smooth:"off",ev:["china","bplas","bew","eu"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
 const S={...DEF,ptn:toks(new URLSearchParams(location.search).get("with")),groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",imp:"1",basis:"split",hk:"cn",focus:null,tab:"totals",gq:"",
   sch:pick(q.get("tsch"),Object.keys(SCHEMES),"wb"),
@@ -199,7 +200,10 @@ const LEV={ex:"c",mt:"gp",rp:"rep"},lkey=sd=>sd==="rc"?"ex":sd,bySide=()=>["ex",
 const splitOf=(sd,lv)=>sd==="no"?"none":lkey(sd)==="ex"?(sd==="ex"?"s":"r")+(lv==="c"?"x":lv):lv;
 // Which of a picked country's trade counts. Split by exporters or importers on Totals, the split says so: exporters are
 // those exporting to the country, importers those importing from it.
-const fdr=()=>S.focus&&S.tab==="totals"&&bySide()?(SIDES[S.split][0]==="ex"?"in":"out"):S.fdir;
+// A link made before 22 Dec 2026 (a picked country, no tdir=) keeps its own Exports / Imports / Both until the split is touched.
+let OLDDIR=null;
+const sideSets=()=>!!S.focus&&S.tab==="totals"&&bySide()&&OLDDIR!==S.focus.name;
+const fdr=()=>sideSets()?(SIDES[S.split][0]==="ex"?"in":"out"):S.fdir;
 function focusMask(){if(!S.focus)return null;const m=new Uint8Array(D.nc);for(const c of S.focus.codes){const j=D.idx.get(String(c));if(j!=null)m[j]=1}return m}
 
 // One pass over the routes of view v with every filter applied.
@@ -771,7 +775,7 @@ async function saveFile(fn,data){const type=fn.endsWith(".csv")?"text/csv":fn.en
   a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`Saved ${fn}`)}
 function matDesc(){const seen=new Set(),parts=matList().filter(([id])=>!seen.has(id)&&seen.add(id)).map(([id,,w])=>`${idName(id)} (${idCodes(id)}${typeof w!=="number"?", non-plastic shares by polymer and year (assumption)":w<.9995?`, ${d3.format(".3~r")(w*100)}% counted`:""})`);
   return `${matShort()}${S.content?"":" (whole shipments)"}: ${parts.join(", ")||"nothing ticked"}`}
-const focusNote=()=>S.focus?(fdr()==="out"?`Exports from ${S.focus.name}`:fdr()==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`):"";
+const focusNote=()=>S.focus?(fdr()==="out"?`Exports from ${S.focus.name}`:fdr()==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`)+(S.ptn.length?`, trade with ${S.ptn.map(t=>tokLabel(t)[0]).join(", ")}`:""):"";
 function caption(c){const p=[];
   if(c==="S")p.push(wMat(wKey()));
   else if(c==="W"||c==="V")p.push(`${wMat(wKey())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
@@ -961,12 +965,12 @@ function syncUI(){
   $("#tssch").value=S.sch;$("#hrows").value=S.hrows;$("#gsort").value=S.gsort;$("#gshow").value=S.gshow;$("#gmin").value=S.gmin;$("#gq").value=S.gq||"";
   $("#csort").value=S.csort;$("#cn").value=S.cn;
   const [sd,lv]=SIDES[S.split],tot=S.tab==="totals";if(sd!=="no")LEV[lkey(sd)]=lv;
-  $$("#tsside button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===sd));
+  $$("#tsside button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===sd&&(sideSets()||!S.focus||!bySide())));
     if(b.dataset.v==="ex")b.textContent=S.focus?`Exporting to ${S.focus.name}`:"Exporters";if(b.dataset.v==="rc")b.textContent=S.focus?`Importing from ${S.focus.name}`:"Importers"});
   $("#tslev").hidden=sd==="no";$$("#tslev .seg").forEach(g=>{g.hidden=!g.dataset.side.split(" ").includes(sd);g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===lv)))});
   // Region type only where regions are drawn; the older From / To and Top filters only where a link brings them
   (tot?$("#tslev"):$("#tscgrp")).after($("#tsreg"));$("#tsreg").hidden=tot?lv!=="r":S.cgrp!=="r";
-  $("#tswith").hidden=!S.focus;const fb=$("#tsfocus");fb.hidden=!S.focus||tot&&bySide();if(S.focus)$("#tsfocusn").textContent=S.focus.name;
+  $("#tswith").hidden=!S.focus;const fb=$("#tsfocus");fb.hidden=!S.focus||sideSets();if(S.focus)$("#tsfocusn").textContent=S.focus.name;
   $$(".tstabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab)));
   $$(".tsp[data-for]").forEach(p=>p.hidden=!p.dataset.for.split(" ").includes(S.tab));
   $("#tscty").hidden=!S.focus||S.tab==="coverage";$("#tsold").hidden=S.tab==="coverage"||!(S.from.length||S.to.length||S.ts||S.tr);
@@ -976,7 +980,7 @@ function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,
   for(const k of ["tab","sub","w","xr","xi","xm","xe"])p.delete(k);
   set("tsch",S.sch,"wb");set("ts",S.ts?TOPS[S.ts]:"","");set("tr",S.tr?TOPS[S.tr]:"","");const lst=(k,a)=>{if(a.join()===DEF[k].join())p.delete(k);else p.set(k,a.join(",")||"-")};lst("from",S.from);lst("to",S.to);
   set("y0",I0!==D.span[0]?Y[0]:"","");set("y1",I1!==D.span[1]?LAST:"","");
-  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");p.delete("hs");set("tfd",S.fdir,"both");set("with",S.focus?S.ptn.join(","):"","");
+  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");p.delete("hs");set("tfd",S.fdir,"both");set("tdir",sideSets()?fdr():"","");set("with",S.focus?S.ptn.join(","):"","");
   if(S.ev.join(",")===DEF.ev.join(","))p.delete("ev");else p.set("ev",S.ev.join(","));
   set("hdir",S.hdir,"in");set("cgrp",S.cgrp,"c");set("cdir",S.cdir,"in");set("gdir",S.gdir,"out");
   set("ya",S.tab==="compare"?S.ya:"","");set("yb",S.tab==="compare"?S.yb:"","");
@@ -1000,7 +1004,7 @@ async function setMats(){const n=++LOADN,need=new Set();
 // ---------- wiring ----------
 $$(".seg[data-k]").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const k=s.dataset.k,v=b.dataset.v;S[k]=v;
   if(k==="fdir")update();else{syncUI();drawTab();syncURL()}}));
-function setSplit(v){const was=S.split;if(v===was)return;S.split=v;if(v==="rep")S.ctype="lines";else if(was==="rep"&&v!=="none")S.ctype="area";update()}
+function setSplit(v){const was=S.split,old=OLDDIR;OLDDIR=null;if(v===was&&!old)return;S.split=v;if(v==="rep")S.ctype="lines";else if(was==="rep"&&v!=="none")S.ctype="area";update()}
 $("#tsside").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSplit(splitOf(b.dataset.v,LEV[lkey(b.dataset.v)]))});
 $("#tslev").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSplit(splitOf(SIDES[S.split][0],b.dataset.v))});
 $("#tsev").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const k=b.dataset.ev;S.ev=S.ev.includes(k)?S.ev.filter(x=>x!==k):EVENTS.map(x=>x[0]).filter(x=>x===k||S.ev.includes(x));syncUI();drawTab();syncURL()});
@@ -1020,7 +1024,7 @@ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>drawTab
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>drawTab());
 
 // What the Explorer hands over; a change redraws now if the tab is showing, otherwise when it next shows.
-function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.imp=x.imp?"1":"0";S.focus=x.focus;MINT=x.pmin??MFULL;
+function take(x){X=x;S.groups=x.groups;S.content=x.content;S.hk=x.hk;S.v=x.v;S.m=["usd","ppt"].includes(x.m)?x.m:"t";S.res=x.res;S.incf=x.incf;S.imp=x.imp?"1":"0";S.focus=x.focus;if(OLDDIR===null&&!STARTED&&S.focus&&OLDLINK)OLDDIR=S.focus.name;else if(OLDDIR!==null&&(!S.focus||S.focus.name!==OLDDIR))OLDDIR=null;MINT=x.pmin??MFULL;
   // Split on the Explorer splits Totals into reported, modelled and imputed; leaving it puts the last split back
   // the Explorer opens with Show imputed data on (Ed, 14 Dec 2026): only turning the switch on picks Reported and imputed as the split
   const bs=x.basis||"all";if(bs==="split"&&S.basis!=="split"&&S.split!=="bs"){S.split0=S.split;S.split="bs";if(S.ctype==="lines")S.ctype="area"}
