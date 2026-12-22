@@ -363,7 +363,10 @@ html.fslock,html.fslock body{overflow:hidden}
 .tapring{fill:var(--out);fill-opacity:.12;stroke:var(--out);pointer-events:none}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35;z-index:40}
 .tip b{font-weight:600}
-#mapsrc{flex:1 1 320px;min-width:0;font-size:11px;line-height:1.4}
+#mapsrc{flex:1 1 240px;min-width:0;font-size:11px;line-height:1.4}
+/* Sources and save buttons share one row, or stack when that makes the strip shorter (srcFit) */
+.mapmain>.bar .save{flex:none;max-width:100%}
+.mapmain>.bar.stack{row-gap:8px}.mapmain>.bar.stack #mapsrc{flex-basis:100%}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--panel)}
 /* Two looks only. A control (opens, toggles, resets or hides something) is a small outlined pill; a link to more
    information is orange underlined text with an (i) icon. */
@@ -1354,7 +1357,12 @@ function prerender(u){const p=pathOf(u);carryNow(u);if(SPEC&&SPEC.dataset.u===p)
 const NAT=["Eurostat","HMRC"].filter(k=>(data.meta.source||"").includes(k)), NATL=NAT.length?` with provisional ${NAT.join(" and ")} months`:"";
 verOf=code=>`UN Comtrade ${YL0}${NATL}, ${code}`+(HKCN?", Hong Kong trade counted with mainland China":"")+(data.meta.built?` · built ${data.meta.built}`:"");
 if(window.GWTFoot)GWTFoot.data(data.meta.built);
-const datSrc=()=>{$("#datsrc").textContent=`Source: UN Comtrade ${YL0}${NATL}. ${mapCodeS()}.`+(HKCN?" Hong Kong trade counted with mainland China.":"")};
+// The codes are listed under the map (HS codes included) and written in full on saved pictures and files (mapCaption).
+const datSrc=()=>{$("#datsrc").textContent=`Source: UN Comtrade ${YL0}${NATL}.`+(HKCN?" Hong Kong trade counted with mainland China.":"");srcFit()};
+// Sources beside the save buttons, or above them across the full width: whichever makes the strip shorter.
+const srcFit=()=>{const b=$("#mapsrc").parentElement,sv=b.querySelector(".save");if(!b.clientWidth)return;
+  b.classList.remove("stack");const side=b.offsetHeight,beside=sv.offsetLeft>$("#mapsrc").offsetLeft+20;
+  b.classList.add("stack");if(beside&&side<=b.offsetHeight)b.classList.remove("stack")};
 // mf: the part of a route's tonnes (and US$) that was modelled
 const mfOf=r=>r[6]&&r[3]>0?Math.min(1,r[6]/r[3]):0;
 const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r),basis:r[0]===0?"exporter report":"importer report"}));
@@ -1580,7 +1588,7 @@ function applyDesign(){
   for(const k of ["vals","linc"])pressed("#"+k,"v",D[k]?"on":"off");
   pressed("#look","v",D.look);pressed("#tint","v",D.tint);$("#map").classList.toggle("nat",D.tint==="nat");pressed("#shade","v",D.shade);$("#reliefbox").hidden=D.look!=="relief";$("#m-relief").value=D.relief;$("#mo-relief").textContent=Math.round(D.relief*100)+"%";
   for(const k of ["anim","water","borders","grid"])$("#ly-"+k+" input").checked=!!D[k];
-  {const ls=document.querySelector("#laysrc");if(ls)ls.textContent=layerSrc()}
+  {const ls=document.querySelector("#laysrc");if(ls){ls.textContent=layerSrc();srcFit()}}
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===D.preset));
   try{localStorage.setItem("gwt-design-v8",JSON.stringify(D))}catch(e){}
 }
@@ -1655,7 +1663,7 @@ svg.append("defs").html(`<pattern id="hatch" width="6" height="6" patternUnits="
 // map's shape, crop the empty polar sea top and bottom (centred on the trading latitudes) instead of
 // leaving empty sea at the sides.
 {const el=$("#map"),main=el.closest(".mapmain"),box=el.closest(".mapbox"),mast=$("header.mast");
- const fitMap=()=>{const w=el.getBoundingClientRect().width;if(!w)return;const natural=w*500/960;
+ const fitMap=()=>{srcFit();const w=el.getBoundingClientRect().width;if(!w)return;const natural=w*500/960;
    const chrome=main.getBoundingClientRect().height-el.getBoundingClientRect().height;
    const fs=box.classList.contains("fs"),avail=innerHeight-(mast&&!fs?mast.getBoundingClientRect().height:0)-chrome-(fs?0:16);
    const h=natural>avail?Math.max(Math.min(natural,300),avail):natural;
