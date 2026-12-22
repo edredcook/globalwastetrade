@@ -36,11 +36,21 @@ class ExplorerTabsTest(unittest.TestCase):
         self.assertLess(self.html.index("GWTWait.undo.splice(0)"), self.html.index("const VDEF=viewState()"))
 
     def test_a_failed_load_says_so_on_every_tab(self):
-        self.assertIn('GWTWait.fail("The data could not load.', self.html)
+        self.assertIn('GWTWait.fail("The data could not load.")', self.html)
 
     def test_open_material_details_do_not_stop_the_page(self):
         # with More details remembered as open, mgSet(true) runs during start-up and reads HPLATE (Ed's freeze, 22 Dec 2026)
         self.assertLess(self.html.index("HPLATE=false"), self.html.index("const mgSet="))
+
+    def test_the_loading_sign_cannot_stay_for_ever(self):
+        self.assertIn("})().catch(e=>{console.error(e);if(window.GWTWait)GWTWait.fail()", self.html)  # the script stopped
+        self.assertIn('say("Still loading…","slow")', self.html)  # nothing arrives
+        for f in ("reload", "reset"):
+            self.assertIn(f'onclick="GWTWait.{f}()"', self.html)
+
+    def test_a_choice_kept_outside_the_address_still_reopens_the_page(self):
+        # Hong Kong remembered as separate, switched back: the address stays the same, so only a reload opens it again
+        self.assertIn("if(pathOf(u)===pathOf(location)){history.replaceState(null,\"\",u);location.reload()}", self.html)
 
 
 if __name__ == "__main__":

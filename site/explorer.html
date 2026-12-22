@@ -29,8 +29,23 @@
   if(c&&c.h)E.style.setProperty("--wait-h",c.h+"px");
   addEventListener("hashchange",sync);sync();
   window.GWTWait={undo:[],carry:c,tab:tab,sub:function(){return H0[L.hash.slice(1)]||null},sync:sync,
-    done:function(){on=false;E.removeAttribute("data-wait");E.style.removeProperty("--wait-h")},
-    fail:function(m){var w=document.querySelector(".tabwait");if(w){w.classList.add("bad");w.firstElementChild.textContent=m}}}})();
+    done:function(){on=busy=false;say("Loading…","");E.removeAttribute("data-wait");E.style.removeProperty("--wait-h")},
+    // the page opens again at u: the sign stays until it does
+    leave:function(u){to=u;busy=true;quiet=0;if(!timer)watch()},
+    // m: the data could not be fetched. Without it, the page's own script stopped: what may have stopped it (remembered
+    // panels, the last view, settings carried over) is forgotten, so a refresh or the bare address starts clean.
+    fail:function(m){busy=false;if(!m){forget(/^gwt-(mg2|side2|cside|tside|xview)$/);try{sessionStorage.removeItem("gwt-carry")}catch(e){}}
+      say(m||"The page stopped loading.","bad");var t=document.getElementById("maptitle");if(t&&tab()==="map")t.textContent=m||"The page stopped loading."},
+    reload:function(){if(to&&to.split("#")[0]!==L.href.split("#")[0])L.assign(to);else L.reload()},
+    reset:function(){forget(/^gwt-(xview|hk2|poly|group|mg2|side2|cside|tside|design-v\d+|assumptions-.+)$/);try{sessionStorage.removeItem("gwt-carry")}catch(e){}L.assign(L.pathname+"?mat=all")}};
+  // The sign never turns for ever: 24 seconds with the page free and no further file in, and it offers a reload.
+  var busy=true,quiet=0,timer=null,to=null;
+  function forget(re){try{Object.keys(localStorage).forEach(function(k){if(re.test(k))localStorage.removeItem(k)})}catch(e){}}
+  function say(m,how){if(how)E.setAttribute("data-stall",how);else E.removeAttribute("data-stall");var w=document.querySelector(".tabwait span");if(w)w.textContent=m}
+  try{new PerformanceObserver(function(){quiet=0;if(busy&&E.getAttribute("data-stall")==="slow")say("Loading…","")}).observe({type:"resource",buffered:true})}catch(e){}
+  function watch(){var last=Date.now();timer=setInterval(function(){var n=Date.now(),late=n-last>4000;last=n;if(!busy){clearInterval(timer);timer=null;return}
+    if(late||document.hidden||document.prerendering)quiet=0;else if(++quiet===12)say("Still loading…","slow")},2000)}
+  watch()})();
 </script>
 <title>Data Explorer: waste trade map · Global Waste Trade Data Observatory</title>
 <meta name="description" content="Free, open data on the international trade in waste, 2008 to 2026, from UN Comtrade. Map who exports and imports 13 material groups, with exporters' and importers' reports side by side. Download as CSV, Excel or JSON.">
@@ -637,7 +652,12 @@ nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 html[data-wait] .tabwait{display:flex;justify-content:center;position:fixed;left:0;right:0;top:58vh;z-index:20;pointer-events:none}
 .tabwait span{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--panel);font-size:15px;font-weight:600;box-shadow:0 4px 18px rgb(0 0 0 / .25);white-space:nowrap}
 .tabwait span::before{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--panel) 35%,transparent);border-top-color:var(--out);animation:tabwait .9s linear infinite}
-.tabwait.bad span::before{display:none}
+html[data-stall] .tabwait{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;left:0;right:0;top:50vh;z-index:20;pointer-events:none}
+html[data-stall="bad"] .tabwait span::before{display:none}
+.tabwait span{max-width:calc(100vw - 32px)}
+.tabwait div{display:none;gap:8px;pointer-events:auto}
+html[data-stall] .tabwait div{display:flex}
+.tabwait button{font:inherit;font-size:14px;font-weight:600;height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:22px;background:var(--panel);color:var(--ink);cursor:pointer}
 @keyframes tabwait{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.tabwait span::before{animation-duration:4s}}
 html[data-wait] [data-panel]{display:none!important}
@@ -963,7 +983,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 </section>
 
 <main class="wrap wide">
-  <div class="tabwait" role="status"><span>Loading…</span></div>
+  <div class="tabwait"><span role="status">Loading…</span><div><button type="button" onclick="GWTWait.reload()">Reload</button><button type="button" onclick="GWTWait.reset()">Reset all</button></div></div>
   <div class="stage" data-panel="map"><aside class="side" id="side" aria-live="polite"><div class="loading">Loading…</div></aside></div>
 
   <section class="block" id="build" data-panel="single" hidden>
@@ -1320,7 +1340,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTDat
       data.hidden.paper=sum(PG.flatMap(k=>H[k]||[]));if(M)IMP.paper=sum(PG.flatMap(k=>M[k]||[]))}
     world=await getW;loadTR=()=>{loadTR=null;return TRWAIT=getTR().catch(()=>null)};if(TAB==="map"&&!DLW)loadTR()}
   else [data,world,TR,IMP]=await Promise.all([GWTData.fetch(PLAS?`plastic_${yr}.json`:`${MAT}_${yr}.json`).then(ok),getW,DLW?null:getTR().catch(()=>null),GWTData.fetch(PLAS?`imputed_${yr}.json`:`imputed_${MAT}_${yr}.json`).then(ok).catch(()=>null)]);}
-catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";if(window.GWTWait)GWTWait.fail("The data could not load. Refresh the page to try again.");return;}
+catch(e){$("#maptitle").textContent="The data could not load. Refresh the page to try again.";$("#side").innerHTML="";if(window.GWTWait)GWTWait.fail("The data could not load.");return;}
 PD=await getPD;OECD=await getOE;const DLM0=await DLMP;
 // The bar's buttons were set for show while waiting: back to the defaults, which the replay of the link starts from.
 if(window.GWTWait)for(const f of GWTWait.undo.splice(0))f();
@@ -1389,8 +1409,10 @@ function applyCarry(done){let c=null;try{c=JSON.parse(sessionStorage.getItem(CAR
   return c}
 // the reader's place, once everything is drawn
 function carryPlace(c){if(!c)return;if(c.y)scrollTo({top:c.y,behavior:"instant"});if(c.dl&&TAB==="data"){const b=$("#dlprev").parentNode;b.scrollLeft=c.dl[0];for(let i=0;i<10&&b.scrollTop<c.dl[1]-1;i++){b.scrollTop=c.dl[1];dlMore()}}}
-function go(u){carryNow(u);mdetSnap(u);if(TAB!=="map")document.documentElement.dataset.wait=TAB;location.href=u.toString()}
-addEventListener("pageshow",e=>{if(e.persisted)delete document.documentElement.dataset.wait});// back to a page the browser kept
+function go(u){carryNow(u);mdetSnap(u);if(TAB!=="map")document.documentElement.dataset.wait=TAB;if(window.GWTWait)GWTWait.leave(u.toString());
+  // the same address with a tab in it would only move to the tab: a choice kept outside the address (Hong Kong) needs a reload
+  if(pathOf(u)===pathOf(location)){history.replaceState(null,"",u);location.reload()}else location.href=u.toString()}
+addEventListener("pageshow",e=>{if(e.persisted&&window.GWTWait)GWTWait.done()});// back to a page the browser kept
 // The open material details, saved just before a reload: the rows, their ticks and tonnes, to show and compare after it.
 function mdetSnap(u){try{if($("#mdet").hidden){sessionStorage.removeItem("gwt-mdet-snap");return}
   sessionStorage.setItem("gwt-mdet-snap",JSON.stringify({u:pathOf(u),at:Date.now(),y:scrollY,html:$("#hpgrid").innerHTML,ticks:mdetTicks(),q:mdetQ()}))}catch(e){}}
@@ -3566,12 +3588,12 @@ const carried=DLW?null:applyCarry(!document.prerendering);
 if(S.resolve==="high")await loadHigh();// its own file, before anything is drawn or handed back by it
 if(!DLW){const c=carried;letGo();
   // Time series loads its own files: its loading sign stays until they are drawn
-  const end=()=>{if(window.GWTWait)GWTWait.done();carryPlace(c)};if(TAB==="time")TSUP.then(end,end);else end()}
+  const end=()=>{if(window.GWTWait)GWTWait.done();carryPlace(c)};if(TAB==="time")TSUP.then(end,e=>{console.error(e);if(window.GWTWait)GWTWait.fail()});else end()}
 // The hidden copy: take the stream, polymer and part ticks from the page that opened it, then hand back this year's rows.
 if(DLW){HOLD=false;const J=parent.GWTDLJOB;if(J)try{const st=J.state;for(const k in st.hon)if(HON[k])HON[k].on=st.hon[k];for(const k in st.pon)if(k in PON)PON[k]=st.pon[k];
   INOFF.clear();st.inoff.forEach(x=>INOFF.add(x));S.scrap=!!st.scrap&&GROUPS.includes("plastic")&&(!HASP||polyOn().length>0);
   recount();applyPoly();resolve();J.done(dlItems(st.det,st.sel))}catch(e){J.fail(e)}}
-})();
+})().catch(e=>{console.error(e);if(window.GWTWait)GWTWait.fail();else if(window.parent!==window&&parent.GWTDLJOB)parent.GWTDLJOB.fail(e)});// a stopped start-up says so
 </script>
 </body>
 </html>
