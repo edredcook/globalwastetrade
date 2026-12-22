@@ -334,7 +334,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .lyr input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .lysw{width:36px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .2s;flex:none}
 .lysw:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
-.lyr input:checked~.lysw{background:var(--ink)}
+.lyr input:checked~.lysw{background:var(--out)}
 .lyr input:checked~.lysw:after{transform:translateX(16px)}
 .lyr input:focus-visible~.lysw{outline:3px solid var(--out);outline-offset:2px}
 .lyr input:disabled~.lysw,.lyr:has(input:disabled){opacity:.5;cursor:not-allowed}
@@ -572,10 +572,11 @@ body .xband{background:transparent;border-bottom:0;box-shadow:none}
   .xbar,#moreset,.grpcard,#mnone{--panel:#e9eff2;--raise:#d5dfe4;--border:#b3c1c7}
   body :is(.xbar,#moreset,.grpcard,#mnone){background:transparent;border-color:transparent}
   #moreset{margin-top:-10px;padding-top:0}
-  #map,.layers{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
-  .layers{background:var(--panel);color:var(--ink)}}
+  #map{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
-:root:not(.xlight) :is(.mapside,.mapbox.noside .sidetab){background:#16232b}
+:root:not(.xlight) :is(.mapside,.mapbox.noside .sidetab,.layers,.lyhd){background:#16232b}
+/* the Layers pop-out matches Map controls: dark, with the boxes a shade lighter */
+.layers{--land:#26363f}.lybox{background:var(--panel)}.layers .presets i{box-shadow:0 0 0 1px var(--muted)}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl) :is(.seg button[aria-pressed="true"],.ctlbtn[aria-pressed="true"],.charttype button[aria-pressed="true"],.charttype button[aria-selected="true"]){background:#4d6573;color:#fff;border-color:#7d97a5}
 .mapbox .bar svg{background:none}
 select.savebg{width:auto;flex:0 0 auto;align-self:center}
