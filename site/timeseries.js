@@ -35,7 +35,7 @@ const q=new URLSearchParams(location.search);
 const toks=s=>(s||"").split(",").filter(t=>/^(c|g|r):/.test(t));
 const pick=(v,ok,d)=>ok.includes(v)?v:d;
 const DEF={sch:"wb",ts:0,tr:0,from:[],to:[],split:"sx",ctype:"area",smooth:"off",ev:["china","bplas","bew","eu"],fdir:"both",hdir:"in",hrows:30,gdir:"out",gsort:"total",gshow:2,gmin:0,gscale:"own",cdir:"in",cgrp:"c",csort:"b",cn:20,cchart:"dumb",cscale:"lin"};
-const S={...DEF,groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",imp:"1",basis:"split",hk:"cn",focus:null,tab:"totals",gq:"",
+const S={...DEF,ptn:toks(new URLSearchParams(location.search).get("with")),groups:["plastic"],content:false,v:2,m:"t",res:"rel",incf:"all",imp:"1",basis:"split",hk:"cn",focus:null,tab:"totals",gq:"",
   sch:pick(q.get("tsch"),Object.keys(SCHEMES),"wb"),
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))),tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
   from:q.has("from")?toks(q.get("from")):DEF.from.slice(),to:q.has("to")?toks(q.get("to")):DEF.to.slice(),
@@ -193,19 +193,26 @@ function mask(tokens,i){if(!tokens.length)return null;const m=new Uint8Array(D.n
     else{const p=t.indexOf(":",2),sch=t.slice(2,p),nm=t.slice(p+1),R=D.regions[sch];if(R)for(let j=0;j<D.nc;j++)if(R[j]===nm)m[j]=1}}
   return m}
 // The country, region or group picked in the Explorer's bar.
+// Split by is two choices, both kept in S.split: whose side (or materials, reporting, nothing), then the grouping.
+const SIDES={sx:["ex","c"],sr:["ex","r"],sg:["ex","g"],rx:["rc","c"],rr:["rc","r"],rg:["rc","g"],gp:["mt","gp"],mt:["mt","mt"],rep:["rp","rep"],bs:["rp","bs"],none:["no",""]};
+const LEV={ex:"c",mt:"gp",rp:"rep"},lkey=sd=>sd==="rc"?"ex":sd,bySide=()=>["ex","rc"].includes(SIDES[S.split][0]);
+const splitOf=(sd,lv)=>sd==="no"?"none":lkey(sd)==="ex"?(sd==="ex"?"s":"r")+(lv==="c"?"x":lv):lv;
+// Which of a picked country's trade counts. Split by exporters or importers on Totals, the split says so: exporters are
+// those exporting to the country, importers those importing from it.
+const fdr=()=>S.focus&&S.tab==="totals"&&bySide()?(SIDES[S.split][0]==="ex"?"in":"out"):S.fdir;
 function focusMask(){if(!S.focus)return null;const m=new Uint8Array(D.nc);for(const c of S.focus.codes){const j=D.idx.get(String(c));if(j!=null)m[j]=1}return m}
 
 // One pass over the routes of view v with every filter applied.
 function agg(v,lim,meas,pair){const NY=D.years.length,nc=D.nc,R=D.regions[S.sch],usd=(meas||S.m)==="usd",sk=S.split,doSplit=sk!=="rep"&&sk!=="none";
-  const LW=x=>x==="U"||x==="M"||x==="L",FM=focusMask(),fd=S.fdir;
+  const LW=x=>x==="U"||x==="M"||x==="L",FM=focusMask(),fd=fdr();
   const tot=new Float64Array(NY),ti=new Float64Array(NY),out=new Float64Array(nc*NY),inn=new Float64Array(nc*NY),split=new Map();
   const ml=matList();
-  for(let i=I0;i<=I1;i++){const fm=mask(S.from,i),tm=mask(S.to,i),inc=D.incY[i],oe=S.incf==="oe"?oecdMask(i):null;
+  for(let i=I0;i<=I1;i++){const fm=mask(S.from,i),tm=mask(S.to,i),inc=D.incY[i],oe=S.incf==="oe"?oecdMask(i):null,PM=FM?mask(S.ptn,i):null;
    for(const [id,mk,w0] of ml){const w=typeof w0==="number"?w0:w0[i];if(!w)continue;for(const im of S.imp==="1"&&v!==2?[0,1]:[0]){const a=v===2?resolvedArr(mk,i):D.mats[mk][im?"FI":"F"][v][i];
     const RMa=v===2?D.mats[mk].RM[S.res+i]:null,Pm=v<2?D.mats[mk].P[v][i]:null,BS=S.basis;
     for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1];
       if(fm&&!fm[e]||tm&&!tm[r])continue;
-      if(FM&&(fd==="out"?!FM[e]:fd==="in"?!FM[r]:!(FM[e]||FM[r])))continue;
+      if(FM&&!(fd!=="in"&&FM[e]&&(!PM||PM[r])||fd!=="out"&&FM[r]&&(!PM||PM[e])))continue;
       if(lim&&(lim.ex&&!lim.ex[e]||lim.rc&&!lim.rc[r]))continue;
       if(S.incf==="hl"&&!(inc[e]==="H"&&LW(inc[r])))continue;
       if(S.incf==="oe"&&!(oe[e]&&!oe[r]))continue;
@@ -328,7 +335,8 @@ const matShort=()=>S.groups.map(g=>MCFG[g].n).join(" + ")+(S.content?" (material
 const matLow=()=>GWTC.matPhrase({groups:S.groups,full:g=>MCFG[g].n.toLowerCase(),has:()=>true,on:k=>!!(HON[k]&&HON[k].on),
   scrap:hasPlastic()?SCRAP:null,poly:polyAll()?true:polyOn(),content:S.content,claims:g=>Object.keys(HS).some(vk=>HS[vk].claim&&HS[vk].own===g&&HON[vk].on),many:3}).t+(S.content?" (material content)":"");
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
-const focusTxt=()=>{const F=S.focus;if(!F)return "";return S.fdir==="out"?` from ${F.name}`:S.fdir==="in"?` to ${F.name}`:` to and from ${F.name}`};
+const focusTxt=()=>{const F=S.focus;if(!F)return "";return fdr()==="out"?` from ${F.name}`:fdr()==="in"?` to ${F.name}`:` to and from ${F.name}`};
+const ptnTxt=()=>S.focus&&S.ptn.length?`${fdr()==="out"?" to ":fdr()==="in"?" from ":", trade with "}${placeTxt(S.ptn)}`:"";
 const HLF=()=>S.from.join()==="g:H"&&[...S.to].sort().join()==="g:L,g:M,g:U";
 const GW={H:"high-income",U:"upper-middle-income",M:"lower-middle-income",L:"low-income"};
 const placeTxt=a=>{if(a.length&&a.every(t=>t[0]==="g"&&GW[t[2]])){const g=a.map(t=>t[2]).sort().join("");
@@ -359,7 +367,7 @@ function drawShade(f,sh){const {svg,W,H,m,x}=f,st=N>1?x(Y[1])-x(Y[0]):40,g=svg.i
     g.append("rect").attr("x",L).attr("y",m.t).attr("width",Math.max(0,R-L)).attr("height",H-m.t-m.b).style("fill",css("--ink")).style("opacity",.09).style("stroke","none");
     if(R-L-10>=tw(sh.key,11))g.append("text").attr("x",L+5).attr("y",m.t+13).style("fill",css("--muted")).style("font-size","11px").text(sh.key)}}
 function totTitle(){const rep=S.split==="rep";
-  return `${PPT()?"Price per tonne of "+matLow():cap1(matLow())} traded${routeTxt()}${focusTxt()}${rep?", by reporter type":`, ${VN[S.v]}${S.split==="none"?"":", by "+SPLITN[S.split]}`}, ${Y[0]===LAST?Y[0]:Y[0]+"–"+LAST}${BTAG()}`}
+  return `${PPT()?"Price per tonne of "+matLow():cap1(matLow())} traded${routeTxt()}${focusTxt()}${ptnTxt()}${rep?", by reporter type":`, ${VN[S.v]}${S.split==="none"?"":", by "+SPLITN[S.split]}`}, ${Y[0]===LAST?Y[0]:Y[0]+"–"+LAST}${BTAG()}`}
 // what the Explorer's Reported and modelled setting keeps
 const BTAG=()=>({rep:" (reported only)",mod:" (rest of the year only)",imp:" (imputed only)"})[S.basis]||"";
 const vkey=v=>["exporters_reports","importers_reports","resolved"][v];
@@ -763,7 +771,7 @@ async function saveFile(fn,data){const type=fn.endsWith(".csv")?"text/csv":fn.en
   a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`Saved ${fn}`)}
 function matDesc(){const seen=new Set(),parts=matList().filter(([id])=>!seen.has(id)&&seen.add(id)).map(([id,,w])=>`${idName(id)} (${idCodes(id)}${typeof w!=="number"?", non-plastic shares by polymer and year (assumption)":w<.9995?`, ${d3.format(".3~r")(w*100)}% counted`:""})`);
   return `${matShort()}${S.content?"":" (whole shipments)"}: ${parts.join(", ")||"nothing ticked"}`}
-const focusNote=()=>S.focus?(S.fdir==="out"?`Exports from ${S.focus.name}`:S.fdir==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`):"";
+const focusNote=()=>S.focus?(fdr()==="out"?`Exports from ${S.focus.name}`:fdr()==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`):"";
 function caption(c){const p=[];
   if(c==="S")p.push(wMat(wKey()));
   else if(c==="W"||c==="V")p.push(`${wMat(wKey())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
@@ -952,16 +960,23 @@ function syncUI(){
   $("#tstop").value=S.ts;$("#trtop").value=S.tr;$("#tsv").textContent=S.ts?TOPS[S.ts]:"All";$("#trv").textContent=S.tr?TOPS[S.tr]:"All";
   $("#tssch").value=S.sch;$("#hrows").value=S.hrows;$("#gsort").value=S.gsort;$("#gshow").value=S.gshow;$("#gmin").value=S.gmin;$("#gq").value=S.gq||"";
   $("#csort").value=S.csort;$("#cn").value=S.cn;
-  const fb=$("#tsfocus");fb.hidden=!S.focus;if(S.focus)$("#tsfocusn").textContent=S.focus.name;
+  const [sd,lv]=SIDES[S.split],tot=S.tab==="totals";if(sd!=="no")LEV[lkey(sd)]=lv;
+  $$("#tsside button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===sd));
+    if(b.dataset.v==="ex")b.textContent=S.focus?`Exporting to ${S.focus.name}`:"Exporters";if(b.dataset.v==="rc")b.textContent=S.focus?`Importing from ${S.focus.name}`:"Importers"});
+  $("#tslev").hidden=sd==="no";$$("#tslev .seg").forEach(g=>{g.hidden=!g.dataset.side.split(" ").includes(sd);g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===lv)))});
+  // Region type only where regions are drawn; the older From / To and Top filters only where a link brings them
+  (tot?$("#tslev"):$("#tscgrp")).after($("#tsreg"));$("#tsreg").hidden=tot?lv!=="r":S.cgrp!=="r";
+  $("#tswith").hidden=!S.focus;const fb=$("#tsfocus");fb.hidden=!S.focus||tot&&bySide();if(S.focus)$("#tsfocusn").textContent=S.focus.name;
   $$(".tstabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab)));
   $$(".tsp[data-for]").forEach(p=>p.hidden=!p.dataset.for.split(" ").includes(S.tab));
+  $("#tscty").hidden=!S.focus||S.tab==="coverage";$("#tsold").hidden=S.tab==="coverage"||!(S.from.length||S.to.length||S.ts||S.tr);
   const np=!$$(".tsp[data-for]").some(p=>!p.hidden);$(".tspanel").hidden=np;$(".tsgrid").classList.toggle("nopanel",np);
   for(const t in SUBHASH)$("#p-"+t).hidden=t!==S.tab}
 function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,v,d)=>{if(v===d||v===""||v==null)p.delete(k);else p.set(k,v)};
   for(const k of ["tab","sub","w","xr","xi","xm","xe"])p.delete(k);
   set("tsch",S.sch,"wb");set("ts",S.ts?TOPS[S.ts]:"","");set("tr",S.tr?TOPS[S.tr]:"","");const lst=(k,a)=>{if(a.join()===DEF[k].join())p.delete(k);else p.set(k,a.join(",")||"-")};lst("from",S.from);lst("to",S.to);
   set("y0",I0!==D.span[0]?Y[0]:"","");set("y1",I1!==D.span[1]?LAST:"","");
-  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");p.delete("hs");set("tfd",S.fdir,"both");
+  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");p.delete("hs");set("tfd",S.fdir,"both");set("with",S.focus?S.ptn.join(","):"","");
   if(S.ev.join(",")===DEF.ev.join(","))p.delete("ev");else p.set("ev",S.ev.join(","));
   set("hdir",S.hdir,"in");set("cgrp",S.cgrp,"c");set("cdir",S.cdir,"in");set("gdir",S.gdir,"out");
   set("ya",S.tab==="compare"?S.ya:"","");set("yb",S.tab==="compare"?S.yb:"","");
@@ -983,16 +998,18 @@ async function setMats(){const n=++LOADN,need=new Set();
   setSpan();options();READY=true;update()}
 
 // ---------- wiring ----------
-$$(".seg[data-k]").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const k=s.dataset.k,v=b.dataset.v,was=S[k];S[k]=v;
-  if(k==="split"&&v==="rep")S.ctype="lines";else if(k==="split"&&was==="rep"&&v!=="none")S.ctype="area";
-  if(["split","fdir"].includes(k))update();else{syncUI();drawTab();syncURL()}}));
+$$(".seg[data-k]").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const k=s.dataset.k,v=b.dataset.v;S[k]=v;
+  if(k==="fdir")update();else{syncUI();drawTab();syncURL()}}));
+function setSplit(v){const was=S.split;if(v===was)return;S.split=v;if(v==="rep")S.ctype="lines";else if(was==="rep"&&v!=="none")S.ctype="area";update()}
+$("#tsside").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSplit(splitOf(b.dataset.v,LEV[lkey(b.dataset.v)]))});
+$("#tslev").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSplit(splitOf(SIDES[S.split][0],b.dataset.v))});
 $("#tsev").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const k=b.dataset.ev;S.ev=S.ev.includes(k)?S.ev.filter(x=>x!==k):EVENTS.map(x=>x[0]).filter(x=>x===k||S.ev.includes(x));syncUI();drawTab();syncURL()});
 $("#tssch").onchange=e=>{S.sch=e.target.value;options();update()};
 $("#tstop").oninput=e=>{S.ts=+e.target.value;update()};$("#trtop").oninput=e=>{S.tr=+e.target.value;update()};
 const yr=()=>{let a=+$("#y0").value,b=+$("#y1").value;if(a>b)[a,b]=[b,a];S.y0=a;S.y1=b;update()};
 $("#y0").addEventListener("input",yr);$("#y1").addEventListener("input",yr);
 for(const [s,r] of [["#y0s","#y0"],["#y1s","#y1"]])$(s).addEventListener("change",e=>{$(r).value=e.target.value;yr()});
-$("#tsreset").onclick=()=>{Object.assign(S,{sch:"wb",ts:0,tr:0,from:DEF.from.slice(),to:DEF.to.slice(),y0:0,y1:0,smooth:"off"});update()};
+$("#tsreset").onclick=()=>{Object.assign(S,{ptn:[],sch:"wb",ts:0,tr:0,from:DEF.from.slice(),to:DEF.to.slice(),y0:0,y1:0,smooth:"off"});update()};
 $$(".tstabs button").forEach(b=>b.onclick=()=>GWTTS.show(b.dataset.tab));
 $("#hrows").oninput=e=>{S.hrows=+e.target.value;chartE()};
 $("#gsort").onchange=e=>{S.gsort=e.target.value;chartF()};$("#gshow").oninput=e=>{S.gshow=+e.target.value;chartF()};
@@ -1022,7 +1039,7 @@ window.GWTTS={
     buildHS();await setMats()},
   set(x){if(!take(x)&&READY)return;DIRTY=true;if(!STARTED||!VISIBLE)return;cancelAnimationFrame(SETT);SETT=requestAnimationFrame(()=>setMats())},
   // the tab (and sub-tab) is showing, or not
-  show(sub){if(sub&&SUBHASH[sub])S.tab=sub;VISIBLE=true;syncUI();if(GWTTS.onfilter)GWTTS.onfilter();if(READY){if(DIRTY)setMats();else{drawTab();syncURL()}}},
+  show(sub){if(sub&&SUBHASH[sub]){if(S.focus&&S.tab!==sub&&[S.tab,sub].includes("totals"))DIRTY=true;S.tab=sub}VISIBLE=true;syncUI();if(GWTTS.onfilter)GWTTS.onfilter();if(READY){if(DIRTY)setMats();else{drawTab();syncURL()}}},
   hide(){VISIBLE=false;hideTip()},
   sub:()=>S.tab,
   // The Explorer's Routes choice as it applies here: the From / To filters can already give the same routes.
