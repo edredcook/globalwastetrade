@@ -89,6 +89,54 @@
       "meaning": "The country's imports as it reported them itself."
     },
     {
+      "name": "Exports, imputed (tonnes)",
+      "meaning": "The quantity of the country's exports for a year in which it filed no export return. Imputed from its partners' reports or from its own returns in other years."
+    },
+    {
+      "name": "Imports, imputed (tonnes)",
+      "meaning": "The quantity of the country's imports for a year in which it filed no import return. Imputed from its partners' reports or from its own returns in other years."
+    },
+    {
+      "name": "Exports, own report (US$)",
+      "meaning": "The value of the country's exports as it reported them itself."
+    },
+    {
+      "name": "Imports, own report (US$)",
+      "meaning": "The value of the country's imports as it reported them itself."
+    },
+    {
+      "name": "Exports, imputed (US$)",
+      "meaning": "The value of the country's exports for a year in which it filed no export return. Imputed from its partners' reports or from its own returns in other years."
+    },
+    {
+      "name": "Imports, imputed (US$)",
+      "meaning": "The value of the country's imports for a year in which it filed no import return. Imputed from its partners' reports or from its own returns in other years."
+    },
+    {
+      "name": "Exports plus imports (tonnes)",
+      "meaning": "The quantity of the country's exports plus the quantity of its imports, from its own reports, or imputed where it filed no return. Summed over all countries, each shipment counts twice: once as an export and once as an import."
+    },
+    {
+      "name": "Exports plus imports (US$)",
+      "meaning": "The value of the country's exports plus the value of its imports, from its own reports, or imputed where it filed no return. Summed over all countries, each shipment counts twice: once as an export and once as an import."
+    },
+    {
+      "name": "Population",
+      "meaning": "People living in the country on 1 July that year: United Nations estimates to 2023, medium projections from 2024."
+    },
+    {
+      "name": "Percentage of quantity traded (%)",
+      "meaning": "The country's exports plus imports in tonnes, as a percentage of the total for all countries that year."
+    },
+    {
+      "name": "Percentage of value traded (%)",
+      "meaning": "The country's exports plus imports in US$, as a percentage of the total for all countries that year."
+    },
+    {
+      "name": "Percentage of population (%)",
+      "meaning": "The country's population as a percentage of the population of all countries that year."
+    },
+    {
       "name": "Partners' reports (tonnes)",
       "meaning": "What its trading partners reported for the same trade."
     },

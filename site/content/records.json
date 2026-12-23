@@ -26,6 +26,29 @@
       "what": "Tonnes that exporters reported sending to economies that filed no import return that year, as a share of all tonnes exporters reported. This is the trade missing from importers' reports."
     }
   ],
+  "sizes_title": "Measured by",
+  "sizes": [
+    {
+      "key": "n",
+      "name": "Economies",
+      "what": "The number of economies in each category. Every economy counts as one, whatever the size of its trade."
+    },
+    {
+      "key": "t",
+      "name": "Quantity traded",
+      "what": "The size of each economy was calculated as the quantity it exported plus the quantity it imported that year, in tonnes. The chart shows the size of each category as a percentage of the total for all economies.\n\nQuantities were taken from each economy's own returns. Where an economy filed no return for its exports, its imports or both, the missing quantity was imputed from its partners' reports or from its own returns in other years. An economy with nothing to impute from has a size of zero.\n\nA shipment counts twice in the total, once as an export and once as an import, so the total is larger than the quantity traded worldwide."
+    },
+    {
+      "key": "usd",
+      "name": "Value",
+      "what": "The size of each economy was calculated as the value of its exports plus the value of its imports that year, in US dollars. The chart shows the size of each category as a percentage of the total for all economies.\n\nValues were taken from each economy's own returns. Where an economy filed no return for its exports, its imports or both, the missing value was imputed from its partners' reports or from its own returns in other years. An economy with nothing to impute from has a size of zero.\n\nA shipment counts twice in the total, once as an export and once as an import, so the total is larger than the value traded worldwide."
+    },
+    {
+      "key": "pop",
+      "name": "Population",
+      "what": "The size of each economy is its population on 1 July that year. The chart shows the population of each category as a percentage of the population of all economies.\n\nPopulations are the United Nations' estimates for the years up to 2023 and its medium projections for later years."
+    }
+  ],
   "methods_title": "How each year is built",
   "methods": [
     {
@@ -156,6 +179,14 @@
       "reporters": "Every economy",
       "detail": "Income group of each economy in each year",
       "use": "The income groups on every chart, by the year of the trade."
+    },
+    {
+      "key": "wpp",
+      "name": "United Nations World Population Prospects 2024",
+      "link": "https://population.un.org/wpp/",
+      "reporters": "Every economy",
+      "detail": "People on 1 July of each year. Estimates to 2023, medium projection from 2024",
+      "use": "The population of each economy in the Reporting coverage chart. Licensed under CC BY 3.0 IGO."
     }
   ]
 }

@@ -41,7 +41,7 @@ const S={...DEF,ptn:toks(new URLSearchParams(location.search).get("with")),group
   ts:Math.max(0,TOPS.indexOf(+q.get("ts"))),tr:Math.max(0,TOPS.indexOf(+q.get("tr"))),
   from:q.has("from")?toks(q.get("from")):DEF.from.slice(),to:q.has("to")?toks(q.get("to")):DEF.to.slice(),
   y0:+q.get("y0")||0,y1:+q.get("y1")||0,ya:+q.get("ya")||0,yb:+q.get("yb")||0,
-  split:pick(q.get("split"),Object.keys(SPLITN),DEF.split),ctype:pick(q.get("ct"),["lines","area","bars","pct"],DEF.ctype),smooth:q.get("sm")==="on"?"on":"off",incn:q.get("incn")==="off"?"off":"on",
+  split:pick(q.get("split"),Object.keys(SPLITN),DEF.split),ctype:pick(q.get("ct"),["lines","area","bars","pct"],DEF.ctype),smooth:q.get("sm")==="on"?"on":"off",incn:q.get("incn")==="off"?"off":"on",wby:pick(q.get("cov"),["n","t","usd","pop"],"n"),
   ev:q.has("ev")?q.get("ev").split(",").filter(k=>EVENTS.some(e=>e[0]===k)):DEF.ev.slice(),
   fdir:pick(q.get("tfd"),["out","in","both"],"both"),
   hdir:pick(q.get("hdir"),["in","out"],"in"),gdir:pick(q.get("gdir"),["in","out"],"out"),cdir:pick(q.get("cdir"),["in","out"],"in"),cgrp:pick(q.get("cgrp"),["c","r","g"],"c")};
@@ -521,35 +521,53 @@ const WTERM={both:"Reported both exports and imports",one:"Reported exports or i
 const tName=k=>(REC&&REC.term[k]&&REC.term[k].name)||WTERM[k];
 const tChip=(k,sw)=>`<span><i style="${sw}"></i><span${REC&&REC.term[k]?` data-def="rec-t-${k}" tabindex="0"`:""}>${esc(tName(k))}</span></span>`;
 const oneSide=()=>WV()?"exporter_only":"importer_only";
+// ---------- how each economy is sized ----------
+// Economies counts them; Quantity traded, Value and Population weigh each by its exports plus imports (its own reports,
+// or imputed where it filed none) or by its people, as a percentage of all economies (completeness.json "size").
+const WSIZE={n:["Economies","Number of economies","","economies"],t:["Quantity traded","Percentage of quantity traded (%)","by quantity traded","quantity traded"],
+  usd:["Value","Percentage of value traded (%)","by value traded","value traded"],pop:["Population","Percentage of population (%)","by population","population"]};
+const wBy=()=>WR&&!WR.size?"n":S.wby;
+const wSum=(W0,m,i)=>m==="n"?W0.universe[i]:W0.size[m].both[i]+W0.size[m].one[i]+W0.size[m].none[i];
+// both, one and neither in year i: counts, or parts of 1
+function wParts(W0,m,i){if(m==="n")return [W0.both[i],W0.x_only[i]+W0.m_only[i],W0.none[i]];
+  const t=wSum(W0,m,i);return ["both","one","none"].map(k=>t?W0.size[m][k][i]/t:0)}
+const pcS=f=>!f?"0%":f<.0005?"<0.1%":f<1&&f>=.995?">99%":pc10(f);
+const fPop=v=>v>=1e9?r10(v/1e9)+" billion":v>=1e6?r10(v/1e6)+" million":d3.format(",.0f")(v);
+// The switch above the chart: its labels, and the pop-out of the choice made, come from content/records.json.
+function wSizes(){const L=(REC&&REC.j.sizes)||[],of=k=>L.find(o=>o.key===k),h=$("#wbyh");
+  $$('[data-k="wby"] button').forEach(b=>b.textContent=(of(b.dataset.v)||{}).name||WSIZE[b.dataset.v][0]);
+  h.textContent=(REC&&REC.j.sizes_title)||"Measured by";
+  if(window.GWTDef&&L.length&&!h.dataset.def){h.dataset.def="rec-size";h.tabIndex=0;
+    GWTDef.add("rec-size",()=>{const o=of(S.wby)||{};return `<b>${esc(o.name||"")}</b>${String(o.what||"").split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join("")}`})}}
 // The months a year in progress has returns for ("January to November 2026"), or "" for a year with all twelve.
 function partYear(W0,i){const s=(W0.sources||[])[i],ms=s&&s.modelled?s.months||[]:[];if(!ms.length||ms.length>11)return "";
   const mn=k=>new Date(2000,k-1,1).toLocaleString("en-GB",{month:"long"}),a=Math.min(...ms),b=Math.max(...ms);return `${a===b?"":mn(a)+" to "}${mn(b)} ${W0.years[i]}`}
 function chartW(){const el=$("#cW");if(!WIDX){loadIDX().then(()=>VISIBLE&&S.tab==="coverage"&&chartW());return}const g=wKey();wPick();
   if(WRS[g])WR=WRS[g];if(!WR||WR!==WRS[g]){loadWR().then(()=>VISIBLE&&S.tab==="coverage"&&chartW()).catch(()=>empty(el));return}
-  $("#hW").textContent=TITLE.W();
+  $("#hW").textContent=TITLE.W();wSizes();
   const W0=WR,yrs=W0.years.filter((y,i)=>W0.universe[i]!=null&&inYrs(y)),ix=y=>W0.years.indexOf(y);
   if(!yrs.length)return empty(el,$("#lW"));
   if(!yrs.includes(WY))WY=yrs.at(-1);
   const share=y=>oneShare(W0,ix(y)),part=y=>partYear(W0,ix(y)),pt=yrs.map(part).find(Boolean);
-  const up=y=>W0.both[ix(y)]+W0.x_only[ix(y)]+W0.m_only[ix(y)],dn=y=>W0.none[ix(y)];
+  const by=wBy(),cnt=by==="n",P=new Map(yrs.map(y=>[y,wParts(W0,by,ix(y))])),up=y=>P.get(y)[0]+P.get(y)[1],dn=y=>P.get(y)[2],lab=cnt?String:pcS;
   const Wd=Math.max(300,el.clientWidth||600),H=Wd<600?380:470,m={l:54,r:12,t:22,b:40};el.innerHTML="";
   const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${Wd} ${H}`);
   const x=d3.scaleBand().domain(yrs).range([m.l,Wd-m.r]).padding(.28),bw=x.bandwidth();
   // Economies that reported above the zero line, those that reported neither below it, on one count axis.
-  const mu=d3.max(yrs,up)||1,md=d3.max(yrs,dn)||1,yc=d3.scaleLinear().domain([-md,mu]).range([H-m.b,m.t]),z=yc(0),k=(H-m.t-m.b)/(mu+md);
-  GWTChart.y(svg,yc,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:H<400?5:7,fmt:d=>d3.format("d")(Math.abs(d))});
-  svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Number of economies");
+  const mu=cnt?d3.max(yrs,up)||1:1,md=d3.max(yrs,dn)||1,yc=d3.scaleLinear().domain([-md,mu]).range([H-m.b,m.t]),z=yc(0),k=(H-m.t-m.b)/(mu+md);
+  GWTChart.y(svg,yc,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:H<400?5:7,fmt:d=>d3.format("d")(Math.abs(cnt?d:Math.round(d*100)))});
+  svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text(WSIZE[by][1]);
   const muted="var(--muted)",out="var(--out)",labs=[],ins=[];// var(), so a saved picture takes its own background's colours
   const every=Math.max(1,Math.ceil(26/x.step()));// year labels thinned so they never run together on a phone
-  yrs.forEach((y,yi)=>{const i=ix(y),b=W0.both[i],one=W0.x_only[i]+W0.m_only[i],n=W0.none[i],xx=x(y),sel=y===WY;
+  yrs.forEach((y,yi)=>{const i=ix(y),[b,one,n]=P.get(y),xx=x(y),sel=y===WY;
     const g=svg.append("g").style("cursor","pointer").on("click",()=>{WY=y;chartW()})
-      .on("mousemove",e=>showTip(e,`<b>${y}</b> · ${W0.universe[i]} economies${part(y)?`<br>Part year: ${part(y)}`:""}<br>${esc(tName("both"))}: ${b}<br>Reported exports only: ${W0.x_only[i]}<br>Reported imports only: ${W0.m_only[i]}<br>${esc(tName("none"))}: ${n}<br>${esc(tName(oneSide()))}: ${d3.format(".1%")(share(y))}`)).on("mouseleave",hideTip);
+      .on("mousemove",e=>showTip(e,wTip(W0,by,y,share(y),part(y)))).on("mouseleave",hideTip);
     g.append("rect").attr("x",xx-2).attr("width",bw+4).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent");
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-b*k).attr("height",b*k).attr("fill",muted).attr("opacity",.6);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-(b+one)*k).attr("height",one*k).attr("fill",muted).attr("opacity",.25);
-    g.append("rect").attr("x",xx).attr("width",bw).attr("y",z).attr("height",n*k).attr("fill",out).attr("opacity",.85);
-    if(bw>=16)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,b+one],[xx+bw/2,z+n*k+12,"var(--ink)",600,n]);
-    [[b,z-b*k,"#13212a"],[one,z-(b+one)*k,"var(--ink)"]].forEach(([v,top,c])=>{if(v&&v*k>=13&&bw>=String(v).length*6.5+4)ins.push([xx+bw/2,top+v*k/2,c,v])});
+    g.append("rect").attr("x",xx).attr("width",bw).attr("y",z).attr("height",n?Math.max(1,n*k):0).attr("fill",out).attr("opacity",.85);
+    if(cnt?bw>=16:x.step()>=33)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,lab(b+one)],[xx+bw/2,z+n*k+12,"var(--ink)",600,lab(n)]);
+    [[b,z-b*k,"#13212a"],[one,z-(b+one)*k,"var(--ink)"]].forEach(([v,top,c])=>{if(v&&v*k>=13&&bw>=lab(v).length*6.5+4)ins.push([xx+bw/2,top+v*k/2,c,lab(v)])});
     if(sel||(yrs.length-1-yi)%every===0&&Math.abs(yrs.indexOf(WY)-yi)>=every)g.append("text").attr("data-sel",sel?"":null).attr("x",xx+bw/2).attr("y",H-10).attr("text-anchor","middle").attr("fill",sel?"var(--ink)":muted).style("font-family","var(--mono)").style("font-size","11px").style("font-weight",sel?600:400).text((bw<24?"’"+String(y).slice(2):y)+(part(y)?"*":""));
     // the year listed under the chart: a line under its label, clear of the bars
     if(sel){const lw=Math.min(bw,34);g.append("rect").attr("data-sel","").attr("x",xx+(bw-lw)/2).attr("width",lw).attr("y",H-5).attr("height",2.5).attr("fill","var(--ink)")}});
@@ -560,6 +578,12 @@ function chartW(){const el=$("#cW");if(!WIDX){loadIDX().then(()=>VISIBLE&&S.tab=
   labs.forEach(([lx,ly,c,w,t])=>GWTShare.labelBg(lg.append("text").attr("x",lx).attr("y",ly).attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",w).text(t),"var(--panel)",2,0));
   $("#lW").innerHTML=tChip("both","background:var(--muted);opacity:.6")+tChip("one","background:var(--muted);opacity:.25")+tChip("none","background:var(--out)")+(pt?`<span>* Part year: ${pt}</span>`:"");
   nrList();chartS();chartV();recTable()}
+
+function wTip(W0,by,y,share,part){const i=W0.years.indexOf(y),[b,one,n]=wParts(W0,by,i),head=`<b>${y}</b> · ${W0.universe[i]} economies${part?`<br>Part year: ${part}`:""}`;
+  if(by==="n")return head+`<br>${esc(tName("both"))}: ${b}<br>Reported exports only: ${W0.x_only[i]}<br>Reported imports only: ${W0.m_only[i]}<br>${esc(tName("none"))}: ${n}<br>${esc(tName(oneSide()))}: ${d3.format(".1%")(share)}`;
+  const ec=k=>` (${k} ${k===1?"economy":"economies"})`,im=W0.size_imputed[by];
+  return head+`<br><b>Percentage of ${WSIZE[by][3]}</b><br>${esc(tName("both"))}: ${pcS(b)}${ec(W0.both[i])}<br>${esc(tName("one"))}: ${pcS(one)}${ec(W0.x_only[i]+W0.m_only[i])}<br>${esc(tName("none"))}: ${pcS(n)}${ec(W0.none[i])}`+
+    (im?`<br>Imputed where no return was filed: ${pcS(im[i]/wSum(W0,by,i))}`+(W0.unsized[i]?`<br>Reported neither, with nothing to impute from:${ec(W0.unsized[i]).replace(/[()]/g,"")}`:""):"")}
 
 // ---------- trade only one side reported ----------
 // The share of all tonnes known only from the partner's report: importers' reports with no matching export report (or
@@ -643,7 +667,7 @@ function methodsTable(){const el=$("#vmethods");if(!el)return;const M=(REC&&REC.
 // The years each source was used in, from the data.
 function srcYears(k){const W0=WR;if(!W0||!W0.sources)return "";const ys=[];
   W0.years.forEach((y,i)=>{const s=W0.sources[i]||{},b=W0.built_t?W0.built_t["0"]:null,c=W0.built_t?W0.built_t["1"]:null;
-    const ok=k==="comtrade"?(b&&(b.annual[i]>0||c.annual[i]>0)):k==="comtrade_monthly"?s.modelled:k==="wb"?W0.universe[i]!=null:s.national&&k in s.national;if(ok)ys.push(y)});
+    const ok=k==="comtrade"?(b&&(b.annual[i]>0||c.annual[i]>0)):k==="comtrade_monthly"?s.modelled:k==="wb"||k==="wpp"?W0.universe[i]!=null:s.national&&k in s.national;if(ok)ys.push(y)});
   if(!ys.length)return "—";const out=[];let a=ys[0],p=a;
   for(const y of ys.slice(1).concat([null])){if(y===p+1){p=y;continue}out.push(a===p?String(a):`${a}–${p}`);a=p=y}
   return out.join(", ")}
@@ -653,18 +677,22 @@ function recTable(){const el=$("#recsrc");if(!el)return;const L=(REC&&REC.j.sour
 
 // Non-reporters for the chosen year: largest first, or grouped by World Bank region.
 let NRM="top",NRALL=false,NRQ="";
-function nrList(){const W0=WR,el=$("#wlist");if(!W0||!W0.nonrep)return;const v=String(WV()),i=W0.years.indexOf(WY);
-  const all=(W0.nonrep[v][i]||[]).map(([c,t,g])=>{const n=W0.names[c]||[c,c,""];return {c,t,g,nm:n[1],rg:n[2]||"Other"}});
+// Under a size (Quantity traded, Value, Population) it lists every economy that did not report both directions, by that
+// size, so the list adds up to the two smaller parts of the bar.
+const WST=["Neither","Exports only","Imports only"];
+function nrList(){const W0=WR,el=$("#wlist");if(!W0||!W0.nonrep)return;const v=String(WV()),i=W0.years.indexOf(WY),by=wBy(),sz=by!=="n";
+  const src=sz?(W0.partial[i]||[]).map(([c,st,t,u,p])=>[c,{t,usd:u,pop:p}[by],W0.groups[c]?W0.groups[c][i]:"N",st]).sort((a,b)=>b[1]-a[1]):W0.nonrep[v][i]||[];
+  const all=src.map(([c,t,g,st])=>{const n=W0.names[c]||[c,c,""];return {c,t,g,st,nm:n[1],rg:n[2]||"Other"}}),wt=sz?wSum(W0,by,i)||1:1;
   const q=NRQ.trim().toLowerCase(),L=q?all.filter(d=>d.nm.toLowerCase().includes(q)||d.rg.toLowerCase().includes(q)):all;
   const tot=d3.sum(all,d=>d.t),mx=d3.max(all,d=>d.t)||1,dot=g=>`<i class="nrdot" style="background:var(${GC[g]||"--g-ns"})" title="${GN[g]||""}"></i>`;
-  const val=t=>t?fTn(t):"—";
+  const val=t=>t?(by==="usd"?fUs:by==="pop"?fPop:fTn)(t):"—",pcv=t=>t?pcS(t/wt):"—";
   let body;
   if(NRM==="top"){const rows=NRALL||q?L:L.slice(0,12);
-    body=`<table class="nrt"><thead><tr><th>Economy</th><th class="rg">Region</th><th class="n">Recorded by partners</th></tr></thead><tbody>${rows.map(d=>`<tr><td>${dot(d.g)}${esc(d.nm)}</td><td class="rg">${esc(d.rg)}</td><td class="n"><span class="nrbar" style="width:${Math.max(1,d.t/mx*90)}px"></span>${val(d.t)}</td></tr>`).join("")}</tbody></table>`+
+    body=`<table class="nrt${sz?" sized":""}"><thead><tr><th>Economy</th><th class="rg">Region</th>${sz?`<th>Reported</th><th class="n">${by==="pop"?"Population":"Exports plus imports"}</th><th class="n">Percentage of total</th>`:`<th class="n">Recorded by partners</th>`}</tr></thead><tbody>${rows.map(d=>`<tr><td>${dot(d.g)}${esc(d.nm)}</td><td class="rg">${esc(d.rg)}</td>${sz?`<td>${WST[d.st]}</td>`:""}<td class="n"><span class="nrbar" style="width:${Math.max(1,d.t/mx*(sz?60:90))}px"></span>${val(d.t)}</td>${sz?`<td class="n">${pcv(d.t)}</td>`:""}</tr>`).join("")}</tbody></table>`+
       (!q&&L.length>12?`<button type="button" class="ctlbtn act exp nrmore" aria-expanded="${NRALL}">${NRALL?"Show the largest 12":`Show all ${L.length}`}</button>`:"")}
   else{const g=d3.groups(L,d=>d.rg).sort((a,b)=>d3.sum(b[1],d=>d.t)-d3.sum(a[1],d=>d.t)||a[0].localeCompare(b[0]));
     body=`<div class="nrg">${g.map(([r,ds])=>`<div><h4>${esc(r)} <span>${ds.length}</span></h4><ul>${ds.map(d=>`<li>${dot(d.g)}<span>${esc(d.nm)}</span><em>${d.t?val(d.t):""}</em></li>`).join("")}</ul></div>`).join("")}</div>`}
-  el.innerHTML=`<div class="nrhd"><b>No ${WV()?"import":"export"} report, ${WY}</b><span>${all.length} economies · partners recorded ${fTn(tot)} with them</span>
+  el.innerHTML=`<div class="nrhd">${sz?`<b>Did not report both exports and imports, ${WY}</b><span>${all.length} economies · ${pcS(tot/wt)} of ${WSIZE[by][3]}</span>`:`<b>No ${WV()?"import":"export"} report, ${WY}</b><span>${all.length} economies · partners recorded ${fTn(tot)} with them</span>`}
     <div class="seg sm" id="nrm"><button data-m="top" aria-pressed="${NRM==="top"}">Largest first</button><button data-m="reg" aria-pressed="${NRM==="reg"}">By region</button></div>
     <input id="nrq" type="search" placeholder="Find a country or region" value="${esc(NRQ)}" aria-label="Find a country or region"></div>${body||""}
     <div class="nrleg">${["H","U","M","L"].map(g=>`<span>${dot(g)}${GN[g]}</span>`).join("")}</div>`;
@@ -777,6 +805,7 @@ function matDesc(){const seen=new Set(),parts=matList().filter(([id])=>!seen.has
 const focusNote=()=>S.focus?(fdr()==="out"?`Exports from ${S.focus.name}`:fdr()==="in"?`Imports to ${S.focus.name}`:`Trade to and from ${S.focus.name}`)+(S.ptn.length?`, trade with ${S.ptn.map(t=>tokLabel(t)[0]).join(", ")}`:""):"";
 function caption(c){const p=[];
   if(c==="S")p.push(wMat(wKey()));
+  else if(c==="W"&&wBy()!=="n"){const by=wBy();p.push(wMat(wKey()),by==="pop"?"Each economy sized by its population on 1 July.":`Each economy sized by its exports plus its imports, in ${by==="usd"?"US$":"tonnes"}, imputed where it filed no return.`)}
   else if(c==="W"||c==="V")p.push(`${wMat(wKey())} ${VN[WV()][0].toUpperCase()+VN[WV()].slice(1)}.`);
   else{p.push(matDesc()+".",(S.v===2?`Resolved reports (${RMETH[S.res]}).`:`${VN[S.v][0].toUpperCase()+VN[S.v].slice(1)}, ${S.imp==="1"?"with gaps imputed":"as reported"}.`),S.m==="usd"?"US$ per year.":PPT()?`US$ per tonne: value ÷ net weight. ${GWTC.pminNote(MINT)}.`:"Tonnes per year.");
     if(S.focus)p.push(focusNote()+".");
@@ -787,8 +816,8 @@ function caption(c){const p=[];
     if(S.hk==="cn")p.push("Hong Kong trade counted with mainland China.");
     const md=D.modelled.filter(y=>y>=Y[0]&&y<=LAST);if(md.length)p.push(md.join(", ")+" partly imputed.");
     if(c==="T"&&S.incn==="on"){const sh=incShade();if(sh)p.push(sh.note)}}
-  p.push(`Source: UN Comtrade${c==="V"?" and national statistics offices":c==="W"||c==="S"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
-const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage: ${wName(wKey())}`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
+  p.push(`Source: UN Comtrade${c==="W"&&wBy()==="pop"?"; United Nations, World Population Prospects 2024 (CC BY 3.0 IGO)":c==="V"?" and national statistics offices":c==="W"||c==="S"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
+const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage${wBy()==="n"?"":" "+WSIZE[wBy()][2]}: ${wName(wKey())}`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
 const LEG={T:"#lT",E:"#lE",W:"#lW",S:null,V:"#lV",F:null,G:"#lG"};
 const mctx=document.createElement("canvas").getContext("2d");
 const tw=(t,px,w)=>{mctx.font=`${w||400} ${px}px "IBM Plex Sans", Arial, sans-serif`;return mctx.measureText(t).width};
@@ -860,8 +889,9 @@ async function makeFile(c,f){
   const cov=c==="W"||c==="S"||c==="V";
   if(!cov&&KEYSUB[c]!==S.tab)try{({T:chartT,E:chartE,F:chartF,G:chartG})[c]()}catch(e){console.error(e)}// a chart on another sub-tab is drawn first
   if(cov&&!WR){try{await loadWR();chartW()}catch(e){toast("The chart is still loading.");return null}}
-  const wb=wKey()==="scrap"?"hs3915":slug(wInfo(wKey()).c),title=TITLE[c](),base=c==="W"?`gwt-reporting-coverage-${wb}`:c==="S"?`gwt-${oneSide().replace("_","-")}-share-${wb}`:c==="V"?`gwt-reported-imputed-${wb}`:c==="G"?`gwt-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-${slug(title)}-${Y[0]}-${LAST}`;
-  if(f==="csv"||f==="json"||f==="xlsx"){if(c==="W"||c==="S")return GWTDown.make(await GWTDown.whoSpec(()=>page.link(c),{file:wFile(wKey())+".csv",noun:wNoun(wKey()),materials:wMat(wKey())}),f);
+  const wb=wKey()==="scrap"?"hs3915":slug(wInfo(wKey()).c),title=TITLE[c](),base=c==="W"?`gwt-reporting-coverage-${wBy()==="n"?"":slug(WSIZE[wBy()][2])+"-"}${wb}`:c==="S"?`gwt-${oneSide().replace("_","-")}-share-${wb}`:c==="V"?`gwt-reported-imputed-${wb}`:c==="G"?`gwt-compare-${S.ya}-${S.yb}-${slug(matShort())}`:`gwt-${slug(title)}-${Y[0]}-${LAST}`;
+  if(f==="csv"||f==="json"||f==="xlsx"){if(c==="W"||c==="S")return GWTDown.make(await GWTDown.whoSpec(()=>page.link(c),{file:wFile(wKey())+".csv",noun:wNoun(wKey()),materials:wMat(wKey()),
+      size:c==="W"&&wBy()!=="n"?{key:wBy(),by:WSIZE[wBy()][2],name:WSIZE[wBy()][3],total:Object.fromEntries(WR.years.map((y,i)=>[y,wSum(WR,wBy(),i)]))}:null}),f);
     if(c==="V")return GWTDown.make(vSpec(),f);
     if(!ROWS[c]){toast("Nothing to save for this selection.");return null}
     return GWTDown.make(dlSpec(c),f)}
@@ -982,7 +1012,7 @@ function syncURL(){const u=new URL(location.href),p=u.searchParams;const set=(k,
   for(const k of ["tab","sub","w","xr","xi","xm","xe"])p.delete(k);
   set("tsch",S.sch,"wb");set("ts",S.ts?TOPS[S.ts]:"","");set("tr",S.tr?TOPS[S.tr]:"","");const lst=(k,a)=>{if(a.join()===DEF[k].join())p.delete(k);else p.set(k,a.join(",")||"-")};lst("from",S.from);lst("to",S.to);
   set("y0",I0!==D.span[0]?Y[0]:"","");set("y1",I1!==D.span[1]?LAST:"","");
-  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");p.delete("hs");set("tfd",S.fdir,"both");set("tdir",sideSets()?fdr():"","");set("with",S.focus?S.ptn.join(","):"","");
+  set("split",S.split,DEF.split);set("ct",S.split==="rep"?"lines":S.ctype,DEF.ctype);set("sm",S.smooth,"off");set("incn",S.incn,"on");set("cov",S.wby,"n");p.delete("hs");set("tfd",S.fdir,"both");set("tdir",sideSets()?fdr():"","");set("with",S.focus?S.ptn.join(","):"","");
   if(S.ev.join(",")===DEF.ev.join(","))p.delete("ev");else p.set("ev",S.ev.join(","));
   set("hdir",S.hdir,"in");set("cgrp",S.cgrp,"c");set("cdir",S.cdir,"in");set("gdir",S.gdir,"out");
   set("ya",S.tab==="compare"?S.ya:"","");set("yb",S.tab==="compare"?S.yb:"","");

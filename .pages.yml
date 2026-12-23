@@ -698,6 +698,27 @@ content:
     - name: what
       label: Pop-out text
       type: text
+  - name: sizes_title
+    label: Heading of the Reporting coverage switch
+    type: string
+  - name: sizes
+    label: Reporting coverage switch
+    type: object
+    description: 'The choices above the Reporting coverage chart. The pop-out on the heading shows the text of the choice made. Code = the choice; do not change it.'
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{name}'
+    fields:
+    - name: key
+      label: Code
+      type: string
+    - name: name
+      label: Label
+      type: string
+    - name: what
+      label: Pop-out text
+      type: text
   - name: methods_title
     label: Methods heading
     type: string
