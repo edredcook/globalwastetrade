@@ -153,17 +153,23 @@ window.GWTDown=(function(){
     return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 
   // Reporting coverage of plastic scrap trade, by country and year (data/completeness.csv), for the Explorer
-  // o: {file, noun, materials} for a material group other than plastic scrap
+  // o: {file, noun, materials} for a material group other than plastic scrap; size: {key t|usd|pop, by, name, total by
+  // year} adds each economy's size and its percentage of the total, as the chart measures it
   async function whoSpec(link,o){o=o||{};const noun=o.noun||"plastic scrap",r=await GWTData.fetch(o.file||"completeness.csv");if(!r.ok)throw new Error(r.status);
+  const z=o.size,V=(r,...ks)=>ks.reduce((a,k)=>a+(+r[k]||0),0),SZ={t:r=>V(r,"own_reported_exports_t","imputed_exports_t","own_reported_imports_t","imputed_imports_t"),usd:r=>V(r,"own_reported_exports_usd","imputed_exports_usd","own_reported_imports_usd","imputed_imports_usd"),pop:r=>V(r,"population")};
+  const zcols=!z?[]:[...(z.key==="pop"?[]:[["size","Exports plus imports ("+(z.key==="t"?"tonnes":"US$")+")",z.key,"exports_plus_imports_"+z.key]]),["size_share",`Percentage of ${z.name} (%)`,"share",`percentage_of_${z.name.replace(/ /g,"_")}`]];
   const rows=d3.csvParse(await r.text()),INCW={HIC:"High income",UMC:"Upper-middle income",LMC:"Lower-middle income",LIC:"Low income",NS:"Not classified"};
-  return {name:[noun,"reporting coverage","world",`${rows[0].year}-${rows[rows.length-1].year}`],title:`Reporting coverage of ${noun} trade, by country and year`,
+  return {name:[noun,"reporting coverage"+(z?" "+z.by:""),"world",`${rows[0].year}-${rows[rows.length-1].year}`],title:`Reporting coverage of ${noun} trade${z?" "+z.by:""}, by country and year`,
     eachRow:`One country and year: whether it reported its ${noun} exports and imports, and how much it and its partners reported`,
-    materials:o.materials||"Plastic scrap (HS 3915).",reporter:"Each country's own reports beside its partners' reports for the same trade",filters:"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
-    source:"UN Comtrade",link,
+    materials:o.materials||"Plastic scrap (HS 3915).",reporter:"Each country's own reports beside its partners' reports for the same trade",filters:o.file&&o.file!=="completeness.csv"?"Countries with no trade of these codes in a year are not listed for that year":"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
+    source:"UN Comtrade. Population: United Nations, World Population Prospects 2024 (CC BY 3.0 IGO)",link,
     cols:[["year","Year","year"],["comtrade_code","UN Comtrade country code","text","comtrade_code"],["iso3","ISO3 code","text","iso3"],["country","Country","text"],["income_group","Income group","text","income_group"],
       ["reported_exports","Reported its exports","text"],["reported_imports","Reported its imports","text"],["own_reported_exports_t","Exports, own report (tonnes)","t","own_reported_exports_t"],["own_reported_imports_t","Imports, own report (tonnes)","t","own_reported_imports_t"],
-      ["partners_report_imports_from_t","Partners' reports of imports from it (tonnes)","t","partners_report_imports_from_t"],["partners_report_exports_to_t","Partners' reports of exports to it (tonnes)","t","partners_report_exports_to_t"]],
-    rows:rows.map(o=>({...o,income_group:INCW[o.income_group]||o.income_group}))}}
+      ["partners_report_imports_from_t","Partners' reports of imports from it (tonnes)","t","partners_report_imports_from_t"],["partners_report_exports_to_t","Partners' reports of exports to it (tonnes)","t","partners_report_exports_to_t"],
+      ["imputed_exports_t","Exports, imputed (tonnes)","t","imputed_exports_t"],["imputed_imports_t","Imports, imputed (tonnes)","t","imputed_imports_t"],
+      ["own_reported_exports_usd","Exports, own report (US$)","usd","own_reported_exports_usd"],["own_reported_imports_usd","Imports, own report (US$)","usd","own_reported_imports_usd"],
+      ["imputed_exports_usd","Exports, imputed (US$)","usd","imputed_exports_usd"],["imputed_imports_usd","Imports, imputed (US$)","usd","imputed_imports_usd"],["population","Population","int","population"],...zcols],
+    rows:rows.map(r=>({...r,income_group:INCW[r.income_group]||r.income_group,...(z?{size:SZ[z.key](r),size_share:z.total[r.year]?SZ[z.key](r)/z.total[r.year]:""}:{})}))}}
   async function make(s,fmt){
     const M=await loadMeanings();
     const name=fileName(s.name,fmt);

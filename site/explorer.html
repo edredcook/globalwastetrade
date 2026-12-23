@@ -784,6 +784,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 #timeseries .mi{padding:5px 12px 5px 18px;font-size:14px;cursor:pointer}
 #timeseries .mi[aria-selected="true"],#timeseries .mi:hover{background:var(--raise)}
 #timeseries .mi.on{color:var(--muted)}
+#timeseries .wby{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;font-weight:600}
 #timeseries .nrlist{font-size:13.5px;line-height:1.45;color:var(--ink);border-top:1px solid var(--border);padding-top:12px;margin-top:6px}
 #timeseries .nrhd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
 #timeseries .nrhd b{font-weight:600}#timeseries .nrhd>span{color:var(--muted)}
@@ -793,6 +794,8 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 #timeseries .nrt td{padding:5px 8px;border-bottom:1px solid var(--border)}
 #timeseries .nrt .n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
 #timeseries .nrt .rg{color:var(--muted)}
+#timeseries .nrt.sized th{vertical-align:bottom}
+@media (max-width:600px){#timeseries .nrt.sized .nrbar{display:none}#timeseries .nrt.sized :is(th,td:not(.n)){white-space:normal}#timeseries .nrt.sized :is(th,td){padding-inline:4px}}
 .tsmain>.tsstack{display:flex;flex-direction:column;gap:16px}.tsmain>.tsstack[hidden],.tsstack>.card[hidden]{display:none}
 .tsstack>.card{padding:16px 18px 14px;display:flex;flex-direction:column;gap:8px}
 #timeseries #vmethods h3{margin:0 0 6px;font-size:13px;font-weight:600}
@@ -1133,7 +1136,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
         <section class="card tsc" id="p-years" hidden><div class="hd"><h2 id="hE">Importers year by year</h2></div><div class="chart scroll" id="cE"></div><div class="legend" id="lE"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="E" data-fmt="png">PNG</button><button type="button" data-save="E" data-fmt="svg">SVG</button><button type="button" data-save="E" data-fmt="csv">CSV</button><button type="button" data-save="E" data-fmt="xlsx">Excel</button><button type="button" data-save="E" data-fmt="json">JSON</button><button type="button" data-share="E">Share</button></span></div></section>
         <section class="card tsc" id="p-glance" hidden><div class="hd"><h2 id="hF">Exporters at a glance</h2><span class="count" id="fcount"></span></div><div class="small many" id="cF"></div><div class="sbar"><span class="save"><span class="lab">Save charts</span><button type="button" data-save="F" data-fmt="png">PNG</button><button type="button" data-save="F" data-fmt="svg">SVG</button><button type="button" data-save="F" data-fmt="csv">CSV</button><button type="button" data-save="F" data-fmt="xlsx">Excel</button><button type="button" data-save="F" data-fmt="json">JSON</button><button type="button" data-share="F">Share</button></span></div></section>
         <section class="card tsc" id="p-compare" hidden><div class="hd"><h2 id="hG">Compare two years</h2></div><div class="chart" id="cG"></div><div class="legend" id="lG"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="G" data-fmt="png">PNG</button><button type="button" data-save="G" data-fmt="svg">SVG</button><button type="button" data-save="G" data-fmt="csv">CSV</button><button type="button" data-save="G" data-fmt="xlsx">Excel</button><button type="button" data-save="G" data-fmt="json">JSON</button><button type="button" data-share="G">Share</button></span></div></section>
-        <div class="tsstack" id="p-coverage" hidden><section class="card tsc"><div class="hd"><h2 id="hW">Reporting coverage of plastic scrap trade</h2><div class="wsel" id="wgrp" hidden></div></div><div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button><button type="button" data-save="W" data-fmt="xlsx">Excel</button><button type="button" data-save="W" data-fmt="json">JSON</button><button type="button" data-share="W">Share</button></span></div><div class="nrlist" id="wlist"></div></section>
+        <div class="tsstack" id="p-coverage" hidden><section class="card tsc"><div class="hd"><h2 id="hW">Reporting coverage of plastic scrap trade</h2><div class="wsel" id="wgrp" hidden></div></div><div class="wby"><span id="wbyh">Measured by</span><div class="seg" data-k="wby" role="group" aria-labelledby="wbyh"><button type="button" data-v="n" aria-pressed="true">Economies</button><button type="button" data-v="t" aria-pressed="false">Quantity traded</button><button type="button" data-v="usd" aria-pressed="false">Value</button><button type="button" data-v="pop" aria-pressed="false">Population</button></div></div><div class="chart" id="cW"></div><div class="legend" id="lW"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="W" data-fmt="png">PNG</button><button type="button" data-save="W" data-fmt="svg">SVG</button><button type="button" data-save="W" data-fmt="csv">CSV</button><button type="button" data-save="W" data-fmt="xlsx">Excel</button><button type="button" data-save="W" data-fmt="json">JSON</button><button type="button" data-share="W">Share</button></span></div><div class="nrlist" id="wlist"></div></section>
           <section class="card tsc" id="p-oneside"><div class="hd"><h2 id="hS">Trade reported by the importer only, as a share of all plastic scrap trade</h2></div><div class="chart" id="cS"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="S" data-fmt="png">PNG</button><button type="button" data-save="S" data-fmt="svg">SVG</button><button type="button" data-save="S" data-fmt="csv">CSV</button><button type="button" data-save="S" data-fmt="xlsx">Excel</button><button type="button" data-save="S" data-fmt="json">JSON</button><button type="button" data-share="S">Share</button></span></div></section>
           <section class="card tsc" id="p-built"><div class="hd"><h2 id="hV">Reported and imputed plastic scrap trade</h2></div><div class="chart" id="cV"></div><div class="legend" id="lV"></div><div class="sbar"><span class="save"><span class="lab">Save chart</span><button type="button" data-save="V" data-fmt="png">PNG</button><button type="button" data-save="V" data-fmt="svg">SVG</button><button type="button" data-save="V" data-fmt="csv">CSV</button><button type="button" data-save="V" data-fmt="xlsx">Excel</button><button type="button" data-save="V" data-fmt="json">JSON</button><button type="button" data-share="V">Share</button></span></div><div class="nrlist" id="vmethods"></div></section>
           <section class="card tsc" id="p-sources"><div class="hd"><h2 id="hR">Where the records come from</h2></div><div class="srcwrap" id="recsrc"></div></section></div>
@@ -1187,12 +1190,12 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="vendor/d3-sankey-0.12.3.min.js?v=8286db5d6a"></script>
 <script src="gwtdata.js?v=6e3916862f"></script>
 <script src="share.js?v=79cce1510b"></script>
-<script src="download.js?v=d573babef0"></script>
+<script src="download.js?v=08233fadb7"></script>
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=94404e5d2c"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=c03b080b8b"></script>
-<script src="timeseries.js?v=00b91d4522"></script>
+<script src="timeseries.js?v=15f7d57964"></script>
 <script src="profile.js?v=5bd81326cf"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
