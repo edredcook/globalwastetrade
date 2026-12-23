@@ -33,7 +33,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from build_site_data import MATERIALS
+from build_site_data import COVERED, MATERIALS, WB_ISO
 from impute import impute
 import polymers
 
@@ -179,6 +179,31 @@ def population():
     out["S19"] = out["TWN"]   # Comtrade's code for Taiwan
     out["ANT"] = {y: sum(out[c][y] for c in ("CUW", "SXM", "BES")) for y in ref["years"]}   # Netherlands Antilles, to 2010
     return out
+
+
+def unclassified(years):
+    """Economies missing from a year's reporting universe only because the World Bank left them
+    unclassified: classified in an earlier and a later year, not in this one (Venezuela 2020 to 2024,
+    Ethiopia 2024, Gibraltar 2008 and 2011 to 2014). Reporting coverage counts them. Places inside another
+    country's returns, and economies the World Bank had not yet classified, stay out.
+    One {code: [iso, name, map id]} per year."""
+    hist = json.loads((REF / "income_history.json").read_text(encoding="utf-8"))
+    ref = json.loads((REF / "countries.json").read_text(encoding="utf-8"))
+    out = [{} for _ in years]
+    for c, v in ref.items():
+        g = hist["groups"].get(WB_ISO.get(v[0], v[0]))
+        if not g or c in COVERED:
+            continue
+        first, last = int(min(g)), int(max(g))
+        for i, y in enumerate(years):
+            if first < y < last and str(y) not in g:
+                out[i][c] = [v[0], v[1], v[3]]
+    return out
+
+
+def with_gaps(rep, gap):
+    """A site file's "reporting" with that year's unclassified economies in its universe."""
+    return rep and {**rep, "universe": {**gap, **rep["universe"]}}
 
 
 STATUS = ("none", "x_only", "m_only")   # codes 0, 1, 2 in completeness "partial"
@@ -354,16 +379,16 @@ def built(years, data, imp):
     return out, src, SOURCE_NAMES
 
 
-def code_coverage(key, years, srcs, routes, imp, people, own_meta=True, scale=1.0):
+def code_coverage(key, years, srcs, routes, imp, people, gaps, own_meta=True, scale=1.0):
     """completeness_hs_<key>.json and .csv for one stream (a set of HS codes), like
     completeness.json for HS 3915. Reporting is about the codes as traded, so a stream
     the site counts at a share is put back to whole tonnes (scale = 1 / share).
     srcs[i] is the site file the stream sits in that year (or None): it gives the
     reporting universe, names and income groups. own_meta: that file's modelling notes
-    belong to this stream's download."""
+    belong to this stream's download. gaps: unclassified(years)."""
     data, ims = [], []
     up = lambda rs: [[r[0], r[1], r[2], r[3] * scale, r[4] * scale, r[5]] for r in rs] if scale != 1 else rs
-    for d, rs, ir in zip(srcs, routes, imp):
+    for d, rs, ir, gap in zip(srcs, routes, imp, gaps):
         if not d or not rs:
             data.append({"routes": [], "reporting": None, "countries": {}, "meta": {}})
             ims.append([])
@@ -371,7 +396,7 @@ def code_coverage(key, years, srcs, routes, imp, people, own_meta=True, scale=1.
         rs = up(rs)
         X = sorted({str(r[1]) for r in rs if r[0] == 0 and str(r[1]) != str(r[2])})
         M = sorted({str(r[2]) for r in rs if r[0] == 1 and str(r[1]) != str(r[2])})
-        U = dict((d.get("reporting") or {}).get("universe", {}))
+        U = {**gap, **(d.get("reporting") or {}).get("universe", {})}
         for c in X + M:                       # a reporter outside the universe still counts
             if c not in U and c in d["countries"]:
                 U[c] = list(d["countries"][c][:2]) + [c]
@@ -385,7 +410,10 @@ def code_coverage(key, years, srcs, routes, imp, people, own_meta=True, scale=1.
         data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
                      "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
         ims.append(up(ir or []))
-    comp, rows = completeness(years, data, ims, people)
+    # Imputed for the coverage chart only: the routes of the unclassified economies are not in the site's totals.
+    own = in_use([(rs, None) for rs in (d["routes"] for d in data)],
+                 impute(years, [d["routes"] for d in data], [set(g) for g in gaps]))
+    comp, rows = completeness(years, data, [a + b for a, b in zip(ims, own)], people)
     del comp["nonreporters"]
     comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in ims] for v in (0, 1)}
     comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, ims)
@@ -432,7 +460,12 @@ def main():
     universes = [set((d.get("reporting") or {}).get("universe", {})) for d in data]
     imp = impute(years, [d["routes"] for d in data], universes)
     people = population()
-    comp, rows = completeness(years, data, imp, people)
+    # Reporting coverage also counts the economies the World Bank left unclassified. What they traded is
+    # imputed for that chart only: these routes are not in the site's imputed totals.
+    gaps = unclassified(years)
+    gimp = impute(years, [d["routes"] for d in data], [set(g) for g in gaps])
+    comp, rows = completeness(years, [{**d, "reporting": with_gaps(d.get("reporting"), g)} for d, g in zip(data, gaps)],
+                              [a + b for a, b in zip(imp, gimp)], people)
     comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in imp] for v in (0, 1)}
     comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, imp)
     comp["default"] = default_year(comp)
@@ -514,7 +547,7 @@ def main():
         a, b = cov.pop("pm"), cov.pop("epcb")
         cov["prec"] = ([x or y for x, y in zip(a[0], b[0])], [x + y for x, y in zip(a[1], b[1])],
                        [x + y for x, y in zip(a[2], b[2])], False)
-    keys = [code_coverage(k, years, *v[:3], people, own_meta=v[3], scale=1 / shares.get(k, 1))
+    keys = [code_coverage(k, years, *v[:3], people, gaps, own_meta=v[3], scale=1 / shares.get(k, 1))
             for k, v in sorted(cov.items()) if k != "paper"]   # paper: HS 4707 whole, shown by grade in the paper group
     write("completeness_hs.json", {"keys": keys})
     print(f"Wrote trends for {len(years)} years: plastic ({sum(1 for x in pidx if x)} years by polymer) and "

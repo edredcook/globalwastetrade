@@ -304,6 +304,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2023,858,URY,Uruguay,HIC,yes,yes,14,70,0,0,0,0,9097,12907,0,0,3388080
 2023,882,WSM,Samoa,LMC,no,no,0,0,7,0,7,0,0,0,9238,0,216663
 2023,894,ZMB,Zambia,LMC,no,yes,0,0,0,0,23,0,0,532,30792,0,20723965
+2024,231,ETH,Ethiopia,NS,no,no,0,0,0,0,0,0,0,0,119,2220,132059767
 2024,8,ALB,Albania,UMC,no,no,0,0,22,0,22,0,0,0,63697,7267,2791765
 2024,12,DZA,Algeria,UMC,no,no,0,0,0,0,0,0,0,0,0,952,46814308
 2024,20,AND,Andorra,HIC,yes,yes,412,0,0,0,0,0,32049,6660,0,0,81938

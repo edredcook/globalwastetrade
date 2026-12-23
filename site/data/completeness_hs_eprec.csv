@@ -1,6 +1,7 @@
 year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,own_reported_exports_t,own_reported_imports_t,partners_report_imports_from_t,partners_report_exports_to_t,imputed_exports_t,imputed_imports_t,own_reported_exports_usd,own_reported_imports_usd,imputed_exports_usd,imputed_imports_usd,population
 2021,268,GEO,Georgia,UMC,yes,no,45,0,0,0,0,0,149273,0,0,0,3788451
 2021,276,DEU,Germany,HIC,no,no,0,0,0,45,0,0,0,0,0,0,83697083
+2022,862,VEN,Venezuela,NS,no,no,0,0,0,0,0,0,0,0,309,0,28213017
 2022,8,ALB,Albania,UMC,no,no,0,0,75,0,75,0,0,0,435727,1500,2827608
 2022,12,DZA,Algeria,LMC,no,no,0,0,90,0,90,0,0,0,1912802,0,45477389
 2022,24,AGO,Angola,LMC,no,no,0,0,0,0,0,1,0,0,0,9380,35635029
@@ -295,6 +296,8 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2023,858,URY,Uruguay,HIC,no,no,0,0,82,0,82,0,0,0,572399,0,3388080
 2023,860,UZB,Uzbekistan,LMC,no,no,0,0,133,0,216,16,0,0,287362,64612,35652307
 2023,894,ZMB,Zambia,LMC,no,yes,0,25,12,0,42,0,0,440,180104,0,20723965
+2024,231,ETH,Ethiopia,NS,no,no,0,0,25,0,25,3,0,0,267810,18100,132059767
+2024,862,VEN,Venezuela,NS,no,no,0,0,29,0,29,0,0,0,253641,0,28405543
 2024,8,ALB,Albania,UMC,no,no,0,0,12,0,12,0,0,0,21875,0,2791765
 2024,12,DZA,Algeria,UMC,no,no,0,0,166,0,166,0,0,0,2103353,0,46814308
 2024,24,AGO,Angola,LMC,no,no,0,0,69,0,69,1,0,0,370713,11816,37885849

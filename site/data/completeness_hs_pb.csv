@@ -519,6 +519,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2010,887,YEM,Yemen,LMC,no,no,0,0,203,0,286,0,0,0,566151,229,26754387
 2010,894,ZMB,Zambia,LMC,yes,no,418,0,160,0,0,7,677915,0,0,13386,13965594
 2010,736,SDN,Sudan (...2011),LMC,yes,yes,4691,54,424,0,0,0,1033968,53332,0,0,35414400
+2011,292,GIB,Gibraltar,NS,no,no,0,0,52,0,52,0,0,0,101598,0,31660
 2011,8,ALB,Albania,LMC,yes,no,162,0,242,49,0,25,179406,0,0,124883,2911504
 2011,12,DZA,Algeria,UMC,no,no,0,0,0,0,79,0,0,0,105471,0,36903376
 2011,16,ASM,American Samoa,UMC,no,no,0,0,0,0,0,0,0,0,166,0,54895
@@ -699,6 +700,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2011,887,YEM,Yemen,LMC,yes,no,60,0,1185,0,0,0,4801,0,0,225,27582897
 2011,894,ZMB,Zambia,LMC,yes,yes,268,7,42,0,0,0,503311,13120,0,0,14437796
 2011,736,SDN,Sudan (...2011),LMC,yes,no,3228,0,50,0,0,0,1136620,0,0,0,36140806
+2012,292,GIB,Gibraltar,NS,no,no,0,0,15,0,15,0,0,0,19704,0,32029
 2012,4,AFG,Afghanistan,LIC,no,no,0,0,22,0,22,0,0,0,41544,0,30560034
 2012,8,ALB,Albania,UMC,no,no,0,0,42,0,45,0,0,0,68239,606,2910004
 2012,12,DZA,Algeria,UMC,no,no,0,0,195,0,98,0,0,0,160121,0,37646166
@@ -875,6 +877,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2012,882,WSM,Samoa,LMC,no,yes,0,0,0,0,0,0,0,170,481,0,196498
 2012,887,YEM,Yemen,LMC,yes,no,40,0,901,0,0,0,3192,0,0,2590,28433647
 2012,894,ZMB,Zambia,LMC,no,yes,0,0,89,0,371,0,0,75,621222,0,14913629
+2013,292,GIB,Gibraltar,NS,no,no,0,0,0,0,0,0,0,0,0,33,32408
 2013,8,ALB,Albania,UMC,yes,yes,1,0,12,1,0,0,1578,616,0,0,2907573
 2013,12,DZA,Algeria,UMC,no,no,0,0,1227,0,614,0,0,0,797638,0,38414171
 2013,20,AND,Andorra,HIC,no,no,0,0,0,0,0,0,0,0,124,0,75194
@@ -1047,6 +1050,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2013,882,WSM,Samoa,LMC,no,no,0,0,0,0,0,0,0,0,0,173,198268
 2013,887,YEM,Yemen,LMC,no,no,0,0,458,0,694,0,0,0,634603,0,29312952
 2013,894,ZMB,Zambia,LMC,no,no,0,0,993,0,1401,0,0,0,4516670,76,15398997
+2014,292,GIB,Gibraltar,NS,no,no,0,0,31,0,31,0,0,0,50628,0,32813
 2014,4,AFG,Afghanistan,LIC,no,no,0,0,0,0,0,0,0,0,0,2760,32792523
 2014,8,ALB,Albania,UMC,no,no,0,0,31,28,16,14,0,0,32324,26142,2903750
 2014,20,AND,Andorra,HIC,no,no,0,0,0,0,1,0,0,0,161,0,73737
@@ -2082,6 +2086,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2019,882,WSM,Samoa,UMC,no,no,0,0,0,0,16,0,0,0,11729,0,209780
 2019,887,YEM,Yemen,LIC,no,no,0,0,0,9,0,9,0,0,0,8169,35111408
 2019,894,ZMB,Zambia,LMC,no,yes,0,139,797,0,908,0,0,236984,2165636,0,18513839
+2020,862,VEN,Venezuela,NS,no,no,0,0,1678,88,1678,88,0,0,4874570,29497,28444077
 2020,20,AND,Andorra,HIC,no,no,0,0,0,0,71,0,0,0,78705,0,77380
 2020,24,AGO,Angola,LMC,no,no,0,0,18,27,18,171,0,0,17020,73664,33451132
 2020,28,ATG,Antigua and Barbuda,HIC,no,no,0,0,0,0,15,0,0,0,10828,187,91846
@@ -2243,6 +2248,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2020,860,UZB,Uzbekistan,LMC,no,no,0,0,0,0,0,0,0,0,0,7,33586372
 2020,882,WSM,Samoa,LMC,no,no,0,0,0,0,17,0,0,0,12730,0,211944
 2020,894,ZMB,Zambia,LMC,no,yes,0,243,0,0,0,0,0,396837,0,0,19059395
+2021,862,VEN,Venezuela,NS,no,no,0,0,1156,0,1156,0,0,0,3235550,0,28237826
 2021,4,AFG,Afghanistan,LIC,no,no,0,0,0,0,0,0,0,0,0,204,40000412
 2021,8,ALB,Albania,UMC,no,no,0,0,0,13,0,7,0,0,0,32996,2849635
 2021,20,AND,Andorra,HIC,yes,no,88,0,15,0,0,0,97160,0,0,0,78364
@@ -2413,6 +2419,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2021,882,WSM,Samoa,LMC,no,no,0,0,0,0,21,0,0,0,15682,0,213779
 2021,887,YEM,Yemen,LIC,no,no,0,0,28,2,35,2,0,0,12495,987,37140230
 2021,894,ZMB,Zambia,LIC,no,yes,0,1,0,6,0,0,0,542,0,0,19603607
+2022,862,VEN,Venezuela,NS,no,no,0,0,1228,0,1228,0,0,0,2595624,0,28213017
 2022,12,DZA,Algeria,LMC,no,no,0,0,0,0,0,0,0,0,38,0,45477389
 2022,20,AND,Andorra,HIC,yes,no,193,0,0,0,0,0,168159,0,0,0,79705
 2022,24,AGO,Angola,LMC,no,yes,0,86,0,0,0,0,0,18381,0,0,35635029
@@ -2581,6 +2588,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2022,882,WSM,Samoa,LMC,yes,no,24,0,0,0,0,0,17469,0,0,0,215261
 2022,887,YEM,Yemen,LIC,no,no,0,0,0,0,0,0,0,0,418,0,38222876
 2022,894,ZMB,Zambia,LMC,no,no,0,0,0,0,0,1,0,0,0,275,20152938
+2023,862,VEN,Venezuela,NS,no,no,0,0,83,0,83,0,0,0,160103,0,28300854
 2023,12,DZA,Algeria,UMC,no,no,0,0,2347,0,1174,0,0,0,1767010,0,46164219
 2023,20,AND,Andorra,HIC,yes,no,221,0,0,0,0,0,203721,0,0,0,80856
 2023,24,AGO,Angola,LMC,no,yes,0,0,197,4,197,0,0,1453,213882,0,36749906
@@ -2746,6 +2754,8 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2023,882,WSM,Samoa,LMC,no,no,0,0,1,0,26,0,0,0,19642,0,216663
 2023,887,YEM,Yemen,LIC,no,no,0,0,0,0,0,0,0,0,414,0,39390799
 2023,894,ZMB,Zambia,LMC,no,yes,0,1,61,0,70,0,0,9,199212,0,20723965
+2024,231,ETH,Ethiopia,NS,no,no,0,0,22,0,275,0,0,0,102537,39,132059767
+2024,862,VEN,Venezuela,NS,no,no,0,0,128,0,128,0,0,0,245950,0,28405543
 2024,8,ALB,Albania,UMC,no,no,0,0,23,59,12,30,0,0,22286,81094,2791765
 2024,12,DZA,Algeria,UMC,no,no,0,0,25,0,12,0,0,0,21822,0,46814308
 2024,20,AND,Andorra,HIC,yes,no,149,0,0,0,0,0,137296,0,0,0,81938

@@ -59,6 +59,26 @@ class Sizes(unittest.TestCase):
         for i, y in enumerate(c["years"]):
             self.assertAlmostEqual(tot[y], sum(c["size"]["t"][k][i] for k in ("both", "one", "none")), delta=500)
 
+    def test_unclassified_economies_are_counted(self):
+        """Economies the World Bank left unclassified for a few years count as 'Reported neither'."""
+        c = json.loads((DATA / "completeness.json").read_text(encoding="utf-8"))
+        gaps = build_trends.unclassified(c["years"])
+        got = {}
+        for y, g in zip(c["years"], gaps):
+            for v in g.values():
+                got.setdefault(v[0], []).append(y)
+        self.assertEqual(got["VEN"], [2020, 2021, 2022, 2023, 2024])
+        self.assertEqual(got["ETH"], [2024])
+        self.assertFalse({"SMR", "SSD", "PRI", "AIA"} & set(got))   # in another country's returns, or not yet classified
+        for i, y in enumerate(c["years"]):
+            part = {p[0]: p for p in c["partial"][i]}
+            site = json.loads((DATA / f"plastic_{y}.json").read_text(encoding="utf-8"))["reporting"]
+            for code in gaps[i]:
+                if code not in site["X"] and code not in site["M"]:
+                    self.assertEqual(part[code][1], 0, (y, code))
+                    self.assertGreater(part[code][4], 0)
+            self.assertEqual(c["universe"][i], len(set(site["universe"]) | set(gaps[i])))
+
     def test_population_source(self):
         p = json.loads((ROOT / "pipeline" / "reference" / "population.json").read_text(encoding="utf-8"))
         self.assertIn("World Population Prospects", p["source"])
