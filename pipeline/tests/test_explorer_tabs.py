@@ -14,7 +14,7 @@ class ExplorerTabsTest(unittest.TestCase):
 
     def test_the_waiting_tab_is_set_before_anything_is_drawn(self):
         self.assertLess(self.html.index("window.GWTWait={"), self.html.index("<body>"))
-        for tab in ("single", "time", "data"):
+        for tab in ("profile", "single", "time", "data"):
             self.assertIn(f'html[data-wait="{tab}"] [data-panel="{tab}"]', self.html)
         self.assertIn('class="tabwait"', self.html)
 
@@ -23,6 +23,16 @@ class ExplorerTabsTest(unittest.TestCase):
         early = pairs(re.search(r"H0=\{(.*?)\}", self.html, re.S).group(1))
         own = {(v, k) for k, v in pairs(re.search(r"const SUBHASH=\{(.*?)\}", self.ts).group(1))}
         self.assertEqual(early - {("reported", "coverage")}, own)
+
+    def test_every_tab_address_is_known_to_the_waiting_tab(self):
+        early = dict(re.findall(r'"?([\w-]+)"?:"(\w+)"', re.search(r"T0=\{(.*?)\}", self.html, re.S).group(1)))
+        tabs = dict(re.findall(r'(\w+):"([\w-]+)"', re.search(r"const TABH=\{(.*?)\}", self.html).group(1)))
+        for tab, hash_ in tabs.items():
+            if tab not in ("map", "time"):
+                self.assertEqual(early.get(hash_), tab, hash_)
+
+    def test_the_country_profile_waits_for_its_own_drawing(self):
+        self.assertIn('(TAB==="time"?TSUP:PFUP).then(end', self.html)
 
     def test_the_main_script_starts_on_the_tab_in_the_address(self):
         self.assertIn("let TAB=routeOf(location.hash)[0]", self.html)

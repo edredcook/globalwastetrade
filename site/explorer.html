@@ -21,7 +21,7 @@
 // setTab in the main script owns the tabs after that. H0 repeats timeseries.js's SUBHASH (test_explorer_tabs.py).
 (function(){var L=location,E=document.documentElement;if(/[?&]dlw=1/.test(L.search))return;
   var H0={"time-series":"totals","year-by-year":"years","at-a-glance":"glance","compare-two-years":"compare","reporting-coverage":"coverage",reported:"coverage"},
-    T0={"single-year":"single",build:"single","get-the-data":"data",getdata:"data",rankings:"data"},on=true,c=null;
+    T0={"country-profile":"profile","single-year":"single",build:"single","get-the-data":"data",getdata:"data",rankings:"data"},on=true,c=null;
   try{c=JSON.parse(sessionStorage.getItem("gwt-carry")||"null");if(!c||c.u!==L.pathname+L.search||Date.now()-c.at>6e5)c=null}catch(e){}
   function tab(){var h=L.hash.slice(1);return H0[h]?"time":T0[h]||"map"}
   function sync(){if(!on)return;var t=tab();if(t==="map")E.removeAttribute("data-wait");else E.setAttribute("data-wait",t);
@@ -508,6 +508,44 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .btop .charttype{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
 .btop .charttype button{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;padding:0 var(--ctl-px) 0 9px}
 .btop .charttype button svg{width:32px;height:15px;flex:none}
+/* Country profile (profile.js): one country under the shared top bar */
+.pfb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.pfhd h3{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:22px;line-height:1.15}
+.pfhd .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.pfkpis,.pfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pfbox,.pfkpi{border:1px solid var(--border);border-radius:var(--box-r);background:var(--panel);min-width:0}
+.pfbox{padding:12px 14px 0;display:flex;flex-direction:column}
+.pfbox.wide{grid-column:1/-1}
+.pfbox h3,.pfbox h4{margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.3}
+.pfbox .chart{display:block;width:100%;height:auto}
+.pfbox .gwt-credit{align-self:flex-end}
+.pfkpi{padding:10px 14px 12px;border-top:3px solid var(--out);display:flex;flex-direction:column;gap:3px}
+.pfkpi.in{border-top-color:var(--in)}
+.pfkpi .pk{font-size:13px;font-weight:600;color:var(--muted)}
+.pfkpi b{font-family:var(--display);font-stretch:85%;font-weight:800;font-size:28px;line-height:1.1}
+.pfkpi em{font-style:normal;font-size:13px;color:var(--muted)}
+.pfkpi dl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0;padding-top:6px;border-top:1px solid var(--border);font-size:13px}
+.pfkpi dl div{display:flex;gap:6px}.pfkpi dt{color:var(--muted)}.pfkpi dd{margin:0;font-weight:600}
+.pfkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:4px 0 2px}
+.pfkey span{display:inline-flex;align-items:center;gap:6px}
+.pfkey i{display:inline-block;width:12px;height:10px;border-radius:2px}
+.pfkey i.pk-line{width:16px;height:0;border-top:2.5px solid;border-radius:0}
+.pfkey i.pk-area{opacity:.35}
+.pfkey i.pk-hatch{border:1px solid var(--border);background:repeating-linear-gradient(45deg,var(--muted) 0 1px,transparent 1px 4px);opacity:.8}
+.pfsave{margin:6px -14px 0;padding:8px 12px;border-top:1px solid var(--border);margin-top:auto}
+.pfsave .gwt-bar{justify-content:flex-end}
+.pfempty{padding:28px 4px;color:var(--muted);font-size:15px}.pfempty.sm{padding:12px 0;font-size:13.5px}
+.pfgo{cursor:pointer}.pfgo:hover,.pfgo:focus-visible{text-decoration:underline;outline:none}
+.pflist{list-style:none;margin:0 -6px 10px;padding:0}
+.pflist button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1.6em minmax(0,11em) minmax(40px,1fr) auto;align-items:center;gap:10px;padding:6px;border-radius:6px;cursor:pointer;font-size:14px}
+.pflist button:focus-visible{outline:2px solid var(--out)}
+@media (hover:hover){.pflist button:hover{background:var(--raise)}}
+.pflist .pn{color:var(--muted);font-size:12.5px;text-align:right}
+.pflist .pl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pflist .pb{height:10px}.pflist .pb i{display:block;height:100%;border-radius:2px;min-width:2px}
+.pflist .pv{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+@media (max-width:800px){.pfkpis,.pfgrid{grid-template-columns:minmax(0,1fr)}.pfb{padding:12px 10px 14px}}
+@media (max-width:480px){.pflist button{grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px}.pflist .pb{display:none}.pfkpi b{font-size:24px}}
 .lvs{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .lv{display:flex;align-items:center;gap:3px}
 .lv .lvn{flex:none;width:18px;height:18px;border-radius:50%;background:var(--raise);border:1px solid var(--border);font:600 11px/16px var(--body);text-align:center;color:var(--muted)}
@@ -606,11 +644,11 @@ body .xband{background:transparent;border-bottom:0;box-shadow:none}
   body :is(.xbar,#moreset,.grpcard,#mnone){background:transparent;border-color:transparent}
   #moreset{margin-top:-10px;padding-top:0}
   #map{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}}
-:root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
+:root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl,.pfview){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
 :root:not(.xlight) :is(.mapside,.bopts,.tspanel,.sidetab:not(:hover,:focus-visible),.layers,.lyhd){background:#16232b}
 /* the Layers pop-out matches Map controls: dark, with the boxes a shade lighter */
 .layers{--land:#26363f}.lybox{background:var(--panel)}.layers .presets i{box-shadow:0 0 0 1px var(--muted)}
-:root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl) :is(.seg button[aria-pressed="true"],.ctlbtn[aria-pressed="true"],.charttype button[aria-pressed="true"],.charttype button[aria-selected="true"]){background:#4d6573;color:#fff;border-color:#7d97a5}
+:root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl,.pfview) :is(.seg button[aria-pressed="true"],.ctlbtn[aria-pressed="true"],.charttype button[aria-pressed="true"],.charttype button[aria-selected="true"]){background:#4d6573;color:#fff;border-color:#7d97a5}
 .mapbox .bar svg{background:none}
 select.savebg{width:auto;flex:0 0 auto;align-self:center}
 :root.xlight{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
@@ -646,6 +684,7 @@ nav.xtabs::-webkit-scrollbar{display:none}
 nav.xtabs a{padding:4px 10px 3px;color:#cfdbe0;white-space:nowrap;font-size:13.5px;border-bottom:2px solid transparent}
 nav.xtabs a[aria-selected="true"]{color:#fff;border-bottom-color:#ff7a3d}
 @media (max-width:759px){.subbar .wrap{padding-block:2px}nav.xtabs{margin-left:0;flex:1 1 100%;justify-content:space-between}nav.xtabs a{padding:6px 4px 5px;font-size:13px}}
+@media (max-width:480px){nav.xtabs .tw{display:none}}
 [data-panel][hidden]{display:none!important}
 /* while a tab other than the Map loads: that tab, faded, under a loading sign */
 .tabwait{display:none}
@@ -661,7 +700,7 @@ html[data-stall] .tabwait div{display:flex}
 @keyframes tabwait{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.tabwait span::before{animation-duration:4s}}
 html[data-wait] [data-panel]{display:none!important}
-html[data-wait="single"] [data-panel="single"],html[data-wait="time"] [data-panel="time"],html[data-wait="data"] [data-panel="data"]{display:block!important;opacity:.4;pointer-events:none;min-height:var(--wait-h,70vh)}
+html[data-wait="profile"] [data-panel="profile"],html[data-wait="single"] [data-panel="single"],html[data-wait="time"] [data-panel="time"],html[data-wait="data"] [data-panel="data"]{display:block!important;opacity:.4;pointer-events:none;min-height:var(--wait-h,70vh)}
 html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 /* More settings: the less used data choices, folded under the bar */
 #morebtn em{font-style:normal;font-size:11px;background:var(--ink);color:var(--panel);border-radius:4px;padding:0 6px;line-height:1.5}
@@ -837,7 +876,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
   </nav>
 </div>
 <div class="subbar"><div class="wrap">
-  <nav class="sub xtabs" role="tablist" aria-label="Data Explorer views"><a role="tab" href="#map" data-tab="map" aria-selected="true">Map</a><a role="tab" href="#single-year" data-tab="single" aria-selected="false">Single year</a><a role="tab" href="#time-series" data-tab="time" aria-selected="false">Time series</a><a role="tab" href="#get-the-data" data-tab="data" aria-selected="false">Get the data</a></nav><script>window.GWTWait&&GWTWait.sync()</script>
+  <nav class="sub xtabs" role="tablist" aria-label="Data Explorer views"><a role="tab" href="#map" data-tab="map" aria-selected="true">Map</a><a role="tab" href="#country-profile" data-tab="profile" aria-selected="false">Country<span class="tw"> profile</span></a><a role="tab" href="#single-year" data-tab="single" aria-selected="false">Single year</a><a role="tab" href="#time-series" data-tab="time" aria-selected="false">Time series</a><a role="tab" href="#get-the-data" data-tab="data" aria-selected="false">Get the data</a></nav><script>window.GWTWait&&GWTWait.sync()</script>
 </div></div></header>
 
 <div class="xband"><main class="wrap wide">
@@ -986,6 +1025,9 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
   <div class="tabwait"><span role="status">Loading…</span><div><button type="button" onclick="GWTWait.reload()">Reload</button><button type="button" onclick="GWTWait.reset()">Reset all</button></div></div>
   <div class="stage" data-panel="map"><aside class="side" id="side" aria-live="polite"><div class="loading">Loading…</div></aside></div>
 
+  <section class="block" id="profile" data-panel="profile" aria-label="Country profile" hidden>
+    <div class="card pfview" id="pfview"><div class="btop"><h2 class="vt">Country profile</h2></div><div class="pfb" id="pfbody"></div></div>
+  </section>
   <section class="block" id="build" data-panel="single" hidden>
     <div class="card builder" id="builder">
       <div class="btop"><h2 class="vt">Single year</h2>
@@ -1149,7 +1191,8 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="glossary.js?v=94404e5d2c"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=c03b080b8b"></script>
-<script src="timeseries.js?v=76f2548418"></script>
+<script src="timeseries.js?v=3c387d1ab8"></script>
+<script src="profile.js?v=0529482c61"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
@@ -3090,7 +3133,7 @@ let dlCap=null;
 // Saved pictures (PNG, SVG) have a White, Clear or Dark background: one choice for every save bar, kept in this browser.
 // The picture is built with html.xlight (light colours) or html.xdark (the dark card colours) set for that moment only.
 var SBG_K="gwt-savebg",SAVEBG="white";try{const v=localStorage.getItem(SBG_K);if(["white","clear","dark"].includes(v))SAVEBG=v}catch(e){}
-window.GWTSaveBG={get:()=>SAVEBG,run(fn){const h=document.documentElement,c=SAVEBG==="dark"?"xdark":"xlight";h.classList.add(c);try{return fn()}finally{h.classList.remove(c)}}};
+window.GWTSaveBG={get:()=>SAVEBG,add:r=>bgAdd(r),run(fn){const h=document.documentElement,c=SAVEBG==="dark"?"xdark":"xlight";h.classList.add(c);try{return fn()}finally{h.classList.remove(c)}}};
 function bgAdd(root=document){root.querySelectorAll(".save").forEach(sv=>{if(sv.querySelector(".savebg")||!sv.querySelector('[data-fmt="png"]'))return;
   const at=sv.querySelector(".lab");const h=`<select class="savebg" aria-label="Background of saved pictures"><option value="white">White</option><option value="clear">Clear</option><option value="dark">Dark</option></select>`;
   if(at)at.insertAdjacentHTML("afterend",h);else sv.insertAdjacentHTML("afterbegin",h)});
@@ -3199,7 +3242,10 @@ function idleUI(){const data=TAB==="data",cov=covShowing(),sc=TAB==="single"&&B.
   document.querySelectorAll("#mcount button").forEach(b=>set(b,cov,T));set($("#cntsw"),cov,T);
   document.querySelectorAll("#view button").forEach(b=>set(b,sc,T));
   document.querySelectorAll("#incf button").forEach(b=>set(b,cov,T));
-  set($("#resmethod"),cov||sc,T)}
+  set($("#resmethod"),cov||sc,T);
+  // Country profile: one country at a time, so a group and trade within regions change nothing there
+  const pf=TAB==="profile",NT="Not used on this tab";document.querySelectorAll("#wr button").forEach(b=>set(b,pf,NT));set($("#scheme"),pf,NT);
+  const g=$("#grpbtn");if(g){if(g.dataset.t0==null)g.dataset.t0=g.title;g.disabled=pf;g.title=pf?NT:g.dataset.t0}}
 function routeUI(){pressed("#incf","f",TAB==="time"&&window.GWTTS?GWTTS.route(S.incf):S.incf)}
 if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();idleUI()};
 $("#ly-nrep input").checked=S.hatch;$("#ly-nrep input").addEventListener("change",e=>{S.hatch=e.target.checked;render()});
@@ -3499,15 +3545,16 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c)part
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
 function render(){if(HOLD){DUE|=1;return}const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
-  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState())}
+  basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState());if(TAB==="profile")PFUP=GWTProfile.show()}
 setType("sankey");render();
 // ---------- TABS ----------
 // Map (map and summary), Single year (chart builder), Time series and Get the data, under one control bar.
 // The address keeps the tab: #map, #single-year, #time-series (or one of its sub-tabs) and #get-the-data. Older links
 // (#build, #getdata, #rankings, #reported) still land in the right place.
 const TSK=k=>!!(window.GWTTS&&GWTTS.keys[k]);
-const TABH={map:"map",single:"single-year",time:"time-series",data:"get-the-data"};
+const TABH={map:"map",profile:"country-profile",single:"single-year",time:"time-series",data:"get-the-data"};
 function routeOf(h){h=(h||"").replace(/^#/,"");
+  if(h==="country-profile")return ["profile"];
   if(h==="single-year"||h==="build")return ["single"];
   if(h==="get-the-data"||h==="getdata")return ["data"];
   if(h==="reported")return ["time","coverage"];
@@ -3517,7 +3564,7 @@ function routeOf(h){h=(h||"").replace(/^#/,"");
 function tsState(){return {groups:GROUPS,content:CONTENT,hk:HKM,v:S.view,m:S.measure,pmin:PMIN,res:S.resolve,incf:S.incf,imp:S.imp,basis:S.basis,
   focus:S.sel?{name:name(S.sel),codes:[S.sel]}:S.region?{name:S.region,codes:Object.keys(C).filter(c=>regOf(c)===S.region)}:null,
   pon:{...PON},scrap:S.scrap,hon:Object.fromEntries(Object.keys(HS).map(k=>[k,HON[k].on])),inoff:[...INOFF],url:h=>viewURL(h,true)}}
-let TSUP=Promise.resolve();
+let TSUP=Promise.resolve(),PFUP=Promise.resolve();
 function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   document.querySelectorAll(".xtabs [data-tab]").forEach(a=>a.setAttribute("aria-selected",String(a.dataset.tab===t)));
   document.querySelectorAll("[data-panel]").forEach(el=>el.hidden=el.dataset.panel!==t);
@@ -3525,6 +3572,7 @@ function setTab(t,sub,keepHash){if(!TABH[t])t="map";const was=TAB;TAB=t;
   $("#linebox").hidden=t!=="map";moreUI();
   hideTip();
   if(time){const up=GWTTS.start(tsState());if(HOLD)TSUP=up;GWTTS.show(sub||GWTTS.sub())}else if(window.GWTTS)GWTTS.hide();
+  if(t==="profile"){if(HOLD)DUE|=1;else PFUP=GWTProfile.show()}else if(window.GWTProfile)GWTProfile.hide();
   routeUI();idleUI();
   if(t==="map"){if(loadTR&&!DLW){loadTR();trIn()}mapBase();if(was!=="map"&&!HOLD)side();requestAnimationFrame(()=>{fitMap();if(was!=="map"&&!HOLD)drawMap()})}
   if(t==="single")drawChart();
@@ -3571,10 +3619,15 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
 // the address bar follows the view, so a copied address works too
 {let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest("main,.mapfull,#build,#side"))sync()});document.addEventListener("change",sync)}
+// Country profile (profile.js) reads the same choices and hands back its picks
+const PFK=k=>!!(window.GWTProfile&&GWTProfile.page.keys(k));
+if(window.GWTProfile)GWTProfile.init({state:tsState,sel:()=>S.sel,year:()=>YEAR,
+  pick:c=>{if(HKCN&&c==="344")c="156";if(C[c]){select(c);history.replaceState(null,"",viewURL());const t=$("#profile").getBoundingClientRect().top+scrollY-110;if(scrollY>t)scrollTo({top:Math.max(0,t)})}},
+  goYear:y=>goYear(y,"#country-profile"),link:()=>viewURL("#country-profile",true)});
 GWTShare.page={
-  title:k=>TSK(k)?GWTTS.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
-  link:k=>TSK(k)?GWTTS.page.link(k):viewURL(k==="chart"?"#single-year":"",true),
-  file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):makeFile(k,f)};
+  title:k=>TSK(k)?GWTTS.page.title(k):PFK(k)?GWTProfile.page.title(k):k==="map"?$("#maptitle").textContent:k==="chart"?$("#ctitle").textContent:`${S.sel?name(S.sel):S.region||"World"}, ${YEAR}`,
+  link:k=>TSK(k)?GWTTS.page.link(k):PFK(k)?GWTProfile.page.link(k):viewURL(k==="chart"?"#single-year":"",true),
+  file:(k,f)=>TSK(k)?GWTTS.page.file(k,f):PFK(k)?GWTProfile.page.file(k,f):makeFile(k,f)};
 {const q=new URLSearchParams(location.search);let qc=q.get("c");if(HKCN&&qc==="344")qc="156";if(qc&&C[qc])select(qc)}
 {const [t,sub,id]=routeOf(location.hash);if(t!=="map"||id||TAB!=="map")setTab(t,sub,!id);if(id)requestAnimationFrame(()=>$("#"+id).scrollIntoView())}
 // open More settings when the link or remembered view changed any choice in it
@@ -3588,7 +3641,7 @@ const carried=DLW?null:applyCarry(!document.prerendering);
 if(S.resolve==="high")await loadHigh();// its own file, before anything is drawn or handed back by it
 if(!DLW){const c=carried;letGo();
   // Time series loads its own files: its loading sign stays until they are drawn
-  const end=()=>{if(window.GWTWait)GWTWait.done();carryPlace(c)};if(TAB==="time")TSUP.then(end,e=>{console.error(e);if(window.GWTWait)GWTWait.fail()});else end()}
+  const end=()=>{if(window.GWTWait)GWTWait.done();carryPlace(c)};if(TAB==="time"||TAB==="profile")(TAB==="time"?TSUP:PFUP).then(end,e=>{console.error(e);if(window.GWTWait)GWTWait.fail()});else end()}
 // The hidden copy: take the stream, polymer and part ticks from the page that opened it, then hand back this year's rows.
 if(DLW){HOLD=false;const J=parent.GWTDLJOB;if(J)try{const st=J.state;for(const k in st.hon)if(HON[k])HON[k].on=st.hon[k];for(const k in st.pon)if(k in PON)PON[k]=st.pon[k];
   INOFF.clear();st.inoff.forEach(x=>INOFF.add(x));S.scrap=!!st.scrap&&GROUPS.includes("plastic")&&(!HASP||polyOn().length>0);

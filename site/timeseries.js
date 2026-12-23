@@ -1066,24 +1066,33 @@ window.GWTTS={
       for(const vk in HS)if(HON[vk].on){if(HS[vk].np){need.add("plastic");mx=true}else need.add(HS[vk].sk)}
       await Promise.all([...need].map(load).concat(mx?[loadMix()]:[]));if(S.res==="high")await loadHigh();return D},
     D:()=>D,
-    // One country's resolved exports and imports for every year (null: none, only every country's totals). For year
-    // index yi also its partners, each stream's part, its own reports and its partners' reports (as filed, never
-    // added together) and every country's totals, for its rank. Tonnes and US$; m = the imputed part (the modelled
-    // rest of a part year).
+    // One country's exports and imports for every year, by the Explorer's Reporter type, Show imputed data and Routes
+    // (code null: none, only every country's totals). For year index yi also its partners, each stream's part, its own
+    // reports and its partners' reports (as filed, never added together) and every country's totals, for its rank.
+    // Tonnes and US$; m and mu = the imputed part (the modelled rest of a part year, and for one reporter type the trade
+    // filled in from partners' reports or the years either side).
     calc(code,yi){const j=code==null?-1:D.idx.get(String(code)),NY=D.years.length;if(j==null)return null;
-      const z=()=>new Float64Array(NY),T={x:{t:z(),u:z(),m:z(),pt:z(),pu:z()},m:{t:z(),u:z(),m:z(),pt:z(),pu:z()}};
-      const P={x:new Map(),m:new Map()},K={},own={x:[0,0,0],m:[0,0,0]},mir={x:[0,0],m:[0,0]},all={x:new Float64Array(D.nc),m:new Float64Array(D.nc)};
-      const add=(mp,k,t,u)=>{const o=mp.get(k);if(o){o[0]+=t;o[1]+=u;if(t>0&&u>0){o[2]+=t;o[3]+=u}}else mp.set(k,[t,u,t>0&&u>0?t:0,t>0&&u>0?u:0])};
-      for(const [id,mk,w0] of matList()){const M=D.mats[mk],kk=K[id]={x:[0,0],m:[0,0]};
-        for(let i=0;i<NY;i++){const w=typeof w0==="number"?w0:w0[i];if(!w)continue;const a=resolvedArr(mk,i),RM=M.RM[S.res+i],cur=i===yi;
-          for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1],t=a[p+2]*w,u=a[p+3]*1000*w;
-            if(cur){all.x[e]+=t;all.m[r]+=t}
-            const d=e===j?"x":r===j?"m":null;if(!d)continue;const o=T[d];
-            o.t[i]+=t;o.u[i]+=u;o.m[i]+=(RM[p/4]||0)*w;if(t>0&&u>0){o.pt[i]+=t;o.pu[i]+=u}
-            if(cur){add(P[d],d==="x"?r:e,t,u);kk[d][0]+=t;kk[d][1]+=u}}}
-        if(yi!=null&&j>=0){const w=typeof w0==="number"?w0:w0[yi];if(w)for(const v of [0,1]){const a=M.F[v][yi];for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1],t=a[p+2]*w,u=a[p+3]*1000*w;
-          if(e===j){if(v===0){own.x[0]+=t;own.x[1]+=u;own.x[2]++}else{mir.x[0]+=t;mir.x[1]+=u}}
-          else if(r===j){if(v===1){own.m[0]+=t;own.m[1]+=u;own.m[2]++}else{mir.m[0]+=t;mir.m[1]+=u}}}}}}
+      const z=()=>new Float64Array(NY),T={x:{t:z(),u:z(),m:z(),mu:z(),pt:z(),pu:z()},m:{t:z(),u:z(),m:z(),mu:z(),pt:z(),pu:z()}};
+      const P={x:new Map(),m:new Map()},K={},own={x:[0,0,0],m:[0,0,0]},mir={x:[0,0],m:[0,0]},Z=()=>({t:new Float64Array(D.nc),u:new Float64Array(D.nc),pt:new Float64Array(D.nc),pu:new Float64Array(D.nc)}),all={x:Z(),m:Z()};
+      const tal=(o,k,t,u)=>{o.t[k]+=t;o.u[k]+=u;if(t>0&&u>0){o.pt[k]+=t;o.pu[k]+=u}};
+      const add=(mp,k,t,u,mt)=>{let o=mp.get(k);if(!o)mp.set(k,o=[0,0,0,0,0]);o[0]+=t;o[1]+=u;if(t>0&&u>0){o[2]+=t;o[3]+=u}o[4]+=mt};
+      const v=S.v,LW=x=>x==="U"||x==="M"||x==="L";
+      for(const [id,mk,w0] of matList()){const M=D.mats[mk],kk=K[id]={x:[0,0,0],m:[0,0,0]};
+        for(let i=0;i<NY;i++){const w=typeof w0==="number"?w0:w0[i];if(!w)continue;const cur=i===yi,inc=D.incY[i],oe=S.incf==="oe"?oecdMask(i):null;
+          for(const im of S.imp==="1"&&v!==2?[0,1]:[0]){const a=v===2?resolvedArr(mk,i):M[im?"FI":"F"][v][i],RM=v===2?M.RM[S.res+i]:null,Pm=v<2?M.P[v][i]:null;
+            for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1];
+              if(S.incf==="hl"&&!(inc[e]==="H"&&LW(inc[r])))continue;
+              if(oe&&!(oe[e]&&!oe[r]))continue;
+              const t=a[p+2]*w,u=a[p+3]*1000*w,f=im?1:v===2?(a[p+2]>0?Math.min(1,RM[p/4]/a[p+2]):0):1-(Pm.get(v===0?e:r)??1);
+              if(cur){tal(all.x,e,t,u);tal(all.m,r,t,u)}
+              const d=e===j?"x":r===j?"m":null;if(!d)continue;const o=T[d];
+              o.t[i]+=t;o.u[i]+=u;o.m[i]+=t*f;o.mu[i]+=u*f;if(t>0&&u>0){o.pt[i]+=t;o.pu[i]+=u}
+              if(cur){add(P[d],d==="x"?r:e,t,u,t*f);kk[d][0]+=t;kk[d][1]+=u;kk[d][2]+=t*f}}}}
+        if(yi!=null&&j>=0){const w=typeof w0==="number"?w0:w0[yi];if(w)for(const vv of [0,1]){const a=M.F[vv][yi];for(let p=0;p<a.length;p+=4){const e=a[p],r=a[p+1],t=a[p+2]*w,u=a[p+3]*1000*w;
+          if(e===j){if(vv===0){own.x[0]+=t;own.x[1]+=u;own.x[2]++}else{mir.x[0]+=t;mir.x[1]+=u}}
+          else if(r===j){if(vv===1){own.m[0]+=t;own.m[1]+=u;own.m[2]++}else{mir.m[0]+=t;mir.m[1]+=u}}}}}}
       return {j,years:D.years,modelled:D.modelled,T,P,K,own,mir,all}},
+    // words the charts share with Time series
+    txt:()=>({mat:matLow(),short:matShort(),desc:matDesc(),v:VN[S.v],rm:RMETH[S.res],tag:BTAG(),route:routeTxt(),pmin:MINT,imp:S.imp==="1"}),
     name:idName,col:idCol,grp:grpOf}};
 })();
