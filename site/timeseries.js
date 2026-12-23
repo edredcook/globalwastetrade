@@ -483,11 +483,11 @@ function chartE(){const el=$("#cE");el.innerHTML="";const P=PPT(),ramp=dark()?RA
   const mx=d3.max(top,d=>d3.max(d.s))||1,lo=P?Math.max(1,Math.min(mx/2,d3.min(top,d=>d3.min(d.s.filter(v=>v>0))))):Math.max(1,mx/2000);
   const col=d3.scaleSequentialLog(d3.interpolateRgbBasis(ramp)).domain([lo,mx]).clamp(true);
   const verb=S.hdir==="in"?"imported":"exported";
-  top.forEach((d,r)=>{svg.append("text").attr("x",m.l-8).attr("y",m.t+r*ch+ch/2+4).attr("text-anchor","end").attr("class","lbl").attr("fill",css("--ink")).style("font-weight",500).text(name(d.j).length>22?name(d.j).slice(0,21)+"…":name(d.j));
+  top.forEach((d,r)=>{svg.append("text").attr("x",m.l-8).attr("y",m.t+r*ch+ch/2+4).attr("text-anchor","end").attr("class","lbl").attr("fill","var(--ink)").style("font-weight",500).text(name(d.j).length>22?name(d.j).slice(0,21)+"…":name(d.j));
     svg.append("g").selectAll("rect").data(d.s.map((v,i)=>({v,i}))).join("rect").attr("x",p=>m.l+p.i*cw+1).attr("y",m.t+r*ch+1).attr("width",cw-2).attr("height",ch-2).attr("rx",2)
-      .attr("fill",p=>p.v>0?col(p.v):css("--raise")).attr("fill-opacity",p=>P&&p.v>0&&smallT(d.w[p.i])?.35:null).on("mousemove",(e,p)=>showTip(e,`<b>${esc(name(d.j))}</b>, ${Y[p.i]}<br>${fVs(p.v,d.w[p.i])} ${verb} (${VN[S.v]})`)).on("mouseleave",hideTip)});
+      .attr("fill",p=>p.v>0?col(p.v):"var(--raise)").attr("fill-opacity",p=>P&&p.v>0&&smallT(d.w[p.i])?.35:null).on("mousemove",(e,p)=>showTip(e,`<b>${esc(name(d.j))}</b>, ${Y[p.i]}<br>${fVs(p.v,d.w[p.i])} ${verb} (${VN[S.v]})`)).on("mouseleave",hideTip)});
   const smE=P&&top.some(d=>d.s.some((v,i)=>v>0&&smallT(d.w[i])));
-  Y.forEach((yr,i)=>{if((yr-Y[0])%2===0||N<8)svg.append("text").attr("x",m.l+i*cw+cw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill",css("--muted")).style("font-family","var(--mono)").style("font-size","11px").text("’"+String(yr).slice(2))});
+  Y.forEach((yr,i)=>{if((yr-Y[0])%2===0||N<8)svg.append("text").attr("x",m.l+i*cw+cw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill","var(--muted)").style("font-family","var(--mono)").style("font-size","11px").text("’"+String(yr).slice(2))});
   $("#lE").innerHTML=`<span>${fV(lo)}</span><span class="ramp" style="background:linear-gradient(90deg,${ramp.join(",")})"></span><span>${fV(mx)}</span><span>${P?`US$ per tonne, ${S.hdir==="in"?"imports":"exports"}`:`${MNAME[S.m]} ${verb} each year`}</span>${smE?`<span><i style="background:var(--muted);opacity:.35"></i>Faded: ${SMALLT}</span>`:""}`}
 
 // ---------- reporting coverage (HS 3915) ----------
@@ -521,13 +521,16 @@ const WTERM={both:"Reported both exports and imports",one:"Reported exports or i
 const tName=k=>(REC&&REC.term[k]&&REC.term[k].name)||WTERM[k];
 const tChip=(k,sw)=>`<span><i style="${sw}"></i><span${REC&&REC.term[k]?` data-def="rec-t-${k}" tabindex="0"`:""}>${esc(tName(k))}</span></span>`;
 const oneSide=()=>WV()?"exporter_only":"importer_only";
+// The months a year in progress has returns for ("January to November 2026"), or "" for a year with all twelve.
+function partYear(W0,i){const s=(W0.sources||[])[i],ms=s&&s.modelled?s.months||[]:[];if(!ms.length||ms.length>11)return "";
+  const mn=k=>new Date(2000,k-1,1).toLocaleString("en-GB",{month:"long"}),a=Math.min(...ms),b=Math.max(...ms);return `${a===b?"":mn(a)+" to "}${mn(b)} ${W0.years[i]}`}
 function chartW(){const el=$("#cW");if(!WIDX){loadIDX().then(()=>VISIBLE&&S.tab==="coverage"&&chartW());return}const g=wKey();wPick();
   if(WRS[g])WR=WRS[g];if(!WR||WR!==WRS[g]){loadWR().then(()=>VISIBLE&&S.tab==="coverage"&&chartW()).catch(()=>empty(el));return}
   $("#hW").textContent=TITLE.W();
   const W0=WR,yrs=W0.years.filter((y,i)=>W0.universe[i]!=null&&inYrs(y)),ix=y=>W0.years.indexOf(y);
   if(!yrs.length)return empty(el,$("#lW"));
   if(!yrs.includes(WY))WY=yrs.at(-1);
-  const share=y=>oneShare(W0,ix(y));
+  const share=y=>oneShare(W0,ix(y)),part=y=>partYear(W0,ix(y)),pt=yrs.map(part).find(Boolean);
   const up=y=>W0.both[ix(y)]+W0.x_only[ix(y)]+W0.m_only[ix(y)],dn=y=>W0.none[ix(y)];
   const Wd=Math.max(300,el.clientWidth||600),H=Wd<600?380:470,m={l:54,r:12,t:22,b:40};el.innerHTML="";
   const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${Wd} ${H}`);
@@ -536,31 +539,27 @@ function chartW(){const el=$("#cW");if(!WIDX){loadIDX().then(()=>VISIBLE&&S.tab=
   const mu=d3.max(yrs,up)||1,md=d3.max(yrs,dn)||1,yc=d3.scaleLinear().domain([-md,mu]).range([H-m.b,m.t]),z=yc(0),k=(H-m.t-m.b)/(mu+md);
   GWTChart.y(svg,yc,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:H<400?5:7,fmt:d=>d3.format("d")(Math.abs(d))});
   svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Number of economies");
-  const muted=css("--muted"),out=css("--out"),labs=[],ins=[];
+  const muted="var(--muted)",out="var(--out)",labs=[],ins=[];// var(), so a saved picture takes its own background's colours
   const every=Math.max(1,Math.ceil(26/x.step()));// year labels thinned so they never run together on a phone
   yrs.forEach((y,yi)=>{const i=ix(y),b=W0.both[i],one=W0.x_only[i]+W0.m_only[i],n=W0.none[i],xx=x(y),sel=y===WY;
     const g=svg.append("g").style("cursor","pointer").on("click",()=>{WY=y;chartW()})
-      .on("mousemove",e=>showTip(e,`<b>${y}</b> · ${W0.universe[i]} economies<br>${esc(tName("both"))}: ${b}<br>Reported exports only: ${W0.x_only[i]}<br>Reported imports only: ${W0.m_only[i]}<br>${esc(tName("none"))}: ${n}<br>${esc(tName(oneSide()))}: ${d3.format(".1%")(share(y))}`)).on("mouseleave",hideTip);
-    g.append("rect").attr("x",xx-2).attr("width",bw+4).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill",sel?css("--raise"):"transparent").attr("rx",3);
+      .on("mousemove",e=>showTip(e,`<b>${y}</b> · ${W0.universe[i]} economies${part(y)?`<br>Part year: ${part(y)}`:""}<br>${esc(tName("both"))}: ${b}<br>Reported exports only: ${W0.x_only[i]}<br>Reported imports only: ${W0.m_only[i]}<br>${esc(tName("none"))}: ${n}<br>${esc(tName(oneSide()))}: ${d3.format(".1%")(share(y))}`)).on("mouseleave",hideTip);
+    g.append("rect").attr("x",xx-2).attr("width",bw+4).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent");
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-b*k).attr("height",b*k).attr("fill",muted).attr("opacity",.6);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z-(b+one)*k).attr("height",one*k).attr("fill",muted).attr("opacity",.25);
     g.append("rect").attr("x",xx).attr("width",bw).attr("y",z).attr("height",n*k).attr("fill",out).attr("opacity",.85);
-    if(bw>=16)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,b+one,sel],[xx+bw/2,z+n*k+12,css("--ink"),600,n,sel]);
-    const bg=sel?css("--raise"):css("--panel");
-    [[b,z-b*k,.6],[one,z-(b+one)*k,.25]].forEach(([v,top,op])=>{if(v&&v*k>=13&&bw>=String(v).length*6.5+4)ins.push([xx+bw/2,top+v*k/2,inkOn(muted,op,bg),v])});
-    if(sel||(yrs.length-1-yi)%every===0&&Math.abs(yrs.indexOf(WY)-yi)>=every)g.append("text").attr("x",xx+bw/2).attr("y",H-8).attr("text-anchor","middle").attr("fill",sel?css("--ink"):muted).style("font-family","var(--mono)").style("font-size","11px").style("font-weight",sel?600:400).text(bw<24?"’"+String(y).slice(2):y)});
-  svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",z).attr("y2",z).attr("stroke",css("--ink")).attr("stroke-width",1);
+    if(bw>=16)labs.push([xx+bw/2,z-(b+one)*k-4,muted,400,b+one],[xx+bw/2,z+n*k+12,"var(--ink)",600,n]);
+    [[b,z-b*k,"#13212a"],[one,z-(b+one)*k,"var(--ink)"]].forEach(([v,top,c])=>{if(v&&v*k>=13&&bw>=String(v).length*6.5+4)ins.push([xx+bw/2,top+v*k/2,c,v])});
+    if(sel||(yrs.length-1-yi)%every===0&&Math.abs(yrs.indexOf(WY)-yi)>=every)g.append("text").attr("data-sel",sel?"":null).attr("x",xx+bw/2).attr("y",H-10).attr("text-anchor","middle").attr("fill",sel?"var(--ink)":muted).style("font-family","var(--mono)").style("font-size","11px").style("font-weight",sel?600:400).text((bw<24?"’"+String(y).slice(2):y)+(part(y)?"*":""));
+    // the year listed under the chart: a line under its label, clear of the bars
+    if(sel){const lw=Math.min(bw,34);g.append("rect").attr("data-sel","").attr("x",xx+(bw-lw)/2).attr("width",lw).attr("y",H-5).attr("height",2.5).attr("fill","var(--ink)")}});
+  svg.append("line").attr("class","gc-axisline").attr("x1",m.l).attr("x2",Wd-m.r).attr("y1",z).attr("y2",z).attr("stroke","var(--ink)").attr("stroke-width",1);
   // counts on top, each on a box in the card colour so gridlines never run through them
   const lg=svg.append("g").attr("pointer-events","none");
   ins.forEach(([lx,ly,c,t])=>lg.append("text").attr("x",lx).attr("y",ly).attr("dy",".35em").attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",600).text(t));
-  labs.forEach(([lx,ly,c,w,t,sel])=>GWTShare.labelBg(lg.append("text").attr("x",lx).attr("y",ly).attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",w).text(t),sel&&ly-9<H-m.b?"var(--raise)":"var(--panel)",2,0));
-  $("#lW").innerHTML=tChip("both","background:var(--muted);opacity:.6")+tChip("one","background:var(--muted);opacity:.25")+tChip("none","background:var(--out)");
+  labs.forEach(([lx,ly,c,w,t])=>GWTShare.labelBg(lg.append("text").attr("x",lx).attr("y",ly).attr("text-anchor","middle").attr("fill",c).style("font-family","var(--mono)").style("font-size","10.5px").style("font-weight",w).text(t),"var(--panel)",2,0));
+  $("#lW").innerHTML=tChip("both","background:var(--muted);opacity:.6")+tChip("one","background:var(--muted);opacity:.25")+tChip("none","background:var(--out)")+(pt?`<span>* Part year: ${pt}</span>`:"");
   nrList();chartS();chartV();recTable()}
-
-// White or dark text, whichever reads better on a segment of colour c at opacity op over the background bg.
-function inkOn(c,op,bg){const a=d3.rgb(c),b=d3.rgb(bg),L=r=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(r.r)+.7152*f(r.g)+.0722*f(r.b)};
-  const m=d3.rgb(a.r*op+b.r*(1-op),a.g*op+b.g*(1-op),a.b*op+b.b*(1-op)),lm=L(m),dark="#13212a",cr=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
-  return cr(lm,1)>=cr(lm,L(d3.rgb(dark)))?"#ffffff":dark}
 
 // ---------- trade only one side reported ----------
 // The share of all tonnes known only from the partner's report: importers' reports with no matching export report (or
@@ -578,7 +577,7 @@ function chartS(){const el=$("#cS");if(!el)return;$("#hS").textContent=sTitle();
   const step=ys.length>12?(Wd<600?4:2):1;
   GWTChart.x(g,x,H-m.b,{values:ys.filter(v=>(v-ys[0])%step===0),fmt:d3.format("d"),minor:ys,span:[m.l,Wd-m.r]});
   svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Percentage of the quantity (%)");
-  const c=css("--in");
+  const c="var(--in)";
   g.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",2).attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve)(pts));
   GWTChart.dots(g,pts,x,y,c,{r:3});
   g.append("g").selectAll("rect").data(pts).join("rect").attr("x",(d,i)=>i?(x(pts[i-1][0])+x(d[0]))/2:m.l).attr("width",(d,i)=>((i<pts.length-1?(x(d[0])+x(pts[i+1][0]))/2:Wd-m.r)-(i?(x(pts[i-1][0])+x(d[0]))/2:m.l)))
@@ -615,9 +614,9 @@ function chartV(){const el=$("#cV"),card=$("#p-built");if(!el)return;
   GWTChart.y(svg,ys,Wd-m.r,{ticks:3,fmt:d3.format(".0%"),at:m.l,gridFrom:m.l});
   svg.append("text").attr("class","axl").attr("transform",`translate(12,${m.t+Ht/2}) rotate(-90)`).attr("text-anchor","middle").text("Million tonnes per year");
   svg.append("text").attr("class","axl").attr("transform",`translate(12,${b0+Hb/2}) rotate(-90)`).attr("text-anchor","middle").text("Imputed (%)");
-  const vc=css(VCOL[WV()]),muted=css("--muted");
-  svg.append("text").attr("x",m.l).attr("y",b0+12).attr("fill",css("--ink")).style("font-size","12px").style("font-weight",600).text("Imputed share of the year's tonnes");
-  const FILL={annual:[muted,.6],monthly:[muted,.4],scaled:[css("--warn"),.55],partner:[vc,1],line:[vc,.6],trend:[vc,.35]};
+  const vc=`var(${VCOL[WV()]})`,muted="var(--muted)";
+  svg.append("text").attr("x",m.l).attr("y",b0+12).attr("fill","var(--ink)").style("font-size","12px").style("font-weight",600).text("Imputed share of the year's tonnes");
+  const FILL={annual:[muted,.6],monthly:[muted,.4],scaled:["var(--warn)",.55],partner:[vc,1],line:[vc,.6],trend:[vc,.35]};
   const fp=pc10,lg=svg.append("g").attr("pointer-events","none");
   rows.forEach(d=>{let acc=0,sa=0;const g=svg.append("g")
       .on("mousemove",e=>showTip(e,vTip(d))).on("mouseleave",hideTip);
@@ -735,7 +734,7 @@ function dumbbell(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<60
   const ticks=S.cscale==="log"?[0,...[1,10,100,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10].filter(v=>v<=mx&&v>=mx/1e4)]:x.ticks(narrow?3:6);
   svg.append("g").attr("class","gl").selectAll("line").data(ticks).join("line").attr("x1",d=>x(d)).attr("x2",d=>x(d)).attr("y1",m.t-4).attr("y2",H-m.b);
   svg.append("g").attr("class","ax").selectAll("text").data(ticks).join("text").attr("x",d=>x(d)).attr("y",m.t-10).attr("text-anchor","middle").text(fAx);
-  rows.forEach((r,k)=>{const yy=m.t+k*rh+rh/2,c=css(r.b>=r.a?"--in":"--out");
+  rows.forEach((r,k)=>{const yy=m.t+k*rh+rh/2,c=`var(${r.b>=r.a?"--in":"--out"})`;
     const P=PPT(),sa=P&&smallT(r.ta),sb=P&&smallT(r.tb);
     const g=svg.append("g").on("mousemove",e=>showTip(e,`<b>${esc(r.lab)}</b> · ${VN[S.v]}<br>${S.ya}: ${fVs(r.a,r.ta)}<br>${S.yb}: ${fVs(r.b,r.tb)}${r.a?"<br>"+pct((r.b-r.a)/r.a):""}`)).on("mouseleave",hideTip);
     g.append("rect").attr("x",0).attr("y",yy-rh/2).attr("width",W).attr("height",rh).attr("fill","transparent");
@@ -751,10 +750,10 @@ function slope(el,rows){const W=Math.max(320,el.clientWidth||700),narrow=W<600,H
   const y=(S.cscale==="log"?d3.scaleSymlog().constant(Math.max(1,mx/1e4)):d3.scaleLinear()).domain([0,mx]).range([H-m.b,m.t]);
   const xa=m.l,xb=W-m.r;
   [[xa,S.ya],[xb,S.yb]].forEach(([xx,yr])=>{svg.append("text").attr("x",xx).attr("y",14).attr("text-anchor","middle").attr("class","lbl").attr("fill","var(--muted)").text(yr);
-    svg.append("line").attr("x1",xx).attr("x2",xx).attr("y1",m.t-6).attr("y2",H-m.b).attr("stroke",css("--grid"))});
+    svg.append("line").attr("x1",xx).attr("x2",xx).attr("y1",m.t-6).attr("y2",H-m.b).attr("stroke","var(--grid)")});
   const place=vals=>{const s=vals.slice().sort((p,q)=>p.y-q.y);for(let k=1;k<s.length;k++)if(s[k].y-s[k-1].y<14)s[k].y=s[k-1].y+14;const over=s.length?s.at(-1).y-(H-m.b+4):0;if(over>0)s.forEach(v=>v.y-=over);return new Map(s.map(v=>[v.k,v.y]))};
   const la=place(rows.map(r=>({k:r.k,y:y(r.a)}))),lb=place(rows.map(r=>({k:r.k,y:y(r.b)})));
-  for(const r of rows){const c=css(r.b>=r.a?"--in":"--out");const nm=r.lab;
+  for(const r of rows){const c=`var(${r.b>=r.a?"--in":"--out"})`;const nm=r.lab;
     const P=PPT(),sa=P&&smallT(r.ta),sb=P&&smallT(r.tb);
     svg.append("line").attr("x1",xa).attr("x2",xb).attr("y1",y(r.a)).attr("y2",y(r.b)).attr("stroke",c).attr("stroke-width",2).attr("opacity",sa||sb?.3:.85)
       .on("mousemove",e=>showTip(e,`<b>${esc(nm)}</b> · ${VN[S.v]}<br>${S.ya}: ${fVs(r.a,r.ta)}<br>${S.yb}: ${fVs(r.b,r.tb)}`)).on("mouseleave",hideTip);
@@ -821,6 +820,8 @@ function standalone(svgEl,title,note,lgEl,raw){
   if(!raw){const orig=svgEl.querySelectorAll("*"),cl=clone.querySelectorAll("*");
     const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","text-anchor","dominant-baseline","paint-order","stroke-linejoin","stroke-linecap","display","visibility","shape-rendering"];
     orig.forEach((o,i)=>{const cs=getComputedStyle(o),t=cl[i];for(const p of props){const v=cs.getPropertyValue(p);if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""})}
+  // the mark on a chosen year goes with the list under the chart, which a picture does not have
+  clone.querySelectorAll("[data-sel]").forEach(e=>{if(e.tagName==="text"){e.setAttribute("fill",css("--muted"));e.setAttribute("font-weight",400)}else e.remove()});
   const inner=el("svg",{x:(W-VW)/2,y:top,width:VW,height:H,viewBox:`${vb.x} ${vb.y} ${VW} ${H}`,overflow:"visible"});
   while(clone.firstChild)inner.appendChild(clone.firstChild);
   // the credit, in a line under the chart on the right
@@ -847,6 +848,7 @@ function glanceSVG(){const el=$("#cF"),boxes=[...el.querySelectorAll(".m")];if(!
     let nmT=b.querySelector("b").textContent;while(nmT.length>3&&tw(nmT,12.5,600)>cw-12)nmT=nmT.slice(0,-2)+"…";
     t(nmT,12,12.5,ink,600);[...b.querySelectorAll("small")].forEach((sm,i)=>t(sm.textContent,27+i*13,10.5,mut,null,"IBM Plex Sans, Arial, sans-serif"));
     const s=b.querySelector("svg").cloneNode(true),inner=document.createElementNS(ns,"svg");inner.setAttribute("x",0);inner.setAttribute("y",44);inner.setAttribute("width",160);inner.setAttribute("height",50);inner.setAttribute("viewBox","0 0 160 50");
+    s.querySelectorAll('[fill="var(--ink)"]').forEach(e=>e.setAttribute("fill",ink));
     while(s.firstChild)inner.appendChild(s.firstChild);g.appendChild(inner)});
   return svg}
 // Only this tab's charts (T, E, F, G, W); the Explorer saves its own.
