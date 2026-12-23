@@ -1,4 +1,5 @@
 year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,own_reported_exports_t,own_reported_imports_t,partners_report_imports_from_t,partners_report_exports_to_t,imputed_exports_t,imputed_imports_t,own_reported_exports_usd,own_reported_imports_usd,imputed_exports_usd,imputed_imports_usd,population
+2022,862,VEN,Venezuela,NS,no,no,0,0,942,0,942,0,0,0,1326259,0,28213017
 2022,8,ALB,Albania,UMC,no,no,0,0,815,0,815,0,0,0,847251,0,2827608
 2022,20,AND,Andorra,HIC,no,no,0,0,48,0,48,0,0,0,42640,0,79705
 2022,24,AGO,Angola,LMC,no,no,0,0,0,0,0,0,0,0,4,466,35635029
@@ -165,6 +166,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2022,882,WSM,Samoa,LMC,no,no,0,0,0,73,0,73,0,0,0,69910,215261
 2022,887,YEM,Yemen,LIC,no,no,0,0,29510,0,29510,0,0,0,34674092,0,38222876
 2022,894,ZMB,Zambia,LMC,no,yes,0,660,0,0,47,0,0,98933,50770,0,20152938
+2023,862,VEN,Venezuela,NS,no,no,0,0,920,0,920,0,0,0,1142669,0,28300854
 2023,8,ALB,Albania,UMC,no,no,0,0,1026,50,1026,50,0,0,1026208,48817,2811655
 2023,20,AND,Andorra,HIC,no,no,0,0,0,0,27,0,0,0,18463,0,80856
 2023,24,AGO,Angola,LMC,no,no,0,0,0,0,0,0,0,0,4,778,36749906
@@ -335,6 +337,8 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2023,858,URY,Uruguay,HIC,yes,yes,175,0,0,4,0,0,128160,0,0,0,3388080
 2023,887,YEM,Yemen,LIC,no,no,0,0,51483,0,51483,0,0,0,58155561,0,39390799
 2023,894,ZMB,Zambia,LMC,no,yes,0,829,252,771,252,0,0,139148,280797,0,20723965
+2024,231,ETH,Ethiopia,NS,no,no,0,0,779,1,1558,1,0,0,429756,7349,132059767
+2024,862,VEN,Venezuela,NS,no,no,0,0,652,0,652,0,0,0,774312,0,28405543
 2024,8,ALB,Albania,UMC,no,no,0,0,2250,0,2250,0,0,0,2081851,0,2791765
 2024,12,DZA,Algeria,UMC,no,no,0,0,0,6,0,6,0,0,0,72952,46814308
 2024,16,ASM,American Samoa,HIC,no,no,0,0,0,14,0,14,0,0,0,2950,46765

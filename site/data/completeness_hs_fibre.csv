@@ -2666,6 +2666,8 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2023,882,WSM,Samoa,LMC,no,no,0,0,0,0,0,0,0,0,0,190,216663
 2023,887,YEM,Yemen,LIC,no,no,0,0,0,3,0,3,0,0,0,3000,39390799
 2023,894,ZMB,Zambia,LMC,yes,no,1,0,1,0,0,1,144,0,0,1076,20723965
+2024,231,ETH,Ethiopia,NS,no,no,0,0,691,76,796,99,0,0,392006,114602,132059767
+2024,862,VEN,Venezuela,NS,no,no,0,0,0,0,0,0,0,0,0,190,28405543
 2024,4,AFG,Afghanistan,LIC,no,no,0,0,0,36,0,36,0,0,0,3835,42647492
 2024,8,ALB,Albania,UMC,no,no,0,0,0,59,0,141,0,0,0,106636,2791765
 2024,12,DZA,Algeria,UMC,no,yes,0,1999,0,11,0,0,0,1802251,0,0,46814308
