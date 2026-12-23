@@ -15,7 +15,9 @@ count Hong Kong as part of China.
 It also writes site/data/completeness.json and completeness.csv: for HS 3915, who
 reported exports and imports each year, and what partners recorded with those who did not;
 and how each year's tonnes were built (annual returns, monthly returns scaled to a year,
-imputed by method) with the national sources used. completeness_hs_<stream>.json and .csv
+imputed by method) with the national sources used; and "size", which weighs each economy by
+its exports plus its imports (tonnes and US$: own reports, or imputed where it filed none)
+or by its population (reference/population.json). completeness_hs_<stream>.json and .csv
 do the same for every other stream (its HS codes, at whole tonnes); completeness_hs.json lists them.
 
 It also writes site/data/flows.json and flows_<stream>.json: every route for every
@@ -170,14 +172,36 @@ def default_year(comp):
     return best or comp["years"][-1]
 
 
-def completeness(years, data):
+def population():
+    """UN World Population Prospects, people on 1 July by ISO3 code and year (fetch_population.py)."""
+    ref = json.loads((REF / "population.json").read_text(encoding="utf-8"))
+    out = {iso: dict(zip(ref["years"], ps)) for iso, ps in ref["population"].items()}
+    out["S19"] = out["TWN"]   # Comtrade's code for Taiwan
+    out["ANT"] = {y: sum(out[c][y] for c in ("CUW", "SXM", "BES")) for y in ref["years"]}   # Netherlands Antilles, to 2010
+    return out
+
+
+STATUS = ("none", "x_only", "m_only")   # codes 0, 1, 2 in completeness "partial"
+
+
+def completeness(years, data, imp, people):
     """Per year: counts of economies by reporting status, the tonnes only partners
-    record, and one CSV row per economy."""
+    record, and one CSV row per economy.
+
+    "size" sums the economies of each status by three sizes: t and usd are an economy's
+    exports plus its imports, from its own reports where it filed them and from the imputed
+    routes where it did not (never the two reports of one flow), and pop is its population.
+    A shipment therefore counts at both ends, so the sums are weights, not world trade.
+    "size_imputed" is the imputed part of t and usd, "unsized" the economies that reported
+    neither and have nothing to impute, and "partial" lists each economy that did not report
+    both directions: [code, status, t, usd, people]."""
     out = {"years": years, "universe": [], "both": [], "x_only": [], "m_only": [], "none": [],
            "partner_only_t": {"0": [], "1": []}, "total_t": {"0": [], "1": []}, "nonreporters": {"0": [], "1": []},
-           "nonrep": {"0": [], "1": []}, "names": {}}
+           "nonrep": {"0": [], "1": []}, "names": {},
+           "size": {m: {"both": [], "one": [], "none": []} for m in ("t", "usd", "pop")},
+           "size_imputed": {"t": [], "usd": []}, "unsized": [], "partial": [], "groups": {}}
     rows = []
-    for y, d in zip(years, data):
+    for i, (y, d, ir) in enumerate(zip(years, data, imp)):
         rp = d.get("reporting")
         if not rp:
             for k in ("universe", "both", "x_only", "m_only", "none"):
@@ -187,6 +211,13 @@ def completeness(years, data):
                 out["total_t"][v].append(None)
                 out["nonreporters"][v].append([])
                 out["nonrep"][v].append([])
+            for by in out["size"].values():
+                for a in by.values():
+                    a.append(None)
+            for a in out["size_imputed"].values():
+                a.append(None)
+            out["unsized"].append(None)
+            out["partial"].append([])
             continue
         U, X, M = rp["universe"], set(rp["X"]), set(rp["M"])
         out["universe"].append(len(U))
@@ -196,6 +227,9 @@ def completeness(years, data):
         out["none"].append(len(set(U) - X - M))
         sent, recv = defaultdict(float), defaultdict(float)   # partners' records: imports from c, exports to c
         own_x, own_m = defaultdict(float), defaultdict(float)
+        usd_x, usd_m = defaultdict(float), defaultdict(float)
+        imp_x, imp_m = defaultdict(float), defaultdict(float)
+        iusd_x, iusd_m = defaultdict(float), defaultdict(float)
         tot = {0: 0.0, 1: 0.0}
         for v, ex, rc, t, usd, est in d["routes"]:
             ex, rc = str(ex), str(rc)
@@ -205,9 +239,15 @@ def completeness(years, data):
             if v == 1:
                 sent[ex] += t
                 own_m[rc] += t
+                usd_m[rc] += usd
             else:
                 recv[rc] += t
                 own_x[ex] += t
+                usd_x[ex] += usd
+        for v, ex, rc, t, usd, *_ in ir:
+            c = str(rc if v == 1 else ex)
+            (imp_m if v == 1 else imp_x)[c] += t
+            (iusd_m if v == 1 else iusd_x)[c] += usd
         # Exporters' view misses what importers record from countries with no export report;
         # importers' view misses what exporters record to countries with no import report.
         po0 = sum(t for c, t in sent.items() if c not in X)
@@ -225,11 +265,36 @@ def completeness(years, data):
         for v, seen, rep in (("0", sent, X), ("1", recv, M)):
             out["nonrep"][v].append(sorted(([c, round(seen[c]), letter(c)] for c in U if c not in rep),
                                            key=lambda e: (-e[1], U[e[0]][1])))
+        size = {m: dict.fromkeys(("both", "one", "none"), 0.0) for m in ("t", "usd", "pop")}
+        part, unsized = [], 0
+        # Sudan filed under an old code to 2011: its people count once, with the code that filed (listed last in U)
+        holder = {iso: c for c, (iso, _, _) in U.items()}
+        pop = {c: people[iso][y] if holder[iso] == c else 0 for c, (iso, _, _) in U.items()}
+        for c, (iso, _, _) in U.items():
+            t = own_x[c] + own_m[c] + imp_x[c] + imp_m[c]
+            usd = usd_x[c] + usd_m[c] + iusd_x[c] + iusd_m[c]
+            st = "both" if c in X and c in M else "one" if c in X or c in M else "none"
+            for m, a in (("t", t), ("usd", usd), ("pop", pop[c])):
+                size[m][st] += a
+            if st != "both":
+                out["groups"].setdefault(c, ["N"] * len(years))[i] = letter(c)
+                part.append([c, 1 if c in X else 2 if c in M else 0, round(t), round(usd), pop[c]])
+            unsized += st == "none" and not t and not usd
+        for m, by in size.items():
+            for st, a in by.items():
+                out["size"][m][st].append(round(a))
+        for m, a, b in (("t", imp_x, imp_m), ("usd", iusd_x, iusd_m)):
+            out["size_imputed"][m].append(round(sum(a[c] + b[c] for c in U)))
+        out["unsized"].append(unsized)
+        out["partial"].append(sorted(part, key=lambda e: (-e[2], U[e[0]][1])))
         for c, (iso, name, _) in U.items():
             out["names"][c] = [iso, name, wb.get(c, "")]
             rows.append([y, c, iso, name, (inc.get(c) or [None, None, ""])[2],
                          "yes" if c in X else "no", "yes" if c in M else "no",
-                         round(own_x[c]), round(own_m[c]), round(sent[c]), round(recv[c])])
+                         round(own_x[c]), round(own_m[c]), round(sent[c]), round(recv[c]),
+                         round(imp_x[c]), round(imp_m[c]), round(usd_x[c]), round(usd_m[c]),
+                         round(iusd_x[c]), round(iusd_m[c]), pop[c]])
+    out["groups"] = {c: "".join(g) for c, g in sorted(out["groups"].items(), key=lambda kv: int(kv[0]))}
     out["names"] = dict(sorted(out["names"].items(), key=lambda kv: int(kv[0])))
     return out, rows
 
@@ -289,7 +354,7 @@ def built(years, data, imp):
     return out, src, SOURCE_NAMES
 
 
-def code_coverage(key, years, srcs, routes, imp, own_meta=True, scale=1.0):
+def code_coverage(key, years, srcs, routes, imp, people, own_meta=True, scale=1.0):
     """completeness_hs_<key>.json and .csv for one stream (a set of HS codes), like
     completeness.json for HS 3915. Reporting is about the codes as traded, so a stream
     the site counts at a share is put back to whole tonnes (scale = 1 / share).
@@ -320,7 +385,7 @@ def code_coverage(key, years, srcs, routes, imp, own_meta=True, scale=1.0):
         data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
                      "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
         ims.append(up(ir or []))
-    comp, rows = completeness(years, data)
+    comp, rows = completeness(years, data, ims, people)
     del comp["nonreporters"]
     comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in ims] for v in (0, 1)}
     comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, ims)
@@ -329,13 +394,15 @@ def code_coverage(key, years, srcs, routes, imp, own_meta=True, scale=1.0):
         w = csv.writer(f)
         w.writerow(CSV_HEAD)
         # economies with no trade of these codes at all that year are left out
-        w.writerows(r for r in rows if r[5] == "yes" or r[6] == "yes" or any(r[7:]))
+        w.writerows(r for r in rows if r[5] == "yes" or r[6] == "yes" or any(r[7:-1]))
     return key
 
 
 CSV_HEAD = ["year", "comtrade_code", "iso3", "country", "income_group", "reported_exports", "reported_imports",
             "own_reported_exports_t", "own_reported_imports_t", "partners_report_imports_from_t",
-            "partners_report_exports_to_t"]
+            "partners_report_exports_to_t", "imputed_exports_t", "imputed_imports_t",
+            "own_reported_exports_usd", "own_reported_imports_usd", "imputed_exports_usd", "imputed_imports_usd",
+            "population"]
 
 
 def write(name, out):
@@ -364,7 +431,8 @@ def main():
     write("trends.json", summarise(years, per))
     universes = [set((d.get("reporting") or {}).get("universe", {})) for d in data]
     imp = impute(years, [d["routes"] for d in data], universes)
-    comp, rows = completeness(years, data)
+    people = population()
+    comp, rows = completeness(years, data, imp, people)
     comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in imp] for v in (0, 1)}
     comp["built_t"], comp["sources"], comp["source_names"] = built(years, data, imp)
     comp["default"] = default_year(comp)
@@ -446,7 +514,7 @@ def main():
         a, b = cov.pop("pm"), cov.pop("epcb")
         cov["prec"] = ([x or y for x, y in zip(a[0], b[0])], [x + y for x, y in zip(a[1], b[1])],
                        [x + y for x, y in zip(a[2], b[2])], False)
-    keys = [code_coverage(k, years, *v[:3], own_meta=v[3], scale=1 / shares.get(k, 1))
+    keys = [code_coverage(k, years, *v[:3], people, own_meta=v[3], scale=1 / shares.get(k, 1))
             for k, v in sorted(cov.items()) if k != "paper"]   # paper: HS 4707 whole, shown by grade in the paper group
     write("completeness_hs.json", {"keys": keys})
     print(f"Wrote trends for {len(years)} years: plastic ({sum(1 for x in pidx if x)} years by polymer) and "
