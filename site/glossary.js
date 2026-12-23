@@ -1,4 +1,4 @@
-// What 'resolved' and 'embedded plastic' mean, the same on every page. Any element with data-def="res"
+// What 'resolved', 'embedded plastic' and the stream tags mean, the same on every page. Any element with data-def="res"
 // or data-def="emb" gets a pop-out (other terms a page registers with GWTDef.add get the same pop-out,
 // under their own data-def) on hover or keyboard focus with a mouse, on tap with a touch screen. Each links
 // to the fuller account on the About page (about.html#resolved, about.html#embedded-materials).
@@ -6,22 +6,29 @@
 // GWTDef.wrap(html) marks each 'resolved' and 'embedded plastic' in page text, so text edited at /admin
 // needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
 window.GWTDef=(function(){
-  const LINK="about.html#resolved",EMB="about.html#embedded-materials";
+  const LINK="about.html#resolved",EMB="about.html#embedded-materials",IMP="about.html#imputation";
   // The Resolved pop-out's words: content/terms.json, edited at /admin. {method} and {how} in
   // resolved_chosen are filled from resolved_methods for the Resolve by choice.
   let T=null;
   try{fetch(new URL("content/terms.json",document.currentScript&&document.currentScript.src||location.href),{cache:"no-cache"})
     .then(r=>r.ok?r.json():null).then(j=>{if(!j)return;T=j;if(on&&pop&&!pop.hidden)show(on)}).catch(()=>{})}catch(e){}
   // Other terms: GWTDef.add("key", () => html) and data-def="key" on the element.
-  const DEFS={emb:embHtml};
+  const DEFS={imp:impHtml,emb:embHtml,used:()=>TAGS.used,product:()=>TAGS.product,byproduct:()=>TAGS.byproduct};
+  // Tags after stream names (Ed, 16 Dec 2026): '(used goods)', '(product)', '(by-product)'.
+  // GWTDef.tag("(used goods)") gives the data-def key for a tag, or "" for any other bracket.
+  const TAGS={
+    used:"<b>Used goods</b><p>Goods traded mainly for reuse, such as part-worn tyres and second-hand clothing, which are not always waste. The customs code also covers goods that cannot be reused, and customs records do not show the proportion of each.</p>",
+    product:"<b>Product</b><p>Wood pellets (HS 4401.31) are a manufactured fuel. The customs code does not describe them as waste, unlike sawdust and wood waste and scrap (HS 4401.41, 4401.49).</p>",
+    byproduct:"<b>By-product</b><p>Granulated slag (HS 2618) is a by-product of iron and steel making, used mainly to make cement. The customs code does not describe it as waste, unlike slag, dross and scale (HS 2619).</p>"};
+  const TAGKEY={"(used goods)":"used","(product)":"product","(by-product)":"byproduct"};
   // Embedded plastic (Ed, 11 Dec 2026: one term everywhere, defined in the same words as About#embedded-materials)
   function embHtml(t){
     const n=(t&&t.dataset&&t.dataset.noun)||"plastic";
-    if(n==="plastic")return `<b>Embedded plastic</b><p>Plastic traded inside wastes of other materials, such as used clothing, e-waste, refuse-derived fuel and bales of paper. The weight of embedded plastic was estimated by multiplying each waste's traded weight by the percentage of plastic in that waste, for example 24.7% for electronic waste (HS 8549.31, 8549.39).</p><p>Plastic scrap (HS 3915), used tyres (HS 4012.20) and rubber waste (HS 4004) are not embedded plastic, because they are traded under their own codes for plastic and rubber.</p><a href="${EMB}">Percentages and sources</a>`;
+    if(n==="plastic")return `<b>Embedded plastic</b><p>Plastic traded inside wastes of other materials, such as used clothing, e-waste, refuse-derived fuel and bales of paper. The quantity of embedded plastic was estimated by multiplying each waste's traded quantity by the percentage of plastic in that waste, for example 27.4% for electronic assemblies and boards (HS 8549.31, 8549.39).</p><p>Plastic scrap (HS 3915), used tyres (HS 4012.20) and rubber waste (HS 4004) are not embedded plastic, because they are traded under their own codes for plastic and rubber.</p><a href="${EMB}">Percentages and sources</a>`;
     const N=n[0].toUpperCase()+n.slice(1);
-    return `<b>Embedded ${n}</b><p>${N} traded inside wastes recorded under other codes, such as ${n==="metal"?"metal in e-waste":n==="paper"?"paper in refuse-derived fuel":n==="textiles"?"textiles in refuse-derived fuel":n==="wood"?"wood in refuse-derived fuel":"plastic in used clothing or metal in e-waste"}. Its weight was estimated by multiplying each waste's traded weight by the percentage of ${n} in that waste.</p><a href="${EMB}">Percentages and sources</a>`;
+    return `<b>Embedded ${n}</b><p>${N} traded inside wastes recorded under other codes, such as ${n==="metal"?"metal in e-waste":n==="paper"?"paper in refuse-derived fuel":n==="textiles"?"textiles in refuse-derived fuel":n==="wood"?"wood in refuse-derived fuel":"plastic in used clothing or metal in e-waste"}. Its quantity was estimated by multiplying each waste's traded quantity by the percentage of ${n} in that waste.</p><a href="${EMB}">Percentages and sources</a>`;
   }
-  const api={method:()=>"rel",wrap,html,add:(k,f)=>{DEFS[k]=f}};
+  const api={method:()=>"rel",wrap,html,add:(k,f)=>{DEFS[k]=f},tag:t=>TAGKEY[String(t||"").trim()]||""};
   function htmlFor(t){const k=t&&t.dataset?t.dataset.def:"res";if(k!=="res"&&DEFS[k]){try{return DEFS[k](t)}catch(e){}}return html()}
   const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const paras=s=>window.GWTText&&GWTText.blocks?GWTText.blocks(s):String(s||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join("");
@@ -31,6 +38,11 @@ window.GWTDef=(function(){
     const how=(t.resolved_methods||[]).find(x=>x.key===m);
     const text=how?String(t.resolved_chosen||"").replace(/\{method\}/g,how.name||"").replace(/\{how\}/g,how.how||""):t.resolved_default;
     return `<b>${esc(t.resolved_title||"Resolved")}</b>${paras(text)}<a href="${LINK}">${esc(t.resolved_link||"How reports are resolved")}</a>`;
+  }
+  // Imputed (Ed, 21 Dec 2026): the Imputed column of the Data Explorer's key, in content/terms.json (edited at /admin)
+  function impHtml(){
+    const t=T||{};
+    return `<b>${esc(t.imputed_title||"Imputed")}</b>${paras(t.imputed_text||"")}<a href="${IMP}">${esc(t.imputed_link||"How data were imputed")}</a>`;
   }
   // 'resolved' and 'embedded plastic' in HTML text (not in tags or link text) become terms with the pop-out
   function wrap(s){

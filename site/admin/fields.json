@@ -1025,43 +1025,8 @@
    ]
   },
   {
-   "name": "explorer",
-   "label": "Data Explorer: Countries table pop-outs",
-   "path": "site/content/explorer.json",
-   "page": "",
-   "order": [],
-   "fields": [
-    {
-     "name": "columns",
-     "label": "Column pop-outs",
-     "type": "object",
-     "description": "The pop-out on each column heading of the Countries table (Single year tab). Code = the column; do not change it.",
-     "list": {
-      "summary": "{name}"
-     },
-     "fields": [
-      {
-       "name": "key",
-       "label": "Code",
-       "type": "string"
-      },
-      {
-       "name": "name",
-       "label": "Heading",
-       "type": "string"
-      },
-      {
-       "name": "what",
-       "label": "Pop-out text",
-       "type": "text"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "name": "terms",
-   "label": "Pop-outs: Resolved",
+   "label": "Pop-outs: Resolved and Imputed",
    "path": "site/content/terms.json",
    "page": "",
    "order": [],
@@ -1112,6 +1077,22 @@
     {
      "name": "resolved_link",
      "label": "Link to About",
+     "type": "string"
+    },
+    {
+     "name": "imputed_title",
+     "label": "Imputed heading",
+     "type": "string"
+    },
+    {
+     "name": "imputed_text",
+     "label": "Imputed pop-out text",
+     "type": "text",
+     "description": "Shown on the Imputed column of the Data Explorer key. Bullets start with \"- \"."
+    },
+    {
+     "name": "imputed_link",
+     "label": "Imputed link to About",
      "type": "string"
     }
    ]

@@ -21,8 +21,9 @@
   const fill=(s,T)=>String(s==null?"":s).replace(/\{(\w+)\}/g,(m,k)=>k in T?T[k]:m);
 
   // Small charts beside the big numbers. Each reads the same data file; "chart" in content/landing.json picks one.
-  const SETTINGS=["Material","Count","Year","Reporter type","Resolve by","Measure","Leave out trade","Select a country","+ Group","Data gaps","Hong Kong trade","Map shows","Region type","Region","Trade","Highlight","Shade countries by size","Non-reporters","Group partners","Map area","Decimals","Chart type","Levels","Group by","Split by partner","Bar length","Number of countries","Filters","Colour flows by","Values on labels","From","To","Year range","Top routes","Columns","Format"];
-  const METHODS=["Reliability-weighted mean","Mean of export and import reports","Most reliable reporter used","Exporter report preferred","Importer report preferred","High case","Larger report (ceiling)"];
+  const SETTINGS=["Material","Count","Year","Reporter type","Resolve by","Measure","Routes","Select a country","+ Group","Data gaps","Hong Kong trade","Price minimum","Region type","Region","Trade","Highlight","Shade countries by size","Non-reporters","Group partners","Map area","Decimals","Chart type","Levels","Group by","Split by partner","Bar length","Number of countries","Filters","Colour flows by","Values on labels","From","To","Year range","Top routes","Columns","Format"];
+  // Resolve by, as in the Explorer: one button each, with that method's total in landing.resolved_by (build_stories.py)
+  const METHODS=[["rel","Reliability-weighted mean"],["mean","Mean of export and import reports"],["exp","Exporter report preferred"],["imp","Importer report preferred"],["high","High case"],["max","Larger report (ceiling)"]];
   // Live Monte Carlo band: the reels show what each run drew (montecarlo.js)
   const MCN=10000,MCPER=25,MSHORT={rel:"Reliability-weighted",mean:"Mean of reports",exp:"Exporter preferred",imp:"Importer preferred"};
   const pc=v=>(v<9.95?num(v,1):num(v,0))+"%";
@@ -51,9 +52,11 @@
     records:L=>bar(L.records_by,1e3,0,"Thousand reports, all years"),
     streams:L=>`<div class="lg-sq">${Object.entries(L.streams_by).map(([g,n])=>`<span>${esc(g)}</span><div>${`<i style="background:${col(g)}"></i>`.repeat(n)}</div>`).join("")}</div>`,
     materials:L=>bar(L.mat,1e6,1,`Million tonnes, ${L.year}, resolved`),
-    views:L=>{const R=[["Exporters' reports",L.total["0"][0],"#ff9a52"],["Importers' reports",L.total["1"][0],"#3fc1b5"],["Resolved",L.total["2"][0],"#a98bf0"]],mx=Math.max(...R.map(r=>r[1]));
-      return `<div class="lg-chips lg-first">${METHODS.map((m,i)=>`<span class="${i?"":"on"}">${esc(m)}</span>`).join("")}</div>`+
-        `<div class="lg-vb">${R.map(([k,v,c])=>`<span>${esc(k)}</span><b style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></b><em>${num(v/1e6,0)} Mt</em>`).join("")}</div>`},
+    // one scale for every method, so only the Resolved bar moves; one decimal place, as some methods differ by under 1 Mt
+    views:L=>{const by=L.resolved_by,mx=Math.max(L.total["0"][0],L.total["1"][0],...Object.values(by)),
+        R=[["Exporters' reports",L.total["0"][0],"#ff9a52"],["Importers' reports",L.total["1"][0],"#3fc1b5"],["Resolved",by.rel,"#a98bf0"]];
+      return `<div class="seg lg-meth" role="group" aria-label="Resolve by">${METHODS.map(([k,m])=>`<button type="button" data-by="${k}" data-v="${by[k]}" aria-pressed="${k==="rel"}">${esc(m)}</button>`).join("")}</div>`+
+        `<div class="lg-vb" data-mx="${mx}">${R.map(([k,v,c],j)=>`<span>${esc(k)}</span><b style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></b><em${j===2?' aria-live="polite"':""}>${num(v/1e6,1)} Mt</em>`).join("")}</div>`},
     national:L=>{const S=Object.entries(L.national.by||{}),C=["#6fa8e6","#ff7a3d","#3fc1b5","#e08ab0","#f0b955","#8fc25c","#a98bf0","#e06c6c","#c9d3d8","#c4935e","#7fd6cf","#d9c36a"];
       return `<div class="lg-dots" style="--d:22px">${S.map(([k,n],j)=>`<i style="background:${C[j%C.length]}"></i>`.repeat(n)).join("")}</div>`+vkey(S.map(([k,n],j)=>[C[j%C.length],k,n]),"Countries, by source",1)},
     months:L=>`<div class="lg-yr" style="--n:12;--c:#5cc3c6">${MON.map((m,j)=>`<i class="${j<L.months?"":"mod"}"></i>`).join("")}</div>`+
@@ -78,7 +81,7 @@
     $("#ld-bands").innerHTML=(C.tiles||[]).map((t,i)=>{
       const n=fill(t.number,T),u=fill(t.unit,T),title=window.GWTDef?GWTDef.wrap(esc(fill(t.title,T))):esc(fill(t.title,T));
       let ch="";try{ch=CH[t.chart]?CH[t.chart](L):""}catch(e){console.error(e)}
-      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n ld-rv${String(n).length>4?" wide":""}" data-n="${esc(n)}">${esc(n)}<small class="${u.trim().length>8?"long":/^\s/.test(u)?"sp":""}">${esc(u.trim())}</small></div>`+
+      return `<section class="ld-band" style="--c:${col(TINT[i%TINT.length])}"><div class="wrap"><div class="disp n${String(n).length>4?" wide":""}" data-n="${esc(n)}">${esc(n)}<small class="${u.trim().length>8?"long":/^\s/.test(u)?"sp":""}">${esc(u.trim())}</small></div>`+
         `<div class="ld-rv"><h2>${title}</h2>${ch}${t.link?`<a class="more" href="${esc(t.link)}">${esc(t.link_text||t.link)}</a>`:""}</div></div></section>`;
     }).join("");
   }
@@ -88,27 +91,26 @@
     document.querySelectorAll(".lg-bar span").forEach(sp=>{const d=sp.parentNode;sp.style.visibility="";
       if(sp.scrollWidth>d.clientWidth-8||sp.offsetHeight>d.clientHeight-8)sp.style.visibility="hidden"});
   }
-  // count up from zero when a tile scrolls into view
-  function count(el){
-    const t=el.dataset.n,v=parseFloat(String(t).replace(/,/g,""));if(isNaN(v)||reduce||!/^[\d.,]+$/.test(t))return;
-    const dp=(String(t).split(".")[1]||"").length,u=el.querySelector("small"),uh=u?u.outerHTML:"",t0=performance.now();
-    const f=now=>{const k=Math.min(1,(now-t0)/1100),e=1-(1-k)**3;el.innerHTML=(k<1?num(v*e,dp):esc(t))+uh;if(k<1)requestAnimationFrame(f)};
-    requestAnimationFrame(f);
-  }
   // copy an address from the AI band
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lg-cp");if(!b)return;
     const done=()=>{b.textContent="Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},1800)};
     if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.u).then(done,()=>{});});
+  // a Resolve by button: the Resolved bar and its quantity change to that method's total
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lg-meth button");if(!b)return;
+    b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const vb=b.parentNode.nextElementSibling,bar=vb.querySelector("b:last-of-type"),v=+b.dataset.v;
+    bar.style.transitionDelay="0s";bar.style.width=(v/vb.dataset.mx*100).toFixed(1)+"%";
+    vb.querySelector("em:last-of-type").textContent=num(v/1e6,1)+" Mt"});
   function reveal(){
     if(!("IntersectionObserver" in window))return;
     document.documentElement.classList.add("ld-js");
     // stagger each chart's parts so they build in order, the whole chart within about a second
     document.querySelectorAll(".ld-band").forEach(b=>{
       const v=b.querySelectorAll(".lg-vb b");v.forEach((e,j)=>e.style.transitionDelay=(300+j*180)+"ms");
-      [".lg-yr i",".lg-sq i",".lg-dots i",".lg-chips span",".lg-ai>div"].forEach(sel=>{const P=b.querySelectorAll(sel),step=Math.min(45,900/Math.max(1,P.length));
+      [".lg-yr i",".lg-sq i",".lg-dots i"].forEach(sel=>{const P=b.querySelectorAll(sel),step=Math.min(45,900/Math.max(1,P.length));
         P.forEach((e,j)=>e.style.transitionDelay=Math.round(300+j*step)+"ms")})});
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("shown");
-      if(e.target.dataset.n)count(e.target);io.unobserve(e.target)}),{threshold:.15});
+      io.unobserve(e.target)}),{threshold:.15});
     document.querySelectorAll(".ld-rv").forEach(e=>io.observe(e));
   }
 

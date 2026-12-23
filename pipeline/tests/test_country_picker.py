@@ -24,12 +24,15 @@ class CountryPickerTest(unittest.TestCase):
 
     def test_picked_country_names_only_its_codes(self):
         self.assertIn("function codesIn(rs)", self.html)
-        self.assertIn("${mapCodeS()}", self.html)
+        # the strip under the map leaves the codes to 'HS codes included'; saved pictures still write them in full
+        self.assertNotIn("${mapCodeS()}", self.html)
+        self.assertIn("Source: ${verOf(mapCodeS())}", self.html)
         self.assertIn("verOf(mapCodeS())", self.html)
         self.assertIn("mapCodes().map(", self.html)
         self.assertIn("materials:dlMaterials(o.code)", self.html)
-        self.assertIn("const c=codeStr(codesIn([r]))", self.html)
-        self.assertIn("code:codeOf(r)[0],source:codeOf(r)[1]", self.html)
+        # Get the data: each row names its own codes; the notes name only the picked country's
+        self.assertIn("put(r,item(k,false)", self.html)
+        self.assertIn("code:S.sel?codeStr(codesIn(R.filter(r=>iso(r.ex)===iso(S.sel)||iso(r.rc)===iso(S.sel))))||CODE:CODE,", self.html)
 
     def test_moving_the_map_by_touch_picks_nothing(self):
         self.assertIn("if(!c||stray(e))return;", self.html)

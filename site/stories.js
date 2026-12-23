@@ -139,7 +139,7 @@ function stackChart(sel,keys,get,o={}){
   const x=d3.scaleLinear().domain([2008,Y1]).range([0,f.iw]);
   const max=o.pc?1:o.ymax||d3.max(st[st.length-1],d=>d[1])*1.08;
   const y=d3.scaleLinear().domain([0,max]).range([f.ih,0]); if(!o.ymax)y.nice(5);
-  yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Share of exported tonnes":"Million tonnes");
+  yAxis(f,y,wide?6:4,o.pc?d3.format(".0%"):mt,o.pc?"Percentage of the quantity exported":"Million tonnes per year");
   f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)).attr("fill",(d,i)=>kcol(keys[i][2]));
   f.g.append("rect").attr("x",x(Y1-1)).attr("y",0).attr("width",x(Y1)-x(Y1-1)).attr("height",f.ih).attr("fill",`url(#${hid})`);
   // event labels sit in a band above the plot: year on one line, the event below, each kept clear of the others
@@ -172,7 +172,7 @@ function lines(sel,series,o={}){
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const max=d3.max(series.flatMap(s=>s.v));
   const y=d3.scaleLinear().domain([0,max*1.08]).nice(3).range([f.ih,0]);
-  yAxis(f,y,3,mt,o.ytitle||"Million tonnes");
+  yAxis(f,y,3,mt,o.ytitle||"Million tonnes per year");
   series.forEach(s=>{
     const pts=s.v.map((v,i)=>[D.years[i],v]);
     if(s.fill) f.g.append("path").attr("d",d3.area().x(d=>x(d[0])).y0(f.ih).y1(d=>y(d[1])).curve(GWTChart.curve)(pts)).attr("fill",s.c).attr("opacity",.18);
@@ -211,7 +211,7 @@ function twoLines(sel,series,o={}){
   const f=frame(sel,wide?300:240,{t:o.event?36:24,r:wide?104:84,b:34,l:62});
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const y=d3.scaleLinear().domain([0,o.ymax]).range([f.ih,0]);
-  yAxis(f,y,4,mt,"Million tonnes");
+  yAxis(f,y,4,mt,"Million tonnes per year");
   const gid=sel.slice(1)+"g", defs=f.svg.append("defs");
   const gr=defs.append("linearGradient").attr("id",gid).attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
   gr.append("stop").attr("offset",0).attr("stop-color",series[0].c).attr("stop-opacity",.22);
@@ -340,19 +340,19 @@ function drawPlastics(){
     const st=d3.stack().keys(MKEYS.map(m=>m[0]))(D.years.map((y,i)=>Object.fromEntries([["y",y],...MKEYS.map(m=>[m[0],g[m[0]]?g[m[0]][i]:0])])));
     const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
     const y=d3.scaleLinear().domain([0,d3.max(st[st.length-1],d=>d[1])*1.08]).nice(3).range([f.ih,0]);
-    yAxis(f,y,3,v=>v?String(+(v/1e6).toFixed(2)):"0","Million tonnes");
+    yAxis(f,y,3,v=>v?String(+(v/1e6).toFixed(2)):"0","Mt per year");
     f.g.selectAll(".s").data(st).join("path").attr("d",d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(GWTChart.curve)).attr("fill",(d,i)=>kcol(MKEYS[i][2]));
     GWTChart.x(f.g,x,f.ih,{values:d3.range(2008,2027,innerWidth<400?6:3),fmt:d3.format("d"),minor:D.years});
   });
   // embedded table
   const SH=[["Plastic scrap","HS 3915","100%",["Plastic scrap",1],"By definition"],
-    ["Used clothing","HS 6309","65%",null,"Textile Exchange (2023), synthetic share of fibre","tex"],
+    ["Used clothing","HS 6309","65%",null,"Assumption, using Textile Exchange (2023)","tex"],
     ["Rags, twine and rope","HS 6310","65%",null,"Assumption, using Textile Exchange (2023)","tex"],
     ["Synthetic fibres","HS 5505.10","100%",null,"Assumption: synthetic fibre is plastic",""],
     ["Used tyres","HS 4012.20","100%",null,"Assumption: the whole tyre counts as plastic",""],
     ["Rubber waste and scrap","HS 4004","100%",null,"Assumption: all rubber counts as plastic",""],
-    ["Refuse-derived fuel","HS 3825.10","33.25%",["Refuse-derived fuel",1],"Gerassimidou et al. (2020), Table 1","ger"],
-    ["Electronic and electrical waste","HS 8549.31, .39, .91, .99","24.7%",["E-waste",1],"OECD (2022) and Baldé et al. (2024)","oecd"],
+    ["Refuse-derived fuel","HS 3825.10","33.25%",["Refuse-derived fuel",1],"Assumption, close to the UK study in Gerassimidou et al. (2020), Table 1","ger"],
+    ["Electronic and electrical waste","HS 8549.31, .39, .91, .99","27.4%",["E-waste",1],"Baldé et al. (2024), p. 11","gem"],
     ["Paper and card bales","HS 4707","2%",["Paper and card",1],"Assumption, for illustration",""]];
   if(document.getElementById("p-tbl"))document.getElementById("p-tbl").innerHTML=SH.map(r=>{
     const val=r[3]?fmtMt(D.streams[v][r[3][0]][i23]).replace(/^0\.0$/,"<0.1")+" Mt":"";
@@ -434,7 +434,7 @@ function setTyArc(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),k=.2;
 function setTyYear(y,instant){
   tyYear=y; document.getElementById("ty-range").value=y; const yl=Math.floor(y+1e-6); document.getElementById("ty-yr").textContent=yl>=2026?"2026*":yl;
   if(!TY) return;
-  // glide between years: each route's tonnage is interpolated, so lines swell and fade smoothly
+  // glide between years: each route's quantity is interpolated, so lines swell and fade smoothly
   const {svg,cen,w,h,narrow,df,proj}=TY, v=S.pv, n=D.years.length, i0=Math.max(0,Math.min(n-1,Math.floor(y-2008+1e-6))), i1=Math.min(n-1,i0+1), fr=Math.max(0,Math.min(1,y-2008-i0));
   const M={}; [[i0,1-fr],[i1,fr]].forEach(([ii,wt])=>D.tyreRoutes[v][ii].forEach(r=>{if(!cen[r[0]]||!cen[r[1]])return;const k=r[0]+"-"+r[1];(M[k]=M[k]||[r[0],r[1],0])[2]+=r[2]*wt}));
   const Rt=Object.values(M).filter(r=>r[2]>=300).sort((a,b)=>b[2]-a[2]);
@@ -501,7 +501,7 @@ function tyShare(T){
   const df=f.svg.append("defs"), gi=df.append("linearGradient").attr("id","tyA").attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
   gi.append("stop").attr("offset",0).attr("stop-color","#ff7a3d").attr("stop-opacity",.95);gi.append("stop").attr("offset",1).attr("stop-color","#ff4d2e").attr("stop-opacity",.35);
   GWTChart.y(f.g,y,f.iw,{ticks:4,fmt:d=>d?+(d/1e6).toFixed(1):"0"}).attr("font-size",13.5).style("font-family","var(--mono)");
-  f.g.append("text").attr("x",-f.m.l).attr("y",-12).attr("text-anchor","start").style("fill","var(--hero-muted)").attr("font-size",13.5).text("Million tonnes");
+  f.g.append("text").attr("x",-f.m.l).attr("y",-12).attr("text-anchor","start").style("fill","var(--hero-muted)").attr("font-size",13.5).text("Million tonnes per year");
   const ar=(lo,hi)=>d3.area().x((d,i)=>x(Y[i])).y0((d,i)=>y(lo(i))).y1((d,i)=>y(hi(i))).curve(GWTChart.curve)(T.world);
   f.g.append("path").attr("d",ar(()=>0,i=>T.world[i])).style("fill","var(--hero-land)");
   f.g.append("path").attr("d",d3.line().x((d,i)=>x(Y[i])).y(d=>y(d)).curve(GWTChart.curve)(T.world)).style("fill","none").attr("stroke","var(--hero-muted)").attr("stroke-width",1.2);
@@ -867,7 +867,7 @@ function drawTextiles(){
     `<div class="all"><b class="num">${fmtMt(cl[i23])}<small>Mt</small></b><span>Used clothing</span></div>`+
     `<div><b class="num">${fmtMt(all(i23))}<small>Mt</small></b><span>All used and waste textiles</span></div>`+
     `<div><b class="num">${Math.round(ml/cl[i23]*100)}%</b><span>Of used clothing, received by middle- and low-income countries</span></div>`+
-    `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)))}</b><span>US$ a tonne, used clothing</span></div>`;
+    `<div><b class="num">${d3.format(",")(Math.round(xprice(v,"clothing",i23)))}</b><span>US$ per tonne, used clothing</span></div>`;
   // 1. every textile stream
   legend("#x-all-leg",XKEYS);
   stackChart("#x-all",XKEYS,(k,i)=>xsum(v,k,"streams")(i),{});
@@ -895,7 +895,7 @@ function priceChart(sel,v){
   const x=d3.scaleLinear().domain([2008,2026]).range([0,f.iw]);
   const S2=K.map(k=>({k,v:D.years.map((y,i)=>xprice(v,k[0],i))}));
   const y=d3.scaleLinear().domain([0,d3.max(S2.flatMap(s=>s.v))*1.1]).nice(5).range([f.ih,0]);
-  yAxis(f,y,5,d3.format(","),"US$ a tonne");
+  yAxis(f,y,5,d3.format(","),"US$ per tonne");
   const ln=d3.line().defined(d=>d[1]!=null).x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve);
   const hid=hatch(f,sel.slice(1)+"h");
   f.g.append("rect").attr("x",x(2025)).attr("y",0).attr("width",x(2026)-x(2025)).attr("height",f.ih).attr("fill",`url(#${hid})`);
@@ -921,7 +921,7 @@ function estChart(sel){
   const x=d3.scaleLinear().domain([0,Math.max(50,d3.max(E,e=>e.high))]).nice(5).range([0,f.iw]);
   GWTChart.grid(f.g,x,"x",E.length*rh,5);
   GWTChart.x(f.g,x,E.length*rh,{ticks:5,fmt:v=>v+"%",pad:8});
-  f.g.append("text").attr("class","ytitle").attr("x",f.iw/2).attr("y",E.length*rh+40).attr("text-anchor","middle").text("Share of imported used clothing (%)");
+  f.g.append("text").attr("class","ytitle").attr("x",f.iw/2).attr("y",E.length*rh+40).attr("text-anchor","middle").text("Percentage of imported used clothing");
   const col=k=>kcol((XEST.find(z=>z[0]===k)||XEST[1])[1]);
   E.forEach((e,i)=>{
     const g=f.g.append("g").attr("transform",`translate(0,${i*rh})`), yy=wide?rh/2:rh-22, c=col(e.kind);
@@ -1003,8 +1003,8 @@ function sbars(sel,rows,col,o={}){
 const VK={
   plastics:{d:()=>D.valPl,what:"plastic scrap, tyres and rubber",rows:[[["pe"],"Ethylene polymers (PE)","HS 3915.10","--d4"],[["ps"],"Styrene polymers (PS)","HS 3915.20","--d7"],
     [["pvc"],"Vinyl chloride polymers (PVC)","HS 3915.30","--d5"],[["pother"],"Other plastics, including PET and PP","HS 3915.90","--d2"],
-    [["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
-  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
+    [["tyres"],"Used tyres (used goods)","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
+  tyres:{d:()=>D.valTy,what:"used tyres and rubber",rows:[[["tyres"],"Used tyres (used goods)","HS 4012.20","--m5"],[["rubber"],"Rubber waste and scrap","HS 4004","--m1"]]},
   ewaste:{d:()=>D.valEw,what:"e-waste and waste batteries",rows:[...EKEYS.map(k=>[[k[0]],k[1].replace(/ \(.*$/,""),k[1].match(/\((.*)\)/)[1],k[2]]),
     [["ball"],"All waste batteries, to 2021","HS 8548.10","--m5"],[["bpba"],"Lead-acid batteries","HS 8549.11","--d5"],[["bpbo"],"Other batteries with lead, cadmium or mercury","HS 8549.12","--d4"],
     [["bsort"],"Batteries sorted by type, no lead, cadmium or mercury","HS 8549.13","--d7"],[["bunsort"],"Unsorted batteries, no lead, cadmium or mercury","HS 8549.14","--d9"],[["both"],"Other battery waste","HS 8549.19","--m3"]]},

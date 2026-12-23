@@ -1,6 +1,8 @@
-// The site footer, the same on every page: share this page (row added by share.js), cite this page, data, licence, contact, built with, site links.
-// Each page holds the footer's HTML; this fills in the citation, its style menu and downloads, and the last-updated date.
-// <footer class="gf" data-name="Plastics" data-updated="2026-11-27">: data-name is the page title in the citation (none for Home).
+// The site footer, the same on every page: share buttons (row added by share.js), cite this page, data, licence, contact, built with, site links.
+// Each page holds the footer's HTML; this fills in the citation, its style menu and downloads (one row), and the dataset date (under Data).
+// <footer class="gf" data-name="Plastics" data-updated="2026-12-13">: data-name is the page title in the citation (none for Home).
+// data-updated is the date the dataset was last built: pipeline/build_versions.py writes the latest "built" date in site/data
+// into every page (and manifest.json "updated"), so it moves on with each data refresh. The citation uses the same date.
 // A page whose data carry a build date calls GWTFoot.data("YYYY-MM-DD"); the later of the two dates is shown.
 // GWTCite.mount(box, {name, updated, url}) adds the same citation tools to any box holding a <p> and a .gf-copy button (About uses it for the whole site).
 window.GWTCite=(function(){
@@ -62,7 +64,7 @@ window.GWTCite=(function(){
     row.insertBefore(sel,copy);
     const dl=document.createElement("div");dl.className="gc-dl";
     dl.innerHTML=`<span class="gc-lab">Download</span>`+Object.entries(FILES).map(([k,f])=>`<button type="button" data-cite="${k}" title="${f.label} (.${f.ext})">${f.label}</button>`).join("");
-    row.after(dl);
+    row.appendChild(dl);// beside Copy citation, so the downloads read as the citation's
     const draw=()=>{sel.value=st;p.innerHTML=STYLES[st].f(meta(o))};
     sel.onchange=()=>{try{localStorage.setItem("gwt-cite",sel.value)}catch(e){}all.forEach(w=>w.set(sel.value))};
     dl.onclick=e=>{const b=e.target.closest("button[data-cite]");if(!b)return;const f=FILES[b.dataset.cite],c=meta(o);
@@ -88,7 +90,7 @@ window.GWTFoot=(function(){
   const upd=f.querySelector(".gf-upd");
   let latest=f.dataset.updated||"";
   const cite=GWTCite.mount(f.querySelector(".gf-cite"),{name:f.dataset.name,updated:latest,url});
-  const draw=()=>{upd.innerHTML=latest?`Last updated <time datetime="${latest}">${fmt(new Date(latest+"T00:00:00Z"))}</time>`:""};
+  const draw=()=>{upd.innerHTML=latest?`Dataset last updated <time datetime="${latest}">${fmt(new Date(latest+"T00:00:00Z"))}</time>`:""};
   draw();
   const more=f.querySelector(".gf-more>button"),pop=f.querySelector(".gf-pop");
   more.onclick=()=>{pop.hidden=!pop.hidden;more.setAttribute("aria-expanded",String(!pop.hidden))};

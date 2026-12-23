@@ -7,6 +7,10 @@ const C={};
 C.curve=d3.curveLinear;
 const vals=(s,v)=>Array.isArray(v)?v:s.ticks?s.ticks(v||5):s.domain();
 // Axes go on top of the marks once the chart is drawn, so an area or bar never covers the axis line.
+// Tick labels carry no decimal that only shows zeros (10.0 Mt -> 10 Mt, 2.50 -> 2.5); a decimal stays where ticks need it
+// (0.5 Mt). o.keepZeros on an axis turns this off.
+C.trim=t=>String(t).replace(/\.(\d*?)0+(?!\d)/g,(m,a)=>a?"."+a:"");
+const tf=f=>(d,i,n)=>C.trim(f(d,i,n));
 const lift=ax=>{queueMicrotask(()=>{if(ax.node()&&ax.node().parentNode)ax.raise()});return ax};
 // Gridlines behind everything already drawn. dir "y": horizontal lines at y(v) across len; "x": vertical lines at x(v)
 // down len. Skips the line that would sit on the axis itself.
@@ -26,7 +30,7 @@ C.style=ax=>{ax.classed("gc-axis",true);
 C.x=(g,x,h,o={})=>{
   const a=d3.axisBottom(x).tickSizeInner(o.size??5).tickSizeOuter(0).tickPadding(o.pad??6);
   if(o.values)a.tickValues(o.values);else if(o.ticks!=null)a.ticks(o.ticks);
-  if(o.fmt)a.tickFormat(o.fmt);
+  if(o.fmt)a.tickFormat(o.keepZeros?o.fmt:tf(o.fmt));
   const ax=g.append("g").attr("class","ax gc-axis gc-x"+(o.cls?" "+o.cls:"")).attr("transform",`translate(0,${h})`).call(a);
   if(o.minor){const on=new Set((o.values||x.ticks(o.ticks)).map(Number));
     ax.insert("g",":first-child").attr("class","gc-minor").selectAll("line").data(o.minor.filter(d=>!on.has(+d))).join("line")
@@ -39,7 +43,7 @@ C.x=(g,x,h,o={})=>{
 C.y=(g,y,w,o={})=>{
   const a=(o.right?d3.axisRight:d3.axisLeft)(y).tickSizeInner(o.size??4).tickSizeOuter(0).tickPadding(o.pad??6);
   if(o.values)a.tickValues(o.values);else a.ticks(o.ticks??5);
-  if(o.fmt)a.tickFormat(o.fmt);
+  if(o.fmt)a.tickFormat(o.keepZeros?o.fmt:tf(o.fmt));
   if(o.grid!==false)C.grid(g,y,"y",w,o.values||o.ticks||5,{from:o.gridFrom});
   const ax=g.append("g").attr("class","ax gc-axis gc-y"+(o.cls?" "+o.cls:"")).call(a);
   if(o.at!=null)ax.attr("transform",`translate(${o.at},0)`);

@@ -22,10 +22,49 @@ class CountryStreamsTest(unittest.TestCase):
         agg = self.html[self.html.index("function matAgg"):][:300]
         self.assertIn('B.msplit==="sp"&&POLY[k]?"scrap":k', agg)
 
-    def test_picking_a_country_ticks_only_trade_involving_it(self):
-        sel = self.html[self.html.index("function select(c)"):][:200]
-        self.assertIn("B.focus=!!(c||S.region)", sel)
-        self.assertIn('if((S.region||S.sel)&&!B.focus)p.set("bf","0")', self.html)
+    def test_picking_a_country_limits_the_charts_without_a_box(self):
+        # Ed 2026-12-18: the 'Only trade involving' box is gone; a country or group picked always limits Single year.
+        self.assertNotIn('id="bfocus"', self.html)
+        self.assertNotIn("B.focus", self.html)
+        br = self.html[self.html.index("function bRoutes"):][:300]
+        self.assertIn("passInc(r)&&passReg(r))", br)
+        self.assertIn("if(S.sel)rs=rs.filter", br)
+        self.assertIn("clr.hidden=!(S.sel||S.region)", self.html)
+
+    def test_region_type_only_when_regions_are_used(self):
+        ui = self.html[self.html.index("function schemeUI"):][:500]
+        self.assertIn('lvGrp(l)==="r"', ui)
+        self.assertNotIn("S.lo", self.html)
+        self.assertIn('id="bschbox"', self.html)
+
+    def test_old_leave_out_links_fall_back(self):
+        # Ed 2026-12-20: 'Leave out trade' removed. Old lo= links open within-region exclusion as Trade: Between regions
+        # and drop the income-group and OECD choices.
+        fb = self.html[self.html.index('p.get("lo")') - 80:][:700]
+        self.assertIn('p.set("wr","ex")', fb)
+        self.assertIn('p.delete("lo")', fb)
+
+    def test_no_region_to_region_map(self):
+        # Ed 2026-12-20: the Map's Region to region view is removed; old mode=regions links open the country map.
+        for gone in ('id="mapmode"', "drawRegionMap", "S.mapMode", 'id="rcolbox"'):
+            self.assertNotIn(gone, self.html)
+
+    def test_map_trade_ticks_and_within_regions_setting(self):
+        # Ed 2026-12-20: Trade is two tick boxes (Exports, Imports); Trade within regions and Region type move to
+        # More settings; the map's Region drop-down is gone (+ Group covers regions).
+        self.assertIn('<div class="seg tick" id="rdir"', self.html)
+        self.assertNotIn('data-d="between"', self.html)
+        self.assertNotIn('id="region"', self.html)
+        more = self.html[self.html.index('id="moreset"'):self.html.index('id="grpcard"')]
+        self.assertIn('id="wr"', more)
+        self.assertIn('id="scheme"', more)
+        old = self.html[self.html.index("rd===\"between\"||rd===\"within\"){"):][:200]
+        self.assertIn('p.set("wr",rd==="within"?"only":"ex")', old)
+
+    def test_mirror_check_follows_the_country(self):
+        sc = self.html[self.html.index("function scatter"):][:900]
+        self.assertIn("sel?R.filter(r=>r[k]===sel&&pass(r))", sc)
+        self.assertIn("regOf(code)!==S.region", sc)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,19 @@ class Versions(unittest.TestCase):
             for ref, f in build_versions.assets(page, html):
                 self.assertTrue(f.is_file(), f"{name}: {ref} does not exist")
             self.assertEqual(build_versions.stamp(page, html), html,
-                             f"{name}: a script or style sheet changed. Run python pipeline/build_versions.py")
+                             f"{name}: a script, style sheet or the dataset date changed. Run python pipeline/build_versions.py")
+
+    def test_footer_shows_when_the_dataset_was_last_built(self):
+        """'Dataset last updated' and the citation date follow the latest build date in site/data."""
+        up = build_versions.updated()
+        self.assertRegex(up, r"^\d{4}-\d\d-\d\d$")
+        man = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(man.get("updated"), up, "Run python pipeline/build_versions.py")
+        for page in build_versions.pages():
+            html = page.read_text(encoding="utf-8")
+            if '<footer class="gf"' in html:
+                self.assertIn(f'data-updated="{up}"', html, page.name)
+        self.assertIn("Dataset last updated", (ROOT / "site" / "footer.js").read_text(encoding="utf-8"))
 
     def test_render_keeps_scripts_and_styles_for_a_year(self):
         yaml = (ROOT / "render.yaml").read_text(encoding="utf-8")

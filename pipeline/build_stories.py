@@ -38,7 +38,7 @@ def pages(store):
 
 # Plastic share of each stream, as the Explorer's defaults (each one's source is named in the
 # Explorer's Plastics pop-outs and on the About page, #embedded-materials).
-F = {'flows': 1, 'clothing': .65, 'rags': .65, 'fibre': 1, 'weee': .247, 'weeeo': .247, 'rdf': .3325,
+F = {'flows': 1, 'clothing': .65, 'rags': .65, 'fibre': 1, 'weee': .274, 'weeeo': .274, 'rdf': .3325,
      'tyres': 1, 'rubber': 1, 'paper': .02}
 GROUP = {'flows': 'Plastic scrap', 'clothing': 'Textiles', 'rags': 'Textiles', 'fibre': 'Textiles',
          'weee': 'E-waste', 'weeeo': 'E-waste', 'rdf': 'Refuse-derived fuel', 'tyres': 'Rubber and tyres',
@@ -799,39 +799,48 @@ MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 
 MC_METHODS = ['rel', 'mean', 'exp', 'imp', 'high', 'max']
 
 
+def by_method(s, i, hc):
+    """[tonnes by each of MC_METHODS] for every route of stream s in year index i; hc is that year's high-case file."""
+    d = L(s); n = len(d['years'])
+    hm = (hc.get('plastic', {}).get('routes') if s in ('flows', 'pe', 'ps', 'pvc', 'pother') else
+          next((g['hidden'][s] for g in hc.values() if s in (g.get('hidden') or {})), None)) or {}
+    r = {}
+    for v in '01':
+        for part in ('flows', 'imputed'):
+            A = d.get(part, {}).get(v, [[]] * n)[i]
+            for k in range(0, len(A), 4):
+                key = (d['codes'][A[k]], d['codes'][A[k + 1]])
+                r.setdefault(key, [0, 0])[int(v)] += A[k + 2]
+    for (ex, rc), (a, b) in r.items():
+        if not (a > 0 and b > 0):
+            yield [max(a, b)] * len(MC_METHODS)
+            continue
+        mean = (a + b) / 2; f = hm.get(f'{ex}>{rc}', 0)
+        yield [wmean(a, b, ex, rc, i), mean, a, b, mean + f * (max(a, b) - mean) if f > 0 else mean, max(a, b)]
+
+
+def high_case(y):
+    f = D + f'highcase_{y}.json'
+    return json.load(open(f)) if os.path.exists(f) else {}
+
+
 def monte_carlo_input(ys):
-    n = len(ys)
-    hc = {}
-    for y in ys:
-        f = D + f'highcase_{y}.json'
-        hc[y] = json.load(open(f)) if os.path.exists(f) else {}
-    t = [[[0.0] * len(MC_METHODS) for _ in MC_STREAMS] for _ in ys]
-    for j, s in enumerate(MC_STREAMS):
-        d = L(s)
-        for i, y in enumerate(ys):
-            o = hc[y]
-            hm = (o.get('plastic', {}).get('routes') if s in ('pe', 'ps', 'pvc', 'pother') else
-                  next((g['hidden'][s] for g in o.values() if s in (g.get('hidden') or {})), None)) or {}
-            r = {}
-            for v in '01':
-                for part in ('flows', 'imputed'):
-                    A = d.get(part, {}).get(v, [[]] * n)[i]
-                    for k in range(0, len(A), 4):
-                        key = (d['codes'][A[k]], d['codes'][A[k + 1]])
-                        r.setdefault(key, [0, 0])[int(v)] += A[k + 2]
-            acc = t[i][j]
-            for (ex, rc), (a, b) in r.items():
-                if not (a > 0 and b > 0):
-                    one = max(a, b)
-                    for m in range(len(MC_METHODS)):
-                        acc[m] += one
-                    continue
-                mean = (a + b) / 2; f = hm.get(f'{ex}>{rc}', 0)
-                for m, x in enumerate((wmean(a, b, ex, rc, i), mean, a, b,
-                                       mean + f * (max(a, b) - mean) if f > 0 else mean, max(a, b))):
-                    acc[m] += x
+    hc = {y: high_case(y) for y in ys}
+    t = [[[sum(x) for x in zip(*by_method(s, i, hc[y]))] or [0.0] * len(MC_METHODS) for s in MC_STREAMS]
+         for i, y in enumerate(ys)]
     return {'methods': MC_METHODS, 'streams': MC_STREAMS,
             't': [[[round(x / 1e3, 1) for x in m] for m in yr] for yr in t]}   # thousand tonnes
+
+
+def resolved_by(i, y):
+    """{method: tonnes} for every waste in year y, each stream once: the Resolved bar on the landing Home."""
+    hc = high_case(y); acc = [0.0] * len(MC_METHODS)
+    for _, ss in HOME_GROUPS:
+        for s in ss:
+            if os.path.exists(D + ('flows.json' if s == 'flows' else f'flows_{s}.json')):
+                for row in by_method(s, i, hc):
+                    acc = [p + q for p, q in zip(acc, row)]
+    return {m: round(x) for m, x in zip(MC_METHODS, acc)}
 
 
 # Stage 12: the landing Home page: the counts in its statements and the routes on its map
@@ -887,7 +896,9 @@ def stage12(store):
                 imp[g] = imp.get(g, 0) + len(rows)
     out['imputed'] = sum(imp.values())
     out['scored'] = len(_REL['scores'].get(str(y), {}))
-    out['resolve_methods'] = 7
+    # Resolved total by each Resolve by method in the Explorer: the method buttons on the Home page
+    out['resolved_by'] = resolved_by(i, y)
+    out['resolve_methods'] = len(out['resolved_by'])
     # Published values matched to within 10% by either report (validation.json)
     chk = json.load(open(D + 'validation.json'))['checks']
     near = [c for c in chk if any(c.get(k) is not None and abs(c[k]) <= 0.1 for k in ('dx', 'dm'))]

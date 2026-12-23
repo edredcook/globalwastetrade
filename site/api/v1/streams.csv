@@ -1,6 +1,6 @@
 stream,stream_name,group,group_name,hs_codes
 scrap,Plastic scrap,plastic,Plastics,HS 3915
-tyres,Used tyres,plastic,Plastics,HS 4012.20
+tyres,Used tyres (used goods),plastic,Plastics,HS 4012.20
 rubber,Rubber waste and scrap,plastic,Plastics,HS 4004
 pkraft,Kraft and corrugated,paper,Paper and card,HS 4707.10
 pbleach,Bleached paper and board,paper,Paper and card,HS 4707.20
@@ -17,7 +17,7 @@ sn,Tin,metals,Metals,HS 8002
 pm,Precious metals,metals,Metals,"HS 7112.91, 7112.92; HS 7112.99 outside US$1 to 15 per kg"
 om,Other metals,metals,Metals,HS 81 waste and scrap
 omix,Minor metals with unwrought metal and articles,metals,Metals,"HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113 (codes include products)"
-clothing,Used clothing,textiles,Textiles,HS 6309
+clothing,Used clothing (used goods),textiles,Textiles,HS 6309
 rags,"Rags, twine and rope",textiles,Textiles,HS 6310
 fibre,Synthetic fibres,textiles,Textiles,HS 5505.10
 tartif,Artificial fibres,textiles,Textiles,HS 5505.20
@@ -36,10 +36,10 @@ both,Other battery waste,batteries,Batteries,HS 8549.19
 ball,All waste batteries (to 2021),batteries,Batteries,HS 8548.10
 gcullet,Cullet and glass scrap,glass,Glass,HS 7001
 wsaw,Sawdust and wood scrap,wood,Wood,"HS 4401.41, 4401.49 (4401.40 in HS 2017; 4401.30 before 2012)"
-wpellet,Wood pellets,wood,Wood,HS 4401.31
+wpellet,Wood pellets (product),wood,Wood,HS 4401.31
 wagglo,"Briquettes, logs and other agglomerated wood",wood,Wood,"HS 4401.32, 4401.39 (4401.39 also loose sawdust and scrap in HS 2012)"
 wcork,Cork,wood,Wood,HS 4501.90
-sgran,Granulated slag,slag,Slag and ash,HS 2618
+sgran,Granulated slag (by-product),slag,Slag and ash,HS 2618
 sslag,"Slag, dross and scale from iron and steel",slag,Slag and ash,HS 2619
 sash,Metal-bearing ash and residues,slag,Slag and ash,"HS 2620, 7112.30"
 sinc,Ash from municipal waste incineration,slag,Slag and ash,HS 2621.10
