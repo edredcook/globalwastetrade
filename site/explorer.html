@@ -513,6 +513,7 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .pfhd h3{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:22px;line-height:1.15}
 .pfhd .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
 .pfkpis,.pfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pfkpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pfkpi.mem{border-top-color:var(--net)}
 .pfbox,.pfkpi{border:1px solid var(--border);border-radius:var(--box-r);background:var(--panel);min-width:0}
 .pfbox{padding:12px 14px 0;display:flex;flex-direction:column}
 .pfbox.wide{grid-column:1/-1}
@@ -544,7 +545,7 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .pflist .pl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pflist .pb{height:10px}.pflist .pb i{display:block;height:100%;border-radius:2px;min-width:2px}
 .pflist .pv{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
-@media (max-width:800px){.pfkpis,.pfgrid{grid-template-columns:minmax(0,1fr)}.pfb{padding:12px 10px 14px}}
+@media (max-width:800px){.pfkpis,.pfkpis.three,.pfgrid{grid-template-columns:minmax(0,1fr)}.pfb{padding:12px 10px 14px}}
 @media (max-width:480px){.pflist button{grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px}.pflist .pb{display:none}.pfkpi b{font-size:24px}}
 .lvs{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .lv{display:flex;align-items:center;gap:3px}
@@ -1191,8 +1192,8 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="glossary.js?v=94404e5d2c"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=c03b080b8b"></script>
-<script src="timeseries.js?v=3c387d1ab8"></script>
-<script src="profile.js?v=0529482c61"></script>
+<script src="timeseries.js?v=00b91d4522"></script>
+<script src="profile.js?v=5bd81326cf"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
@@ -3243,9 +3244,8 @@ function idleUI(){const data=TAB==="data",cov=covShowing(),sc=TAB==="single"&&B.
   document.querySelectorAll("#view button").forEach(b=>set(b,sc,T));
   document.querySelectorAll("#incf button").forEach(b=>set(b,cov,T));
   set($("#resmethod"),cov||sc,T);
-  // Country profile: one country at a time, so a group and trade within regions change nothing there
-  const pf=TAB==="profile",NT="Not used on this tab";document.querySelectorAll("#wr button").forEach(b=>set(b,pf,NT));set($("#scheme"),pf,NT);
-  const g=$("#grpbtn");if(g){if(g.dataset.t0==null)g.dataset.t0=g.title;g.disabled=pf;g.title=pf?NT:g.dataset.t0}}
+  // Country profile: a country or one group at a time, so trade within regions changes nothing there
+  const pf=TAB==="profile",NT="Not used on this tab";document.querySelectorAll("#wr button").forEach(b=>set(b,pf,NT));set($("#scheme"),pf,NT)}
 function routeUI(){pressed("#incf","f",TAB==="time"&&window.GWTTS?GWTTS.route(S.incf):S.incf)}
 if(window.GWTTS)GWTTS.onfilter=()=>{routeUI();idleUI()};
 $("#ly-nrep input").checked=S.hatch;$("#ly-nrep input").addEventListener("change",e=>{S.hatch=e.target.checked;render()});

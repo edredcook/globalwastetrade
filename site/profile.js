@@ -23,6 +23,8 @@ const TOPN=10,LISTN=15;
 let X=null;// the Explorer: state(), sel(), year(), pick(c), goYear(y), link(), years()
 let D=null,R=null,LIST=null,VIS=false,SIG="",LOADN=0,TX=null,M="t",PMIN=GWTC.PMIN,BASIS="all",YI=-1;
 const nm=j=>D.nm[j],iso=j=>(D.names[j]||[])[0]||"";
+// the country or group shown, and the words for its trade
+const WHO=()=>R.many?R.name:nm(R.j),OUT=()=>R.many?" to countries outside it":"",IN=()=>R.many?" from countries outside it":"";
 const sigOf=x=>JSON.stringify([x.groups,x.content,x.hk,x.v,x.res,x.incf,x.imp,x.pon,x.scrap,x.hon,x.inoff]);
 const price=(pt,pu)=>pt>=PMIN&&pt>0?pu/pt:null;
 // the chosen measure's value of [t, u, pt, pu]
@@ -40,7 +42,9 @@ let BUSY=null;
 async function draw(){if(!VIS||!X)return;const ok=await load();if(!ok||!VIS)return;
   TX=GWTTS.prof.txt();const y=X.year();YI=D.years.indexOf(+y);if(YI<0)YI=D.years.length-1;
   let c=X.sel();if(c==="344"&&D.idx.get("344")==null)c="156";
-  const j=c!=null?D.idx.get(String(c)):null;
+  const j=c!=null?D.idx.get(String(c)):null,f=X.state().focus;
+  // a region or group of countries (+ Group, or a region picked on the map)
+  if(j==null&&f&&f.codes&&f.codes.length>1){R=GWTTS.prof.calc(f.codes,YI);if(R){R.name=f.name;R.n=f.codes.filter(k=>D.idx.get(String(k))!=null).length;profile();return}}
   if(j==null){R=null;LIST=GWTTS.prof.calc(null,YI);lists();return}
   R=GWTTS.prof.calc(c,YI);profile()}
 
@@ -54,10 +58,10 @@ function lists(){const yr=D.years[YI],A=LIST.all;
 BODY.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b&&X)X.pick(b.dataset.c)});
 
 // ---------- one country ----------
-function profile(){const j=R.j,i=YI,yr=D.years[i],inc=INC[(D.incY||[])[i]?D.incY[i][j]:""],reg=(D.regions.wb||[])[j];
+function profile(){const j=R.j,i=YI,yr=D.years[i],inc=j>=0?INC[(D.incY||[])[i]?D.incY[i][j]:""]:"",reg=j>=0?(D.regions.wb||[])[j]:"";
   const many=Object.keys(R.K).length>1;
-  BODY.innerHTML=`<div class="pfhd"><h3>${esc(nm(j))}</h3><div class="sub">${[inc&&`${inc} (${yr})`,reg].filter(Boolean).map(esc).join(" · ")}</div></div>
-    <div class="pfkpis">${kpi("x")}${kpi("m")}</div>
+  BODY.innerHTML=`<div class="pfhd"><h3>${esc(WHO())}</h3><div class="sub">${R.many?`${R.n} countries`:[inc&&`${inc} (${yr})`,reg].filter(Boolean).map(esc).join(" · ")}</div></div>
+    <div class="pfkpis${R.many?" three":""}">${kpi("x")}${kpi("m")}${R.many?kpiIn():""}</div>
     <div class="pfgrid">
       <section class="pfbox wide"><h4 id="pfT-t"></h4><div class="pfchart" id="pfT"></div><div class="pfkey" id="pfT-k"></div><div class="pfsave" data-k="pfT"></div></section>
       <section class="pfbox"><h4 id="pfX-t"></h4><div class="pfchart" id="pfX"></div><div class="pfsave" data-k="pfX"></div></section>
@@ -69,15 +73,19 @@ function profile(){const j=R.j,i=YI,yr=D.years[i],inc=INC[(D.incY||[])[i]?D.incY
   trend();partners("x");partners("m");if(many)mats()}
 function kpi(d){const i=YI,T=R.T[d],t=T.t[i],u=T.u[i],pp=price(T.pt[i],T.pu[i]),X_=d==="x",A=R.all[d];
   const key=M==="usd"?"u":"t",me=key==="u"?u:t,rk=[];let tot=0;for(let k=0;k<D.nc;k++){const v=A[key][k];if(v>0){tot+=v;if(D.real[k])rk.push(v)}}rk.sort((a,b)=>b-a);
-  const pos=me>0?rk.findIndex(v=>v<=me*(1+1e-9))+1:0,imp=BASIS==="split"&&M!=="ppt"?(key==="u"?T.mu[i]/(u||1):T.m[i]/(t||1)):0;
+  const pos=me>0&&!R.many?rk.findIndex(v=>v<=me*(1+1e-9))+1:0,imp=BASIS==="split"&&M!=="ppt"?(key==="u"?T.mu[i]/(u||1):T.m[i]/(t||1)):0;
   const big=M==="usd"?fU(u):M==="ppt"?fPr(pp):fT(t),rest=[M!=="t"&&fT(t),M!=="usd"&&fU(u),M!=="ppt"&&pp!=null&&fPr(pp)].filter(Boolean);
   const ow=R.own[d],mi=R.mir[d],rep=k=>key==="u"?fU(k[1]):fT(k[0]);
-  return `<div class="pfkpi ${X_?"out":"in"}"><span class="pk">${X_?"Exports":"Imports"}</span><b>${big}</b>
+  return `<div class="pfkpi ${X_?"out":"in"}"><span class="pk">${X_?"Exports":"Imports"}${R.many?(X_?" to non-members":" from non-members"):""}</span><b>${big}</b>
     ${rest.length?`<em>${rest.join(" · ")}</em>`:""}
-    ${me>0?`<em>${ord(pos)} of ${rk.length} ${X_?"exporters":"importers"} · ${fPc(tot>0?me/tot:0)} of world ${X_?"exports":"imports"}</em>`:""}
+    ${me>0?`<em>${pos?`${ord(pos)} of ${rk.length} ${X_?"exporters":"importers"} · `:""}${fPc(tot>0?me/tot:0)} of world ${X_?"exports":"imports"}</em>`:""}
     ${imp>0.0005?`<em>${fPc(imp)} imputed</em>`:""}
     <dl><div><dt>Own report</dt><dd>${ow[2]?rep(ow):"No report"}</dd></div><div><dt>Partners' reports</dt><dd>${rep(mi)}</dd></div></dl></div>`}
 
+// a group's trade between its own members, counted once (each route has an exporter and an importer in the group)
+function kpiIn(){const i=YI,T=R.T.i,t=T.t[i],u=T.u[i],pp=price(T.pt[i],T.pu[i]),imp=BASIS==="split"&&M!=="ppt"?(M==="usd"?T.mu[i]/(u||1):T.m[i]/(t||1)):0;
+  const big=M==="usd"?fU(u):M==="ppt"?fPr(pp):fT(t),rest=[M!=="t"&&fT(t),M!=="usd"&&fU(u),M!=="ppt"&&pp!=null&&fPr(pp)].filter(Boolean);
+  return `<div class="pfkpi mem"><span class="pk">Between members</span><b>${big}</b>${rest.length?`<em>${rest.join(" · ")}</em>`:""}${imp>0.0005?`<em>${fPc(imp)} imputed</em>`:""}</div>`}
 const W0=el=>Math.max(280,el.clientWidth||600);
 const KEYS={},DATA={};
 function keyHTML(items){return items.map(([t,c,k])=>`<span><i class="pk-${k}" style="${k==="hatch"?"":k==="line"?"border-color:"+c:"background:"+c}"></i>${esc(t)}</span>`).join("")}
@@ -91,8 +99,8 @@ const hatch=svg=>svg.append("defs").html(`<pattern id="pfh-${svg.attr("id")}" wi
 // the imputed part of each line is hatched under it.
 function trend(){const el=$("#pfT"),W=W0(el),narrow=W<520,H=narrow?230:270,m={t:14,r:14,b:30,l:narrow?50:62},ys=D.years,last=ys.length-1,T=R.T;
   const sv=d=>ys.map((_,k)=>val(T[d].t[k],T[d].u[k],T[d].pt[k],T[d].pu[k]));
-  const S={x:sv("x"),m:sv("m")},mx=d3.max([...S.x,...S.m].filter(v=>v!=null))||1,[dv,ul]=yUnit(mx);
-  $("#pfT-t").textContent=`${nm(R.j)}: ${MEASW[M]} of ${TX.mat} exported and imported${TX.route}, ${ys[0]} to ${ys[last]}, ${TX.v}${TX.tag}`;
+  const S={x:sv("x"),m:sv("m"),i:R.many?sv("i"):[]},mx=d3.max([...S.x,...S.m,...S.i].filter(v=>v!=null))||1,[dv,ul]=yUnit(mx);
+  $("#pfT-t").textContent=`${WHO()}: ${MEASW[M]} of ${TX.mat} ${R.many?"traded with countries outside it and between its members":"exported and imported"}${TX.route}, ${ys[0]} to ${ys[last]}, ${TX.v}${TX.tag}`;
   const svg=d3.select(el).append("svg").attr("class","chart").attr("id","pfTs").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label",$("#pfT-t").textContent);
   const x=d3.scaleLinear().domain([ys[0],ys[last]]).range([m.l,W-m.r]);
   const y=d3.scaleLinear().domain([0,mx*1.06]).nice().range([H-m.b,m.t]);
@@ -102,7 +110,7 @@ function trend(){const el=$("#pfT"),W=W0(el),narrow=W<520,H=narrow?230:270,m={t:
   svg.append("text").attr("class","axl").attr("transform",`translate(12,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").attr("font-size",11.5).style("fill","var(--muted)").text(ul);
   const step=W<520?4:2;GWTChart.x(svg,x,H-m.b,{values:ys.filter(v=>(v-ys[0])%step===0||v===ys[last]),fmt:v=>v+(md.has(v)?"*":""),minor:ys,span:[m.l,W-m.r]});
   const split=BASIS==="split"&&M!=="ppt";let anyImp=false;
-  for(const [d,col] of [["x","var(--out)"],["m","var(--in)"]]){const s=S[d],line=d3.line().defined(v=>v!=null).x((v,k)=>x(ys[k])).y(v=>y(v)).curve(GWTChart.curve);
+  for(const [d,col] of [["x","var(--out)"],["m","var(--in)"]].concat(R.many?[["i","var(--net)"]]:[])){const s=S[d],line=d3.line().defined(v=>v!=null).x((v,k)=>x(ys[k])).y(v=>y(v)).curve(GWTChart.curve);
     if(split){const im=ys.map((_,k)=>M==="usd"?T[d].mu[k]:T[d].m[k]);if(im.some(v=>v>s[0]*1e-4&&v>0)){anyImp=true;
       svg.append("path").style("fill",col).attr("fill-opacity",.22).attr("d",d3.area().x((v,k)=>x(ys[k])).y0((v,k)=>y(Math.max(0,s[k]-im[k]))).y1(v=>y(v)).curve(GWTChart.curve)(s))}}
     svg.append("path").attr("d",line(s)).attr("fill","none").style("stroke",col).attr("stroke-width",2.2);
@@ -111,11 +119,11 @@ function trend(){const el=$("#pfT"),W=W0(el),narrow=W<520,H=narrow?230:270,m={t:
   const tip=document.getElementById("tip");
   svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b).attr("fill","transparent").style("cursor","pointer")
     .on("mousemove",e=>{if(!tip)return;const yy=Math.round(x.invert(d3.pointer(e)[0])),k=ys.indexOf(yy);if(k<0)return;
-      tip.innerHTML=`<b>${yy}${md.has(yy)?" (partly imputed)":""}</b> · ${esc(TX.v)}<br><span style="color:${"var(--out)"}">■</span> Exports: ${fV(T.x.t[k],T.x.u[k],T.x.pt[k],T.x.pu[k])}<br><span style="color:${"var(--in)"}">■</span> Imports: ${fV(T.m.t[k],T.m.u[k],T.m.pt[k],T.m.pu[k])}`;tip.hidden=false;
+      tip.innerHTML=`<b>${yy}${md.has(yy)?" (partly imputed)":""}</b> · ${esc(TX.v)}<br><span style="color:${"var(--out)"}">■</span> Exports: ${fV(T.x.t[k],T.x.u[k],T.x.pt[k],T.x.pu[k])}<br><span style="color:${"var(--in)"}">■</span> Imports: ${fV(T.m.t[k],T.m.u[k],T.m.pt[k],T.m.pu[k])}${R.many?`<br><span style="color:var(--net)">■</span> Between members: ${fV(T.i.t[k],T.i.u[k],T.i.pt[k],T.i.pu[k])}`:""}`;tip.hidden=false;
       let tx=e.clientX+14;if(tx>innerWidth-290)tx=e.clientX-290;tip.style.left=tx+"px";tip.style.top=(e.clientY+14)+"px"})
     .on("mouseleave",()=>{if(tip)tip.hidden=true})
     .on("click",e=>{const yy=Math.round(x.invert(d3.pointer(e)[0]));if(ys.includes(yy)&&yy!==ys[YI])X.goYear(yy)});
-  KEYS.pfT=[["Exports","var(--out)","line"],["Imports","var(--in)","line"]].concat(anyImp?[["Imputed","var(--muted)","area"]]:[],md.size?[[`Partly imputed year (${[...md].join(", ")}*)`,"","hatch"]]:[]);
+  KEYS.pfT=[[R.many?"Exports to non-members":"Exports","var(--out)","line"],[R.many?"Imports from non-members":"Imports","var(--in)","line"]].concat(R.many?[["Between members","var(--net)","line"]]:[],anyImp?[["Imputed","var(--muted)","area"]]:[],md.size?[[`Partly imputed year (${[...md].join(", ")}*)`,"","hatch"]]:[]);
   $("#pfT-k").innerHTML=keyHTML(KEYS.pfT)}
 // Main partners in the year: the largest ten by quantity (by value when the measure is US$), then the rest together.
 function partners(d){const el=$(d==="x"?"#pfX":"#pfM"),X_=d==="x",col=css(X_?"--out":"--in"),yr=D.years[YI];
@@ -123,7 +131,7 @@ function partners(d){const el=$(d==="x"?"#pfX":"#pfM"),X_=d==="x",col=css(X_?"--
   const sum=(a,n)=>d3.sum(a,r=>r[1][n]),rows=top.map(([k,v])=>({c:D.codes[k],n:nm(k),iso:iso(k),t:v[0],u:v[1],pt:v[2],pu:v[3],mt:v[4]}));
   if(rest.length)rows.push({c:null,n:`${rest.length} other${rest.length>1?"s":""}`,iso:"",t:sum(rest,0),u:sum(rest,1),pt:sum(rest,2),pu:sum(rest,3),mt:sum(rest,4),other:true});
   const tot=d3.sum(rows,r=>key?r.u:r.t);
-  $(X_?"#pfX-t":"#pfM-t").textContent=`${nm(R.j)}: ${MEASW[M]} of ${TX.mat} ${X_?"exported":"imported"}${TX.route}, by ${X_?"importer":"exporter"}, ${yr}${D.modelled.includes(yr)?"*":""}, ${TX.v}${TX.tag}`;
+  $(X_?"#pfX-t":"#pfM-t").textContent=`${WHO()}: ${MEASW[M]} of ${TX.mat} ${X_?"exported"+OUT():"imported"+IN()}${TX.route}, by ${X_?"importer":"exporter"}, ${yr}${D.modelled.includes(yr)?"*":""}, ${TX.v}${TX.tag}`;
   DATA[X_?"pfX":"pfM"]=rows.map(r=>({...r,pct:tot>0?(key?r.u:r.t)/tot:0,p:price(r.pt,r.pu)}));
   if(!rows.length){el.innerHTML=`<div class="pfempty sm">No ${X_?"exports":"imports"} in ${yr}</div>`;return}
   const ppt=M==="ppt";
@@ -131,19 +139,19 @@ function partners(d){const el=$(d==="x"?"#pfX":"#pfM"),X_=d==="x",col=css(X_?"--
     return {n:r.n,c:r.c,vals:[[v||0,r.other?"var(--muted)":col,ppt&&v==null]],lab:ppt?(v==null?"Under "+d3.format(",")(PMIN)+" t":fPr(v)):`${key?fU(r.u):fT(r.t)} · ${fPc(tot>0?(key?r.u:r.t)/tot:0)}`}}))}
 // By material group, or by stream within one group: exports and imports side by side.
 function mats(){const el=$("#pfS"),G=GWTTS.prof,ids=Object.keys(R.K),byG=new Set(ids.map(G.grp)).size>1,A=new Map();
-  for(const k of ids){const id=byG?G.grp(k):k,o=A.get(id)||{x:0,m:0,xu:0,mu:0};o.x+=R.K[k].x[0];o.m+=R.K[k].m[0];o.xu+=R.K[k].x[1];o.mu+=R.K[k].m[1];A.set(id,o)}
-  const key=M==="usd"?["xu","mu"]:["x","m"];
-  const rows=[...A].filter(([k,o])=>o.x>0||o.m>0||o.xu>0||o.mu>0).sort((a,b)=>Math.max(b[1][key[0]],b[1][key[1]])-Math.max(a[1][key[0]],a[1][key[1]]))
+  for(const k of ids){const id=byG?G.grp(k):k,o=A.get(id)||{x:0,m:0,i:0,xu:0,mu:0,iu:0};o.x+=R.K[k].x[0];o.m+=R.K[k].m[0];o.i+=R.K[k].i[0];o.xu+=R.K[k].x[1];o.mu+=R.K[k].m[1];o.iu+=R.K[k].i[1];A.set(id,o)}
+  const key=M==="usd"?["xu","mu","iu"]:["x","m","i"];if(!R.many)key.pop();
+  const rows=[...A].filter(([k,o])=>key.some(q=>o[q]>0)).sort((a,b)=>Math.max(...key.map(q=>b[1][q]))-Math.max(...key.map(q=>a[1][q])))
     .map(([k,o])=>({id:k,n:byG?(GWTC.GLAB[k]||MCFG[k].n).replace(/&amp;/g,"&"):G.name(k),sw:byG?GWTC.gcol(k):G.col(k),...o}));
   const yr=D.years[YI],ppt=M==="ppt";
-  $("#pfS-t").textContent=`${nm(R.j)}: ${ppt?"quantity":MEASW[M]} of ${TX.mat} exported and imported${TX.route}, by ${byG?"material":"stream"}, ${yr}${D.modelled.includes(yr)?"*":""}, ${TX.v}${TX.tag}`;
+  $("#pfS-t").textContent=`${WHO()}: ${ppt?"quantity":MEASW[M]} of ${TX.mat} ${R.many?"traded with countries outside it and between its members":"exported and imported"}${TX.route}, by ${byG?"material":"stream"}, ${yr}${D.modelled.includes(yr)?"*":""}, ${TX.v}${TX.tag}`;
   DATA.pfS={rows,byG};
-  KEYS.pfS=[["Exports","var(--out)","bar"],["Imports","var(--in)","bar"]];$("#pfS-k").innerHTML=keyHTML(KEYS.pfS);
+  KEYS.pfS=[[R.many?"Exports to non-members":"Exports","var(--out)","bar"],[R.many?"Imports from non-members":"Imports","var(--in)","bar"]].concat(R.many?[["Between members","var(--net)","bar"]]:[]);$("#pfS-k").innerHTML=keyHTML(KEYS.pfS);
   if(!rows.length){el.innerHTML=`<div class="pfempty sm">No trade in ${yr}</div>`;return}
   const f=M==="usd"?fU:fT;
-  hbars(el,"pfSs",rows.map(r=>({n:r.n,sw:r.sw,vals:[[r[key[0]],"var(--out)"],[r[key[1]],"var(--in)"]],labs:[f(r[key[0]]),f(r[key[1]])]})))}
+  hbars(el,"pfSs",rows.map(r=>({n:r.n,sw:r.sw,vals:key.map((q,n)=>[r[q],["var(--out)","var(--in)","var(--net)"][n]]),labs:key.map(q=>f(r[q]))})))}
 // Horizontal bars drawn in SVG, so the saved picture is the chart on screen. A partner's name opens its profile.
-function hbars(el,id,items){const W=W0(el),two=items[0].vals.length>1,rh=two?32:24,m={t:4,l:Math.min(180,W*.38),r:W<420?110:140},H=m.t+items.length*rh+4;
+function hbars(el,id,items){const W=W0(el),nv=items[0].vals.length,two=nv>1,rh=two?8+nv*13:24,m={t:4,l:Math.min(180,W*.38),r:W<420?110:140},H=m.t+items.length*rh+4;
   const svg=d3.select(el).append("svg").attr("class","chart pfbars").attr("id",id).attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label",el.previousElementSibling?el.previousElementSibling.textContent:"");
   const mx=d3.max(items,it=>d3.max(it.vals,v=>v[0]))||1,x=d3.scaleLinear().domain([0,mx]).range([0,W-m.l-m.r]);
   const fit=(s,w)=>{if(s.length*6.9<=w)return s;let t=s;while(t.length>3&&t.length*6.9>w)t=t.slice(0,-1);return t.trimEnd()+"…"};
@@ -183,18 +191,18 @@ function standalone(k){const src=$("#"+k+" svg");if(!src)return null;const vb=sr
     tx(t,lx+19,ly+4,12,css("--muted"));lx+=19+t.length*6.6+18}
   cap.forEach((l,n)=>tx(l,16,top+VH+cd+kh+18+n*15,11,css("--muted")));
   return GWTShare.svgMeta(new XMLSerializer().serializeToString(out))}
-function spec(k){const ys=D.years,T=R.T,cname=nm(R.j),yr=String(D.years[YI]),V=TX.v,rv=V==="resolved reports"?2:V==="exporters' reports"?0:1;
-  const base={materials:TX.desc+".",reporter:GWTDown.reporter(rv,TX.rm),filters:`${cname} only${TX.route?";"+TX.route.replace(/^ from/," only trade from"):""}`,
+function spec(k){const ys=D.years,T=R.T,cname=WHO(),yr=String(D.years[YI]),V=TX.v,rv=V==="resolved reports"?2:V==="exporters' reports"?0:1;
+  const base={materials:TX.desc+".",reporter:GWTDown.reporter(rv,TX.rm),filters:`${R.many?`${cname} (${R.n} countries): exports and imports are trade with countries outside it; trade between members is a separate column`:cname+" only"}${TX.route?";"+TX.route.replace(/^ from/," only trade from"):""}`,
     source:"UN Comtrade. Importers' values converted from CIF to free on board.",link:()=>page.link(k),title:TITLE(k),
     units:M==="ppt"?`US dollars per tonne: value divided by net weight, on routes that report both. ${GWTC.pminNote(PMIN)}`:undefined};
   const RT=GWTDown.VIEW[rv];
   if(k==="pfT")return {...base,name:[TX.short,"exports and imports",cname,`${ys[0]}-${ys[ys.length-1]}`,RT],eachRow:"One year",years:`${ys[0]} to ${ys[ys.length-1]}`+(D.modelled.length?`; ${D.modelled.join(", ")} partly imputed from monthly returns, provisional`:""),
     cols:[["year","Year","year"],["exports_t","Exports (tonnes)","t","exports_t"],["exports_usd","Exports (US$)","usd","exports_usd"],["exports_usd_per_t","Exports (US$ per tonne)","usd","exports_usd_per_t"],["exports_imputed_t","Exports, imputed (tonnes)","t","exports_imputed_t"],
-      ["imports_t","Imports (tonnes)","t","imports_t"],["imports_usd","Imports (US$)","usd","imports_usd"],["imports_usd_per_t","Imports (US$ per tonne)","usd","imports_usd_per_t"],["imports_imputed_t","Imports, imputed (tonnes)","t","imports_imputed_t"]],
-    rows:ys.map((y,n)=>({year:y,exports_t:T.x.t[n],exports_usd:T.x.u[n],exports_usd_per_t:price(T.x.pt[n],T.x.pu[n])??"",exports_imputed_t:T.x.m[n],imports_t:T.m.t[n],imports_usd:T.m.u[n],imports_usd_per_t:price(T.m.pt[n],T.m.pu[n])??"",imports_imputed_t:T.m.m[n]}))};
+      ["imports_t","Imports (tonnes)","t","imports_t"],["imports_usd","Imports (US$)","usd","imports_usd"],["imports_usd_per_t","Imports (US$ per tonne)","usd","imports_usd_per_t"],["imports_imputed_t","Imports, imputed (tonnes)","t","imports_imputed_t"]].concat(R.many?[["members_t","Between members (tonnes)","t","between_members_t"],["members_usd","Between members (US$)","usd","between_members_usd"],["members_imputed_t","Between members, imputed (tonnes)","t","between_members_imputed_t"]]:[]),
+    rows:ys.map((y,n)=>({year:y,exports_t:T.x.t[n],exports_usd:T.x.u[n],exports_usd_per_t:price(T.x.pt[n],T.x.pu[n])??"",exports_imputed_t:T.x.m[n],imports_t:T.m.t[n],imports_usd:T.m.u[n],imports_usd_per_t:price(T.m.pt[n],T.m.pu[n])??"",imports_imputed_t:T.m.m[n],members_t:T.i.t[n],members_usd:T.i.u[n],members_imputed_t:T.i.m[n]}))};
   if(k==="pfS"){const byG=DATA.pfS.byG;return {...base,name:[TX.short,"by "+(byG?"material":"stream"),cname,yr,RT],eachRow:byG?"One material group":"One stream",years:yr,
-    cols:[["n",byG?"Material group":"Stream","text",byG?"material_group":"stream"],["x","Exports (tonnes)","t","exports_t"],["xu","Exports (US$)","usd","exports_usd"],["m","Imports (tonnes)","t","imports_t"],["mu","Imports (US$)","usd","imports_usd"]],
-    rows:DATA.pfS.rows.map(r=>({n:r.n,x:r.x,xu:r.xu,m:r.m,mu:r.mu}))}}
+    cols:[["n",byG?"Material group":"Stream","text",byG?"material_group":"stream"],["x","Exports (tonnes)","t","exports_t"],["xu","Exports (US$)","usd","exports_usd"],["m","Imports (tonnes)","t","imports_t"],["mu","Imports (US$)","usd","imports_usd"]].concat(R.many?[["i","Between members (tonnes)","t","between_members_t"],["iu","Between members (US$)","usd","between_members_usd"]]:[]),
+    rows:DATA.pfS.rows.map(r=>({n:r.n,x:r.x,xu:r.xu,m:r.m,mu:r.mu,i:r.i,iu:r.iu}))}}
   const X_=k==="pfX",who=X_?"Importer":"Exporter";
   return {...base,name:[TX.short,X_?"exports by importer":"imports by exporter",cname,yr,RT],eachRow:`One ${who.toLowerCase()}; the last row adds up the rest`,years:yr,
     cols:[["n",who,"text",who.toLowerCase()],["iso",who+" ISO3 code","text",who.toLowerCase()+"_iso3"],["t","Net weight (tonnes)","t","net_weight_t"],["u","Value (US$)","usd","value_usd"],["p","Price (US$ per tonne)","usd","usd_per_t"],["mt","Imputed (tonnes)","t","imputed_t"],["pct","Percentage of "+(X_?"exports":"imports")+" (%)","share",(X_?"exports":"imports")+"_pct"]],
