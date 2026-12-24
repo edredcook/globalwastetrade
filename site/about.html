@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>About, sources and citation · Global Waste Trade Data Observatory</title>
-<meta name="description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international waste trade by Ed Cook. Sources, licence (CC BY 4.0) and how to cite.">
+<script>
+// Sections that moved to the Methods page: old links to them go there.
+(function(){var h=location.hash.slice(1);if(/^(definitions|method|sources|built|embedded-(materials|plastic|method)|resolved|imputation|src-.*)$/.test(h))location.replace("methods.html#"+h)})();
+</script>
+<title>About, licence and citation · Global Waste Trade Data Observatory</title>
+<meta name="description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international waste trade by Ed Cook. Its purpose, its author, the licence (CC BY 4.0) and how to cite it.">
 <link rel="canonical" href="https://globalwastetrade.org/about.html">
 <meta property="og:site_name" content="Global Waste Trade Data Observatory">
-<meta property="og:title" content="About, sources and citation · Global Waste Trade Data Observatory">
-<meta property="og:description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international waste trade by Ed Cook. Sources, licence (CC BY 4.0) and how to cite.">
+<meta property="og:title" content="About, licence and citation · Global Waste Trade Data Observatory">
+<meta property="og:description" content="About the Global Waste Trade Data Observatory, an open dataset and map of the international waste trade by Ed Cook. Its purpose, its author, the licence (CC BY 4.0) and how to cite it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://globalwastetrade.org/about.html">
 <meta property="og:image" content="https://globalwastetrade.org/img/preview/home-08c2373960.jpg">
@@ -75,17 +79,9 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .bio .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
 .bio a{color:var(--in);text-underline-offset:2px}
 @media (max-width:640px){.bio{grid-template-columns:1fr}.bio img{width:120px;height:120px}}
-.sec{max-width:960px;margin-top:20px;padding:22px 24px}
+.sec{scroll-margin-top:80px;max-width:960px;margin-top:20px;padding:22px 24px}
 .sec h2{margin:0 0 10px;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:22px}
 .sec h3{margin:20px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
-.method h3{margin:24px 0 4px;font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700;font-family:var(--display);font-stretch:90%}
-.method h2+h3,.method h2+.md>h3:first-child{margin-top:8px}
-.rules{margin:8px 0;display:flex;flex-direction:column;gap:8px;max-width:75ch}
-.rules>div{display:grid;grid-template-columns:62px 1fr;gap:12px}
-.rules dt{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);padding-top:2px}
-.rules dd{margin:0;font-size:15px;line-height:1.6}
-.steps{margin:6px 0;padding-left:22px}
-.steps li{margin:0 0 6px}
 .sec p,.sec li{font-size:15px;line-height:1.6;max-width:75ch}
 .sec p{margin:8px 0}
 .sec a{color:var(--in);text-underline-offset:2px;overflow-wrap:anywhere}
@@ -103,33 +99,8 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .badge{display:inline-flex;border-radius:4px;overflow:hidden;font-family:var(--mono);font-size:12px;font-weight:600;border:1px solid var(--ink)}
 .badge b{background:var(--ink);color:var(--panel);padding:3px 7px;font-weight:600}
 .badge span{padding:3px 7px}
-.refs{list-style:none;padding:0!important;margin:0}
-.refs li{overflow-wrap:anywhere;margin:0 0 14px;padding-left:24px;text-indent:-24px}
-.refs .use{display:block;text-indent:0;color:var(--muted);font-size:14px;margin-top:2px}
-#embedded-materials,#resolved{scroll-margin-top:80px}
-.shares.emb td:nth-child(2){font-family:inherit;white-space:normal;width:26%}
-.shares.emb td:nth-child(2) div{white-space:nowrap}
-.shares.emb td:nth-child(2) b{font-family:var(--mono);font-weight:500}
-.shares.emb td:last-child p{margin:0 0 4px}
-.shares.emb td:first-child small{display:block;color:var(--muted)}
-.refs li{scroll-margin-top:80px;border-radius:6px;transition:background .3s}
-.refs li:target{background:color-mix(in srgb,var(--out) 12%,transparent)}
-.shares{border-collapse:collapse;font-size:14px;margin:6px 0 4px;width:100%;max-width:860px}
-.shares th,.shares td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
-.shares th:last-child,.shares td:last-child{padding-right:0;width:44%}
-.shares th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap;overflow-wrap:normal}
-.shares td:nth-last-child(2){font-family:var(--mono);white-space:nowrap;width:1%;overflow-wrap:normal}
-.shares td:first-child:nth-last-child(4){width:16%}
-@media (max-width:600px){
-  .shares thead{display:none}
-  .shares tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--border)}
-  .shares td{display:block;padding:0;border:0;width:auto!important}
-  .shares td:last-child{grid-column:1/-1;color:var(--muted)}
-  .shares td:first-child:nth-last-child(4){grid-column:1/-1;font-size:13px;color:var(--muted);font-weight:600}
-}
-.tw{overflow-x:auto}
 .why{display:grid;grid-template-columns:160px 1fr;gap:12px 28px;padding:24px;align-items:start;max-width:960px}
-.why h2{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px;line-height:1.1}
+.why h1{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px;line-height:1.1}
 .why p{margin:10px 0 0;font-size:15px;line-height:1.6;max-width:68ch}
 .why p:first-child{margin-top:0}
 @media (max-width:640px){.why{grid-template-columns:1fr}}
@@ -137,7 +108,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 .why+.bio{margin-top:20px}
 
 </style>
-<link rel="stylesheet" href="share.css?v=85cdec14c0">
+<link rel="stylesheet" href="share.css?v=3eadd46225">
 <script src="swipe.js?v=9a348c9da9"></script>
 <script src="usage.js?v=3566bf54b5" defer></script>
 </head>
@@ -146,13 +117,12 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
   <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Observatory</a>
   <span class="betab">Beta</span>
   <nav class="top" aria-label="Pages">
-    <a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="validation.html">Validation</a><a href="about.html" aria-current="page">About</a>
+    <a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="methods.html">Methods</a><a href="validation.html">Validation</a><a href="about.html" aria-current="page">About</a>
   </nav>
 </div></header>
 <main class="wrap">
-  <h1>About</h1>
   <section class="card why" id="why">
-    <h2 data-t="why_title">Purpose</h2>
+    <h1 data-t="why_title">About</h1>
     <div class="md" data-md="why"></div>
   </section>
   <section class="card bio">
@@ -173,50 +143,12 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
     <div class="lic"><a class="badge" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license"><b>CC</b><span>BY 4.0</span></a></div>
     <div class="md" data-md="licence"></div>
   </section>
-
-  <section class="card sec method" id="definitions">
-    <h2 data-t="definitions_title">Definitions</h2>
-    <div class="md" data-md="definitions"></div>
-    <h3>Embedded materials, by waste</h3>
-    <div class="tw"><table class="shares emb">
-      <thead><tr><th>Waste</th><th>Contents (per cent of traded weight)</th><th>Basis</th></tr></thead>
-      <tbody id="emb-rows"></tbody>
-    </table></div>
-  </section>
-
-  <section class="card sec method" id="method">
-    <h2>How the data were created</h2>
-
-    <div class="md" data-md="method"></div>
-
-
-    <h3>Codes counted as waste</h3>
-    <div class="tw"><table class="shares">
-      <thead><tr><th>Material group</th><th>Waste</th><th>Counted</th><th>Basis</th></tr></thead>
-      <tbody>
-        <tr><td>Animal and organic</td><td>Human hair, feathers and down, bones and horn, other animal products (HS 0501, 0505.90, 0506.90, 0511.99)</td><td>80%</td><td>Assumption: each code holds products as well as waste</td></tr>
-        <tr><td>Metals</td><td>Minor metals with unwrought metal and articles (HS 8106, 8111, 8112.31, 8112.41, 8112.92, 8113)</td><td>100%</td><td>Assumption: the whole code is counted, although it includes products</td></tr>
-        <tr><td>Wood</td><td>Wood pellets, briquettes and logs (HS 4401.31, 4401.32, 4401.39)</td><td>100%</td><td>Assumption: fuel made from sawdust and wood scrap is counted as waste</td></tr>
-        <tr><td>Slag and ash</td><td>Granulated slag, other slag and ash (HS 2618, 2621.90)</td><td>100%</td><td>Assumption: by-products of metal making and combustion are counted as waste</td></tr>
-      </tbody>
-    </table></div>
-  </section>
-
-  <section class="card sec" id="sources">
-    <h2>Sources</h2>
-    <ol class="refs" id="about-sources"></ol>
-  </section>
-
-  <section class="card sec" id="built">
-    <h2>Built with</h2>
-    <div class="md" data-md="built_with"></div>
-  </section>
 </main>
 <footer class="gf" data-name="About" data-updated="2026-12-13"><div class="gf-in">
   <section class="gf-share gwt-pageshare" aria-label="Share this page"></section>
   <div class="gf-mid">
     <section class="gf-cite"><h2>Cite this page</h2><p></p><div class="gf-row"><button type="button" class="gf-btn gf-copy">Copy citation</button></div></section>
-    <div><h2>Data</h2><ul><li><a href="about.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="about.html#sources">National data sources</a><a href="about.html#method">Assumptions</a></div></li></ul><p class="gf-upd"></p></div>
+    <div><h2>Data</h2><ul><li><a href="methods.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="methods.html#sources">National data sources</a><a href="methods.html#method">Assumptions</a></div></li></ul><p class="gf-upd"></p></div>
     <div><h2>Licence</h2><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></p></div>
     <div><h2>Contact</h2><p><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p></div>
     <div><h2>Built with</h2><p>Claude, by Anthropic</p></div>
@@ -226,8 +158,7 @@ h1{margin:0 0 16px;font-family:var(--display);font-stretch:85%;font-weight:800;f
 <script src="footer.js?v=52e18cee64"></script>
 <script src="share.js?v=79cce1510b"></script>
 <script src="text.js?v=18bda190f7"></script>
-<script src="controls.js?v=7c1814a74d"></script>
-<script src="about.js?v=026c0b7ae4"></script>
+<script src="about.js?v=0ed10ba803"></script>
 <script>GWTCite.mount(document.querySelector("#cite .cite"),{url:"https://globalwastetrade.org/",updated:document.querySelector("footer.gf").dataset.updated});</script>
 </body>
 </html>

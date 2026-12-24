@@ -905,12 +905,12 @@
    "fields": [
     {
      "name": "why_title",
-     "label": "Purpose heading",
+     "label": "About heading",
      "type": "string"
     },
     {
      "name": "why",
-     "label": "Purpose text",
+     "label": "About text",
      "type": "text",
      "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…)."
     },
@@ -931,7 +931,16 @@
      "label": "Licence",
      "type": "text",
      "description": "Blank line = new paragraph."
-    },
+    }
+   ]
+  },
+  {
+   "name": "methods",
+   "label": "Methods",
+   "path": "site/content/methods.json",
+   "page": "",
+   "order": [],
+   "fields": [
     {
      "name": "definitions_title",
      "label": "Definitions heading",
@@ -1076,7 +1085,7 @@
     },
     {
      "name": "resolved_link",
-     "label": "Link to About",
+     "label": "Link to Methods",
      "type": "string"
     },
     {
@@ -1092,7 +1101,7 @@
     },
     {
      "name": "imputed_link",
-     "label": "Imputed link to About",
+     "label": "Imputed link to Methods",
      "type": "string"
     }
    ]

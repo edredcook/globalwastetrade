@@ -9,10 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
-PAGES = {"overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "about.html": "about"}
+PAGES = {"overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "methods.html": "methods", "about.html": "about"}
 
 
 def words(s):
+    s = re.sub(r"<(style|script)\b.*?</\1>", " ", s, flags=re.S)
     return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", s))
 
 

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 CONTENT = SITE / "content"
 PAGES = {"index.html": "landing", "overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
-         "textiles.html": "textiles", "slag.html": "slag", "about.html": "about"}
+         "textiles.html": "textiles", "slag.html": "slag", "methods.html": "methods", "about.html": "about"}
 
 
 def load(name):
@@ -52,7 +52,7 @@ class Content(unittest.TestCase):
                         self.assertTrue(v.strip())
             pos = html.find('src="text.js')
             self.assertGreater(pos, 0, page)
-            self.assertLess(pos, html.find({"about": 'src="about.js', "landing": 'src="landing.js'}.get(name, 'src="stories.js')), page)
+            self.assertLess(pos, html.find({"about": 'src="about.js', "methods": 'src="methods.js', "landing": 'src="landing.js'}.get(name, 'src="stories.js')), page)
 
     def test_citations_name_a_story_source(self):
         S = load("sources")["sources"]
@@ -110,8 +110,8 @@ class Content(unittest.TestCase):
         hint = "; ".join(f"({c}) = {k}" for k, c in res["cite"])
         self.assertEqual(left, [], f"No single source matches these. Cite as: {hint}")
 
-    def test_about_sources_and_anchors(self):
-        A = load("about")
+    def test_methods_sources_and_anchors(self):
+        A = load("methods")
         for s in A["sources"]:
             self.assertTrue(s["reference"].strip())
         anchors = {s["anchor"] for s in A["sources"] if s.get("anchor")}
@@ -120,20 +120,35 @@ class Content(unittest.TestCase):
         for a in ("src-comtrade", "src-wb-income", "embedded-materials", "resolved"):
             self.assertIn(a, anchors)
 
+    def test_old_about_links_forward_to_methods(self):
+        # Ed (2026-12-24): definitions, methods and sources moved from About to Methods; saved links to them still work
+        rx = re.search(r'if\(/(.+?)/\.test\(h\)\)location\.replace\("methods\.html#"\+h\)', (SITE / "about.html").read_text(encoding="utf-8")).group(1)
+        M, html = load("methods"), (SITE / "methods.html").read_text(encoding="utf-8")
+        moved = set(re.findall(r'<section [^>]*id="([\w-]+)"', html)) | {s["anchor"] for s in M["sources"] if s.get("anchor")}
+        moved |= set(re.findall(r"\{#([\w-]+)\}", M["method"] + M["definitions"])) | {"embedded-plastic", "embedded-method"}
+        for a in moved:
+            self.assertRegex(a, rx)
+        for a in re.findall(r'<section [^>]*id="([\w-]+)"', (SITE / "about.html").read_text(encoding="utf-8")):
+            self.assertNotRegex(a, rx)
+        # and no page links to a moved section at its old address
+        for p in [*SITE.rglob("*.html"), *SITE.glob("*.js"), *CONTENT.glob("*.json")]:
+            for a in re.findall(r"about\.html#([\w-]+)", p.read_text(encoding="utf-8")):
+                self.assertNotRegex(a, rx, p.name)
+
     def test_resolved_has_its_pop_out(self):
         # every page that marks 'resolved' (data-def) or shows story text loads glossary.js, which explains
-        # the term and links to about.html#resolved; no Resolved control keeps an old title tooltip
+        # the term and links to methods.html#resolved; no Resolved control keeps an old title tooltip
         for page in [p.name for p in SITE.glob("*.html")]:
             html = (SITE / page).read_text(encoding="utf-8")
             with self.subTest(page=page):
                 self.assertNotRegex(html, r'title="Resolved:')
                 if "data-def=" in html or 'src="stories.js' in html:
                     self.assertIn('src="glossary.js', html)
-        self.assertIn("about.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
+        self.assertIn("methods.html#resolved", (SITE / "glossary.js").read_text(encoding="utf-8"))
 
     def test_embedded_plastic_is_one_term(self):
         # Ed (2026-12-11): plastic inside other materials' shipments is 'embedded plastic' everywhere,
-        # with the shared pop-out (glossary.js, data-def="emb") linking to its definition on About
+        # with the shared pop-out (glossary.js, data-def="emb") linking to its definition on Methods
         old = r"carry plastic|carrying plastic|hidden or embedded|Found in other shipments|plastic in other materials|plastic fraction|plastic contamination|Other and embedded"
         files = [p for p in SITE.glob("*.html")] + [p for p in SITE.glob("*.js")] + [p for p in (SITE / "content").glob("*.json")]
         files += [SITE / "llms.txt", SITE / "api" / "v1" / "shares.csv"]
@@ -141,13 +156,13 @@ class Content(unittest.TestCase):
             with self.subTest(file=p.name):
                 self.assertNotRegex(p.read_text(encoding="utf-8"), re.compile(old, re.I))
         g = (SITE / "glossary.js").read_text(encoding="utf-8")
-        self.assertIn("about.html#embedded-materials", g)
-        self.assertIn("{#embedded-materials}", load("about").get("definitions", ""))
+        self.assertIn("methods.html#embedded-materials", g)
+        self.assertIn("{#embedded-materials}", load("methods").get("definitions", ""))
         # Ed (2026-12-12): one Embedded materials entry; old links to the two embedded plastic sections land on it
-        self.assertNotIn("{#embedded-method}", load("about")["method"])
-        about_js = (SITE / "about.js").read_text(encoding="utf-8")
+        self.assertNotIn("{#embedded-method}", load("methods")["method"])
+        methods_js = (SITE / "methods.js").read_text(encoding="utf-8")
         for old in ("embedded-plastic", "embedded-method"):
-            self.assertIn(f'"{old}":"embedded-materials"', about_js)
+            self.assertIn(f'"{old}":"embedded-materials"', methods_js)
 
     def test_landing_words_are_filled_from_the_data(self):
         # every {word} in the Home text is one landing.js fills, from data it finds in stories_landing.json
