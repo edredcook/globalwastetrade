@@ -1223,7 +1223,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=94404e5d2c"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=c03b080b8b"></script>
+<script src="controls.js?v=7c1814a74d"></script>
 <script src="timeseries.js?v=15f7d57964"></script>
 <script src="profile.js?v=5bd81326cf"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
@@ -2365,7 +2365,7 @@ function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(
   return out+`<div><h4>${lab}</h4><div class="bars">${bars(sums,k=>HSCOL[k],"t",k=>klabel("s:"+k))}</div></div>`}
 // The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
 // in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
-function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn act exp">HS codes included</summary><dl>${mapCodes().map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
+function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn act exp">HS codes included</summary><dl>${mapCodes().slice().sort((a,b)=>a[0].localeCompare(b[0],"en")).map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
 function side(){if(TAB!=="map")return;
   const el=$("#side"),m=S.measure;
   if(!S.sel){
@@ -3366,7 +3366,7 @@ function hpUI(){
       +(ship?`<span class="msub">Shipments</span>${ship}`:"")
       +(kinds.length>1?`<span class="msub">Inside these shipments${g==="plastic"&&BASE.length?`<button type="button" class="gear" data-pop="np" aria-expanded="false" aria-haspopup="dialog" aria-label="Non-plastic in plastic scrap: shares and sources" title="Shares and sources">${GEAR}</button>`:GWTC.inRows(g,hs).length?`<button type="button" class="gear" data-pop="in-${g}" aria-expanded="false" aria-haspopup="dialog" aria-label="Inside ${esc(MCFG[g].n.toLowerCase())} shipments: shares and sources" title="Shares and sources">${GEAR}</button>`:""}</span>${kinds.map(n=>`<span class="mc" data-in="${g}|${esc(n)}"><label><input type="checkbox" data-in="${g}|${esc(n)}" ${INOFF.has(g+"|"+n)?"":"checked"}><span class="nm">${esc(ALAB(n,g))}<small></small></span><span class="q"></span></label></span>`).join("")}`:"")
       +(cl.length?`<span class="msub"><span class="gdef" tabindex="0" data-def="emb" data-noun="${esc(MCFG[g].noun)}">Embedded ${esc(MCFG[g].noun)}</span></span>${cl.map(chip).join("")}`:"")+`</div>`};
-  $("#hpgrid").innerHTML=`<div class="mboxes">${GROUPS.map(box).join("")}</div>`;
+  $("#hpgrid").innerHTML=`<div class="mboxes">${GWTC.GAZ.filter(g=>GROUPS.includes(g)).map(box).join("")}</div>`;
   $(".macts").hidden=!HAS_HID;
   $("#hpoff").hidden=!EMB;
   if(POP)popUI(POP);

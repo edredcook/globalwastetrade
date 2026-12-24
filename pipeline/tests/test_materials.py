@@ -1,4 +1,6 @@
+import json
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -57,6 +59,24 @@ class Materials(unittest.TestCase):
             for m in re.finditer(r"(\w+):\{n:\"[^\"]+\",codes:\"[^\"]+\",f:([\d.]+)(,[^}]*)?\}", block):
                 if "core:true" not in (m.group(3) or ""):
                     self.assertRegex(m.group(3) or "", r"src:\"(Source|Assumption)", (mat, m.group(1)))
+
+    def test_materials_listed_a_to_z(self):
+        # The material buttons, the boxes under More details and the HS code list run A to Z by the name shown
+        # (Ed, 24 Dec 2026). GORD, the order of links and data files, is a separate list and stays as it was.
+        js = ("global.window={};global.document={addEventListener(){},querySelector(){return null},"
+              "querySelectorAll(){return []}};require(process.argv[1]);const G=window.GWTC;"
+              "process.stdout.write(JSON.stringify({gord:G.GORD,gaz:G.GAZ,names:G.GAZ.map(g=>G.GLAB[g].replace('&amp;','and')),"
+              "boxes:G.GAZ.map(g=>G.MCFG[g].n),buttons:G.groupButtons([])}))")
+        out = subprocess.run(["node", "-e", js, str(ROOT / "site" / "controls.js")],
+                             check=True, capture_output=True, text=True, encoding="utf-8").stdout
+        d = json.loads(out)
+        self.assertEqual(d["names"], sorted(d["names"], key=str.lower))
+        self.assertEqual(d["boxes"], sorted(d["boxes"], key=str.lower))
+        self.assertEqual(sorted(d["gaz"]), sorted(d["gord"]))
+        self.assertEqual(re.findall(r'data-mat="(\w+)"', d["buttons"]), d["gaz"])
+        self.assertEqual(d["gord"][:4], ["plastic", "paper", "metals", "textiles"])
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn("GWTC.GAZ.filter(g=>GROUPS.includes(g)).map(box)", html)
 
     def test_explorer_has_the_material_controls(self):
         for page in ("explorer.html",):
