@@ -1,6 +1,7 @@
 """Every public page carries what search engines and link previews need."""
 import json
 import re
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -40,6 +41,18 @@ class Heads(unittest.TestCase):
                 self.assertIn(f'<meta name="twitter:image" content="{img}">', h)
                 self.assertEqual(h.count("<title>"), 1)
 
+    def test_each_page_has_its_own_title_description_and_one_heading(self):
+        seen = {}
+        for page in PAGES:
+            h, html = head(page), (SITE / page).read_text(encoding="utf-8")
+            title = re.search(r"<title>(.+?)</title>", h).group(1)
+            desc = re.search(r'<meta name="description" content="([^"]+)"', h).group(1)
+            with self.subTest(page=page):
+                self.assertNotIn(title, seen)
+                self.assertNotIn(desc, seen)
+                self.assertEqual(len(re.findall(r"<h1[ >]", html)), 1)
+            seen[title] = seen[desc] = page
+
     def test_structured_data_parses(self):
         found = {}
         for page in PAGES:
@@ -49,8 +62,15 @@ class Heads(unittest.TestCase):
         ds = found["Dataset"]
         self.assertEqual(ds["license"], "https://creativecommons.org/licenses/by/4.0/")
         self.assertEqual(ds["creator"]["name"], "Ed Cook")
-        for dl in ds["distribution"]:
-            self.assertTrue((SITE / dl["contentUrl"][len(BASE):]).exists(), dl["contentUrl"])
+        # the API files are written on deploy (pipeline/build_api.py), so check them against what it writes
+        sys.path.insert(0, str(SITE.parent / "pipeline"))
+        import build_api
+        made = {f"api/v1/{f}" for f in ("index.json", "totals.csv", "countries.csv", "dictionary.csv", "streams.csv", "shares.csv")}
+        groups = {f"api/v1/country-totals/{g}.csv" for g in build_api.GROUPS}
+        files = {dl["contentUrl"][len(BASE):] for dl in ds["distribution"]}
+        self.assertEqual(files - made - groups, set())
+        self.assertEqual(groups - files, set(), "every material group has its CSV")
+        self.assertEqual(ds["creator"]["sameAs"], "https://orcid.org/0000-0003-3902-7705")
         self.assertIn("WebSite", found)
 
     def test_linked_files_exist(self):

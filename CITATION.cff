@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the dataset as below."
+type: dataset
+title: "Global Waste Trade Data Observatory"
+authors:
+  - family-names: Cook
+    given-names: Ed
+    orcid: "https://orcid.org/0000-0003-3902-7705"
+abstract: >-
+  Free, open data on the international trade in waste since 2008, by exporter, importer, waste stream and year,
+  for 13 material groups. Made from UN Comtrade and national statistics, with exporters' reports, importers' reports
+  and a resolved quantity kept separate.
+keywords:
+  - waste trade
+  - plastic waste
+  - scrap metal
+  - recovered paper
+  - used clothing
+  - e-waste
+  - UN Comtrade
+  - circular economy
+license: CC-BY-4.0
+url: "https://globalwastetrade.org"
+repository-code: "https://github.com/edredcook/globalwastetrade"
+date-released: "2026-11-25"

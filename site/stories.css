@@ -69,6 +69,11 @@ svg text{font-family:var(--body);fill:var(--muted)}
 svg .ax text{font-size:15px;font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 .chart{width:100%;display:block}
+/* Room kept for numbers and charts until they are drawn, so the text below does not jump */
+svg.chart:not([viewBox]){height:400px}.p-grid2 svg.chart:not([viewBox]){height:300px}
+.c-big:empty{min-height:84px}.p-tiles:empty{min-height:128px}.mb:empty{min-height:649px}
+@media (min-width:1100px){.c-big:empty{min-height:111px}.p-tiles:empty{min-height:142px}}
+@media (max-width:560px){.c-big:empty{min-height:256px}.p-tiles:empty{min-height:225px}.mb:empty{min-height:1013px}svg.chart:not([viewBox]){height:350px}.p-grid2 svg.chart:not([viewBox]){height:240px}}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--box-r);padding:18px 20px 12px}
 .card>header{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .card h2{font-size:27px}
