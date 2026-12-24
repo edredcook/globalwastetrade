@@ -103,9 +103,9 @@ class ImputedStar(unittest.TestCase):
         t = json.loads((SITE / "content" / "terms.json").read_text(encoding="utf-8"))
         for k in ("imputed_title", "imputed_text", "imputed_link"):
             self.assertTrue(t.get(k), k)
-        self.assertIn('IMP="about.html#imputation"', self.gloss)
+        self.assertIn('IMP="methods.html#imputation"', self.gloss)
         self.assertIn("imp:impHtml", self.gloss)
-        a = json.loads((SITE / "content" / "about.json").read_text(encoding="utf-8"))
+        a = json.loads((SITE / "content" / "methods.json").read_text(encoding="utf-8"))
         self.assertIn("### Imputation {#imputation}", a["method"])
 
 

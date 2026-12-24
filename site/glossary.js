@@ -1,12 +1,12 @@
 // What 'resolved', 'embedded plastic' and the stream tags mean, the same on every page. Any element with data-def="res"
 // or data-def="emb" gets a pop-out (other terms a page registers with GWTDef.add get the same pop-out,
 // under their own data-def) on hover or keyboard focus with a mouse, on tap with a touch screen. Each links
-// to the fuller account on the About page (about.html#resolved, about.html#embedded-materials).
+// to the fuller account on the Methods page (methods.html#resolved, methods.html#embedded-materials).
 // data-def="emb" with data-noun="paper" (or metal, textiles, wood) defines embedded paper and so on.
 // GWTDef.wrap(html) marks each 'resolved' and 'embedded plastic' in page text, so text edited at /admin
 // needs no markup. A page with a Resolve by menu sets GWTDef.method to return its choice.
 window.GWTDef=(function(){
-  const LINK="about.html#resolved",EMB="about.html#embedded-materials",IMP="about.html#imputation";
+  const LINK="methods.html#resolved",EMB="methods.html#embedded-materials",IMP="methods.html#imputation";
   // The Resolved pop-out's words: content/terms.json, edited at /admin. {method} and {how} in
   // resolved_chosen are filled from resolved_methods for the Resolve by choice.
   let T=null;
@@ -21,7 +21,7 @@ window.GWTDef=(function(){
     product:"<b>Product</b><p>Wood pellets (HS 4401.31) are a manufactured fuel. The customs code does not describe them as waste, unlike sawdust and wood waste and scrap (HS 4401.41, 4401.49).</p>",
     byproduct:"<b>By-product</b><p>Granulated slag (HS 2618) is a by-product of iron and steel making, used mainly to make cement. The customs code does not describe it as waste, unlike slag, dross and scale (HS 2619).</p>"};
   const TAGKEY={"(used goods)":"used","(product)":"product","(by-product)":"byproduct"};
-  // Embedded plastic (Ed, 11 Dec 2026: one term everywhere, defined in the same words as About#embedded-materials)
+  // Embedded plastic (Ed, 11 Dec 2026: one term everywhere, defined in the same words as Methods#embedded-materials)
   function embHtml(t){
     const n=(t&&t.dataset&&t.dataset.noun)||"plastic";
     if(n==="plastic")return `<b>Embedded plastic</b><p>Plastic traded inside wastes of other materials, such as used clothing, e-waste, refuse-derived fuel and bales of paper. The quantity of embedded plastic was estimated by multiplying each waste's traded quantity by the percentage of plastic in that waste, for example 27.4% for electronic assemblies and boards (HS 8549.31, 8549.39).</p><p>Plastic scrap (HS 3915), used tyres (HS 4012.20) and rubber waste (HS 4004) are not embedded plastic, because they are traded under their own codes for plastic and rubber.</p><a href="${EMB}">Percentages and sources</a>`;

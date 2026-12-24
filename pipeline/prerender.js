@@ -86,9 +86,12 @@ async function story(page,html){
   return html.slice(0,ol)+"<ol>"+list+"</ol>"+html.slice(ol+9);
 }
 async function about(html){
-  const {by,slots}=await run(html,"about",["text.js","controls.js","about.js"]);
+  return fillSlots(html,(await run(html,"about",["text.js","about.js"])).slots);
+}
+async function methods(html){
+  const {by,slots}=await run(html,"methods",["text.js","controls.js","methods.js"]);
   html=fillSlots(html,slots);
-  return byId(byId(html,by,"about-sources"),by,"emb-rows");
+  return byId(byId(html,by,"method-sources"),by,"emb-rows");
 }
 async function validation(html){
   const {by}=await run(html,"validation",["matcol.js","validation.js"]);
@@ -121,7 +124,7 @@ function changed(f){
     return git(["log","-1","--format=%cs","--",f]);
   }catch(e){return ""}
 }
-const CONTENT={"":"landing","overview.html":"home","plastics.html":"plastics","tyres.html":"tyres","about.html":"about"};
+const CONTENT={"":"landing","overview.html":"home","plastics.html":"plastics","tyres.html":"tyres","methods.html":"methods","about.html":"about"};
 // A page's date is the later of its last text edit and the dataset's last build. Terms has neither, so it gets none.
 function sitemap(xml,updated){
   return xml.replace(/<loc>([^<]+)<\/loc>(?!<lastmod>)/g,(m,loc)=>{
@@ -131,7 +134,7 @@ function sitemap(xml,updated){
 }
 
 async function main(out){
-  const updated=json("data/manifest.json").updated||"",jobs={"index.html":home,"about.html":about,"validation.html":validation};
+  const updated=json("data/manifest.json").updated||"",jobs={"index.html":home,"about.html":about,"methods.html":methods,"validation.html":validation};
   for(const p in STORY)jobs[p]=h=>story(p,h);
   jobs["explorer.html"]=async h=>{if(!updated)return h;const n=h.replace(/("@type":"Dataset",(?:(?!<\/script>)[\s\S])*?"datePublished":"[^"]*")(?:,"dateModified":"[^"]*")?/,`$1,"dateModified":"${updated}"`);if(n===h)throw new Error("no dataset record");return n};
   jobs["sitemap.xml"]=async x=>sitemap(x,updated);

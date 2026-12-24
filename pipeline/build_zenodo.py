@@ -34,7 +34,7 @@ Each trade route has three values in separate columns: the exporter's report, th
 
 The records come from UN Comtrade, with national statistics added for recent months. Records with no weight, or with a price per tonne far from the median, were corrected or reviewed, and are listed at https://globalwastetrade.org/validation.html. Missing reports were imputed from partners' reports or from trends, and the imputed routes are in their own file. {" and ".join(part)} {"were" if len(part) > 1 else "was"} built in part from monthly returns, because annual returns were not complete when the dataset was last updated ({date}).
 
-Methods and sources: https://globalwastetrade.org/about.html. Data derived from UN Comtrade should also carry 'Source: UN Comtrade'."""
+Methods and sources: https://globalwastetrade.org/methods.html. Data derived from UN Comtrade should also carry 'Source: UN Comtrade'."""
 
 
 def main(folder):
@@ -111,7 +111,7 @@ Cook, E. (2026) *Global Waste Trade Data Observatory: international waste trade 
 
 **Publisher:** Zenodo
 
-**Related works:** Is described by, https://globalwastetrade.org/about.html (URL). Is supplemented by, https://github.com/edredcook/globalwastetrade (URL, Software)
+**Related works:** Is described by, https://globalwastetrade.org/methods.html (URL). Is supplemented by, https://github.com/edredcook/globalwastetrade (URL, Software)
 """, encoding="utf-8")
     size = sum(p.stat().st_size for p in files.iterdir()) / 1e6
     print(f"{len(list(files.iterdir()))} files, {size:.1f} MB, in {files}; form text in {out / 'record.md'}")

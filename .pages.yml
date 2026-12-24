@@ -547,10 +547,10 @@ content:
   format: json
   fields:
   - name: why_title
-    label: Purpose heading
+    label: About heading
     type: string
   - name: why
-    label: Purpose text
+    label: About text
     type: text
     description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
   - name: letters
@@ -565,6 +565,12 @@ content:
     label: Licence
     type: text
     description: Blank line = new paragraph.
+- name: methods
+  label: Methods
+  type: file
+  path: site/content/methods.json
+  format: json
+  fields:
   - name: definitions_title
     label: Definitions heading
     type: string
@@ -662,7 +668,7 @@ content:
       label: Description
       type: string
   - name: resolved_link
-    label: Link to About
+    label: Link to Methods
     type: string
   - name: imputed_title
     label: Imputed heading
@@ -672,7 +678,7 @@ content:
     type: text
     description: 'Shown on the Imputed column of the Data Explorer key. Bullets start with "- ".'
   - name: imputed_link
-    label: Imputed link to About
+    label: Imputed link to Methods
     type: string
 - name: records
   label: 'Data Explorer: reporting coverage and sources'

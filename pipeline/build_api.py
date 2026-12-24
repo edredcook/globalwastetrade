@@ -426,7 +426,7 @@ def main(out=None, groups=None, years=None):
         "site": "https://globalwastetrade.org",
         "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
         "cite_as": CITE,
-        "source": "UN Comtrade (HS as reported), cleaned and reconciled by the Observatory; see https://globalwastetrade.org/about.html",
+        "source": "UN Comtrade (HS as reported), cleaned and reconciled by the Observatory; see https://globalwastetrade.org/methods.html",
         "built": max((json.loads(group_file("plastic", y).read_text(encoding="utf-8"))["meta"].get("built", "")
                       for y in years if group_file("plastic", y).exists()), default=""),
         "years": years, "default_year": man.get("default"), "year_status": {str(y): s for y, s in status.items()},

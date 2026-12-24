@@ -10,4 +10,4 @@ Please cite as:
 
 The source data keep their own terms. Figures derived from UN Comtrade should also carry
 "Source: UN Comtrade", and re-use of original UN Comtrade records is covered by the
-UN Comtrade licence. The full list of sources is on the site's About page.
+UN Comtrade licence. The full list of sources is on the site's Methods page.
