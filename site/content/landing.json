@@ -71,7 +71,7 @@
     {
       "number": "{months}",
       "unit": " months",
-      "title": "of {last} filed so far, scaled to a full year and labelled modelled",
+      "title": "of {last} filed so far, scaled to a full year and labelled imputed",
       "chart": "months",
       "link_text": "Time series",
       "link": "explorer.html#time-series"

@@ -46,9 +46,9 @@
       vkey(E.map(([k,v])=>[col(k),k,rnd(v/unit,dp)]),label);
   }
   const CH={
-    years:L=>{const ys=[];for(let y=L.first;y<=L.last;y++)ys.push(y);
-      return `<div class="lg-yr" style="--n:${ys.length}">${ys.map(y=>`<i class="${L.modelled.includes(y)?"mod":L.part.includes(y)?"part":""}" title="${y}"></i>`).join("")}</div>`+
-        `<div class="lg-ax"><span>${L.first}</span><span>${L.last}</span></div>`+key([["var(--or)","Reported"],[hatch("var(--or)"),"Imputed"]])},
+    // each block fills to the part of its year's tonnes that is reported; under 1% imputed is too thin to draw
+    years:L=>`<div class="lg-yr" style="--n:${L.nyears}">${L.imputed_pct.map((p,j)=>`<i${p<1?"":` class="part" style="--r:${100-p}%"`} title="${L.first+j}${p>0?`: ${pc(p)} imputed`:""}"></i>`).join("")}</div>`+
+        `<div class="lg-ax"><span>${L.first}</span><span>${L.last}</span></div>`+key([["var(--or)","Reported"],[hatch("var(--or)"),"Imputed"]]),
     records:L=>bar(L.records_by,1e3,0,"Thousand reports, all years"),
     streams:L=>`<div class="lg-sq">${Object.entries(L.streams_by).map(([g,n])=>`<span>${esc(g)}</span><div>${`<i style="background:${col(g)}"></i>`.repeat(n)}</div>`).join("")}</div>`,
     materials:L=>bar(L.mat,1e6,1,`Million tonnes, ${L.year}, resolved`),

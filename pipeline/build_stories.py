@@ -50,13 +50,18 @@ _REL = json.load(open(D + 'reliability.json')) if os.path.exists(D + 'reliabilit
 _YEARS = json.load(open(D + 'flows.json'))['years']
 
 
+def exweight(ex, rc, i):
+    """Weight on the exporter's report where both sides report the route in year index i."""
+    y = str(_YEARS[i]); sc = _REL['scores'].get(y, {}); med = _REL['median'].get(y, 0.5)
+    se = sc.get(str(ex), med); si = sc.get(str(rc), med)
+    return si / (se + si) if se + si > 0 else 0.5
+
+
 def wmean(a, b, ex, rc, i):
     """Resolve one route in year index i: weighted mean where both report, else the one report."""
     if not (a > 0 and b > 0):
         return max(a, b)
-    y = str(_YEARS[i]); sc = _REL['scores'].get(y, {}); med = _REL['median'].get(y, 0.5)
-    se = sc.get(str(ex), med); si = sc.get(str(rc), med)
-    w = si / (se + si) if se + si > 0 else 0.5
+    w = exweight(ex, rc, i)
     return w * a + (1 - w) * b
 
 
@@ -843,6 +848,33 @@ def resolved_by(i, y):
     return {m: round(x) for m, x in zip(MC_METHODS, acc)}
 
 
+def imputed_percent(ys):
+    """Percentage of each year's tonnes that is imputed, every waste, each stream once: the year blocks on the
+    landing Home. As the Explorer's Resolved view counts it: annual returns and the months filed are reported, and the
+    rest of a part year, scaled up from those months, is imputed. The base is the whole year."""
+    tot, imp = [0.0] * len(ys), [0.0] * len(ys)
+    for _, ss in HOME_GROUPS:
+        for s in ss:
+            if not os.path.exists(D + ('flows.json' if s == 'flows' else f'flows_{s}.json')):
+                continue
+            d = L(s); at = {y: j for j, y in enumerate(d['years'])}
+            for i, y in enumerate(ys):
+                if y not in at:
+                    continue
+                r = {}   # route -> {view: (tonnes, tonnes of those imputed)}
+                for v in '01':
+                    p = (d.get('reported_part') or {}).get(v) or [[]] * len(at)
+                    part = dict(zip(p[at[y]][::2], p[at[y]][1::2])); A = d['flows'][v][at[y]]
+                    for k in range(0, len(A), 4):
+                        r.setdefault((d['codes'][A[k]], d['codes'][A[k + 1]]), {})[v] = (
+                            A[k + 2], A[k + 2] * (1 - part.get(A[k + int(v)], 1)))
+                for (ex, rc), o in r.items():
+                    (a, ma), (b, mb) = o.get('0', (0, 0)), o.get('1', (0, 0))
+                    w = exweight(ex, rc, i) if a > 0 and b > 0 else float(a >= b)
+                    tot[i] += w * a + (1 - w) * b; imp[i] += w * ma + (1 - w) * mb
+    return [round(100 * m / t, 1) if t else 0.0 for t, m in zip(tot, imp)]
+
+
 # Stage 12: the landing Home page: the counts in its statements and the routes on its map
 # Countries each national source reports for, by the source names model_part_year.py writes in the data notes
 NATIONAL = {"Eurostat Comext": 27, "UK HMRC": 1, "US Census Bureau": 1, "Japan Customs (e-Stat)": 1,
@@ -857,8 +889,7 @@ def stage12(store):
     import build_site_data as bsd
     man = json.load(open(D + 'manifest.json'))
     ys = store['years']; n = len(ys); y = man['default']; i = ys.index(y); last = ys[-1]
-    out = {'year': y, 'first': ys[0], 'last': last, 'nyears': n,
-           'modelled': man.get('modelled', []), 'part': man.get('part_modelled', [])}
+    out = {'year': y, 'first': ys[0], 'last': last, 'nyears': n, 'imputed_pct': imputed_percent(ys)}
     # Streams, groups and HS codes as the pipeline selects them (Plastics counts its polymers, tyres and rubber)
     from polymers import KEYS
     streams = {'plastic': list(KEYS) + ['tyres', 'rubber']}
