@@ -28,7 +28,7 @@ class CountryPickerTest(unittest.TestCase):
         self.assertNotIn("${mapCodeS()}", self.html)
         self.assertIn("Source: ${verOf(mapCodeS())}", self.html)
         self.assertIn("verOf(mapCodeS())", self.html)
-        self.assertIn("mapCodes().map(", self.html)
+        self.assertIn("<dl>${mapCodes().slice().sort((a,b)=>a[0].localeCompare(b[0],\"en\")).map(", self.html)
         self.assertIn("materials:dlMaterials(o.code)", self.html)
         # Get the data: each row names its own codes; the notes name only the picked country's
         self.assertIn("put(r,item(k,false)", self.html)
