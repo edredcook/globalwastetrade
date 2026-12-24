@@ -1,0 +1,25 @@
+/* Country pages (site/country/, pipeline/build_country_pages.py); the rest of the style is stories.css */
+[hidden]{display:none!important}
+.ct-hero{padding-block:40px 20px;display:grid;gap:26px}
+.ct-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 28px;flex-wrap:wrap}
+.ct-top h1{font-size:clamp(32px,4.4vw,52px)}
+.ct-sub{margin:10px 0 0;color:var(--muted);font-size:17px}
+.ct-secs{display:grid;gap:22px;padding-block:14px 40px}
+.ct-secs>*,.ct-two>*{min-width:0}
+.ct-page .card h2{font-size:23px;margin-bottom:6px}
+.ct-two{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ct-w{overflow-x:auto}
+.ct{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+.ct th,.ct td{padding:7px 0 7px 14px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent);white-space:nowrap}
+.ct tr:first-child th:first-child,.ct tbody th{text-align:left;padding-left:0;font-weight:600;white-space:normal;min-width:130px}
+.ct thead th{font-size:14px;font-weight:600;color:var(--muted);vertical-align:bottom;border-bottom-color:var(--border);white-space:normal}
+.ct thead th.g{text-align:center;color:var(--ink);font-size:16px}
+.ct thead th.x{color:var(--out)}.ct thead th.m{color:var(--in)}.ct thead th.r{color:var(--res)}
+.ct .tot th,.ct .tot td{font-weight:700;border-bottom:0}
+.ct a{color:inherit}
+.ct-star{margin:-10px 0 0;font-size:15px;color:var(--muted)}
+.ct-more h2{font-size:23px}
+.ct-more ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+.tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:14px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:30;max-width:280px}
+@media (max-width:1100px){.ct-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.ct{font-size:14.5px}.ct tr:first-child th:first-child,.ct tbody th{min-width:104px}.ct td,.ct thead th.x,.ct thead th.m,.ct thead th.r{padding-left:10px}}
