@@ -181,6 +181,20 @@ class Content(unittest.TestCase):
         import build_stories, model_part_year
         self.assertEqual(set(model_part_year.SOURCE_NAMES.values()), set(build_stories.NATIONAL))
 
+    def test_home_year_blocks_show_the_imputed_part_of_each_year(self):
+        # Ed (2026-12-24): the blocks follow the data, not a fixed half or whole hatched block for the latest years
+        man = json.loads((SITE / "data" / "manifest.json").read_text(encoding="utf-8"))
+        L = json.loads((SITE / "data" / "stories_landing.json").read_text(encoding="utf-8"))["landing"]
+        pct = dict(zip(range(L["first"], L["last"] + 1), L["imputed_pct"]))
+        self.assertEqual(len(L["imputed_pct"]), L["nyears"])
+        part = set(man.get("modelled", [])) | set(man.get("part_modelled", []))
+        for y, p in pct.items():
+            self.assertTrue(0 <= p < 100, y)
+            if y not in part:
+                self.assertEqual(p, 0, y)
+        for y in man.get("modelled", []):
+            self.assertGreater(pct[y], 0, y)
+
     def test_home_method_buttons_match_the_explorer(self):
         # the Resolve by buttons on Home are the methods the Explorer offers, each with a total, and the count says how many
         js = (SITE / "landing.js").read_text(encoding="utf-8")
