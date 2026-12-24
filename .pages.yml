@@ -549,14 +549,38 @@ content:
   - name: why_title
     label: About heading
     type: string
-  - name: why
-    label: About text
+  - name: lead
+    label: Opening statement
+    type: text
+    description: One or two sentences, shown in large type beside the photo.
+  - name: needed_title
+    label: First column heading
+    type: string
+  - name: needed
+    label: First column text
     type: text
     description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
+  - name: does_title
+    label: Second column heading
+    type: string
+  - name: does
+    label: Second column text
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
+  - name: for_title
+    label: Third column heading
+    type: string
+  - name: for
+    label: Third column text
+    type: text
+    description: Blank line = new paragraph. *italic*, **bold**, [link text](https://…).
+  - name: who_title
+    label: Biography heading
+    type: string
   - name: letters
     label: Letters after name
     type: string
-    description: 'Shown in small text after "Ed Cook". For example: PhD, MSc, MCIWM'
+    description: 'Shown under "Ed Cook", below the photo. For example: PhD, MSc, MCIWM'
   - name: bio
     label: Biography
     type: text

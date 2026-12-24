@@ -47,7 +47,7 @@ class Prerender(unittest.TestCase):
                 self.assertNotIn("[[", re.sub(r"<script.*?</script>", "", h, flags=re.S))
 
     def test_an_edited_paragraph_reaches_the_page(self):
-        first = json.loads((SITE / "content" / "about.json").read_text(encoding="utf-8"))["why"].split("\n")[0]
+        first = json.loads((SITE / "content" / "about.json").read_text(encoding="utf-8"))["lead"].split("\n")[0]
         plain = re.split(r"[\[*(<&]", first)[0].strip()
         self.assertGreater(len(plain), 20)
         self.assertIn(plain, words(self.html("about.html")))
