@@ -23,10 +23,15 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Global Waste Trade Data Observatory","alternateName":["Global Waste Trade","Global Waste Trade Data Hub","globalwastetrade.org"],"url":"https://globalwastetrade.org/"}</script>
 <meta name="theme-color" content="#13212a">
 <link rel="stylesheet" href="vendor/fonts/fonts.css?v=ca75f4d2c2">
-<link rel="stylesheet" href="stories.css?v=bb6c69b670">
+<link rel="stylesheet" href="stories.css?v=6240319b84">
 <link rel="stylesheet" href="share.css?v=85cdec14c0">
 <link rel="stylesheet" href="landing.css?v=44f18304cc">
-<script>(function(){var h=location.hash.slice(1),q=location.search.slice(1).split("&").filter(Boolean);var own=function(x){return /^(hv|ht|hpk|hps)=/.test(x)};if(q.some(function(x){return !own(x)})||/^(explore|build|rankings|getdata|credits)$/.test(h))location.replace("explorer.html"+location.search+location.hash);else if(q.length||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overview.html"+location.search+location.hash)})()</script>
+<script>(function(){
+// Old Home links: the Data Explorer's choices go to the Data Explorer, the Overview's to the Overview. Anything else (fbclid, utm_source, ref) stays here.
+var EX=/^(mat|imp|count|to|from|part|ov|mode|lo|dlw|year|hk|c|grp|v|m|pm|inc|fd|fg|wr|hl|bt|bs|bms|bmd|bg|bsp|bn|bv|bm|btc|blt|bas|rm|sch|bsch|top|rd|reg|nr|lv|bf|tdir|tsch|ts|tr|y0|y1|ya|yb|split|ct|sm|incn|cov|ev|tfd|hdir|gdir|cdir|cgrp|with)=/,OV=/^(hv|ht|hpk|hps)=/;
+var h=location.hash.slice(1),q=location.search.slice(1).split("&"),any=function(re){return q.some(function(x){return re.test(x)})};
+if(any(EX)||/^(explore|build|rankings|getdata|credits)$/.test(h))location.replace("explorer.html"+location.search+location.hash);
+else if(any(OV)||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overview.html"+location.search+location.hash)})()</script>
 <script src="swipe.js?v=9a348c9da9"></script>
 <script src="usage.js?v=3566bf54b5" defer></script>
 </head>

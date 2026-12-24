@@ -1,12 +1,18 @@
 # Global Waste Trade Data Observatory
 
-Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for the international trade in plastic waste, built on UN Comtrade data.
+Free, open data on the international trade in waste, by country, waste stream and year since 2008. This repository holds the source of [globalwastetrade.org](https://globalwastetrade.org) and the pipeline that builds its data from UN Comtrade and national statistics.
+
+- **Materials:** 13 groups: plastics, paper and card, metals, textiles, e-waste, batteries, glass, wood, slag and ash, hazardous waste, animal and organic waste, ships for breaking and refuse-derived fuel.
+- **Three views of every trade route:** exporters' reports, importers' reports, and a resolved quantity made from the two. Exporters' and importers' reports are never added together.
+- **See it:** [Data Explorer](https://globalwastetrade.org/explorer.html) (map, country profiles, charts and downloads), [Overview](https://globalwastetrade.org/overview.html), [Plastics](https://globalwastetrade.org/plastics.html), [Tyres](https://globalwastetrade.org/tyres.html), [Validation](https://globalwastetrade.org/validation.html).
+- **Download it:** CSV and JSON files listed in the [data API catalogue](https://globalwastetrade.org/api/v1/index.json), or an [AI connector](https://globalwastetrade.org/llms.txt).
+- **Cite it:** Cook, E. (2026) *Global Waste Trade Data Observatory*. Available at: https://globalwastetrade.org. Licence: CC BY 4.0.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
-| `site/` | The website: the Explorer (`explorer.html`, with its Time series tab in `timeseries.js`; `trends.html` forwards old Trends links there), Validation (`validation.html`, `validation.js`) and About (`about.html`), served as is. No build step. |
+| `site/` | The website: the Explorer (`explorer.html`, with its Time series tab in `timeseries.js`; `trends.html` forwards old Trends links there), Validation (`validation.html`, `validation.js`) and About (`about.html`), served as is, apart from the two steps Render runs on each deploy (`pipeline/build_api.py` and `pipeline/prerender.js`). |
 | `site/data/` | The data the page loads: `manifest.json` lists the years, `plastic_<year>.json` holds each year's trade records, `trends.json` and `trends_<stream>.json` the yearly totals (used by the explorer's side panel), and `flows.json` and `flows_<stream>.json` every route for every year, per view, which the Trends page filters by country, region and income group. `completeness.json` and `completeness.csv` say who reported HS 3915 exports and imports each year, and each `plastic_<year>.json` carries a `reporting` block used to hatch non-reporters on the map. `imputed_<year>.json` (and `imputed` in each flows file) holds the routes filled in for non-reporters by `pipeline/impute.py`, shown only when "Imputed" is switched on. `manifest.json` also names the `default` year (the most recent with normal coverage) and the `modelled` years. |
 | `site/vendor/` | d3 7.8.5, d3-sankey 0.12.3 and topojson-client 3.1.0, kept locally. |
 | `pipeline/fetch_comtrade.py` | Downloads one year of HS 3915 records from the Comtrade API, or with `--name mixed` the wastes that carry plastic amongst other materials. |
@@ -19,6 +25,7 @@ Source for [globalwastetrade.org](https://globalwastetrade.org): an explorer for
 | `pipeline/income_history.py` | Turns the World Bank's historical income classification (OGHIST.xlsx) into `pipeline/reference/income_history.json`. |
 | `pipeline/reference/` | Country names, income groups (the World Bank group for each year), region schemes, and BACI 2023 figures kept only to check the Comtrade figures for plastic traded amongst other materials. |
 | `pipeline/build_api.py` | Writes the public data API in `site/api/v1/` (routes, country totals and world totals as CSV, with a catalogue and data dictionary) from `site/data`. Render runs it on every deploy; `--meta` rewrites `streams.csv` and `shares.csv` from `site/controls.js`. `site/llms.txt` points AI tools to it. |
+| `pipeline/prerender.js` | Writes the page text edited at /admin (`site/content/*.json`) and the Validation tables into the HTML, and the dates into the sitemap, for search engines and AI tools that do not run scripts. Render runs it on every deploy; its output is not kept here. |
 | `mcp/` | The AI connector: an MCP server on Cloudflare Workers (free plan) that answers questions from AI apps using the files in `api/v1/compact/`. Live at https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp. Deployed by `.github/workflows/mcp.yml` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are set. Tests: `cd mcp && node --test`. |
 | `render.yaml` | Render Blueprint for hosting. |
 

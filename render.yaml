@@ -1,11 +1,12 @@
 # Render Blueprint: a free static site served from ./site
 # The build writes the public data API (site/api/v1/, pipeline/build_api.py) from site/data;
-# if it fails, the site still deploys without it.
+# if it fails, the site still deploys without it. It then writes the text edited at /admin into the
+# pages' HTML (pipeline/prerender.js), for search engines and AI tools that do not run scripts.
 services:
   - type: web
     name: globalwastetrade
     runtime: static
-    buildCommand: python3 pipeline/build_api.py || echo "Data API files not built"
+    buildCommand: (python3 pipeline/build_api.py || echo "Data API files not built"); (node pipeline/prerender.js --in-place || echo "Some page text not written into the pages")
     staticPublishPath: ./site
     headers:
       - path: /*
