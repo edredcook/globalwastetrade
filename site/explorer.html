@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-maplook="glow">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -280,9 +280,25 @@ html.fslock,html.fslock body{overflow:hidden}
 .mapbox svg:where(#map){display:block;width:100%;height:auto;background:var(--sea);touch-action:none;cursor:grab}
 .mapbox svg:active{cursor:grabbing}
 .country{fill:var(--land);stroke:var(--border);stroke-width:.5;cursor:pointer;transition:fill .2s,opacity .2s}
-/* Sea and land: Blue and green (the default) colours the sea blue and, while no shading colours the countries, the land green */
+/* Map looks (Layers > Map look > Map colours; MAPLOOKS lists them). Each sets the route colours: --mx the exporter's end,
+   --mi the importer's end, --mn country markers, --mt net trade labels; and --msea and --mland, the map under them.
+   Blue and green, and Grey, keep the site's own export and import colours (--mx0, --mi0). The same rules colour the
+   sample on each button. */
+:root{--mx0:var(--out);--mi0:var(--in);--mn0:var(--net);--sea-g:var(--sea);--land-g:var(--land)}
+[data-maplook]{--mx:var(--mx0);--mi:var(--mi0);--mn:var(--mn0);--mt:var(--mn0);--msea:var(--sea-n);--mland:var(--land-n)}
+[data-maplook="grey"]{--msea:var(--sea-g);--mland:var(--land-g)}
+[data-maplook="glow"]{--mx:#ffd166;--mi:#ff4d2e;--mn:#f6f8f9;--mt:#ffb37a;--msea:#1c2a33;--mland:#30434e}
+[data-maplook="dots"],[data-maplook="slate"]{--mx:#ff7a3d;--mi:#3cc3c4;--mn:#f6f8f9;--mt:#c3d0d6;--msea:#16242e;--mland:#2d404a}
+[data-maplook="white"]{--mx:#ff7a3d;--mi:#ffffff;--mn:#f6f8f9;--mt:#c3d0d6;--msea:#16242e;--mland:#2d404a}
+[data-maplook="black"]{--mx:#e0531f;--mi:#13212a;--mn:#13212a;--mt:#3f525c;--msea:#aed2e8;--mland:#d5e6bf}
+/* Blue sea; green land while no shading colours the countries */
 #map.nat{--sea:var(--sea-n);--water:var(--water-n)}
 #map.natland .country{fill:var(--land-n);stroke:var(--border-n)}
+.arc.solid{opacity:.9}
+.arcglow path{fill:none;stroke-linecap:round;opacity:.9}
+.arcdots path{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:1 12;opacity:.75;animation:arcdots 1.1s linear infinite}
+@keyframes arcdots{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){.arcdots{display:none}}
 .country:hover{stroke:var(--ink);stroke-width:1}
 .country.sel{stroke:var(--ink);stroke-width:1.6}
 .country.dim{opacity:.35}
@@ -298,8 +314,8 @@ html.fslock,html.fslock body{overflow:hidden}
 @keyframes flow{to{stroke-dashoffset:-18}}
 @media (prefers-reduced-motion:reduce){.arc.flow{animation:none;stroke-dasharray:none}}
 .node{stroke:var(--panel);stroke-width:1}
-.node.ring{fill:var(--land);stroke:var(--net);stroke-width:2px;vector-effect:non-scaling-stroke}
-.clabel{pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-linejoin:round;font-family:var(--body);font-weight:600}
+.node.ring{fill:var(--mhalo,var(--land));stroke:var(--mn);stroke-width:2px;vector-effect:non-scaling-stroke}
+.clabel{pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--mhalo,var(--land));stroke-linejoin:round;font-family:var(--body);font-weight:600}
 .clabel .l2{font-weight:700}
 .clabel.reg .l1{font-family:var(--display);font-weight:700}
 .rlabel{pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-linejoin:round;font-family:var(--display);font-weight:700}
@@ -332,8 +348,9 @@ html.fslock,html.fslock body{overflow:hidden}
 .legend .steps{gap:2px}
 .mapbox .legend .lk svg{flex:none;width:58px;height:10px;background:none;overflow:visible;cursor:default}
 .legend .lk line.mv{stroke-dasharray:2 6;animation:lkflow 1.2s linear infinite}
+.legend .lk line.mvd{stroke:#fff;stroke-width:1.3;stroke-dasharray:1 7;opacity:.75;animation:lkflow 1.2s linear infinite}
 @keyframes lkflow{to{stroke-dashoffset:-16}}
-@media (prefers-reduced-motion:reduce){.legend .lk line.mv{animation:none}}
+@media (prefers-reduced-motion:reduce){.legend .lk line.mv{animation:none}.legend .lk line.mvd{display:none}}
 /* Map tools, one stack at the bottom right: Layers, zoom, whole map, full screen. The Layers menu opens beside it
    (a sheet from the bottom of the screen on phones). */
 .zoomctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:2px;padding:3px;z-index:3;background:var(--panel);border:1px solid var(--border);border-radius:var(--box-r);box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -646,6 +663,18 @@ body .xband{background:transparent;border-bottom:0;box-shadow:none}
   #moreset{margin-top:-10px;padding-top:0}
   #map{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl,.pfview){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
+/* the map under each look: slate, or the light blue and green whatever the device's own dark setting */
+:is([data-maplook="glow"],[data-maplook="dots"],[data-maplook="slate"],[data-maplook="white"]) #map{--sea:var(--msea);--land:var(--mland);--water:#1f3a49;--border:#566a74;--mhalo:#16242e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#16242e;--res:#a48ef0;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;color-scheme:dark}
+[data-maplook="black"] #map{--sea-n:var(--msea);--land-n:var(--mland);--land:#f7f9f9;--water-n:#6fa8d0;--border-n:#a9bf98;--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#fff;--res:#6b4fb3;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
+:is([data-maplook="nat"],[data-maplook="grey"]) #legend{--mx:var(--out);--mi:var(--in);--mn:var(--net)}
+/* black marks need the map's own green behind them on the dark card */
+[data-maplook="black"] #legend .lk svg{background:var(--mland);box-shadow:0 0 0 3px var(--mland);border-radius:2px;margin-inline:3px}
+[data-maplook="black"] #legend .dot{box-shadow:0 0 0 3px var(--mland);margin-inline:3px 4px}
+[data-maplook="black"] #legend .pie b{color:var(--ink)!important}
+[data-maplook="black"] #legend .sq{box-shadow:0 0 0 1px var(--muted)}
+:is([data-maplook="glow"],[data-maplook="dots"],[data-maplook="slate"],[data-maplook="white"]) .mapbox .gwt-credit.onmap{background:rgba(22,36,46,.78);color:#c3d0d6}
+.presets.maplooks button{gap:8px;min-width:0;height:auto;min-height:38px;line-height:1.2;padding:5px 6px;white-space:normal}
+.maplooks svg{flex:none;width:44px;height:26px;border-radius:3px}
 :root:not(.xlight) :is(.mapside,.bopts,.tspanel,.sidetab:not(:hover,:focus-visible),.layers,.lyhd){background:#16232b}
 /* the Layers pop-out matches Map controls: dark, with the boxes a shade lighter */
 .layers{--land:#26363f}.lybox{background:var(--panel)}.layers .presets i{box-shadow:0 0 0 1px var(--muted)}
@@ -980,7 +1009,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
           <section class="lysec"><h3>Map look</h3>
             <div class="lybox"><div class="seg" id="look" role="group" aria-label="Map look"><button data-v="plain" aria-pressed="true">Plain</button><button data-v="relief" aria-pressed="false">Relief</button></div>
             <label class="mini" id="reliefbox" hidden><span>Relief strength <output id="mo-relief"></output></span><input type="range" id="m-relief" min="0.2" max="1" step="0.05"></label></div>
-            <div class="ctl lybox"><span>Sea and land</span><div class="seg" id="tint"><button data-v="nat" aria-pressed="true">Blue and green</button><button data-v="grey" aria-pressed="false">Grey</button></div></div>
+            <div class="ctl lybox"><span>Map colours</span><div class="presets maplooks" id="maplook" role="group" aria-label="Map colours"></div></div>
             <div class="ctl lybox"><span>Map area</span><div class="seg" id="globe"><button data-v="trade" aria-pressed="true">Trading world</button><button data-v="full" aria-pressed="false">Whole globe</button></div></div></section>
           <section class="lysec" id="shadebox"><h3>Shade countries</h3>
             <div class="lybox"><div class="seg" id="shade" role="group" aria-label="Shade countries"><button data-v="off" aria-pressed="true">Off</button><button data-v="size" aria-pressed="false">By trade</button><button data-v="inc" aria-pressed="false">Income group</button><button data-v="reg" aria-pressed="false">Region</button><button data-v="oecd" aria-pressed="false">OECD</button></div></div></section>
@@ -1319,9 +1348,17 @@ function letGo(){HOLD=false;const d=DUE;DUE=0;if(d&2)resolve();if(d)render();if(
 const B={type:"sankey",lv:["ex:c","rc:c"],side:"ex",group:"c",msplit:"g",mdir:"both",scheme:"wb",view:2,measure:"t",top:15,split:"r",norm:"abs",tcol:"shade",nlab:15,labt:"c"};
 const HEADN=300,RSTEPS=[10,15,20,25,30,40,45,50,60,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000,1e9],ALLR=1e9;
 const rIdx=v=>{let b=0;for(let i=0;i<RSTEPS.length;i++)if(Math.abs(RSTEPS[i]-v)<Math.abs(RSTEPS[b]-v))b=i;return b},rLab=v=>v>=ALLR?"All":d3.format(",")(v);
-const DDEF={preset:"container",dec:1,linc:false,out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",tint:"nat",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
+const DDEF={preset:"container",dec:1,linc:false,out:null,in:null,res:null,maxr:60,line:1,lab:"both",lval:"net",globe:"trade",lpos:"auto",ldens:3,lsize:11,anim:true,shade:"off",mlook:"glow",look:"relief",relief:.3,water:true,borders:true,grid:true,font:12,vals:true,nodew:12,gap:10,op:.35,lcol:"source",h:1};
 // v8: relief at 30% with lakes and rivers by default (Ed, 14 Dec 2026); other saved design choices carry over from v7.
-let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v8")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(s){delete s.look;delete s.relief;delete s.water}}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;D={...DDEF,...s}}}catch(e){}
+let D={...DDEF};try{let s=JSON.parse(localStorage.getItem("gwt-design-v8")||"null");if(!s){s=JSON.parse(localStorage.getItem("gwt-design-v7")||"null");if(s){delete s.look;delete s.relief;delete s.water}}if(s){if(s.choro&&!s.shade)s.shade="size";delete s.choro;
+  // the old 'Sea and land' choice: Grey stays grey, everybody else gets the default map look (Ed, 24 Dec 2026)
+  if(s.tint==="grey"&&!s.mlook)s.mlook="grey";delete s.tint;D={...DDEF,...s}}}catch(e){}
+// Map looks: solid = unbroken routes with white dots moving along them (else dashes); glow = a soft glow under the routes;
+// dark = slate map; mid = a colour halfway along; both = a selected country's routes keep the two colours. Colours: [data-maplook] rules.
+const MAPLOOKS={glow:{n:"Yellow to red",dark:1,solid:1,glow:1,both:1},dots:{n:"Orange to teal, dots",dark:1,solid:1,mid:"#ecdcc4"},slate:{n:"Orange to teal, dashes",dark:1,mid:"#ecdcc4"},
+  white:{n:"Orange to white",dark:1},black:{n:"Orange to black",light:1},nat:{n:"Blue and green"},grey:{n:"Grey"}};
+if(!MAPLOOKS[D.mlook])D.mlook=DDEF.mlook;
+const ML=()=>MAPLOOKS[D.mlook],MLFIX=()=>!!(ML().dark||ML().light);
 
 let GREY=null;GWTData.fetch("grey_ewaste.json").then(r=>r.ok?r.json():null).then(d=>{GREY=d}).catch(()=>{});
 let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),DLMP=null,TRWAIT=null,loadTR=null;// loadTR: the trend files, not asked for yet (only the Map's summary draws them)
@@ -1706,19 +1743,32 @@ const underTxt=()=>PMIN?`under ${fT(PMIN)}`:"no weight reported";
 const mlabel=m=>m==="t"?"tonnes":m==="usd"?"US$":"US$ per tonne";
 
 // ---------- design ----------
-const PRESETS={container:{n:"Container",out:null,in:null,res:null},ocean:{n:"Ocean",out:"#1d4e89",in:"#00a6a6",res:"#f49f0a"},cb:{n:"Colour-blind safe",out:"#d55e00",in:"#0072b2",res:"#009e73"},forest:{n:"Forest",out:"#b5562f",in:"#3c6e47",res:"#7d5ba6"},mono:{n:"Ink",out:"#1f2a33",in:"#7d8b94",res:"#4a6fa5"},neon:{n:"Signal",out:"#ff2e63",in:"#08d9d6",res:"#f9c74f"}};
+const PRESETS={container:{n:"Default",out:null,in:null,res:null},ocean:{n:"Ocean",out:"#1d4e89",in:"#00a6a6",res:"#f49f0a"},cb:{n:"Colour-blind safe",out:"#d55e00",in:"#0072b2",res:"#009e73"},forest:{n:"Forest",out:"#b5562f",in:"#3c6e47",res:"#7d5ba6"},mono:{n:"Ink",out:"#1f2a33",in:"#7d8b94",res:"#4a6fa5"},neon:{n:"Signal",out:"#ff2e63",in:"#08d9d6",res:"#f9c74f"}};
+// mlab: a value label's colour, a little paler on the slate maps so it reads over shaded countries.
+// Colours as the map itself has them (its look may differ from the page): read once, forgotten when the look changes or the map is redrawn
+const MCSS=new Map(),mcss=n=>{if(!MCSS.has(n))MCSS.set(n,getComputedStyle($("#map")).getPropertyValue(n).trim());return MCSS.get(n)};
+const MLNAT=()=>D.mlook==="nat"||D.mlook==="black",mlab=v=>ML().dark?d3.interpolateLab(css(v),"#ffffff")(.3):css(v),mgcol=g=>mcss("--g-"+(g||"NS").toLowerCase());
+// The colour t (0 to 1) of the way along a route, and the gradient's stops: flat near each end, blended between
+function routeMix(){const x=css("--mx"),i=css("--mi"),mid=!D.out&&!D.in&&ML().mid;return mid?d3.piecewise(d3.interpolateLab,[x,mid,i]):d3.interpolateLab(x,i)}
+function routeStops(){const f=routeMix(),at=!MLFIX()?null:ML().mid?[0,.2,.35,.5,.65,.8,1]:[0,.2,.32,.44,.56,.68,.8,1];
+  return at?at.map(t=>`<stop offset="${t}" stop-color="${f(Math.min(1,Math.max(0,(t-.2)/.6)))}"/>`).join("")
+    :`<stop offset="0" stop-color="${css("--mx")}"/><stop offset=".2" stop-color="${css("--mx")}"/><stop offset=".8" stop-color="${css("--mi")}"/><stop offset="1" stop-color="${css("--mi")}"/>`}
 function applyDesign(){
   const rs=document.documentElement.style;
   pressed("#dec","v",String(D.dec??1));
   for(const [k,v] of [["--out",D.out],["--in",D.in],["--res",D.res]]){if(v)rs.setProperty(k,v);else rs.removeProperty(k)}
-  $("#c-out").value=toHex(css("--out"));$("#c-in").value=toHex(css("--in"));$("#c-res").value=toHex(css("--res"));
+  document.documentElement.dataset.maplook=D.mlook;MCSS.clear();
+  // colours picked under Colours win over the look's own
+  for(const el of [document.documentElement,$("#legend")])for(const [k,v] of [["--mx",D.out],["--mi",D.in]]){if(v)el.style.setProperty(k,v);else el.style.removeProperty(k)}
+  {const b=$('#presets [data-p="container"]');b.dataset.maplook=D.mlook;[...b.children].forEach((i,n)=>i.style.background=MLFIX()?`var(${n?"--mi":"--mx"})`:n?"#0f7f86":"#e0531f")}
+  $("#c-out").value=toHex(css("--mx"));$("#c-in").value=toHex(css("--mi"));$("#c-res").value=toHex(css("--res"));
   for(const [id,k,f] of [["font","font",v=>v+" px"],["nodew","nodew",v=>v+" px"],["gap","gap",v=>v+" px"],["op","op",v=>Math.round(v*100)+"%"],["h","h",v=>v+"×"]]){$("#d-"+id).value=D[k];$("#o-"+id).textContent=f(D[k])}
   $("#m-maxr").value=rIdx(D.maxr);$("#mo-maxr").textContent=rLab(D.maxr);
   for(const [id,f] of [["line",v=>v+"×"],["lsize",v=>v+" px"],["ldens",v=>["","Few","Fewer","Normal","More","Lots"][v]]]){$("#m-"+id).value=D[id];$("#mo-"+id).textContent=f(D[id])}
   pressed("#lval","v",D.lab==="none"?"none":D.lval);pressed("#globe","v",D.globe);
   $("#d-lab").value=D.lab;$("#d-lpos").value=D.lpos;$("#d-lcol").value=D.lcol;
   for(const k of ["vals","linc"])pressed("#"+k,"v",D[k]?"on":"off");
-  pressed("#look","v",D.look);pressed("#tint","v",D.tint);$("#map").classList.toggle("nat",D.tint==="nat");pressed("#shade","v",D.shade);$("#reliefbox").hidden=D.look!=="relief";$("#m-relief").value=D.relief;$("#mo-relief").textContent=Math.round(D.relief*100)+"%";
+  pressed("#look","v",D.look);pressed("#maplook","v",D.mlook);$("#map").classList.toggle("nat",MLNAT());pressed("#shade","v",D.shade);$("#reliefbox").hidden=D.look!=="relief";$("#m-relief").value=D.relief;$("#mo-relief").textContent=Math.round(D.relief*100)+"%";
   for(const k of ["anim","water","borders","grid"])$("#ly-"+k+" input").checked=!!D[k];
   {const ls=document.querySelector("#laysrc");if(ls){ls.textContent=layerSrc();srcFit()}}
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===D.preset));
@@ -1727,6 +1777,7 @@ function applyDesign(){
 function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===String(val)?"true":"false"))}
 function toHex(c){const x=d3.color(c);return x?x.formatHex():"#000000"}
 $("#presets").innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button data-p="${k}" aria-pressed="false"><i style="background:${p.out||"#e0531f"}"></i><i style="background:${p.in||"#0f7f86"}"></i>${p.n}</button>`).join("");
+$("#maplook").innerHTML=Object.entries(MAPLOOKS).map(([k,l])=>`<button type="button" data-v="${k}" data-maplook="${k}" aria-pressed="false"><svg viewBox="0 0 44 26" aria-hidden="true"><defs><linearGradient id="mlg-${k}" gradientUnits="userSpaceOnUse" x1="8" x2="36" y1="0" y2="0"><stop offset=".1" style="stop-color:var(--mx)"/>${l.mid?`<stop offset=".5" stop-color="${l.mid}"/>`:""}<stop offset=".9" style="stop-color:var(--mi)"/></linearGradient></defs><rect width="44" height="26" style="fill:var(--msea)"/><path d="M0 0H17L14 9L8 13L0 11zM44 26H24L29 17L36 14L44 16z" style="fill:var(--mland)"/>${l.glow?`<path d="M7 18Q20 1 37 12" fill="none" stroke="url(#mlg-${k})" stroke-width="7" stroke-linecap="round" opacity=".3"/>`:""}<path d="M7 18Q20 1 37 12" fill="none" stroke="url(#mlg-${k})" stroke-width="3" stroke-linecap="round"${l.solid?"":' stroke-dasharray="2.5 5"'}/>${l.solid?'<path d="M7 18Q20 1 37 12" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-dasharray=".5 6"/>':""}</svg><span>${l.n}</span></button>`).join("");
 $("#presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=PRESETS[b.dataset.p];D.preset=b.dataset.p;D.out=p.out;D.in=p.in;D.res=p.res;applyDesign();render()});
 for(const k of ["out","in","res"])$("#c-"+k).addEventListener("input",e=>{D[k]=e.target.value;D.preset="custom";applyDesign();render()});
 $("#m-maxr").addEventListener("input",e=>{D.maxr=RSTEPS[+e.target.value];applyDesign();drawMap()});
@@ -1826,8 +1877,21 @@ const zg=svg.append("g");
 const sphereP=zg.append("path").attr("d",path({type:"Sphere"})).attr("fill","var(--sea)");
 const gC=zg.append("g"),gRel=zg.append("g").attr("pointer-events","none"),gW=zg.append("g").attr("pointer-events","none"),
   gratP=zg.append("path").attr("class","gratp").attr("pointer-events","none").attr("vector-effect","non-scaling-stroke").attr("d",path(d3.geoGraticule10())),
-  bordP=zg.append("path").attr("class","bordp").attr("pointer-events","none").attr("vector-effect","non-scaling-stroke"),gH=zg.append("g").attr("pointer-events","none"),gA=zg.append("g"),gN=zg.append("g"),gP=zg.append("g").attr("pointer-events","none"),gLL=zg.append("g"),gL=zg.append("g"),gR=zg.append("g");
+  bordP=zg.append("path").attr("class","bordp").attr("pointer-events","none").attr("vector-effect","non-scaling-stroke"),gH=zg.append("g").attr("pointer-events","none"),
+  gG=zg.append("g").attr("class","arcglow").attr("pointer-events","none"),gA=zg.append("g"),gD=zg.append("g").attr("class","arcdots").attr("pointer-events","none"),gN=zg.append("g"),gP=zg.append("g").attr("pointer-events","none"),gLL=zg.append("g"),gL=zg.append("g"),gR=zg.append("g");
 const gradDefs=svg.append("defs");
+// The glow under the routes: a blurred copy, so the routes themselves stay sharp. Blurring is slow on a tablet, so it is
+// hidden while the map moves and redrawn for the part in view when it stops; with many routes it only smears, so it is left out.
+const glowF=svg.append("defs").append("filter").attr("id","arcglow").attr("filterUnits","userSpaceOnUse"),GLOWN=150;glowF.append("feGaussianBlur");
+function glowScale(){if(!ML().glow)return;const t=d3.zoomTransform(svg.node()),x=t.invertX(-30),y=t.invertY(-30);
+  glowF.attr("x",x).attr("y",y).attr("width",t.invertX(990)-x).attr("height",t.invertY(530)-y).select("feGaussianBlur").attr("stdDeviation",2.4/t.k);gG.attr("display",null)}
+// Unbroken routes fill a phone's small map, so they get thinner with it
+const thin=()=>ML().solid?Math.max(.45,Math.min(1,svg.node().getBoundingClientRect().width/900||1)):1;
+// Copies of the routes just drawn: the glow under them and the white dots moving along them, for the looks that have them
+function flowExtras(){const l=ML(),A=gA.selectAll("path:not(.tail)").nodes().map(n=>({d:n.getAttribute("d"),s:n.getAttribute("stroke"),dim:n.classList.contains("small"),sw:n.__data__.sw}));
+  const put=(g,on,w)=>g.selectAll("path").data(on?A:[]).join("path").attr("vector-effect","non-scaling-stroke").attr("d",a=>a.d).attr("stroke-opacity",a=>a.dim?.35:null).attr("stroke-width",a=>w(a)*Math.pow(K,.25));
+  put(gG,l.glow&&A.length<=GLOWN,a=>a.sw).attr("stroke",a=>a.s);gG.attr("filter",l.glow&&A.length<=GLOWN?"url(#arcglow)":null);glowScale();
+  A.length&&put(gD.attr("data-live",""),l.solid&&D.anim,a=>Math.max(1,a.sw*.4))}
 const countries=gC.selectAll("path").data(feats).join("path").attr("class","country").attr("d",path).attr("display",f=>D.globe!=="full"&&f.id==="010"?"none":null).attr("vector-effect","non-scaling-stroke")
   .on("click",(e,f)=>{const c=mapToCode[f.id];if(!c||stray(e))return;select(c)})
   .on("mousemove",(e,f)=>showTip(e,countryTip(f)))
@@ -1856,7 +1920,7 @@ const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[960,500]])
     dx0=t.invertX(ext[0][0])-(tx[0][0]-mx),dx1=t.invertX(ext[1][0])-(tx[1][0]+mx),dy0=t.invertY(ext[0][1])-(tx[0][1]-my),dy1=t.invertY(ext[1][1])-(tx[1][1]+my);
     return t.translate(dx1>dx0?(dx0+dx1)/2:Math.min(0,dx0)||Math.max(0,dx1),dy1>dy0?(dy0+dy1)/2:Math.min(0,dy0)||Math.max(0,dy1))})
   .filter(e=>e.type==="wheel"?(e.ctrlKey||e.metaKey):!e.button)
-  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;if(e.sourceEvent)closePick();if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;rescale();waterScale()})}).on("end",()=>{if(D.look==="relief"&&reliefKey()!==reliefAt)reliefSoon()});
+  .on("zoom",e=>{zg.attr("transform",e.transform);K=e.transform.k;gG.attr("display","none");if(e.sourceEvent)closePick();if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;rescale();waterScale()})}).on("end",()=>{glowScale();if(D.look==="relief"&&reliefKey()!==reliefAt)reliefSoon()});
 let zRaf=0; // dots, lines and labels follow the zoom once a frame, however fast a pinch sends its touches
 svg.call(zoom).on("dblclick.zoom",null);
 // A finger that moves the map can still end in a click on the country or route under it (d3's zoom stops that only
@@ -1993,7 +2057,7 @@ function waterScale(){gW.selectAll("path.river").attr("display",f=>f.properties.
 let BASED=false;function mapBase(){if(BASED||TAB!=="map")return;BASED=true;bordersDraw();waterDraw();reliefDraw()}
 function gridShow(){gratP.attr("display",D.grid?null:"none")}
 // line colours from the theme, as plain colours so saved SVGs read anywhere
-function lineCols(){gratP.attr("stroke",d3.interpolateRgb(getComputedStyle(svg.node()).getPropertyValue("--sea").trim(),css("--ink"))(D.tint==="nat"?.18:.3));bordP.attr("stroke",d3.interpolateRgb(css("--land"),css("--ink"))(.55))}
+function lineCols(){gratP.attr("stroke",d3.interpolateRgb(mcss("--sea"),mcss("--ink"))(MLNAT()?.18:.3));bordP.attr("stroke",d3.interpolateRgb(mcss("--land"),mcss("--ink"))(.55))}
 // Borders and coasts as one line, Antarctica left out on the trading-world map.
 function bordersDraw(){const o=world.objects.countries;bordP.attr("display",D.borders?null:"none")
   .attr("d",path(topojson.mesh(world,{type:"GeometryCollection",geometries:o.geometries.filter(g=>D.globe==="full"||g.id!=="010")})))}
@@ -2007,7 +2071,7 @@ function layersUI(){
  document.addEventListener("pointerdown",e=>{if(!L.hidden&&!L.contains(e.target)&&!Bt.contains(e.target))show(false)});
  addEventListener("keydown",e=>{if(e.key==="Escape"&&!L.hidden){show(false);Bt.focus({preventScroll:true});e.stopImmediatePropagation()}},true);
  segment("#look","v",v=>{D.look=v;applyDesign();reliefDraw()});
- segment("#tint","v",v=>{D.tint=v;applyDesign();drawMap()});
+ segment("#maplook","v",v=>{D.mlook=v;applyDesign();drawMap()});
  $("#m-relief").addEventListener("input",e=>{D.relief=+e.target.value;applyDesign();reliefSoon()});
  $("#ly-anim input").addEventListener("change",e=>{D.anim=e.target.checked;applyDesign();drawMap()});
  $("#ly-water input").addEventListener("change",e=>{D.water=e.target.checked;applyDesign();waterDraw()});
@@ -2042,13 +2106,14 @@ function rescale(){
   gP.selectAll("circle.selring").attr("r",d=>d.r/Math.sqrt(K)+1.5/K).attr("stroke-width",1.6/K);
   gP.selectAll("circle.pie").each(function(d){const R=d.r/Math.sqrt(K),q=R/2,cf=2*Math.PI*q;d3.select(this).attr("r",q).attr("stroke-width",R).attr("stroke-dasharray",`${d.f*cf} ${cf}`)});
   gA.selectAll("path").attr("stroke-width",d=>d.sw*Math.pow(K,.25));
+  gG.selectAll("path").attr("stroke-width",a=>a.sw*Math.pow(K,.25));gD.selectAll("path").attr("stroke-width",a=>Math.max(1,a.sw*.4)*Math.pow(K,.25));
   placeLabels();
 }
 const LV=()=>!S.region&&!S.sel&&(S.rdir==="out"||S.rdir==="in")?S.rdir:D.lval==="net"&&S.measure==="ppt"?"both":D.lval; // a net price has no meaning
 const effPri=it=>it.dyn?(LV()==="in"?it.vin:LV()==="out"?it.vout:it.vin+it.vout):it.pri;
 function labLines(it,k,col){const L=[],nm=k<2.5&&it.l1s?it.l1s:it.l1,showName=D.lab!=="net"||it.kind==="mid"||(!it.dyn&&!it.l2),showVal=D.lab!=="name";
   const g=D.linc&&it.cc?inc(it.cc):null,gl=g&&g!=="NS"?g:null;
-  if(showName&&nm)L.push(gl?{t:nm+" · "+gl,cls:"l1",col:gcol(gl)}:{t:nm,cls:"l1"});else if(gl)L.push({t:gl,cls:"l1",col:gcol(gl)});
+  if(showName&&nm)L.push(gl?{t:nm+" · "+gl,cls:"l1",col:mgcol(gl)}:{t:nm,cls:"l1"});else if(gl)L.push({t:gl,cls:"l1",col:mgcol(gl)});
   const pp=it.m==="ppt";
   if(showVal){if(it.dyn){const m=it.m,vi=it.vin,vo=it.vout;
       // US$ per tonne: in and out prices (value ÷ weight, PMIN tonnes or more); a net price has no meaning, so net shows both
@@ -2069,7 +2134,7 @@ function placeLabels(){
   const t=d3.zoomTransform(svg.node()),k=t.k,sel=gL.selectAll("text.clabel");
   gLL.selectAll("*").remove();
   if(D.lab==="none"){sel.attr("display","none");return}
-  const col={in:css("--in"),out:css("--out"),net:css("--net")};
+  const col={in:mlab("--mi"),out:mlab("--mx"),net:css("--mt")};
   const vx0=-t.x/k,vy0=(42-t.y)/k,vx1=(960-t.x)/k,vy1=(500-t.y)/k;
   const items=LAB.map(it=>({it,p:it.force?Infinity:effPri(it)})).sort((a,b)=>b.p-a.p);
   const maxP=d3.max(items,d=>isFinite(d.p)?d.p:0)||1,dens=[0,2,6,20,80,400][D.ldens]||20,pad=2/k;
@@ -2114,7 +2179,7 @@ function placeLabels(){
 }
 const shortName=c=>{const n=name(c);return n.length>14?iso(c):n};
 const netLine=(n,m)=>`net ${n>=0?"in":"out"} ${fmt(Math.abs(n),m)}`;
-const dirCol=()=>css("--net");
+const dirCol=()=>css("--mt");
 function arcMid(a,b){const [x1,y1]=a,[x2,y2]=b,dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),cx=(x1+x2)/2-dy*.25,cy=(y1+y2)/2+dx*.25-d*.05;return[.25*x1+.5*cx+.25*x2,.25*y1+.5*cy+.25*y2]}
 function arcD(d,a,b){d.__ab=[a,b];return arcPath(a,b)}
 function arcPath(a,b){const [x1,y1]=a,[x2,y2]=b;const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);return `M${x1},${y1}Q${(x1+x2)/2-dy*.25},${(y1+y2)/2+dx*.25-d*.05} ${x2},${y2}`}
@@ -2124,59 +2189,61 @@ let partnerVals=new Map(),partnerMax=1,mapRows=[];
 const priceOf=o=>pOK(o.t)?o.usd/o.t:null,dimOf=o=>priceOf(o)>0&&small(o.t);
 function priceRamp(items){const vals=items.map(priceOf).filter(v=>v>0).sort(d3.ascending);
   const lo0=vals.length?d3.quantile(vals,.05):1,hi0=vals.length?d3.quantile(vals,.95):2,lo=Math.max(1,lo0),hi=Math.max(lo*1.01,hi0);
-  const base=css("--res"),a=d3.interpolateRgb(css("--land"),base)(.35),b=d3.color(base).darker(1.6).formatHex();
+  const base=D.res||mcss("--res"),a=d3.interpolateRgb(mcss("--land"),base)(.35),b=ML().dark?d3.interpolateRgb(base,"#ffffff")(.55):d3.color(base).darker(1.6).formatHex(); // dearer: darker on a light map, lighter on a dark one
   const sc=d3.scaleSequentialLog(d3.interpolateRgb(a,b)).domain([lo,hi]).clamp(true);
-  const col=o=>{const v=priceOf(o);return v>0?sc(v):css("--muted")};
+  const col=o=>{const v=priceOf(o);return v>0?sc(v):mcss("--muted")};
   const few=items.some(o=>!(priceOf(o)>0)),sm=items.some(dimOf);
   const key={h:"Route colour, US$ per tonne",items:[KI.ramp([a,sc(Math.sqrt(lo*hi)),b],fP(lo),fP(hi)),...(sm?[KI.fade(sc(Math.sqrt(lo*hi)),"faded: "+SMALLT)]:[]),...(few?[KI.sq("var(--muted)",underTxt())]:[]),KI.tx("Line width: tonnes")]};
   return {col,key}}
-const vc=()=>css(VCOL[S.view]);
+// the reporter type's colour, bright enough for the map it is on
+const vc=()=>{const v=VCOL[S.view];return ML().dark&&!D[v.slice(2)]?getComputedStyle($("#mapbox")).getPropertyValue(v).trim():css(v)};
 // Partners of a selected country are shaded from light to dark by the amount (selShade lists the shades in the key)
-const SELFILL=()=>d3.interpolateRgb(css("--land"),css("--ink"))(.18),shadeSteps=v=>[.3,.55,.85].map(f=>d3.interpolateRgb(css("--land"),css(v))(f));
-const darkerTxt=()=>"darker: more "+(S.measure==="usd"?"US$":"tonnes");
+const SELFILL=()=>d3.interpolateRgb(mcss("--land"),mcss("--ink"))(.18),SHADE=q=>ML().dark?.15+.45*q:.25+.6*q,shadeSteps=v=>[.08,.5,1].map(SHADE).map(f=>d3.interpolateRgb(mcss("--land"),css(v))(f));
+const darkerTxt=()=>(ML().dark?"brighter":"darker")+": more "+(S.measure==="usd"?"US$":"tonnes");
 function selShade(...rows){return {h:"Country shading",items:[...rows.flat(),KI.sq(SELFILL(),name(S.sel)),KI.tx(darkerTxt())]}}
 
-function drawMap(){if(TAB!=="map")return;lineCols();
+function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
   gR.selectAll("*").remove();gP.selectAll("*").remove();gradDefs.selectAll("*").remove();hatch();
   $("#focusbox").hidden=$("#fgrpbox").hidden=!S.sel;
   const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m;
   let ramp=null,metric=new Map();const smallC=new Set();
   const SH=!S.sel?D.shade:"off";
-  svg.classed("natland",D.tint==="nat"&&SH==="off");
+  svg.classed("natland",MLNAT()&&SH==="off");
   if(SH==="size"){
     const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const a=agg(v),x=mval(a,m);if(x!=null&&x>0){metric.set(k,x);if(m==="ppt"&&small(a.t))smallC.add(k)}}
     const vals=[...metric.values()].sort(d3.ascending);
-    if(m==="ppt"){ramp=d3.scaleSequential(t=>d3.interpolateRgb(css("--land"),c)(.15+.85*t)).domain([d3.quantile(vals,.05),d3.quantile(vals,.95)]).clamp(true)}
-    else{const mx=d3.max(vals)||1;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(css("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
+    if(m==="ppt"){ramp=d3.scaleSequential(t=>d3.interpolateRgb(mcss("--land"),c)(.15+.85*t)).domain([d3.quantile(vals,.05),d3.quantile(vals,.95)]).clamp(true)}
+    else{const mx=d3.max(vals)||1;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(mcss("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
   }
   countries.classed("sel",f=>S.sel&&mapToCode[f.id]===S.sel).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id])!==S.region).style("fill",f=>{const code=mapToCode[f.id];
-    if(S.sel){if(code===S.sel)return SELFILL();const p=partnerVals.get(code);if(p)return d3.interpolateRgb(css("--land"),p.dir==="out"?css("--out"):css("--in"))(.25+.6*Math.sqrt(p.v/partnerMax));return null}
-    if(SH==="inc"){const g=code&&inc(code);return g&&INC[g]&&g!=="NS"?d3.interpolateRgb(css("--land"),gcol(g))(.4):null}
-    if(SH==="reg"){const r=code&&regOf(code);return r?d3.interpolateRgb(css("--land"),rcol(r))(.42):null}
-    if(SH==="oecd")return code&&isOECD(code)?d3.interpolateRgb(css("--land"),css("--ink"))(.2):null;
+    if(S.sel){if(code===S.sel)return SELFILL();const p=partnerVals.get(code);if(p)return d3.interpolateRgb(mcss("--land"),p.dir==="out"?css("--mx"):css("--mi"))(SHADE(Math.sqrt(p.v/partnerMax)));return null}
+    if(SH==="inc"){const g=code&&inc(code);return g&&INC[g]&&g!=="NS"?d3.interpolateRgb(mcss("--land"),mgcol(g))(.4):null}
+    if(SH==="reg"){const r=code&&regOf(code);return r?d3.interpolateRgb(mcss("--land"),rcol(r))(.42):null}
+    if(SH==="oecd")return code&&isOECD(code)?d3.interpolateRgb(mcss("--land"),mcss("--ink"))(.2):null;
     const v=metric.get(code);return v&&ramp?ramp(v):null}).style("fill-opacity",f=>smallC.has(mapToCode[f.id])?.4:null);
   if(S.sel&&S.fgrp==="r")return drawFocusRegions(rs,w);
   let list=S.sel?rs.filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):rs.slice();
   list=list.sort((a,b)=>b[w]-a[w]).slice(0,S.sel?Math.max(40,D.maxr):D.maxr).filter(r=>pos[r.ex]&&pos[r.rc]&&r.ex!==r.rc);
   mapRows=list;
-  const mx=(S.sel?d3.max(rs,r=>(r.ex===S.sel||r.rc===S.sel)&&r.ex!==r.rc&&pos[r.ex]&&pos[r.rc]?r[w]:0):d3.max(list,r=>r[w]))||1,sw=d3.scaleSqrt().domain([0,mx]).range([.6*D.line,(S.sel?9:8)*D.line]);
+  const mx=(S.sel?d3.max(rs,r=>(r.ex===S.sel||r.rc===S.sel)&&r.ex!==r.rc&&pos[r.ex]&&pos[r.rc]?r[w]:0):d3.max(list,r=>r[w]))||1,sw=d3.scaleSqrt().domain([0,mx]).range([.6*D.line*thin(),(S.sel?9:8)*D.line*thin()]);
   const PPT=m==="ppt"&&!S.sel,PR=PPT?priceRamp(list):null;
-  const GRAD=!PPT&&!S.sel&&!(!S.region&&(S.rdir==="out"||S.rdir==="in"));
+  const GRAD=!PPT&&(!!ML().both||!S.sel&&!(!S.region&&(S.rdir==="out"||S.rdir==="in")));
   const head=list.slice(0,HEADN),tail=list.slice(HEADN);
   if(GRAD)gradDefs.selectAll("linearGradient").data(head).join("linearGradient").attr("id",(r,i)=>"lg"+i).attr("gradientUnits","userSpaceOnUse")
     .attr("x1",r=>pos[r.ex][0]).attr("y1",r=>pos[r.ex][1]).attr("x2",r=>pos[r.rc][0]).attr("y2",r=>pos[r.rc][1])
-    .html(`<stop offset="0" stop-color="${css("--out")}"/><stop offset=".2" stop-color="${css("--out")}"/><stop offset=".8" stop-color="${css("--in")}"/><stop offset="1" stop-color="${css("--in")}"/>`);
+    .html(routeStops());
   gA.selectAll("path").data(head,r=>r.v+"-"+r.ex+"-"+r.rc).join(en=>en.append("path"))
-    .attr("class",r=>"arc"+(D.anim?" flow":"")+(PPT&&dimOf(r)?" small":""))
+    .attr("class",r=>"arc"+(ML().solid?" solid":D.anim?" flow":"")+(PPT&&dimOf(r)?" small":""))
     .each(r=>r.sw=sw(r[w])).attr("vector-effect","non-scaling-stroke").attr("d",r=>arcD(r,pos[r.ex],pos[r.rc]))
-    .attr("stroke",(r,i)=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?`url(#lg${i})`:S.rdir==="in"?css("--in"):css("--out"))
+    .attr("stroke",(r,i)=>PPT?PR.col(r):GRAD?`url(#lg${i})`:S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):S.rdir==="in"?css("--mi"):css("--mx"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
     .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
     .on("mouseleave",hideTip).on("click",(e,r)=>{if(!stray(e))select(S.sel===r.ex?r.rc:r.ex)});
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
-    const tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--out"):css("--in")):GRAD?c:S.rdir==="in"?css("--in"):css("--out");
+    const tmid=routeMix()(.5),tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):GRAD?MLFIX()?tmid:c:S.rdir==="in"?css("--mi"):css("--mx");
     const bk=new Map();for(const r of tail){const s0=Math.round(sw(r[w])*4)/4,col=tcol(r),dm=PPT&&dimOf(r),k=col+"|"+s0+"|"+dm;if(!bk.has(k))bk.set(k,{sw:s0,col,dm,d:[]});bk.get(k).d.push(arcD(r,pos[r.ex],pos[r.rc]))}
     for(const b of bk.values())gA.insert("path",":first-child").datum({sw:b.sw}).attr("class","arc tail"+(b.dm?" small":"")).attr("vector-effect","non-scaling-stroke").attr("d",b.d.join("")).attr("stroke",b.col).attr("stroke-width",b.sw*Math.pow(K,.25))}
+  flowExtras();
   const inM=new Map(),outM=new Map(),inU=new Map(),outU=new Map();for(const r of rs){outM.set(r.ex,(outM.get(r.ex)||0)+r[w]);inM.set(r.rc,(inM.get(r.rc)||0)+r[w]);outU.set(r.ex,(outU.get(r.ex)||0)+r.usd);inU.set(r.rc,(inU.get(r.rc)||0)+r.usd)}
   const pin=k=>priceOf({t:inM.get(k)||0,usd:inU.get(k)||0}),pout=k=>priceOf({t:outM.get(k)||0,usd:outU.get(k)||0});
   const gross=k=>(inM.get(k)||0)+(outM.get(k)||0),net=k=>(inM.get(k)||0)-(outM.get(k)||0);
@@ -2187,28 +2254,28 @@ function drawMap(){if(TAB!=="map")return;lineCols();
   gN.selectAll("circle").data([...ends].filter(k=>pos[k]),d=>d).join("circle").attr("class","node")
     .each(function(d){const v=S.sel?(d===S.sel?gmax*1.4:(pv.get(d)||{v:0}).v):LV()==="out"?(outM.get(d)||0)*2:LV()==="in"?(inM.get(d)||0)*2:gross(d);this.__r=(2+Math.sqrt(v/gmax)*(S.sel?5:6))*Math.sqrt(D.line);nodeR.set(d,this.__r)})
     .datum(function(d){return Object.assign(new String(d),{r:this.__r,k:d})}).attr("cx",d=>pos[d.k][0]).attr("cy",d=>pos[d.k][1])
-    .attr("fill",d=>{const k=d.k;if(S.sel){if(k===S.sel)return S.fdir==="in"?css("--in"):css("--out");const o=pv.get(k);return o&&o.out>=o.in?css("--out"):css("--in")}return LV()==="in"?css("--in"):LV()==="out"?css("--out"):LV()==="both"?css("--g-ns"):css("--net")})
+    .attr("fill",d=>{const k=d.k;if(S.sel){if(k===S.sel)return S.fdir==="in"?css("--mi"):css("--mx");const o=pv.get(k);return o&&o.out>=o.in?css("--mx"):css("--mi")}return LV()==="in"?css("--mi"):LV()==="out"?css("--mx"):LV()==="both"?mcss("--g-ns"):css("--mn")})
     .classed("ring",d=>!S.sel&&LV()==="net"&&D.lab!=="none"&&net(d.k)>0)
     .on("mousemove",(e,d)=>showTip(e,codeTip(d.k))).on("mouseleave",hideTip);
   if(!S.sel&&LV()==="both"&&D.lab!=="none"){
-    gN.selectAll("circle.node").attr("fill",css("--in"));
+    gN.selectAll("circle.node").attr("fill",css("--mi"));
     gP.selectAll("circle").data([...ends].filter(k=>pos[k]&&gross(k)>0&&outM.get(k))).join("circle").attr("class","pie")
       .datum(k=>({k,r:nodeR.get(k),f:(outM.get(k)||0)/gross(k)})).attr("cx",d=>pos[d.k][0]).attr("cy",d=>pos[d.k][1])
-      .attr("fill","none").attr("stroke",css("--out")).attr("transform",d=>`rotate(-90 ${pos[d.k][0]} ${pos[d.k][1]})`)}
+      .attr("fill","none").attr("stroke",css("--mx")).attr("transform",d=>`rotate(-90 ${pos[d.k][0]} ${pos[d.k][1]})`)}
   if(S.sel&&S.fdir==="both"){// split dots for the selected country and its partners: orange is what the selected country sends, teal what it receives
     const pf=k=>k===S.sel?(outM.get(k)||0)/(gross(k)||1):(()=>{const o=pv.get(k);return o&&o.v?o.out/o.v:0})();
-    gN.selectAll("circle.node").attr("fill",css("--in"));
+    gN.selectAll("circle.node").attr("fill",css("--mi"));
     gP.selectAll("circle.pie").data([...ends].filter(k=>pos[k]&&pf(k)>0)).join("circle").attr("class","pie")
       .datum(k=>({k,r:nodeR.get(k),f:pf(k)})).attr("cx",d=>pos[d.k][0]).attr("cy",d=>pos[d.k][1])
-      .attr("fill","none").attr("stroke",css("--out")).attr("transform",d=>`rotate(-90 ${pos[d.k][0]} ${pos[d.k][1]})`)}
-  if(S.sel&&pos[S.sel])gP.append("circle").attr("class","selring").datum({r:nodeR.get(S.sel)||6}).attr("cx",pos[S.sel][0]).attr("cy",pos[S.sel][1]).attr("fill","none").attr("stroke",css("--ink"));
+      .attr("fill","none").attr("stroke",css("--mx")).attr("transform",d=>`rotate(-90 ${pos[d.k][0]} ${pos[d.k][1]})`)}
+  if(S.sel&&pos[S.sel])gP.append("circle").attr("class","selring").datum({r:nodeR.get(S.sel)||6}).attr("cx",pos[S.sel][0]).attr("cy",pos[S.sel][1]).attr("fill","none").attr("stroke",mcss("--ink"));
   if(S.sel){
     const n=net(S.sel),pp=m==="ppt",s0=S.sel;
     setLabels([{id:"sel",cc:s0,force:true,x:pos[s0][0],y:pos[s0][1],r:nodeR.get(s0)||6,pri:1e18,l1:name(s0),
       l2:pp?(S.fdir==="in"?`receives ${fP(pin(s0))}`:S.fdir==="out"?`sends ${fP(pout(s0))}`:`in ${fP(pin(s0))} · out ${fP(pout(s0))}`)
-        :S.fdir==="in"?`receives ${fmt(inM.get(s0)||0,w)}`:S.fdir==="out"?`sends ${fmt(outM.get(s0)||0,w)}`:netLine(n,w),c2:S.fdir==="in"?css("--in"):S.fdir==="out"?css("--out"):dirCol(n),
+        :S.fdir==="in"?`receives ${fmt(inM.get(s0)||0,w)}`:S.fdir==="out"?`sends ${fmt(outM.get(s0)||0,w)}`:netLine(n,w),c2:S.fdir==="in"?mlab("--mi"):S.fdir==="out"?mlab("--mx"):dirCol(n),
       dim:pp&&(S.fdir==="in"?small(inM.get(s0)):S.fdir==="out"?small(outM.get(s0)):small(inM.get(s0))&&small(outM.get(s0)))},
-      ...[...pv].filter(([k])=>pos[k]).map(([k,o])=>({id:k,cc:k,x:pos[k][0],y:pos[k][1],r:nodeR.get(k)||0,pri:o.v,l1:name(k),l1s:shortName(k),l2:pp?`${fP(priceOf({t:o.v,usd:o.u}))} · ${fT(o.v)}`:`${fmt(o.v,w)} · ${d3.format(".0%")(o.v/pvTot)}`,c2:o.out>=o.in?css("--out"):css("--in"),dim:pp&&dimOf({t:o.v,usd:o.u})}))]);
+      ...[...pv].filter(([k])=>pos[k]).map(([k,o])=>({id:k,cc:k,x:pos[k][0],y:pos[k][1],r:nodeR.get(k)||0,pri:o.v,l1:name(k),l1s:shortName(k),l2:pp?`${fP(priceOf({t:o.v,usd:o.u}))} · ${fT(o.v)}`:`${fmt(o.v,w)} · ${d3.format(".0%")(o.v/pvTot)}`,c2:o.out>=o.in?mlab("--mx"):mlab("--mi"),dim:pp&&dimOf({t:o.v,usd:o.u})}))]);
   }else{
     setLabels([...new Set([...inM.keys(),...outM.keys()])].filter(k=>pos[k]).map(k=>({id:k,cc:k,dyn:true,m:m==="ppt"?"ppt":w,vin:inM.get(k)||0,vout:outM.get(k)||0,uin:inU.get(k)||0,uout:outU.get(k)||0,x:pos[k][0],y:pos[k][1],r:nodeR.get(k)||0,pri:gross(k),l1:name(k),l1s:shortName(k)})));
   }
@@ -2224,20 +2291,20 @@ function drawMap(){if(TAB!=="map")return;lineCols();
     :S.rdir==="out"?`Where ${fmt(mval(tot,m),m)} of ${PW()} came from in ${MYL}`
     :S.rdir==="in"?`Where ${fmt(mval(tot,m),m)} of ${PW()} went in ${MYL}`:`${fmt(mval(tot,m),m)} of ${PW()} were traded in ${MYL}`;
   const KEY=[];
-  if(SH==="size")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]},{h:m==="ppt"?"Export price":"Exports",items:[KI.ramp(["var(--land)",c],m==="ppt"?"cheaper":"less",m==="ppt"?"dearer":"more"),...(smallC.size?[KI.fade(c,"faded: "+SMALLT)]:[])]},keyFrom(m));
+  if(SH==="size")KEY.push({h:"Country markers",items:[KI.dot("var(--mn)","net exporter"),KI.ring("net importer")]},{h:m==="ppt"?"Export price":"Exports",items:[KI.ramp([mcss("--land"),c],m==="ppt"?"cheaper":"less",m==="ppt"?"dearer":"more"),...(smallC.size?[KI.fade(c,"faded: "+SMALLT)]:[])]},keyFrom(m));
   else{
-    KEY.push(PPT?PR.key:{h:"Routes",items:S.sel?[S.fdir!=="in"?KI.line("--out","--out",name(S.sel),"partner"):null,S.fdir!=="out"?KI.line("--in","--in","partner",name(S.sel)):null].filter(Boolean):[GRAD?KI.line("--out","--in","exporter","importer"):S.rdir==="in"?KI.line("--in","--in","","imports"):KI.line("--out","--out","","exports")]});
+    KEY.push(PPT?PR.key:{h:"Routes",items:S.sel?[S.fdir!=="in"?KI.line("--mx",ML().both?"--mi":"--mx",name(S.sel),"partner"):null,S.fdir!=="out"?KI.line(ML().both?"--mx":"--mi","--mi","partner",name(S.sel)):null].filter(Boolean):[GRAD?KI.line("--mx","--mi","exporter","importer"):S.rdir==="in"?KI.line("--mi","--mi","","imports"):KI.line("--mx","--mx","","exports")]});
     KEY.push(keyFrom(m));
     // labels with a price from a small trade are faded too
     const dimLab=m==="ppt"&&D.lab!=="none"&&LAB.some(it=>it.dim||it.dyn&&(dimOf({t:it.vin,usd:it.uin})||dimOf({t:it.vout,usd:it.uout})));
     if(dimLab&&!(PPT&&PR.key.items.some(o=>o.k==="fade")))KEY.push({h:"Labels",items:[KI.fade("var(--ink)","faded price: "+SMALLT)]});
     if(S.sel?S.fdir==="both":D.lab!=="none"&&(PPT?LV()!=="in"&&LV()!=="out":LV()==="both"))KEY.push({h:"Country markers",items:[KI.pie()]});
-    else if(!S.sel&&!PPT&&D.lab!=="none"&&LV()==="net")KEY.push({h:"Country markers",items:[KI.dot("var(--net)","net exporter"),KI.ring("net importer")]});
+    else if(!S.sel&&!PPT&&D.lab!=="none"&&LV()==="net")KEY.push({h:"Country markers",items:[KI.dot("var(--mn)","net exporter"),KI.ring("net importer")]});
   }
-  const fill=SH==="inc"?{h:"Income group, "+YEAR,items:INCS.map(g=>KI.sq(d3.interpolateRgb(css("--land"),gcol(g))(.4),INC[g]))}
-    :SH==="reg"?{h:SCHEMES[S.scheme].replace(/s$/,""),items:(()=>{const used=new Set(Object.values(mapToCode).map(c=>regOf(c)).filter(Boolean));return regionNames(S.scheme).filter(r=>used.has(r)).map(r=>KI.sq(d3.interpolateRgb(css("--land"),rcol(r))(.42),r))})()}
-    :SH==="oecd"?{h:"Countries",items:[KI.sq(d3.interpolateRgb(css("--land"),css("--ink"))(.2),"OECD member, "+YEAR)]}
-    :S.sel?selShade(S.fdir==="in"?[]:[KI.steps(shadeSteps("--out"),`${name(S.sel)} ${S.fdir==="both"?"mostly ":""}exports to it`)],S.fdir==="out"?[]:[KI.steps(shadeSteps("--in"),`${name(S.sel)} ${S.fdir==="both"?"mostly ":""}imports from it`)])
+  const fill=SH==="inc"?{h:"Income group, "+YEAR,items:INCS.map(g=>KI.sq(d3.interpolateRgb(mcss("--land"),mgcol(g))(.4),INC[g]))}
+    :SH==="reg"?{h:SCHEMES[S.scheme].replace(/s$/,""),items:(()=>{const used=new Set(Object.values(mapToCode).map(c=>regOf(c)).filter(Boolean));return regionNames(S.scheme).filter(r=>used.has(r)).map(r=>KI.sq(d3.interpolateRgb(mcss("--land"),rcol(r))(.42),r))})()}
+    :SH==="oecd"?{h:"Countries",items:[KI.sq(d3.interpolateRgb(mcss("--land"),mcss("--ink"))(.2),"OECD member, "+YEAR)]}
+    :S.sel?selShade(S.fdir==="in"?[]:[KI.steps(shadeSteps("--mx"),`${name(S.sel)} ${S.fdir==="both"?"mostly ":""}exports to it`)],S.fdir==="out"?[]:[KI.steps(shadeSteps("--mi"),`${name(S.sel)} ${S.fdir==="both"?"mostly ":""}imports from it`)])
     :{h:"Countries",items:[]};
   if(RP()&&S.hatch&&HATCHN)fill.items.push(KI.hatch(noRepText()));
   if(S.sel&&fill.items.length>3){fill.rows=Math.ceil(fill.items.length/2);fill.rowsN=fill.items.length}
@@ -2263,16 +2330,17 @@ function drawFocusRegions(rs,w){
   const tot={in:d3.sum(flows.filter(f=>f.dir==="in"),f=>f[w])||1,out:d3.sum(flows.filter(f=>f.dir==="out"),f=>f[w])||1};
   const pr=new Map(),prA=new Map();for(const r of rs){if(r.rc===c0){prA.set(r.ex,(prA.get(r.ex)||0)+r[w]);if(S.fdir!=="out")pr.set(r.ex,(pr.get(r.ex)||0)+r[w])}if(r.ex===c0){prA.set(r.rc,(prA.get(r.rc)||0)+r[w]);if(S.fdir!=="in")pr.set(r.rc,(pr.get(r.rc)||0)+r[w])}}
   const prMax=d3.max(prA.values())||1;
-  countries.classed("sel",f=>mapToCode[f.id]===c0).classed("dim",false).style("fill",f=>{const k=mapToCode[f.id];if(k===c0)return SELFILL();const v=pr.get(k);if(!v)return null;return d3.interpolateRgb(css("--land"),rcol(regOf(k,sch),sch))(.25+.6*Math.sqrt(v/prMax))});
-  const mx=mxAll,sw=d3.scaleSqrt().domain([0,mx]).range([1*D.line,18*D.line]);
-  gA.selectAll("path").data(flows,f=>f.dir+f.reg).join(en=>en.append("path")).attr("class","arc"+(D.anim?" flow":"")).each(f=>f.sw=sw(f[w])).attr("vector-effect","non-scaling-stroke")
+  countries.classed("sel",f=>mapToCode[f.id]===c0).classed("dim",false).style("fill",f=>{const k=mapToCode[f.id];if(k===c0)return SELFILL();const v=pr.get(k);if(!v)return null;return d3.interpolateRgb(mcss("--land"),rcol(regOf(k,sch),sch))(SHADE(Math.sqrt(v/prMax)))});
+  const mx=mxAll,sw=d3.scaleSqrt().domain([0,mx]).range([1*D.line*thin(),18*D.line*thin()]);
+  gA.selectAll("path").data(flows,f=>f.dir+f.reg).join(en=>en.append("path")).attr("class","arc"+(ML().solid?" solid":D.anim?" flow":"")).each(f=>f.sw=sw(f[w])).attr("vector-effect","non-scaling-stroke")
     .attr("d",f=>f.dir==="in"?arcD(f,f.a,P):arcD(f,P,f.a)).attr("stroke",f=>rcol(f.reg,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
     .on("mousemove",(e,f)=>showTip(e,`<b>${f.dir==="in"?esc(f.reg)+" → "+esc(name(c0)):esc(name(c0))+" → "+esc(f.reg)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(priceOf(f))} · ${f.n} partner countr${f.n>1?"ies":"y"}<br>${d3.format(".1%")(f[w]/tot[f.dir])} of ${f.dir==="in"?"imports":"exports"}`)).on("mouseleave",hideTip);
-  const nd=[...flows.map(f=>({k:f.dir+f.reg,x:f.a[0],y:f.a[1],r:3+Math.sqrt(f[w]/mx)*7,col:rcol(f.reg,sch)})),{k:"sel",x:P[0],y:P[1],r:9,col:css("--ink")}];
+  flowExtras();
+  const nd=[...flows.map(f=>({k:f.dir+f.reg,x:f.a[0],y:f.a[1],r:3+Math.sqrt(f[w]/mx)*7,col:rcol(f.reg,sch)})),{k:"sel",x:P[0],y:P[1],r:9,col:mcss("--ink")}];
   gN.selectAll("circle").data(nd,d=>d.k).join("circle").attr("class","node").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("fill",d=>d.col);
   const both=S.fdir==="both",pp=S.measure==="ppt";
   const pd=d=>priceOf({t:d3.sum(flows.filter(f=>f.dir===d),f=>f.t),usd:d3.sum(flows.filter(f=>f.dir===d),f=>f.usd)}),tv=d=>pp?fP(pd(d)):fmt(tot[d],w);
-  setLabels([{id:"sel",force:true,x:P[0],y:P[1],r:9,pri:1e18,l1:name(c0),l2:S.fdir==="in"?`receives ${tv("in")}`:S.fdir==="out"?`sends ${tv("out")}`:`in ${tv("in")} · out ${tv("out")}`,c2:S.fdir==="out"?css("--out"):css("--in")},
+  setLabels([{id:"sel",force:true,x:P[0],y:P[1],r:9,pri:1e18,l1:name(c0),l2:S.fdir==="in"?`receives ${tv("in")}`:S.fdir==="out"?`sends ${tv("out")}`:`in ${tv("in")} · out ${tv("out")}`,c2:S.fdir==="out"?mlab("--mx"):mlab("--mi")},
     ...flows.map(f=>{const m=f.dir==="in"?arcMid(f.a,P):arcMid(P,f.a);return{id:f.dir+f.reg,kind:"mid",x:m[0],y:m[1],pri:f[w],l1:(both?(f.dir==="in"?"from ":"to "):"")+f.reg,l2:pp?`${fP(priceOf(f))} · ${fT(f.t)}`:`${fmt(f[w],w)} · ${d3.format(".0%")(f[w]/tot[f.dir])}`,c2:rcol(f.reg,sch)}})]);
   rescale();
   MAPIMP=impNoteOf(rs.filter(r=>r.ex!==r.rc&&((S.fdir!=="in"&&r.ex===c0)||(S.fdir!=="out"&&r.rc===c0))));
@@ -2459,17 +2527,18 @@ const KI={line:(a,b,l1,l2)=>({k:"line",a,b,l1,l2}),pie:()=>({k:"pie"}),sq:(fill,
   hatch:t=>({k:"hatch",t}),stripe:t=>({k:"stripe",t}),fade:(fill,t)=>({k:"fade",fill,t}),tx:(t,def)=>({k:"tx",t,def}),steps:(cols,t)=>({k:"steps",cols,t}),ramp:(cols,lo,hi)=>({k:"ramp",cols,lo,hi}),code:g=>({k:"code",g})};
 // Which reports the amounts come from, with the 'resolved' pop-out (glossary.js)
 function keyFrom(m){return {h:(m==="ppt"?"Prices":m==="usd"?"Values":"Quantities")+" from",items:[KI.tx(VIEWS[S.view][0].toUpperCase()+VIEWS[S.view].slice(1),S.view===2)]}}
-let LKN=0;// a small sample route: a dotted line from colour a to colour b, with an arrowhead
+const keyMid=(a,b)=>a!==b&&ML().mid&&!D.out&&!D.in?`<stop offset=".5" stop-color="${ML().mid}"/>`:"";
+let LKN=0;// a small sample route: a line from colour a to colour b, with an arrowhead
 function lk(a,b,l1,l2){const id="lkg"+(++LKN);
-  return `<span class="lk">${l1?`<b>${esc(l1)}</b>`:""}<svg width="58" height="10" viewBox="0 0 58 10" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="3" y1="5" x2="48" y2="5"><stop offset=".15" style="stop-color:var(${a})"/><stop offset=".85" style="stop-color:var(${b})"/></linearGradient></defs><line x1="3" y1="5" x2="48" y2="5" ${a===b?`style="stroke:var(${a})"`:`stroke="url(#${id})"`} stroke-width="3.2" stroke-linecap="round" class="${D.anim?"mv":""}"/><path d="M48 1.2L55.5 5L48 8.8z" style="fill:var(${b})"/></svg>${l2?`<b>${esc(l2)}</b>`:""}</span>`}
-const PIE="conic-gradient(var(--out) 0 38%,var(--in) 0)";
+  return `<span class="lk">${l1?`<b>${esc(l1)}</b>`:""}<svg width="58" height="10" viewBox="0 0 58 10" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="3" y1="5" x2="48" y2="5"><stop offset=".15" style="stop-color:var(${a})"/>${keyMid(a,b)}<stop offset=".85" style="stop-color:var(${b})"/></linearGradient></defs><line x1="3" y1="5" x2="48" y2="5" ${a===b?`style="stroke:var(${a})"`:`stroke="url(#${id})"`} stroke-width="3.2" stroke-linecap="round" class="${D.anim&&!ML().solid?"mv":""}"/>${ML().solid&&D.anim?`<line x1="4" y1="5" x2="47" y2="5" stroke-linecap="round" class="mvd"/>`:""}<path d="M48 1.2L55.5 5L48 8.8z" style="fill:var(${b})"/></svg>${l2?`<b>${esc(l2)}</b>`:""}</span>`}
+const PIE="conic-gradient(var(--mx) 0 38%,var(--mi) 0)";
 function keyItem(o){switch(o.k){
   case "line":return lk(o.a,o.b,o.l1,o.l2);
-  case "pie":return `<span><span class="dot" style="background:${PIE}"></span><b style="color:var(--out)">exports</b>and<b style="color:var(--in)">imports</b></span>`;
+  case "pie":return `<span class="pie"><span class="dot" style="background:${PIE}"></span><b style="color:var(--mx)">exports</b>and<b style="color:var(--mi)">imports</b></span>`;
   case "sq":return `<span><span class="sq" style="background:${o.fill}"></span>${esc(o.t)}</span>`;
   case "steps":return `<span><span class="steps">${o.cols.map(c=>`<span class="sq" style="background:${c}"></span>`).join("")}</span>${esc(o.t)}</span>`;
   case "dot":return `<span><span class="dot" style="background:${o.fill}"></span>${esc(o.t)}</span>`;
-  case "ring":return `<span><span class="dot" style="background:var(--land);box-shadow:inset 0 0 0 2px var(--net)"></span>${esc(o.t)}</span>`;
+  case "ring":return `<span><span class="dot" style="background:${mcss("--mhalo")||mcss("--land")};border:2px solid var(--mn)"></span>${esc(o.t)}</span>`;
   case "hatch":return `<span><span class="sq hatchdot"></span>${esc(o.t)}</span>`;
   case "stripe":return `<span><span class="sq stripedot"></span>${esc(o.t)}</span>`;
   case "fade":return `<span><span class="sq" style="background:${o.fill};opacity:.35"></span>${esc(o.t)}</span>`;
@@ -2493,25 +2562,28 @@ const kcol=v=>String(v).replace(/var\((--[\w-]+)\)/g,(_,n)=>css(n));
 function keySVG(groups,W){if(!groups.length)return ["",0];
   // routes in one column share the width of their first names, so the arrows line up
   groups=groups.map(g=>{if(!lgl(g))return g;const w1=d3.max(g.items,o=>o.k==="line"&&o.l1?ktw(o.l1,12,600):0);return {...g,items:g.items.map(o=>o.k==="line"?{...o,w1}:o)}});
+  // marks drawn for a dark map vanish on a white picture, and black ones on a dark picture: those get a patch of the map behind them
+  const onDark=d3.lab(css("--panel")).l<50,patch=ML().dark?!onDark:!!ML().light&&onDark,pf=css("--mland");
+  const chip=(x,y,w,h)=>patch?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${pf}"/>`:"";
   const ink=css("--ink"),mut=css("--muted"),bord=css("--border"),RH=19,HH=18,PAD=18,GAP=24;let defs="",body="",n=0;
   const tx=(t,x,y,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||12}" fill="${o.fill||ink}" font-family="${o.fam||"IBM Plex Sans, Arial, sans-serif"}"${o.w?` font-weight="${o.w}"`:""}${o.ls?` letter-spacing="${o.ls}"`:""}>${esc(t)}</text>`;
   const iw=o=>o.k==="line"?(o.w1!=null?o.w1+5:o.l1?ktw(o.l1,12,600)+5:0)+58+(o.l2?5+ktw(o.l2,12,600):0):o.k==="pie"?24+ktw("exports",12,600)+ktw("and",12)+ktw("imports",12,600):o.k==="ramp"?ktw(o.lo,12)+100+ktw(o.hi,12)+8:o.k==="tx"?ktw(o.t,12):o.k==="code"?32+ktw(INC[o.g],12):o.k==="steps"?o.cols.length*13+3+ktw(o.t,12):16+ktw(o.t,12);
   const item=(o,x,y)=>{const cy=y-4;n++;
     if(o.k==="line"){let xx=x;if(o.l1){body+=tx(o.l1,xx,y,{w:600});xx+=(o.w1!=null?o.w1:ktw(o.l1,12,600))+5}else if(o.w1!=null)xx+=o.w1+5
-      const id="kg"+n;defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xx+3}" x2="${xx+48}" y1="0" y2="0"><stop offset=".15" stop-color="${css(o.a)}"/><stop offset=".85" stop-color="${css(o.b)}"/></linearGradient>`;
-      body+=`<line x1="${xx+3}" y1="${cy}" x2="${xx+48}" y2="${cy}" stroke="url(#${id})" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="2 6"/><path d="M${xx+48} ${cy-3.8}L${xx+55.5} ${cy}L${xx+48} ${cy+3.8}z" fill="${css(o.b)}"/>`;
+      const id="kg"+n;defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xx+3}" x2="${xx+48}" y1="0" y2="0"><stop offset=".15" stop-color="${css(o.a)}"/>${keyMid(o.a,o.b)}<stop offset=".85" stop-color="${css(o.b)}"/></linearGradient>`;
+      body+=chip(xx-1,cy-7,60,14)+`<line x1="${xx+3}" y1="${cy}" x2="${xx+48}" y2="${cy}" stroke="url(#${id})" stroke-width="3.2" stroke-linecap="round"${ML().solid?"":` stroke-dasharray="2 6"`}/><path d="M${xx+48} ${cy-3.8}L${xx+55.5} ${cy}L${xx+48} ${cy+3.8}z" fill="${css(o.b)}"/>`;
       xx+=58;if(o.l2)body+=tx(o.l2,xx+5,y,{w:600});return}
     if(o.k==="pie"){const r=5.5,cx=x+r,a=.38*2*Math.PI,ex=cx+r*Math.sin(a),ey=cy-r*Math.cos(a);
-      body+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${css("--in")}"/><path d="M${cx} ${cy}L${cx} ${cy-r}A${r} ${r} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}z" fill="${css("--out")}"/>`;
-      let xx=x+16;body+=tx("exports",xx,y,{w:600,fill:css("--out")});xx+=ktw("exports",12,600)+4;body+=tx("and",xx,y,{fill:ink});xx+=ktw("and",12)+4;body+=tx("imports",xx,y,{w:600,fill:css("--in")});return}
+      body+=chip(x-2,cy-7.5,15,15)+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${css("--mi")}"/><path d="M${cx} ${cy}L${cx} ${cy-r}A${r} ${r} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}z" fill="${css("--mx")}"/>`;
+      let xx=x+16;body+=tx("exports",xx,y,{w:600,fill:patch?ink:css("--mx")});xx+=ktw("exports",12,600)+4;body+=tx("and",xx,y,{fill:ink});xx+=ktw("and",12)+4;body+=tx("imports",xx,y,{w:600,fill:patch?ink:css("--mi")});return}
     if(o.k==="ramp"){const id="kr"+n;defs+=`<linearGradient id="${id}">${o.cols.map((c,i)=>`<stop offset="${i/Math.max(1,o.cols.length-1)}" stop-color="${kcol(c)}"/>`).join("")}</linearGradient>`;
       let xx=x;body+=tx(o.lo,xx,y);xx+=ktw(o.lo,12)+4;body+=`<rect x="${xx}" y="${cy-4}" width="90" height="8" rx="2" fill="url(#${id})"/>`;body+=tx(o.hi,xx+94,y);return}
     if(o.k==="tx"){body+=tx(o.t,x,y);return}
     if(o.k==="steps"){o.cols.forEach((c,i)=>body+=`<rect x="${x+i*13}" y="${cy-5.5}" width="11" height="11" rx="2" fill="${kcol(c)}"/>`);body+=tx(o.t,x+o.cols.length*13+3,y);return}
     if(o.k==="code"){body+=tx(o.g,x,y,{size:11,w:700,fill:css("--g-"+o.g.toLowerCase()),fam:"IBM Plex Sans, sans-serif"});body+=tx(INC[o.g],x+32,y);return}
     if(o.k==="sq"||o.k==="fade")body+=`<rect x="${x}" y="${cy-5.5}" width="11" height="11" rx="2" fill="${kcol(o.fill)}"${o.k==="fade"?' fill-opacity=".35"':""}/>`;
-    else if(o.k==="dot")body+=`<circle cx="${x+5}" cy="${cy}" r="4.5" fill="${kcol(o.fill)}"/>`;
-    else if(o.k==="ring")body+=`<circle cx="${x+5}" cy="${cy}" r="3.5" fill="${css("--land")}" stroke="${css("--net")}" stroke-width="2"/>`;
+    else if(o.k==="dot")body+=(o.fill.includes("--m")?chip(x-2,cy-7.5,15,15):"")+`<circle cx="${x+5}" cy="${cy}" r="4.5" fill="${kcol(o.fill)}"/>`;
+    else if(o.k==="ring")body+=chip(x-2,cy-7.5,15,15)+`<circle cx="${x+5}" cy="${cy}" r="3.5" fill="${mcss("--mhalo")||mcss("--land")}" stroke="${css("--mn")}" stroke-width="2"/>`;
     else if(o.k==="stripe"){defs+=`<pattern id="ks${n}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${css("--panel")}" stroke-width="2"/></pattern>`;body+=`<rect x="${x}" y="${cy-5.5}" width="11" height="11" rx="2" fill="${mut}"/><rect x="${x}" y="${cy-5.5}" width="11" height="11" rx="2" fill="url(#ks${n})"/>`}
     else if(o.k==="hatch"){defs+=`<pattern id="kh${n}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${mut}" stroke-width="1"/></pattern>`;body+=`<rect x="${x+.5}" y="${cy-5}" width="10" height="10" rx="2" fill="url(#kh${n})" stroke="${bord}"/>`}
     body+=tx(o.t,x+16,y)};
@@ -3160,6 +3232,7 @@ function standaloneSVG0(svgEl,title,note,key){
   clone.querySelectorAll("image.relief").forEach(im=>{if(reliefCanvas)im.setAttribute("href",reliefCanvas.toDataURL("image/png"));else im.remove()});
   const props=["fill","stroke","stroke-width","stroke-opacity","fill-opacity","opacity","font-size","font-weight","font-family","stroke-dasharray","display","paint-order","stroke-linejoin","shape-rendering"];
   orig.forEach((el,i)=>{const cs=getComputedStyle(el),t=cl[i];for(const p of props){let v=cs.getPropertyValue(p);if(p==="stroke-dasharray"&&el.classList.contains("flow"))v="none";if(v)t.setAttribute(p,v)}t.removeAttribute("class");t.style.cssText=""});
+  clone.querySelectorAll("[data-live]").forEach(g=>g.remove()); // dots that show movement mean nothing in a still picture
   const ns="http://www.w3.org/2000/svg",out=document.createElementNS(ns,"svg");
   out.setAttribute("xmlns",ns);out.setAttribute("viewBox",`0 0 ${W} ${H+top+bot}`);out.setAttribute("width",W);out.setAttribute("height",H+top+bot);
   const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",W);bg.setAttribute("height",H+top+bot);bg.setAttribute("fill",SAVEBG==="clear"?"none":css("--panel"));out.appendChild(bg);
@@ -3172,7 +3245,7 @@ function standaloneSVG0(svgEl,title,note,key){
   while(clone.firstChild)inner.appendChild(clone.firstChild);out.appendChild(inner);
   // the credit: in the map's bottom-left corner, under a chart on the right
   const cr=document.createElementNS(ns,"g"),isMap=svgEl.id==="map",cd=GWTShare.wm()&&!isMap?22:0;
-  cr.innerHTML=isMap?GWTShare.creditSVG(8,top+H-26,{side:"left",back:"#ffffff",ink:"#13212a"}):GWTShare.creditSVG(W-12,top+H+2,{ink:css("--muted")});out.appendChild(cr);
+  cr.innerHTML=isMap?GWTShare.creditSVG(8,top+H-26,{side:"left",...(ML().dark?{back:"#16242e",ink:"#f6f8f9"}:{back:"#ffffff",ink:"#13212a"})}):GWTShare.creditSVG(W-12,top+H+2,{ink:css("--muted")});out.appendChild(cr);
   cap.forEach((l,i)=>tx(l,H+top+cd+20+i*15,11,css("--muted")));
   return GWTShare.svgMeta(new XMLSerializer().serializeToString(out));
 }
