@@ -16,6 +16,9 @@ FORWARDS = {"trends.html": "explorer.html"}
 # Pages being drafted: built and complete, but out of the menu, the sitemap and search engines until Ed puts them live.
 DRAFTS = {"textiles.html", "slag.html", "ewaste.html", "packaging.html"}
 
+# The country pages (pipeline/build_country_pages.py, tested in test_country_pages.py) and their list.
+COUNTRY = {BASE + "country/" + ("" if p.name == "index.html" else p.name) for p in (SITE / "country").glob("*.html")}
+
 
 def head(page):
     html = (SITE / page).read_text(encoding="utf-8")
@@ -109,7 +112,7 @@ class Sitemap(unittest.TestCase):
     def test_sitemap_lists_every_page(self):
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = {e.text for e in ET.parse(SITE / "sitemap.xml").findall(".//s:loc", ns)}
-        self.assertEqual(locs, {BASE + p for k, p in PAGES.items() if k not in DRAFTS})
+        self.assertEqual(locs, {BASE + p for k, p in PAGES.items() if k not in DRAFTS} | COUNTRY)
         self.assertEqual(set(PAGES) | set(FORWARDS), {p.name for p in SITE.glob("*.html")})
 
     def test_old_pages_forward_and_stay_out_of_search(self):

@@ -172,6 +172,7 @@ jobs:
           python pipeline/build_validation.py
           python pipeline/build_stories.py
           python pipeline/build_versions.py
+          python pipeline/build_country_pages.py
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -202,6 +203,7 @@ jobs:
             && node pipeline/social_cards.js \
             && node pipeline/page_previews.js \
             || echo "::warning::Link preview pictures not redrawn; the old ones stay."
+          python pipeline/build_country_pages.py   # they show the Data Explorer's preview picture
       - name: Open a pull request with the new data
         env:
           GH_TOKEN: ${{ github.token }}
@@ -216,7 +218,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          git add -A site/data pipeline/reports pipeline/reference/packaging_eurostat.json site/img/share site/img/preview site/s site/*.html
+          git add -A site/data pipeline/reports pipeline/reference/packaging_eurostat.json site/img/share site/img/preview site/s site/*.html site/country site/sitemap.xml
           git commit -m "Refresh waste trade data from UN Comtrade (${YEARS})"
           git push -u origin "$BR"
           RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

@@ -28,7 +28,7 @@ function draw(){
       tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=(e.clientY+14)+"px"})
     .on("mouseleave",()=>{tip.hidden=true});
   $("trend-k").innerHTML=`<li><i style="background:${css("--out")}"></i>Exports</li><li><i style="background:${css("--in")}"></i>Imports</li>`+
-    (part.size?`<li><i style="background:repeating-linear-gradient(135deg,${css("--muted")} 0 1px,transparent 1px 5px);border:1px solid ${css("--muted")}"></i>Partly imputed year (${[...part].map(y=>y+"*").join(", ")})</li>`:"");
+    (part.size?`<li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M0,5L5,0M0,10L10,0M1,13L13,1M5,14L14,5M10,14L14,10M.5,.5h13v13h-13z" fill="none" stroke="${css("--muted")}"/></svg>Partly imputed year (${[...part].map(y=>y+"*").join(", ")})</li>`:"");
 }
 $("trend-v").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;V=+b.dataset.v;
   $("trend-v").querySelectorAll("button").forEach(q=>q.setAttribute("aria-pressed",String(q===b)));draw()});
