@@ -250,7 +250,10 @@ function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (201
 const gcol=g=>window.matCol?window.matCol(g):GCOL[g];
 // Material group buttons, the same on every page.
 const GLAB={plastic:"Plastics",paper:"Paper &amp; card",metals:"Metals",textiles:"Textiles",ewaste:"E-waste",batteries:"Batteries",glass:"Glass",wood:"Wood",slag:"Slag &amp; ash",hazardous:"Hazardous",organic:"Animal &amp; organic",ships:"Ships for breaking",rdf:"Refuse-derived fuel"};
-const groupButtons=on=>GORD.map(g=>`<button data-mat="${g}" aria-pressed="${on.includes(g)}"><i style="background:${gcol(g)}"></i>${GLAB[g]}</button>`).join("");
+// The groups A to Z by the name shown, for lists a reader picks from or looks up (Ed, 24 Dec 2026). GORD stays the
+// order for links, data files and sums.
+const GAZ=GORD.slice().sort((a,b)=>GLAB[a].localeCompare(GLAB[b],"en"));
+const groupButtons=on=>GAZ.map(g=>`<button data-mat="${g}" aria-pressed="${on.includes(g)}"><i style="background:${gcol(g)}"></i>${GLAB[g]}</button>`).join("");
 // The pop-out for the percentage of an embedded material. Shares are fixed (Ed, 30 Nov 2026): it shows the
 // value and its source, and only the Include tick can change.
 const sharePop=(k,h,noun,on)=>`<div class="ph"><b>${esc(h.n)}</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
@@ -311,5 +314,5 @@ function matPhrase(o){const full=[],part=[],pl=t=>/[^s]s$|^ships|slag and ash/.t
   n+=full.length;if(full.length===1)many=many||pl(o.full(full[0]));
   const P=part.map(p=>p.t||(p.names.length===1||one?listOx(p.names):lc1(MCFG[p.g].n)+" ("+listOx(p.names)+")"));
   return {t:listOx(F.concat(P)),many:many||n>1}}
-window.GWTC={PMIN,PMINS,pminTxt,pminNote,matPhrase,MCFG,POLY,PKEYS,GORD,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
+window.GWTC={PMIN,PMINS,pminTxt,pminNote,matPhrase,MCFG,POLY,PKEYS,GORD,GAZ,GCOL,gcol,GLAB,groupButtons,HOME,claimKey,defSh,RMETH,atoms,resolveHelp,sharePop,INFO,NP,NPWHY,NPREF,npOf,npPop,scrapAtoms,OTH,OWHY,FOOT,RNG,partName,inRows,inPop};
 })();
