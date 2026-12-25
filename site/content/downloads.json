@@ -97,6 +97,22 @@
       "meaning": "The quantity of the country's imports for a year in which it filed no import return. Imputed from its partners' reports or from its own returns in other years."
     },
     {
+      "name": "Exports, of which imputed (tonnes)",
+      "meaning": "The part of the exports that was imputed because the reports used did not cover the whole year: the months not yet reported, or a whole year not reported. In resolved reports, the reports used are the country's own and its partners'."
+    },
+    {
+      "name": "Imports, of which imputed (tonnes)",
+      "meaning": "The part of the imports that was imputed because the reports used did not cover the whole year: the months not yet reported, or a whole year not reported. In resolved reports, the reports used are the country's own and its partners'."
+    },
+    {
+      "name": "Between members, of which imputed (tonnes)",
+      "meaning": "The part of the trade between members that was imputed because the reports used did not cover the whole year: the months not yet reported, or a whole year not reported. In resolved reports, the reports used are the country's own and its partners'."
+    },
+    {
+      "name": "Of which imputed (tonnes)",
+      "meaning": "The part of the row's net weight that was imputed because the reports used did not cover the whole year: the months not yet reported, or a whole year not reported. In resolved reports, the reports used are the country's own and its partners'."
+    },
+    {
       "name": "Exports, own report (US$)",
       "meaning": "The value of the country's exports as it reported them itself."
     },
