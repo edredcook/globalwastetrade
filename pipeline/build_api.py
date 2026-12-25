@@ -329,7 +329,8 @@ def catalogue(index):
     out = []
     for k, v in index.items():
         if isinstance(v, dict) and k not in ("counts", "year_status"):
-            v = "{\n" + ",\n".join("  %s: %s" % (one(a), one(b)) for a, b in v.items()) + "\n }"
+            tight = lambda b: json.dumps(b, ensure_ascii=False, separators=(",", ":")) if k == "sizes" else one(b)
+            v = "{\n" + ",\n".join(" %s: %s" % (one(a), tight(b)) for a, b in v.items()) + "\n }"
         elif k in ("groups", "rules"):
             v = "[\n" + ",\n".join("  " + one(x) for x in v) + "\n ]"
         else:
@@ -473,7 +474,8 @@ def llms_release(text, index, streams):
         gbr = [r for r in read_csv(route) if r["stream"] == "scrap" and r["exporter_iso3"] == "GBR"]
         top = max(gbr, key=lambda r: float(r["resolved_t"]))
         L += ["- Values to test a calculation against, plastic scrap (HS 3915) in %s: world total %s tonnes, resolved (%stotals.csv); "
-              "the United Kingdom's exports %s tonnes, resolved; of which to %s %s tonnes, resolved, where the exporter reported %s and the importer %s (%s)."
+              "the United Kingdom's exports %s tonnes, resolved; of which to %s %s tonnes, resolved, where the exporter reported %s and the importer %s (%s). "
+              "The country pages and the AI connector can give a slightly different total for one economy, because they count Hong Kong with mainland China before the two reports are resolved."
               % (full, thousands(total[0]["resolved_t"]), BASE, thousands(sum(float(r["resolved_t"]) for r in gbr)), top["importer"],
                  thousands(top["resolved_t"]), thousands(top["exporter_report_t"]) or "nothing", thousands(top["importer_report_t"]) or "nothing",
                  BASE + "routes/plastic/%s.csv" % full)]
