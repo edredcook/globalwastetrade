@@ -417,16 +417,14 @@ def code_coverage(key, years, srcs, routes, imp, people, gaps, own_meta=True, sc
                 U[c] = list(d["countries"][c][:2]) + [c]
         meta = d.get("meta", {})
         hp = meta.get("hidden_reported_part") or {}
-        parts_of = ("pm", "epcb") if key == "prec" else (key,)
-        part = {kk: v for k2 in parts_of for kk, v in (hp.get(k2) or {}).items()}
+        part = hp.get(key) or {}
         if not own_meta:   # a stream from another download: only what the year as a whole says
             meta = {k: meta[k] for k in ("modelled", "months", "modelled_share") if k in meta}
         if "hidden_reported_part" in d.get("meta", {}):
             meta = {**meta, "reported_part": part}
         hm = d.get("meta", {}).get("hidden_monthly_flows")
-        if hm is not None and any(k2 in hm for k2 in parts_of):
-            meta = {**meta, "reported_part": part,
-                    "modelled_flows": sorted({kk for k2 in parts_of for kk in hm.get(k2, [])} | set(part))}
+        if hm is not None and key in hm:
+            meta = {**meta, "reported_part": part, "modelled_flows": sorted(set(hm[key]) | set(part))}
         data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
                      "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
         ims.append(up(ir or []))
@@ -444,6 +442,32 @@ def code_coverage(key, years, srcs, routes, imp, people, gaps, own_meta=True, sc
         # economies with no trade of these codes at all that year are left out
         w.writerows(r for r in rows if r[5] == "yes" or r[6] == "yes" or any(r[7:-1]))
     return key
+
+
+def joined(key, files, routes):
+    """One year's site file for streams shown together as `key` (HS 7112.99 is split by price): the first
+    file there is, with the part of each reporter flow that came from months filed taken over the streams'
+    tonnes, each stream at its own part. files, routes: {stream: site file or None}, {stream: routes}."""
+    d = next((f for f in files.values() if f), None)
+    if not d:
+        return d
+    metas = {k: (f or {}).get("meta", {}) for k, f in files.items()}
+    meta = {k: v for k, v in d["meta"].items() if k not in ("hidden_reported_part", "hidden_monthly_flows")}
+    if any("hidden_reported_part" in m for m in metas.values()):
+        acc = defaultdict(lambda: [0.0, 0.0])
+        for k, rs in routes.items():
+            part = (metas[k].get("hidden_reported_part") or {}).get(k) or {}
+            for v, ex, rc, t, *_ in rs:
+                if str(ex) == str(rc):
+                    continue
+                f = f"{ex}X" if v == 0 else f"{rc}M"
+                acc[f][0] += t
+                acc[f][1] += t * part.get(f, 1)
+        meta["hidden_reported_part"] = {key: {f: b / a for f, (a, b) in sorted(acc.items()) if a > 0 and b < a * 0.99995}}
+    if any(k in (m.get("hidden_monthly_flows") or {}) for k, m in metas.items()):
+        meta["hidden_monthly_flows"] = {key: sorted({f for k, m in metas.items()
+                                                     for f in (m.get("hidden_monthly_flows") or {}).get(k, [])})}
+    return {**d, "meta": meta}
 
 
 CSV_HEAD = ["year", "comtrade_code", "iso3", "country", "income_group", "reported_exports", "reported_imports",
@@ -589,7 +613,8 @@ def main():
     shares = {k: f for cfg in MATERIALS.values() for k, f in cfg.get("shares", {}).items()}
     if "pm" in cov and "epcb" in cov:
         a, b = cov.pop("pm"), cov.pop("epcb")
-        cov["prec"] = ([x or y for x, y in zip(a[0], b[0])], [x + y for x, y in zip(a[1], b[1])],
+        cov["prec"] = ([joined("prec", {"pm": x, "epcb": y}, {"pm": p, "epcb": q})
+                        for x, y, p, q in zip(a[0], b[0], a[1], b[1])], [x + y for x, y in zip(a[1], b[1])],
                        [x + y for x, y in zip(a[2], b[2])], False)
     keys = [code_coverage(k, years, *v[:3], people, gaps, own_meta=v[3], scale=1 / shares.get(k, 1))
             for k, v in sorted(cov.items()) if k != "paper"]   # paper: HS 4707 whole, shown by grade in the paper group
