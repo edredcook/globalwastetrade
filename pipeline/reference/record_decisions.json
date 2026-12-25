@@ -309,7 +309,7 @@
    "agreed": "Claude, audit of 25 December 2026, under Ed Cook's standing instruction; not reviewed by Ed Cook",
    "reason": "In every year from 2014 to 2025 both countries reported between 59 and 2,096 t, at US$19,000 to 90,000 a tonne, and in every year but 2023 their weights are within three times of each other (2018: 241 t and 309 t; 2024: 536 t and 337 t). The goods are too expensive to be bottle or window glass. The price rules had replaced these weights with value divided by the price of ordinary waste glass: 27,754 t in 2018 and 67,068 t in 2024.",
    "cmd": [
-    "7001"
+    "700100"
    ],
    "records": [
     [
@@ -454,7 +454,7 @@
    "agreed": "Claude, audit of 25 December 2026, under Ed Cook's standing instruction; not reviewed by Ed Cook",
    "reason": "The United States' 2025 weight of 278,584 t was estimated by UN Comtrade from the value; China reported 435 t. China's 2016 report has no weight; the United States reported 119 t.",
    "cmd": [
-    "7001"
+    "700100"
    ],
    "records": [
     [
@@ -474,10 +474,10 @@
   {
    "id": "fiji-kraft-2026",
    "title": "Fiji's 2026 exports of recovered kraft paper to Taiwan",
-   "verdict": "No usable weight",
+   "verdict": "The reported weight stands",
    "action": "as_reported",
    "agreed": "Claude, audit of 25 December 2026, under Ed Cook's standing instruction; not reviewed by Ed Cook",
-   "reason": "One month (July 2026) worth US$4.85 million, with no weight in UN Comtrade on 25 December 2026. Dividing by the median price gave about 30,000 t in that month, 45,000 t for the year. Fiji's other recovered paper exports are 50 to 350 t a year, so the value or the code is probably wrong. The value is kept and no weight is estimated.",
+   "reason": "One month (July 2026): 29.5 t worth US$4.85 million, or US$164,000 a tonne, 1,000 times the median price. The value is probably 1,000 times too high. The price rule had kept the value and raised the weight to about 30,000 t in that month, 45,000 t for the year, although Fiji reported no more than 32 t of kraft paper exports in any earlier year. The weight now stays as reported.",
    "cmd": [
     "470710"
    ],

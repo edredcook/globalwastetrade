@@ -36,7 +36,7 @@ const PREVIEWS={
   validation:{card:"validation-world-trade",alt:"World trade in plastic waste on this site, against published studies"}
 };
 const PAGES={"index.html":"home","about.html":"home","methods.html":"home","ai.html":"home","terms.html":"home","overview.html":"overview","plastics.html":"plastics",
-  "tyres.html":"tyres","ewaste.html":"ewaste","textiles.html":"textiles","slag.html":"slag","explorer.html":"explorer","validation.html":"validation"};
+  "tyres.html":"tyres","ewaste.html":"ewaste","textiles.html":"textiles","slag.html":"slag","explorer.html":"explorer","validation.html":"validation","packaging.html":"explorer"};
 
 // Hides the menu bar and anything that floats over the page, and gives the Home map the whole picture.
 const CLEAN=`header.mast,.gwt-note,.swipe-dots,.sw-dots{display:none!important}
