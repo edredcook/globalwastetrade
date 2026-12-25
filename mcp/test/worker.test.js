@@ -95,6 +95,10 @@ test("country totals and ranking agree", async () => {
 });
 
 test("helpful errors", async () => {
+  for (const wrong of [{ reading: "exporter" }, { direction: "export" }, { material: "scrap" }]) {
+    const w = await call("top_partners", { country: "GBR", group: "plastic", direction: "exports", ...wrong });
+    assert.equal(w.isError, true, JSON.stringify(wrong));
+  }
   const bad = await call("top_partners", { country: "Atlantis", group: "plastic", direction: "exports" });
   assert.equal(bad.isError, true);
   assert.match(bad.content[0].text, /No economy matches/);
