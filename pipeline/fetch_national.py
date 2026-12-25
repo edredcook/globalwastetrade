@@ -496,6 +496,8 @@ def hkcsd(month):
                 msg = " ".join(status.get("message") or [status.get("description", "")])
                 if "is not defined" in msg:   # month not published yet
                     return []
+                if "No record found" in msg:   # no trade in any of these codes that month
+                    continue
                 raise RuntimeError(f"C&SD answered: {msg[:200]}")
             items += [dict(it, flow=flow, partner=it.get(key), partnerName=it.get(key + "DescEN"))
                       for it in res.get("dataSet") or []]
