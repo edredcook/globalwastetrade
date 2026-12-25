@@ -48,6 +48,7 @@ Writes, in site/api/v1/:
 import csv
 import io
 import json
+import re
 import shutil
 import subprocess
 from collections import defaultdict
@@ -401,7 +402,8 @@ def write_country_pages(index, streams, countries, econ):
     root.mkdir(parents=True, exist_ok=True)
     name = {c["iso3"]: c["name"] for c in countries.values()}
     name["CHN"] = "China incl. Hong Kong"
-    url = lambda iso, g=None: BASE + "countries/%s%s.txt" % (iso.replace(":", "-"), "/" + g if g else "")
+    slug = lambda iso: re.sub(r"[^A-Za-z0-9_]+", "-", iso.strip())   # some areas' codes hold a colon or a space
+    url = lambda iso, g=None: BASE + "countries/%s%s.txt" % (slug(iso), "/" + g if g else "")
     glab = {g["group"]: g["name"] for g in index["groups"]}
     status = index["year_status"]
     line = lambda vals: ",".join(fmt_t(None if v is None else round(v)) for v in vals)
@@ -411,7 +413,7 @@ def write_country_pages(index, streams, countries, econ):
         of[iso].append(g)
     pages = 0
     for iso, gs in of.items():
-        (root / iso.replace(":", "-")).mkdir(exist_ok=True)
+        (root / slug(iso)).mkdir(exist_ok=True)
         S = ["# %s (%s)" % (name.get(iso, iso), iso), "", built, "",
              "Each page gives this economy's exports and imports by stream and year, and its largest trading partners:", ""]
         for g in (g for g in GROUPS if g in gs):
@@ -444,9 +446,9 @@ def write_country_pages(index, streams, countries, econ):
                         if rows[PARTNERS:]:
                             L.append(",All other partners,,%s" % line(rest))
             L += ["", "Every partner and year: %sroutes/%s/<year>.csv, addresses in %sgroups/%s.txt" % (BASE, g, BASE, g)]
-            (root / iso.replace(":", "-") / ("%s.txt" % g)).write_text("\n".join(L) + "\n", encoding="utf-8")
+            (root / slug(iso) / ("%s.txt" % g)).write_text("\n".join(L) + "\n", encoding="utf-8")
             pages += 1
-        (root / ("%s.txt" % iso.replace(":", "-"))).write_text("\n".join(S) + "\n", encoding="utf-8")
+        (root / ("%s.txt" % slug(iso))).write_text("\n".join(S) + "\n", encoding="utf-8")
     L = ["# Countries and territories", "", built, "",
          "Each address opens a list of that economy's plain-text pages, one per material group. Hong Kong is counted with China.", ""]
     L += ["- %s (%s): %s" % (name.get(i, i), i, url(i)) for i in sorted(of, key=lambda i: name.get(i, i))]
