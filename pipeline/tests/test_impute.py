@@ -194,6 +194,25 @@ class PartYear(unittest.TestCase):
             got = mp.months_filed([mrow(792, "M", 276, 1, 1, "202604")], 2026, iso, Path(d))
         self.assertEqual(dict(got), {(276, "X"): {"01", "02", "03"}, (276, "M"): {"01", "02"}, (792, "M"): {"04"}})
 
+    def test_a_code_never_downloaded_from_an_office_does_not_count_its_months(self):
+        iso = {"DEU": (276, "Germany")}
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "comtrade_months_2026.json").write_text(json.dumps({"months": {"276": ["01", "02"]}}))
+            Path(d, "national").mkdir()
+            for m, cmd in (("03", "470710"), ("04", "470790")):
+                Path(d, "national", f"comext_2026{m}.json").write_text(json.dumps(
+                    [{"source": "comext", "reporterISO": "DEU", "flow": "X", "cmd": cmd}]))
+            get = lambda c: mp.months_filed([], 2026, iso, Path(d), code=c)[(276, "X")]
+            self.assertEqual(get("4707"), {"01", "02", "03", "04"})
+            self.assertEqual(get("470710"), {"01", "02", "03", "04"})   # filed in April, without this code
+            self.assertEqual(get("261800"), {"01", "02"})
+
+    def test_months_can_be_given_by_code(self):
+        cur = [dict(mrow(1, "X", 2, 10000, 5, "202601"), cmdCode=c) for c in ("261800", "470710")]
+        _, _, scale = mp.model_codes(cur, [], None, None,
+                                     lambda c: {(1, "X"): {"01", "02"} if c == "470710" else {"01"}}, lambda c: {})
+        self.assertEqual(scale, {"261800:1X": 12.0, "470710:1X": 6.0})
+
 
 if __name__ == "__main__":
     unittest.main()

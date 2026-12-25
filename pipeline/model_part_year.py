@@ -28,6 +28,7 @@ are modelled code by code.
 """
 import argparse
 import datetime as dt
+import functools
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -79,22 +80,35 @@ def months_in(rows):
     return out
 
 
-def months_filed(rows, year, iso, folder=None):
+@functools.lru_cache(maxsize=None)
+def national_months(year, folder):
+    """({(source, reporter ISO3, flow, month)}, {source: HS codes with a row in any month of the year})."""
+    months, codes = set(), defaultdict(set)
+    for p in sorted((folder / "national").glob(f"*_{year}[01][0-9].json")):
+        for r in load(p):
+            src = r.get("source") or p.stem[:-7]
+            months.add((src, r.get("reporterISO"), r.get("flow"), p.stem[-2:]))
+            codes[src].add(str(r.get("cmd", "")))
+    return months, dict(codes)
+
+
+def months_filed(rows, year, iso, folder=None, code=None):
     """(reporter, flow) -> months that reporter has filed for the year: those Comtrade lists for
     it (comtrade_months_<year>.json), those its national office published for the flow, and
-    those seen in rows."""
+    those seen in rows. With a code, an office's months count only where its files hold that code
+    for some month: a code that was never downloaded from it says nothing about trade."""
     out = months_in(rows)
     p = (folder or RAW) / f"comtrade_months_{year}.json"
     if p.exists():
         for rep, ms in load(p)["months"].items():
             for flow in ("X", "M"):
                 out[(int(rep), flow)] |= set(ms)
-    for p in sorted(((folder or RAW) / "national").glob(f"*_{year}[01][0-9].json")):
-        m = p.stem[-2:]
-        for a, flow in {(r.get("reporterISO"), r.get("flow")) for r in load(p)}:
-            rep = iso.get(ISO_ALIAS.get(a, a))
-            if rep and flow:
-                out[(rep[0], flow)].add(m)
+    national, held = national_months(year, folder or RAW)
+    has = {s for s, cs in held.items() if code is None or any(c.startswith(code) for c in cs)}
+    for src, a, flow, m in national:
+        rep = iso.get(ISO_ALIAS.get(a, a))
+        if src in has and rep and flow:
+            out[(rep[0], flow)].add(m)
     return out
 
 
@@ -268,9 +282,11 @@ def supplement(rows, nat, iso):
 
 
 def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None, months=None, prev_months=None):
-    """model() for each HS code in the files; filed and scale keys carry the code when there are several."""
+    """model() for each HS code in the files; filed and scale keys carry the code when there are several.
+    months and prev_months are as in model(), or functions that give them for a code."""
     months = months_in(cur_rows) if months is None else months
     prev_months = months_in(prev_rows) if prev_months is None else prev_months
+    of = lambda m, c: m(c) if callable(m) else m
     def split(rows):
         out = defaultdict(list)
         for r in rows or []:
@@ -281,7 +297,7 @@ def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None, months=
     rows, filed, scale = [], {}, {}
     for c in codes:
         rs, fl, sc = model(cur.get(c, []), prev.get(c, []), pa.get(c) or None, an.get(c) or None,
-                           months, prev_months)
+                           of(months, c), of(prev_months, c))
         rows += rs
         filed.update({(f"{c}:{k}" if len(codes) > 1 else k): v for k, v in fl.items()})
         scale.update({(f"{c}:{k}" if len(codes) > 1 else k): v for k, v in sc.items()})
@@ -318,7 +334,8 @@ def main():
         cur_rows, national = supplement(cur_rows, load_national(a.year, codes, iso), iso)
         prev_rows, _ = supplement(prev_rows, load_national(a.year - 1, codes, iso), iso)
     rows, filed, scale = model_codes(cur_rows, prev_rows, pa_rows, annual,
-                                     months_filed(cur_rows, a.year, iso), months_filed(prev_rows, a.year - 1, iso))
+                                     lambda c: months_filed(cur_rows, a.year, iso, code=c),
+                                     lambda c: months_filed(prev_rows, a.year - 1, iso, code=c))
     months = sorted({int(str(r["period"])[-2:]) for r in cur_rows if r.get("period")})
     method = "months filed so far scaled to a full year by each reporter's pattern the year before"
     if national:

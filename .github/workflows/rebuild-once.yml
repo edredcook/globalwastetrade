@@ -1,0 +1,123 @@
+name: Rebuild 2025 and 2026 with every national code (once)
+on:
+  push:
+    branches: [claude/project-thread-eexyu9]
+    paths: [.github/workflows/rebuild-once.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [comext, hmrc, census, estat, kcs, hkcsd, moc, psa, singstat, sars, sunat, tuik]
+        year: ["2025", "2026"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+          S: ${{ matrix.source }}
+          Y: ${{ matrix.year }}
+        run: |
+          # Only the codes the download of 25 December lacked; all codes for the four sources it read in part
+          case "$S" in singstat|hkcsd|sars|tuik) ;; *)
+            export NATIONAL_CODES=$(python -c "import sys; sys.path.insert(0, 'pipeline'); import fetch_national as f; print(','.join(['711230'] + f.WASTE_CODES[f.WASTE_CODES.index('854929') + 1:]))") ;;
+          esac
+          echo "codes: ${NATIONAL_CODES:-all}"
+          M=""; for m in 01 02 03 04 05 06 07 08 09 10 11 12; do [ "$Y$m" -lt 202612 ] && M="$M --month $Y-$m"; done
+          python pipeline/fetch_national.py --source "$S" $M || true
+          mkdir -p pipeline/raw/national; echo "${NATIONAL_CODES:-all}" > "pipeline/raw/national/$S-$Y.codes"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nat-${{ matrix.source }}-${{ matrix.year }}
+          path: pipeline/raw/national/
+  rebuild:
+    needs: fetch
+    runs-on: ubuntu-latest
+    env:
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: comtrade-51777108567
+          run-id: 51777108567
+          github-token: ${{ github.token }}
+          path: download
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nat-*
+          path: nat
+      - name: Join the national months
+        run: |
+          mkdir -p pipeline/raw && cp -r download/raw/. pipeline/raw/ && rm -rf download
+          python - <<'P'
+          import json
+          from pathlib import Path
+          N = Path("pipeline/raw/national")
+          for d in sorted(Path("nat").iterdir()):
+              s, y = d.name.split("-")[1:]
+              codes = (d / f"{s}-{y}.codes").read_text().strip()
+              new = {p.name: json.loads(p.read_text()) for p in d.glob("*.json")}
+              had = {p.name for p in N.glob(f"{s}_{y}[01][0-9].json")}
+              for name in sorted(had | set(new)):
+                  old = json.loads((N / name).read_text()) if name in had else []
+                  if codes == "all":
+                      rows = new.get(name) or old
+                  else:
+                      rows = [r for r in old if not str(r["cmd"]).startswith(tuple(codes.split(",")))] + new.get(name, [])
+                  (N / name).write_text(json.dumps(rows))
+              print(s, y, "months before", len(had), "with the added codes", len(new),
+                    "NOT FETCHED: " + ", ".join(sorted(had - set(new))) if had - set(new) else "")
+          P
+      - name: Build
+        run: |
+          set -e
+          for y in 2025 2026; do
+            python pipeline/model_part_year.py --year $y
+            python pipeline/model_part_year.py --year $y --name mixed
+            for r in $(python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(' '.join(b.raw_names()))"); do
+              python pipeline/model_part_year.py --year $y --name $r
+            done
+          done
+          for y in 2025 2026; do
+            python pipeline/build_site_data.py --year $y
+            python pipeline/build_site_data.py --year $y --polymers
+            for m in paper metals textiles ewaste batteries glass wood slag hazardous organic ships rdf; do
+              python pipeline/build_site_data.py --year $y --material $m
+            done
+          done
+          for s in trends reliability high_case flags validation stories versions country_pages; do python pipeline/build_$s.py | tail -3; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rebuilt
+          path: |
+            pipeline/raw/national/
+            pipeline/reports/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pictures
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+          node pipeline/social_cards.js && node pipeline/page_previews.js
+          python pipeline/build_country_pages.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site pipeline/reports
+          git commit -m "Rebuild 2025 and 2026 with every waste code from the national offices"
+          git push

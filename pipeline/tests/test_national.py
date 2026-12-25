@@ -40,6 +40,23 @@ class Rows(unittest.TestCase):
         self.assertEqual(n.iso3_from_name("Korea, South"), "KOR")
         self.assertEqual(n.iso3_from_name("TURKEY"), "TUR")
 
+    def test_every_code_the_site_counts_is_downloaded(self):
+        report = (Path(n.HERE) / "reports" / "hs_editions.md").read_text(encoding="utf-8")
+        current = {c[2]: c[9] == "x" for c in ([x.strip() for x in l.split("|")] for l in report.splitlines())
+                   if len(c) > 9 and c[2].isdigit()}
+        for name in n.raw_names():
+            for code in n.raw_codes(name):
+                self.assertEqual(code in n.OLD_CODES, not current[code], code)
+                self.assertTrue(code in n.OLD_CODES or n.wanted(code), code)
+        self.assertEqual(sorted(set(n.product_codes_hs6())), sorted(n.product_codes_hs6()))
+        for code in n.product_codes_hs6():
+            self.assertTrue(n.wanted(code), code)
+
+    def test_headings_asked_for_cover_every_code(self):
+        for h in n.HS4:
+            self.assertTrue(h.startswith(tuple(n.prefixes())), h)
+        self.assertFalse(n.wanted("440711"))
+
     def test_months_back(self):
         self.assertEqual(n.months_back(2, dt.date(2027, 1, 20)), ["2026-12", "2026-11"])
 
