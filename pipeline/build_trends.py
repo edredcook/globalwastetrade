@@ -358,6 +358,8 @@ def built(years, data, imp):
         # The part of each modelled reporter flow from months filed; files built before it was kept count
         # every modelled tonne as scaled.
         part = m.get("reported_part")
+        # The part of a reporter flow with monthly returns that comes from codes with an annual return.
+        ann = m.get("annual_part") or {}
         # Files built before the flows were kept: with every reporter flow modelled, none is an annual return.
         every = m.get("modelled") and flows is None and m.get("modelled_share") == 1
         acc = {"0": [0.0, 0.0, 0.0], "1": [0.0, 0.0, 0.0]}
@@ -368,9 +370,11 @@ def built(years, data, imp):
             key = f"{rep}{fl}"
             if part is not None and m.get("modelled"):
                 # a reporter flow with no part had nothing scaled: an annual return, or months filed that needed no scaling
-                p = part.get(key)
-                acc[str(v)][0 if p is None and key not in mod and not every else 1] += t * (1 if p is None else p)
-                acc[str(v)][2] += 0 if p is None else t * (1 - p)
+                p = part.get(key, 1)
+                a = min(ann.get(key, 0), p) if key in part or key in mod or every else 1
+                acc[str(v)][0] += t * a
+                acc[str(v)][1] += t * (p - a)
+                acc[str(v)][2] += t * (1 - p)
             elif allm or key in mod:
                 acc[str(v)][2] += t
             else:
@@ -424,7 +428,8 @@ def code_coverage(key, years, srcs, routes, imp, people, gaps, own_meta=True, sc
             meta = {**meta, "reported_part": part}
         hm = d.get("meta", {}).get("hidden_monthly_flows")
         if hm is not None and key in hm:
-            meta = {**meta, "reported_part": part, "modelled_flows": sorted(set(hm[key]) | set(part))}
+            meta = {**meta, "reported_part": part, "modelled_flows": sorted(set(hm[key]) | set(part)),
+                    "annual_part": (d["meta"].get("hidden_annual_part") or {}).get(key) or {}}
         data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
                      "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
         ims.append(up(ir or []))
@@ -452,18 +457,21 @@ def joined(key, files, routes):
     if not d:
         return d
     metas = {k: (f or {}).get("meta", {}) for k, f in files.items()}
-    meta = {k: v for k, v in d["meta"].items() if k not in ("hidden_reported_part", "hidden_monthly_flows")}
+    meta = {k: v for k, v in d["meta"].items() if k not in ("hidden_reported_part", "hidden_monthly_flows", "hidden_annual_part")}
     if any("hidden_reported_part" in m for m in metas.values()):
-        acc = defaultdict(lambda: [0.0, 0.0])
+        acc = defaultdict(lambda: [0.0, 0.0, 0.0])
         for k, rs in routes.items():
-            part = (metas[k].get("hidden_reported_part") or {}).get(k) or {}
+            part, ann = ((metas[k].get(f) or {}).get(k) or {} for f in ("hidden_reported_part", "hidden_annual_part"))
+            monthly = set((metas[k].get("hidden_monthly_flows") or {}).get(k, [])) | set(part)
             for v, ex, rc, t, *_ in rs:
                 if str(ex) == str(rc):
                     continue
                 f = f"{ex}X" if v == 0 else f"{rc}M"
                 acc[f][0] += t
                 acc[f][1] += t * part.get(f, 1)
-        meta["hidden_reported_part"] = {key: {f: b / a for f, (a, b) in sorted(acc.items()) if a > 0 and b < a * 0.99995}}
+                acc[f][2] += t * (ann.get(f, 0) if f in monthly else 1)
+        meta["hidden_reported_part"] = {key: {f: b / a for f, (a, b, _) in sorted(acc.items()) if a > 0 and b < a * 0.99995}}
+        meta["hidden_annual_part"] = {key: {f: c / a for f, (a, _, c) in sorted(acc.items()) if a > 0 and c > 0}}
     if any(k in (m.get("hidden_monthly_flows") or {}) for k, m in metas.items()):
         meta["hidden_monthly_flows"] = {key: sorted({f for k, m in metas.items()
                                                      for f in (m.get("hidden_monthly_flows") or {}).get(k, [])})}

@@ -611,7 +611,33 @@ def reported_fractions(rows, scale, streams, used=None):
     """
     if not scale:
         return {}
-    multi = any(":" in k for k in scale)
+    part = flow_parts(rows, streams, used, lambda code, key: 1 / (scale.get(key_of(scale, code, key), 1.0) or 1.0))
+    out = {k: {key: round(x, 4) for key, x in p.items() if x < 0.99995} for k, p in part.items()}
+    return {k: p for k, p in out.items() if p}
+
+
+def key_of(d, code, key):
+    """The key of a reporter flow in model_part_year.py's filed and scale."""
+    return f"{code}:{key}" if any(":" in k for k in d) else key
+
+
+def annual_parts(rows, filed, streams, used=None):
+    """The part of each reporter flow's tonnes that comes from codes it filed an annual return for, where
+    it has monthly returns for the stream's other codes: {stream: {"208X": 0.98}}. Without it the flow's
+    tonnes all count as monthly returns. filed as in unscaled_flows; streams and used as in reported_fractions.
+    """
+    if not any(":" in k for k in filed or {}):   # one code in the file: a flow is all annual or all monthly
+        return {}
+    part = flow_parts(rows, streams, used, lambda code, key: 0 if f"{code}:{key}" in filed else 1)
+    monthly = unscaled_flows(filed, streams, {})
+    out = {k: {key: round(x, 4) for key, x in p.items() if key in set(monthly[k]) and round(x, 4) > 0}
+           for k, p in part.items()}
+    return {k: p for k, p in out.items() if p}
+
+
+def flow_parts(rows, streams, used, of):
+    """{stream: {"392X": part}}: of(code, "392X"), a part from 0 to 1, over the stream's codes, weighted
+    by each code's tonnes, or by its value where the flow reported no weights."""
     by_code = defaultdict(list)
     for r in rows:
         by_code[s(r.get("cmdCode"))].append(r)
@@ -624,15 +650,13 @@ def reported_fractions(rows, scale, streams, used=None):
             recs = select(by_code.get(code, [])) if used is None else used.get(k, {}).get(code, {})
             for (rep, flow, _), v in recs.items():
                 key = f"{rep}{flow}"
-                f = scale.get(f"{code}:{key}" if multi else key, 1.0) or 1.0
+                x = of(code, key)
                 acc[key][0] += v["t"]
-                acc[key][1] += v["t"] / f
+                acc[key][1] += v["t"] * x
                 value[key][0] += v["usd"]
-                value[key][1] += v["usd"] / f
+                value[key][1] += v["usd"] * x
         acc = {key: w if w[0] > 0 else value[key] for key, w in acc.items()}
-        part = {key: round(b / a, 4) for key, (a, b) in acc.items() if a > 0 and b < a * 0.99995}
-        if part:
-            out[k] = dict(sorted(part.items()))
+        out[k] = {key: b / a for key, (a, b) in sorted(acc.items()) if a > 0}
     return out
 
 
@@ -1044,6 +1068,9 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
         data["meta"]["hidden_monthly_flows"] = {
             **{k: v for k, v in plastic["meta"].get("hidden_monthly_flows", {}).items() if k in borrowed},
             **unscaled_flows(m.get("filed"), mine, parts)}
+        data["meta"]["hidden_annual_part"] = {
+            **{k: v for k, v in plastic["meta"].get("hidden_annual_part", {}).items() if k in borrowed},
+            **annual_parts(rows, m.get("filed"), mine, used)}
     hp = {**{k: v for k, v in plastic["meta"].get("hidden_reported_part", {}).items() if k in borrowed},
           **parts}
     if hp:
@@ -1112,8 +1139,9 @@ def build_borrowed(year, mat):
     hp = {k: v for k, v in pm.get("hidden_reported_part", {}).items() if k in hidden}
     if hp:
         meta["hidden_reported_part"] = hp
-    if "hidden_monthly_flows" in pm:
-        meta["hidden_monthly_flows"] = {k: v for k, v in pm["hidden_monthly_flows"].items() if k in hidden}
+    for f in ("hidden_monthly_flows", "hidden_annual_part"):
+        if f in pm:
+            meta[f] = {k: v for k, v in pm[f].items() if k in hidden}
     data = {"meta": meta, "countries": countries, "routes": [],
             "schemes": plastic.get("schemes") or load(REF / "region_schemes.json"),
             "aliases": plastic.get("aliases") or load(REF / "aliases.json"), "hidden": hidden,
@@ -1149,6 +1177,8 @@ def add_streams(year, mat, name, factor=10.0):
     hp.update(parts)
     if raw["meta"].get("modelled"):
         data["meta"].setdefault("hidden_monthly_flows", {}).update(unscaled_flows(raw["meta"].get("filed"), mine, parts))
+        ann = {k: v for k, v in data["meta"].get("hidden_annual_part", {}).items() if k not in keys}
+        data["meta"]["hidden_annual_part"] = {**ann, **annual_parts(rows, raw["meta"].get("filed"), mine, used)}
     if hp:
         data["meta"]["hidden_reported_part"] = hp
     else:
@@ -1277,6 +1307,7 @@ def main():
             data["meta"]["hidden_reported_part"] = hp
         if mixed_meta.get("modelled"):
             data["meta"]["hidden_monthly_flows"] = unscaled_flows(mixed_meta.get("filed"), mine, hp)
+            data["meta"]["hidden_annual_part"] = annual_parts(m["data"], mixed_meta.get("filed"), mine, mixed_used)
     elif a.year >= 2019 and not raw["meta"].get("modelled"):
         warn.append("No mixed-stream download (comtrade_mixed_<year>.json); run fetch_comtrade.py --name mixed.")
 

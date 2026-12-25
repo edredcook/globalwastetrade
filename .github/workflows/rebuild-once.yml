@@ -1,0 +1,60 @@
+name: Rebuild 2025 and 2026 with annual and monthly returns told apart by code (once)
+on:
+  push:
+    branches: [claude/project-thread-h68g98]
+    paths: [.github/workflows/rebuild-once.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: comtrade-51777108567
+          run-id: 51777108567
+          github-token: ${{ github.token }}
+          path: download
+      - uses: actions/download-artifact@v4
+        with:
+          name: rebuilt
+          run-id: 51818160809
+          github-token: ${{ github.token }}
+          path: joined
+      - name: Build
+        run: |
+          set -e
+          mkdir -p pipeline/raw && cp -r download/raw/. pipeline/raw/ && rm -rf download
+          rm -rf pipeline/raw/national && cp -r joined/raw/national pipeline/raw/national
+          RAWS=$(python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(' '.join(b.raw_names()))")
+          # 2026 is scaled from 2025's files, so 2025 must be finished first
+          for y in 2025 2026; do
+            { echo "--year $y"; echo "--year $y --name mixed"
+              for r in $RAWS; do echo "--year $y --name $r"; done
+            } | xargs -P 4 -I{} sh -c 'python pipeline/model_part_year.py {}'
+          done
+          python filings_once.py > filings_once.csv
+          for y in 2025 2026; do
+            python pipeline/build_site_data.py --year $y
+            python pipeline/build_site_data.py --year $y --polymers
+            for m in paper metals textiles ewaste batteries glass wood slag hazardous organic ships rdf; do
+              python pipeline/build_site_data.py --year $y --material $m
+            done
+          done
+          for s in trends reliability high_case flags validation stories versions country_pages; do python pipeline/build_$s.py | tail -3; done
+          git status --short
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site pipeline/reports filings_once.csv
+          git commit -m "Rebuild 2025 and 2026: annual and monthly returns told apart by code"
+          git push
