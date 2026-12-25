@@ -282,6 +282,14 @@ class SingaporeStatistics(unittest.TestCase):
         self.assertEqual((r["kg"], r["value"]), (186000, 90000))
         self.assertEqual(rows[("CHN", "M")]["cmd"], "391590")
 
+    def test_trade_types_as_renamed_in_december_2026(self):
+        acc = {}
+        rows = [{**r, "tradeType": r["tradeType"].replace("DOMESTIC EXPORTS", "RE-EXPORTS") if "DOMESTIC" in r["tradeType"]
+                 else "MERCHANDISE " + r["tradeType"]} for r in self.VALUE]
+        n.singstat_rows(acc, rows, "value", "3915", "202603")
+        self.assertEqual({(r["partnerISO"], r["flow"], r["value"]) for r in n.rows_from(acc)},
+                         {("MYS", "X", 90000), ("CHN", "M", 6000)})
+
     def test_counts_not_in_weight_skipped(self):
         acc = {}
         n.singstat_rows(acc, self.QTY, "quantity", "401220", "202603")

@@ -1,13 +1,13 @@
 # Textiles, 2026: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (2,682 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (2,763 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 799,669 | +0.3% |
-| Importers' reports | 697,486 | +0.1% |
+| Exporters' reports | 770,499 | +0.0% |
+| Importers' reports | 664,196 | -0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -15,41 +15,41 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| tsilk | Belgium | Netherlands | 158,694 | 9,388,528 |
-| tsilk | France | Belgium | 110,315 | 56,978,326 |
-| tsilk | Belgium | Germany | 36,381 | 9,963,601 |
-| tcotton | Czechia | Poland | 29,388 | 4,518,892 |
-| tsilk | France | China | 25,522 | 93,089,478 |
+| tsilk | Belgium | Netherlands | 142,825 | 9,258,032 |
+| tsilk | France | Belgium | 111,102 | 58,169,027 |
+| tsilk | Belgium | Germany | 37,377 | 10,064,767 |
+| tcotton | Czechia | Poland | 29,362 | 4,530,838 |
+| tsilk | France | China | 25,166 | 87,604,678 |
 | tcotton | Turkey | Germany | 20,281 | 28,723,402 |
 | tcotton | Pakistan | Vietnam | 14,355 | 17,545,520 |
-| tsilk | Belgium | France | 13,747 | 25,537,587 |
 | tcotton | Brazil | Turkey | 13,221 | 6,881,396 |
+| tsilk | Belgium | France | 12,959 | 23,532,676 |
 | tcotton | Turkey | Vietnam | 12,464 | 15,374,187 |
-| tsilk | Belgium | China | 11,026 | 48,865,715 |
+| tsilk | Belgium | China | 10,721 | 43,819,901 |
 | tcotton | India | Taiwan | 10,065 | 13,748,575 |
-| tsilk | France | Netherlands | 9,726 | 431,825 |
 | tcotton | India | Vietnam | 8,971 | 12,352,253 |
-| tsilk | Netherlands | Belgium | 8,024 | 4,109,382 |
+| tsilk | France | Netherlands | 8,753 | 431,282 |
+| tsilk | Netherlands | Belgium | 7,438 | 3,809,502 |
 
 ## Largest 15 routes, importers' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| tsilk | Belgium | Netherlands | 158,694 | 30,982,495 |
-| tsilk | France | Belgium | 105,391 | 77,974,404 |
-| tcotton | Bangladesh | India | 65,321 | 27,981,264 |
-| tcotton | Turkey | Germany | 25,286 | 34,956,927 |
-| tsilk | Belgium | France | 21,595 | 33,218,196 |
-| tcotton | India | Germany | 12,846 | 21,769,871 |
-| tsilk | France | Netherlands | 9,726 | 1,851,467 |
-| tcotton | Turkmenistan | Turkey | 8,533 | 5,994,938 |
-| tcotton | Turkey | Belgium | 7,595 | 12,950,102 |
-| tcotton | Uzbekistan | Turkey | 7,471 | 8,060,135 |
-| tcotton | Brazil | Turkey | 7,153 | 4,270,232 |
-| tcotton | Turkey | Pakistan | 6,768 | 8,519,649 |
-| tsilk | France | Italy | 6,561 | 1,875,982 |
-| tsilk | Belgium | Germany | 6,321 | 1,828,513 |
-| tcotton | Turkey | United States | 5,715 | 7,576,275 |
+| tsilk | Belgium | Netherlands | 142,825 | 28,078,240 |
+| tsilk | France | Belgium | 106,166 | 78,058,074 |
+| tcotton | Bangladesh | India | 65,321 | 28,023,947 |
+| tcotton | Turkey | Germany | 25,063 | 35,115,600 |
+| tsilk | Belgium | France | 18,150 | 28,191,002 |
+| tcotton | India | Germany | 12,155 | 20,709,798 |
+| tsilk | France | Netherlands | 8,753 | 1,677,913 |
+| tcotton | Turkmenistan | Turkey | 8,533 | 6,004,083 |
+| tcotton | Uzbekistan | Turkey | 7,471 | 8,072,430 |
+| tcotton | Brazil | Turkey | 7,153 | 4,276,746 |
+| tcotton | Turkey | Pakistan | 6,768 | 8,532,645 |
+| tsilk | Belgium | Germany | 6,321 | 1,841,235 |
+| tsilk | Netherlands | Belgium | 5,985 | 4,174,963 |
+| tsilk | France | Italy | 5,787 | 1,801,195 |
+| tcotton | Turkey | United States | 5,715 | 7,748,640 |
 
 ## Textiles: streams
 
@@ -57,9 +57,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| tartif | 550520 | 5,971 | 6,141 | 8 / 4 / 0 / 13 |
-| tcotton | 5202 | 343,292 | 320,454 | 21 / 30 / 21 / 123 |
-| twool | 5103, 5104 | 20,000 | 10,487 | 29 / 8 / 6 / 54 |
-| tsilk | 5003, 530130 | 430,406 | 360,404 | 11 / 20 / 2 / 68 |
+| tartif | 550520 | 4,207 | 5,092 | 8 / 5 / 2 / 12 |
+| tcotton | 5202 | 336,850 | 312,883 | 19 / 29 / 15 / 134 |
+| twool | 5103, 5104 | 17,054 | 8,816 | 32 / 7 / 6 / 58 |
+| tsilk | 5003, 530130 | 412,388 | 337,405 | 23 / 21 / 2 / 61 |
 
-Importers' values, records: 231 own FOB value, 1,106 CIF divided by each code's median CIF/FOB ratio, 35 already FOB, 0 left CIF.
+Importers' values, records: 251 own FOB value, 1,131 CIF divided by each code's median CIF/FOB ratio, 35 already FOB, 0 left CIF.

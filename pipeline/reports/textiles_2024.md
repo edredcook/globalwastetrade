@@ -1,19 +1,19 @@
 # Textiles, 2024: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (16,617 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (16,658 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 642,238 | +0.0% |
-| Importers' reports | 577,396 | +0.0% |
+| Exporters' reports | 642,954 | +0.0% |
+| Importers' reports | 576,461 | +0.0% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 95 | 129 |
+| HS 2022 | 95 | 130 |
 | HS 2017 | 3 | 9 |
 | HS 2012 | 2 | 3 |
 | HS 2007 | 0 | 1 |
@@ -48,7 +48,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 |---|---|---|---:|---:|
 | tsilk | France | Belgium | 74,131 | 71,243,415 |
 | tsilk | France | China | 46,115 | 193,291,412 |
-| tsilk | Belgium | Netherlands | 43,603 | 13,093,412 |
+| tsilk | Belgium | Netherlands | 42,549 | 12,780,371 |
 | tcotton | Bangladesh | India | 36,147 | 13,730,992 |
 | tcotton | Turkey | Germany | 26,990 | 38,625,882 |
 | tcotton | Uzbekistan | Turkey | 26,740 | 26,208,486 |
@@ -68,9 +68,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| tartif | 550520 | 5,338 | 7,030 | 14 / 4 / 8 / 34 |
-| tcotton | 5202 | 378,477 | 287,327 | 19 / 40 / 21 / 193 |
+| tartif | 550520 | 5,337 | 7,049 | 6 / 5 / 14 / 32 |
+| tcotton | 5202 | 379,081 | 287,398 | 20 / 41 / 21 / 192 |
 | twool | 5103, 5104 | 17,147 | 13,802 | 16 / 9 / 6 / 61 |
-| tsilk | 5003, 530130 | 241,277 | 269,237 | 2 / 18 / 16 / 88 |
+| tsilk | 5003, 530130 | 241,389 | 268,213 | 0 / 17 / 18 / 86 |
 
-Importers' values, records: 333 own FOB value, 1,448 CIF divided by each code's median CIF/FOB ratio, 64 already FOB, 0 left CIF.
+Importers' values, records: 333 own FOB value, 1,450 CIF divided by each code's median CIF/FOB ratio, 66 already FOB, 0 left CIF.

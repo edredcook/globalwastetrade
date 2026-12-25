@@ -1,23 +1,23 @@
 # Batteries, 2025: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (9,237 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (9,253 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,117,096 | +0.2% |
-| Importers' reports | 2,382,256 | +0.1% |
+| Exporters' reports | 1,117,585 | +0.0% |
+| Importers' reports | 2,381,383 | +0.0% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
 | HS 2022 | 90 | 91 |
-| HS 2017 | 4 | 3 |
+| HS 2017 | 5 | 4 |
 | HS 2007 | 1 | 0 |
 
-On an older edition: Faroe Islands, Guyana, Samoa, Suriname, Togo, Tonga.
+On an older edition: Cayman Islands, Faroe Islands, Guyana, Samoa, Suriname, Togo, Tonga.
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -33,19 +33,19 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | bpba | Canada | South Korea | 39,684 | 32,130,324 |
 | bpba | United States | South Korea | 35,026 | 179,611,523 |
 | bpba | Romania | Bulgaria | 26,767 | 25,016,664 |
-| bpba | Netherlands | Germany | 26,600 | 19,122,805 |
+| bpba | Netherlands | Germany | 26,449 | 19,033,212 |
 | bpba | South Africa | India | 26,289 | 25,169,722 |
 | bpba | Dominican Republic | India | 24,166 | 17,773,526 |
 | bpba | United States | Canada | 23,301 | 19,339,405 |
 | bpba | Denmark | Sweden | 21,302 | 16,160,662 |
-| bpbo | Netherlands | Germany | 19,073 | 20,585,612 |
+| bpbo | Netherlands | Germany | 19,144 | 20,662,230 |
 | bpba | France | Germany | 19,002 | 23,094,896 |
 
 ## Largest 15 routes, importers' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| bpba | United States | Mexico | 597,106 | 465,288,258 |
+| bpba | United States | Mexico | 597,106 | 465,288,257 |
 | bpba | United States | South Korea | 468,250 | 390,659,582 |
 | bpba | United States | India | 113,526 | 119,423,105 |
 | bpba | Yemen | India | 49,829 | 54,860,386 |
@@ -67,11 +67,11 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| bpba | 854911 | 877,152 | 2,242,402 | 47 / 11 / 13 / 69 |
-| bpbo | 854912 | 64,153 | 46,075 | 14 / 19 / 30 / 83 |
-| bsort | 854913 | 34,516 | 20,181 | 6 / 12 / 16 / 29 |
-| bunsort | 854914 | 14,021 | 12,523 | 8 / 10 / 5 / 25 |
-| both | 854919 | 124,753 | 61,074 | 13 / 13 / 35 / 76 |
-| ball | 854810 | 2,502 | 2 | 14 / 0 / 0 / 0 |
+| bpba | 854911 | 876,977 | 2,242,340 | 3 / 15 / 48 / 71 |
+| bpbo | 854912 | 63,372 | 45,535 | 10 / 19 / 29 / 90 |
+| bsort | 854913 | 36,086 | 20,093 | 5 / 13 / 14 / 34 |
+| bunsort | 854914 | 13,876 | 12,332 | 2 / 10 / 9 / 25 |
+| both | 854919 | 124,826 | 61,082 | 9 / 14 / 38 / 76 |
+| ball | 854810 | 2,447 | 0 | 10 / 0 / 1 / 0 |
 
-Importers' values, records: 125 own FOB value, 845 CIF divided by each code's median CIF/FOB ratio, 33 already FOB, 0 left CIF.
+Importers' values, records: 125 own FOB value, 836 CIF divided by each code's median CIF/FOB ratio, 33 already FOB, 0 left CIF.

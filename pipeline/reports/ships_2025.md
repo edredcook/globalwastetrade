@@ -1,22 +1,22 @@
 # Ships for breaking, 2025: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (165,722 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (166,049 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 141,976 | +0.0% |
-| Importers' reports | 3,039,258 | +0.0% |
+| Importers' reports | 3,038,438 | +0.0% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 40 | 63 |
-| HS 2017 | 0 | 1 |
+| HS 2022 | 40 | 62 |
+| HS 2017 | 0 | 2 |
 
-On an older edition: Faroe Islands.
+On an older edition: Cayman Islands, Faroe Islands.
 
 Imports valued FOB, not CIF: Bermuda, South Africa.
 
@@ -66,8 +66,8 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| vship | 890800 | 141,976 | 3,039,258 | 136 / 6 / 72 / 74 |
+| vship | 890800 | 141,976 | 3,038,438 | 87 / 17 / 106 / 76 |
 
 vship: weights from value at a scrap price of US$291 per tonne (observed this year); 8 Comtrade estimates replaced.
 
-Importers' values, records: 47 own FOB value, 164 CIF divided by each code's median CIF/FOB ratio, 7 already FOB, 0 left CIF.
+Importers' values, records: 47 own FOB value, 162 CIF divided by each code's median CIF/FOB ratio, 7 already FOB, 0 left CIF.

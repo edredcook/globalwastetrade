@@ -777,7 +777,8 @@ def sars_rows(acc, items, flow, period):
 # ---------- Singapore, SingStat Table Builder (Enterprise Singapore detailed trade) ----------
 SINGSTAT = "https://tablebuilder.singstat.gov.sg/api/table/tabledata/"
 SINGSTAT_TABLES = (("T010001", "value"), ("T010002", "quantity"))   # S$ thousand; tonnes
-SINGSTAT_FLOWS = {"EXPORTS": "X", "IMPORTS": "M"}   # EXPORTS = domestic exports plus re-exports
+# Total exports = domestic exports plus re-exports. Renamed in December 2026 (before: EXPORTS, IMPORTS).
+SINGSTAT_FLOWS = {"EXPORTS": "X", "IMPORTS": "M", "MERCHANDISE EXPORTS": "X", "MERCHANDISE IMPORTS": "M"}
 # Groups of markets, not countries. Other markets with no ISO code are kept by name.
 SINGSTAT_GROUPS = {"WORLD", "APEC", "ASEAN", "CARRIBBEAN", "CENTRAL ASIA", "CLMV", "EAST ASIA + TAIWAN",
                    "EUROPEAN UNION", "GCC", "LATIN AMERICA", "MIDDLE EAST", "NAFTA", "SOUTH ASIA"}
@@ -1163,7 +1164,7 @@ def main():
 
     def run(s):
         """Every month of one source: (summary lines, failed)."""
-        out, bad = [], False
+        out, bad, empty = [], False, 0
         for month in months:
             try:
                 rows = SOURCES[s](month)
@@ -1173,6 +1174,7 @@ def main():
                 continue
             if not rows:
                 out.append(f"| {s} | {month} | no rows yet |")
+                empty += 1
                 continue
             (RAW / f"{s}_{month.replace('-', '')}.json").write_text(json.dumps(rows), encoding="utf-8")
             kt = {f: sum(r["kg"] for r in rows if r["flow"] == f) / 1e6 for f in "XM"}
@@ -1181,6 +1183,9 @@ def main():
             if unmatched:
                 note += "; partners with no ISO code: " + ", ".join(unmatched[:12])
             out.append(f"| {s} | {month} | {note} |")
+        if empty == len(months) >= 6:  # a source that answers but gives nothing has probably changed its format
+            out.append(f"| {s} | all | no rows in any month: check whether the source has changed |")
+            bad = True
         return out, bad
 
     # Each source is a different host, so with --parallel they download side by side.

@@ -1,13 +1,13 @@
 # Batteries, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (8,585 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (8,585 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,273,378 | +0.0% |
-| Importers' reports | 1,981,121 | +0.0% |
+| Exporters' reports | 1,264,869 | +0.0% |
+| Importers' reports | 1,982,486 | +0.0% |
 
 ## How reporters filed
 
@@ -68,11 +68,11 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| bpba | 854911 | 1,099,817 | 1,671,847 | 53 / 12 / 11 / 85 |
-| bpbo | 854912 | 45,306 | 210,077 | 9 / 9 / 30 / 91 |
-| bsort | 854913 | 19,332 | 12,332 | 6 / 14 / 5 / 48 |
+| bpba | 854911 | 1,091,295 | 1,673,301 | 2 / 13 / 54 / 87 |
+| bpbo | 854912 | 45,306 | 210,068 | 2 / 10 / 36 / 91 |
+| bsort | 854913 | 19,332 | 12,332 | 2 / 14 / 9 / 48 |
 | bunsort | 854914 | 12,439 | 10,009 | 5 / 4 / 5 / 22 |
-| both | 854919 | 88,717 | 59,778 | 7 / 12 / 36 / 67 |
-| ball | 854810 | 7,767 | 17,079 | 5 / 0 / 3 / 4 |
+| both | 854919 | 88,730 | 59,778 | 0 / 13 / 40 / 67 |
+| ball | 854810 | 7,767 | 16,999 | 2 / 0 / 4 / 6 |
 
 Importers' values, records: 122 own FOB value, 830 CIF divided by each code's median CIF/FOB ratio, 20 already FOB, 0 left CIF.

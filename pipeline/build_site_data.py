@@ -114,6 +114,9 @@ def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None, 
     F. A rule C record that pipeline/reference/record_decisions.json marks
        "weight_from_value" (decisions maps (reporter, flow, partner) to the action):
        weight = value / that flow's median US$ per tonne.
+    Two more actions in that file come before every rule. "as_reported": the record stays as
+       it was reported, with no weight if none was given. "partner_weight": the weight comes
+       from the partner's own report, whatever its price (rule F).
     price: a fixed US$ per tonne used in place of both flows' medians (ships for breaking,
        valued at a scrap price per tonne); Comtrade's own weight estimates are then replaced
        by value / price too (rule E).
@@ -141,6 +144,13 @@ def clean(selected, factor=10.0, gross=100.0, replace_est=None, decisions=None, 
         mirror = selected.get((par, mflow, rep))
         if (par, mflow, rep) in decisions and mirror:
             mirror = reported[(par, mflow, rep)]
+        action = decisions.get((rep, flow, par))
+        if action == "as_reported":
+            continue
+        if action == "partner_weight" and mirror and mirror["t"] > 0:
+            changes.append({"rule": "F", "key": (rep, flow, par), "old_t": v["t"], "new_t": mirror["t"], "usd": v["usd"]})
+            v.update(t=mirror["t"], est=2, cleaned="weight from partner's report (reviewed)")
+            continue
         how_e = replace_est.get((rep, flow))
         if price and how_e is None:
             how_e = price

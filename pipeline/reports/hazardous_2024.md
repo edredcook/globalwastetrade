@@ -1,19 +1,19 @@
 # Hazardous, 2024: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (154,606 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (154,723 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,695,522 | +0.0% |
-| Importers' reports | 1,734,066 | +0.0% |
+| Exporters' reports | 1,689,250 | +0.0% |
+| Importers' reports | 1,739,797 | +0.0% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 115 | 128 |
+| HS 2022 | 115 | 129 |
 | HS 2017 | 4 | 9 |
 | HS 2012 | 3 | 3 |
 | HS 2007 | 2 | 2 |
@@ -27,20 +27,20 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, Paraguay, South Africa.
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | zoil | Malaysia | Singapore | 174,258 | 74,048,425 |
+| zoil | Mexico | United States | 132,762 | 41,290,748 |
 | zoil | India | United Arab Emirates | 125,682 | 76,419,421 |
-| zoil | Mexico | United States | 101,801 | 34,901,271 |
 | zoil | United Kingdom | Denmark | 86,058 | 15,030,433 |
 | zoil | United States | Canada | 83,653 | 23,688,013 |
 | zoil | India | Malaysia | 79,485 | 44,505,537 |
 | zoil | Canada | United States | 66,094 | 14,674,806 |
 | zoil | Belgium | Germany | 62,911 | 2,608,952 |
 | zoil | United States | Mexico | 50,731 | 11,598,459 |
-| zoil | Netherlands | Germany | 39,731 | 17,725,471 |
-| zchem | United Kingdom | Ireland | 37,635 | 23,135 |
+| zoil | Netherlands | Germany | 39,730 | 17,726,041 |
 | zchem | Indonesia | Malaysia | 35,183 | 109,983 |
 | zchem | Canada | United States | 30,450 | 7,358,011 |
 | zchem | Germany | Switzerland | 30,344 | 844,111 |
 | zoil | Poland | Germany | 28,438 | 15,656,897 |
+| zchem | United Kingdom | Netherlands | 17,958 | 1,395,284 |
 
 ## Largest 15 routes, importers' reports
 
@@ -54,11 +54,11 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, Paraguay, South Africa.
 | zoil | Canada | United States | 65,784 | 14,269,521 |
 | zoil | Belgium | Germany | 62,911 | 19,045,804 |
 | zoil | Netherlands | Germany | 46,818 | 15,816,214 |
-| zchem | United Kingdom | Ireland | 37,635 | 2,248,176 |
+| zchem | United Kingdom | Ireland | 37,639 | 2,248,176 |
 | zchem | Canada | United States | 29,407 | 7,063,662 |
 | zoil | Poland | Germany | 26,683 | 13,670,039 |
 | zoil | France | Germany | 21,418 | 5,197,813 |
-| zsludge | Germany | Netherlands | 20,575 | 1,678,760 |
+| zsludge | Germany | Netherlands | 20,571 | 1,678,634 |
 | zoil | Austria | Germany | 20,388 | 6,211,218 |
 | zsolv | United States | Canada | 19,152 | 2,404,849 |
 
@@ -68,13 +68,13 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 1,248,452 | 1,294,937 | 116 / 130 / 140 / 645 |
-| zsludge | 382520 | 42,121 | 50,960 | 22 / 17 / 29 / 84 |
-| zclin | 382530 | 2,988 | 1,712 | 18 / 18 / 14 / 48 |
-| zsolv | 382541, 382549 | 68,684 | 120,973 | 42 / 9 / 21 / 65 |
-| zfluid | 382550 | 10,259 | 7,703 | 8 / 17 / 10 / 43 |
-| zchem | 382561, 382569 | 322,806 | 257,225 | 23 / 46 / 62 / 128 |
-| zpharm | 300692, 300680 | 64 | 422 | 56 / 21 / 25 / 149 |
-| zrad | 284444, 284450 | 147 | 135 | 65 / 13 / 19 / 45 |
+| zoil | 271091, 271099 | 1,279,510 | 1,295,352 | 90 / 133 / 157 / 645 |
+| zsludge | 382520 | 42,073 | 49,486 | 12 / 21 / 38 / 77 |
+| zclin | 382530 | 2,998 | 1,729 | 11 / 22 / 16 / 48 |
+| zsolv | 382541, 382549 | 73,940 | 126,023 | 9 / 15 / 42 / 68 |
+| zfluid | 382550 | 10,260 | 7,704 | 5 / 16 / 13 / 42 |
+| zchem | 382561, 382569 | 280,249 | 258,946 | 16 / 55 / 69 / 131 |
+| zpharm | 300692, 300680 | 68 | 423 | 41 / 23 / 36 / 149 |
+| zrad | 284444, 284450 | 153 | 135 | 59 / 14 / 22 / 45 |
 
-Importers' values, records: 535 own FOB value, 2,476 CIF divided by each code's median CIF/FOB ratio, 161 already FOB, 0 left CIF.
+Importers' values, records: 535 own FOB value, 2,490 CIF divided by each code's median CIF/FOB ratio, 163 already FOB, 0 left CIF.

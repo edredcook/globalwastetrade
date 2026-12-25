@@ -149,13 +149,30 @@ class Cleaning(unittest.TestCase):
         self.assertEqual(s[(887, "X", 704)]["t"], 100000)
         self.assertEqual({c["key"]: c["rule"] for c in changes}, {(699, "M", 899): "F", (887, "X", 704): "C"})
 
+    def test_reviewed_record_left_as_reported(self):
+        s = self.base()
+        s[(842, "X", 156)] = sel(500, 25_000_000)     # 50,000 US$/t: rule D without the review
+        s[(242, "X", 490)] = sel(0, 5_000_000)        # no weight: rule A without the review
+        s[(699, "X", 156)] = sel(500, 25_000_000)     # same price, not reviewed
+        changes, _ = b.clean(s, decisions={(842, "X", 156): "as_reported", (242, "X", 490): "as_reported"})
+        self.assertEqual((s[(842, "X", 156)]["t"], s[(242, "X", 490)]["t"]), (500, 0))
+        self.assertEqual([c["key"] for c in changes], [(699, "X", 156)])
+
+    def test_reviewed_record_takes_the_partners_reported_weight(self):
+        s = self.base()
+        s[(842, "X", 156)] = sel(100_000, 40_000_000)  # in range, so no rule would touch it
+        s[(156, "M", 842)] = sel(435, 36_000_000)
+        b.clean(s, decisions={(842, "X", 156): "partner_weight", (156, "M", 842): "as_reported"})
+        self.assertEqual((s[(842, "X", 156)]["t"], s[(842, "X", 156)]["est"]), (435, 2))
+        self.assertEqual(s[(156, "M", 842)]["t"], 435)
+
     def test_record_decisions_listed_for_their_year(self):
         d = b.record_decisions(2009)
         self.assertEqual(d.get((699, "M", 899)), "weight_from_value")
         self.assertNotIn((699, "M", 899), b.record_decisions(2010))
         ref = json.loads((b.REF / "record_decisions.json").read_text(encoding="utf-8"))
         for g in ref["groups"]:
-            self.assertIn(g["action"], ("weight_from_value", "keep"))
+            self.assertIn(g["action"], ("weight_from_value", "keep", "as_reported", "partner_weight"))
             self.assertTrue(g["agreed"] and g["reason"], g["id"])
 
     def test_in_range_records_untouched(self):

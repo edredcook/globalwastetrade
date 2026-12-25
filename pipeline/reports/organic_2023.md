@@ -1,13 +1,13 @@
 # Animal and organic, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (166,633 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (166,633 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 3,254,390 | +0.0% |
-| Importers' reports | 3,658,095 | +0.0% |
+| Exporters' reports | 3,251,967 | +0.0% |
+| Importers' reports | 3,670,743 | +0.0% |
 
 ## How reporters filed
 
@@ -40,21 +40,21 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | oanim | Sweden | Denmark | 43,962 | 4,538,366 |
 | oanim | Ireland | United Kingdom | 43,944 | 11,983,850 |
 | oanim | Belgium | Netherlands | 42,359 | 25,437,748 |
-| oanim | Netherlands | Belgium | 42,358 | 20,254,544 |
+| oanim | Netherlands | Belgium | 42,358 | 20,254,545 |
 
 ## Largest 15 routes, importers' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | odegras | Indonesia | Spain | 221,334 | 225,118,066 |
-| oanim | Germany | Netherlands | 124,875 | 47,033,207 |
+| oanim | Germany | Netherlands | 124,875 | 47,033,208 |
 | ofeath | United States | Vietnam | 89,320 | 2,131,712 |
 | obone | Germany | Belgium | 85,763 | 27,638,834 |
 | oanim | Sweden | Denmark | 84,978 | 4,472,771 |
 | oanim | Ireland | United Kingdom | 79,883 | 14,043,561 |
 | odegras | Indonesia | South Korea | 76,969 | 50,916,050 |
+| obone | Germany | Netherlands | 76,658 | 9,897,682 |
 | oanim | Denmark | Germany | 65,502 | 33,833,818 |
-| obone | Germany | Netherlands | 63,742 | 9,897,682 |
 | odegras | Indonesia | Italy | 59,687 | 65,982,416 |
 | odegras | Indonesia | United Kingdom | 58,948 | 46,260,043 |
 | oanim | Netherlands | Germany | 58,281 | 58,566,926 |
@@ -69,10 +69,10 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | ohair | 050100 | 5,610 | 4,505 | 40 / 27 / 18 / 113 |
-| ofeath | 050590 | 342,374 | 258,695 | 33 / 42 / 21 / 174 |
-| obone | 050690 | 657,983 | 599,438 | 12 / 60 / 16 / 174 |
-| oanim | 051199 | 1,715,545 | 1,826,865 | 224 / 332 / 209 / 515 |
-| odegras | 152200 | 513,551 | 960,395 | 7 / 24 / 12 / 100 |
-| oleather | 411520, 411000 | 19,328 | 8,197 | 38 / 53 / 21 / 194 |
+| ofeath | 050590 | 341,926 | 258,639 | 20 / 44 / 27 / 173 |
+| obone | 050690 | 657,963 | 612,354 | 7 / 59 / 20 / 176 |
+| oanim | 051199 | 1,715,027 | 1,826,657 | 182 / 345 / 235 / 515 |
+| odegras | 152200 | 512,113 | 960,394 | 0 / 23 / 19 / 101 |
+| oleather | 411520, 411000 | 19,328 | 8,195 | 30 / 56 / 21 / 195 |
 
 Importers' values, records: 724 own FOB value, 3,188 CIF divided by each code's median CIF/FOB ratio, 173 already FOB, 0 left CIF.

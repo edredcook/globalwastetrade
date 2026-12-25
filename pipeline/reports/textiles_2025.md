@@ -1,22 +1,22 @@
 # Textiles, 2025: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (17,556 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (17,796 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 610,514 | +0.2% |
-| Importers' reports | 618,076 | +0.5% |
+| Exporters' reports | 614,282 | +0.0% |
+| Importers' reports | 622,596 | +0.0% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 90 | 117 |
-| HS 2017 | 1 | 3 |
+| HS 2022 | 90 | 118 |
+| HS 2017 | 1 | 4 |
 
-On an older edition: Faroe Islands, Guyana, Samoa, Togo.
+On an older edition: Cayman Islands, Faroe Islands, Guyana, Samoa, Togo.
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -46,7 +46,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 |---|---|---|---:|---:|
 | tsilk | France | Belgium | 103,899 | 66,149,111 |
 | tcotton | Bangladesh | India | 49,686 | 21,677,128 |
-| tsilk | Belgium | Netherlands | 43,732 | 9,478,601 |
+| tsilk | Belgium | Netherlands | 48,403 | 10,573,969 |
 | tsilk | France | China | 37,255 | 102,754,262 |
 | tcotton | Turkey | Germany | 30,170 | 38,196,053 |
 | tsilk | Belgium | France | 20,450 | 26,808,987 |
@@ -66,9 +66,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| tartif | 550520 | 4,806 | 6,623 | 17 / 2 / 3 / 36 |
-| tcotton | 5202 | 322,122 | 301,517 | 19 / 38 / 14 / 179 |
-| twool | 5103, 5104 | 18,322 | 16,253 | 15 / 20 / 5 / 62 |
-| tsilk | 5003, 530130 | 265,265 | 293,683 | 1 / 16 / 1 / 99 |
+| tartif | 550520 | 4,809 | 6,668 | 6 / 5 / 11 / 37 |
+| tcotton | 5202 | 325,971 | 300,850 | 20 / 39 / 15 / 178 |
+| twool | 5103, 5104 | 18,312 | 15,928 | 16 / 17 / 5 / 63 |
+| tsilk | 5003, 530130 | 265,190 | 299,151 | 0 / 16 / 1 / 95 |
 
-Importers' values, records: 339 own FOB value, 1,363 CIF divided by each code's median CIF/FOB ratio, 55 already FOB, 0 left CIF.
+Importers' values, records: 339 own FOB value, 1,404 CIF divided by each code's median CIF/FOB ratio, 58 already FOB, 0 left CIF.

@@ -1,19 +1,19 @@
 # Batteries, 2024: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (7,748 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (7,767 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,468,780 | +0.0% |
-| Importers' reports | 2,136,682 | +0.0% |
+| Exporters' reports | 1,468,236 | +0.0% |
+| Importers' reports | 2,134,843 | +0.0% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 99 | 83 |
+| HS 2022 | 99 | 84 |
 | HS 2017 | 3 | 4 |
 | HS 2012 | 2 | 2 |
 | HS 2007 | 1 | 0 |
@@ -33,7 +33,7 @@ Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 | bpba | France | Spain | 36,653 | 32,386,061 |
 | bpba | France | Germany | 27,985 | 34,076,902 |
 | bpba | Romania | Bulgaria | 27,254 | 28,842,572 |
-| bpbo | Netherlands | Germany | 23,827 | 23,985,342 |
+| bpbo | Netherlands | Germany | 23,824 | 23,981,644 |
 | bpba | Singapore | India | 20,973 | 21,829,834 |
 | bpba | United States | Canada | 20,422 | 16,950,459 |
 | bpba | Canada | India | 19,238 | 16,725,333 |
@@ -46,7 +46,7 @@ Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| bpba | United States | Mexico | 522,716 | 436,759,042 |
+| bpba | United States | Mexico | 522,716 | 436,759,043 |
 | bpba | United States | South Korea | 384,973 | 308,851,679 |
 | bpba | United States | India | 101,138 | 102,534,115 |
 | bpba | Yemen | India | 51,926 | 56,911,934 |
@@ -68,11 +68,11 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| bpba | 854911 | 1,240,531 | 2,000,332 | 44 / 12 / 9 / 63 |
-| bpbo | 854912 | 79,334 | 55,908 | 15 / 13 / 24 / 62 |
-| bsort | 854913 | 28,195 | 17,662 | 8 / 11 / 9 / 39 |
-| bunsort | 854914 | 12,636 | 14,701 | 6 / 2 / 8 / 19 |
-| both | 854919 | 102,655 | 47,710 | 6 / 10 / 16 / 64 |
-| ball | 854810 | 5,430 | 369 | 24 / 0 / 0 / 4 |
+| bpba | 854911 | 1,240,652 | 2,000,268 | 3 / 15 / 41 / 63 |
+| bpbo | 854912 | 79,233 | 55,857 | 6 / 12 / 29 / 65 |
+| bsort | 854913 | 27,498 | 16,038 | 3 / 13 / 6 / 40 |
+| bunsort | 854914 | 12,633 | 14,626 | 1 / 4 / 11 / 19 |
+| both | 854919 | 102,762 | 47,686 | 0 / 10 / 21 / 63 |
+| ball | 854810 | 5,458 | 369 | 23 / 0 / 1 / 4 |
 
-Importers' values, records: 125 own FOB value, 801 CIF divided by each code's median CIF/FOB ratio, 36 already FOB, 0 left CIF.
+Importers' values, records: 125 own FOB value, 802 CIF divided by each code's median CIF/FOB ratio, 36 already FOB, 0 left CIF.

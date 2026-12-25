@@ -1,5 +1,5 @@
 {
- "_about": "Ed Cook's decisions on records whose US$ per tonne is more than 10 times away from the median and that no partner report can fix (cleaning rule C). build_site_data.py applies 'weight_from_value' records as rule F: the reported value is kept and the weight becomes value / that flow's median US$ per tonne. 'keep' records stay as reported. Records listed by [year, reporter, flow, partner] using Comtrade codes. Groups with 'match' instead of 'records' cover every other flagged record of that kind. pipeline/build_flags.py writes every cleaned or flagged record, with its group and decision, to site/data/flagged_records.csv. A group with 'cmd' covers those HS codes instead of HS 3915.",
+ "_about": "Ed Cook's decisions on records whose US$ per tonne is more than 10 times away from the median and that no partner report can fix (cleaning rule C). build_site_data.py applies 'weight_from_value' records as rule F: the reported value is kept and the weight becomes value / that flow's median US$ per tonne. 'keep' records stay as reported. 'as_reported' records are left alone by every cleaning rule, so a record with no weight keeps none. 'partner_weight' records take the weight the partner reported. Records listed by [year, reporter, flow, partner] using Comtrade codes. Groups with 'match' instead of 'records' cover every other flagged record of that kind. pipeline/build_flags.py writes every cleaned or flagged record, with its group and decision, to site/data/flagged_records.csv. A group with 'cmd' covers those HS codes instead of HS 3915.",
  "reviewed": "27 November 2026",
  "groups": [
   {
@@ -298,6 +298,195 @@
      528,
      "X",
      276
+    ]
+   ]
+  },
+  {
+   "id": "us-china-glass",
+   "title": "Waste glass from the United States to China",
+   "verdict": "Both reported weights stand",
+   "action": "as_reported",
+   "agreed": "Claude, audit of 25 December 2026, under Ed Cook's standing instruction; not reviewed by Ed Cook",
+   "reason": "In every year from 2014 to 2025 both countries reported between 59 and 2,096 t, at US$19,000 to 90,000 a tonne, and in every year but 2023 their weights are within three times of each other (2018: 241 t and 309 t; 2024: 536 t and 337 t). The goods are too expensive to be bottle or window glass. The price rules had replaced these weights with value divided by the price of ordinary waste glass: 27,754 t in 2018 and 67,068 t in 2024.",
+   "cmd": [
+    "700100"
+   ],
+   "records": [
+    [
+     2014,
+     842,
+     "X",
+     156
+    ],
+    [
+     2014,
+     156,
+     "M",
+     842
+    ],
+    [
+     2015,
+     842,
+     "X",
+     156
+    ],
+    [
+     2015,
+     156,
+     "M",
+     842
+    ],
+    [
+     2016,
+     842,
+     "X",
+     156
+    ],
+    [
+     2017,
+     842,
+     "X",
+     156
+    ],
+    [
+     2017,
+     156,
+     "M",
+     842
+    ],
+    [
+     2018,
+     842,
+     "X",
+     156
+    ],
+    [
+     2018,
+     156,
+     "M",
+     842
+    ],
+    [
+     2019,
+     842,
+     "X",
+     156
+    ],
+    [
+     2019,
+     156,
+     "M",
+     842
+    ],
+    [
+     2020,
+     842,
+     "X",
+     156
+    ],
+    [
+     2020,
+     156,
+     "M",
+     842
+    ],
+    [
+     2021,
+     842,
+     "X",
+     156
+    ],
+    [
+     2021,
+     156,
+     "M",
+     842
+    ],
+    [
+     2022,
+     842,
+     "X",
+     156
+    ],
+    [
+     2022,
+     156,
+     "M",
+     842
+    ],
+    [
+     2023,
+     842,
+     "X",
+     156
+    ],
+    [
+     2023,
+     156,
+     "M",
+     842
+    ],
+    [
+     2024,
+     842,
+     "X",
+     156
+    ],
+    [
+     2024,
+     156,
+     "M",
+     842
+    ],
+    [
+     2025,
+     156,
+     "M",
+     842
+    ]
+   ]
+  },
+  {
+   "id": "us-china-glass-no-weight",
+   "title": "Waste glass from the United States to China, years with no reported weight",
+   "verdict": "The partner's weight is used",
+   "action": "partner_weight",
+   "agreed": "Claude, audit of 25 December 2026, under Ed Cook's standing instruction; not reviewed by Ed Cook",
+   "reason": "The United States' 2025 weight of 278,584 t was estimated by UN Comtrade from the value; China reported 435 t. China's 2016 report has no weight; the United States reported 119 t.",
+   "cmd": [
+    "700100"
+   ],
+   "records": [
+    [
+     2016,
+     156,
+     "M",
+     842
+    ],
+    [
+     2025,
+     842,
+     "X",
+     156
+    ]
+   ]
+  },
+  {
+   "id": "fiji-kraft-2026",
+   "title": "Fiji's 2026 exports of recovered kraft paper to Taiwan",
+   "verdict": "The reported weight stands",
+   "action": "as_reported",
+   "agreed": "Claude, audit of 25 December 2026, under Ed Cook's standing instruction; not reviewed by Ed Cook",
+   "reason": "One month (July 2026): 29.5 t worth US$4.85 million, or US$164,000 a tonne, 1,000 times the median price. The value is probably 1,000 times too high. The price rule had kept the value and raised the weight to about 30,000 t in that month, 45,000 t for the year, although Fiji reported no more than 32 t of kraft paper exports in any earlier year. The weight now stays as reported.",
+   "cmd": [
+    "470710"
+   ],
+   "records": [
+    [
+     2026,
+     242,
+     "X",
+     490
     ]
    ]
   }
