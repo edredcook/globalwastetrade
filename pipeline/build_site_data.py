@@ -461,7 +461,8 @@ MATERIALS = {
 # "711299@1-15" keeps records priced from 1 to 15 US$/kg, "711299@!1-15" the rest.
 # Circuit-board scrap is picked out of precious-metal scrap this way (Baldé et al. 2022,
 # p. 22: "Prices between $1 to $15 USD/kg are typical for printed circuit board waste").
-# Records with no weight stay on the "!" side.
+# Records with no weight stay on the "!" side. A record whose weight was taken from the partner's report is placed by
+# the partner's price (window_record), so the two reports of a route stay in one stream (2026-12-25).
 def code_window(spec):
     """'711299@1-15' -> ('711299', (1.0, 15.0, True)); a plain code -> (code, None)."""
     if "@" not in spec:
@@ -477,6 +478,16 @@ def in_window(v, win):
     kg = v["t"] * 1000
     ok = kg > 0 and lo <= v["usd"] / kg <= hi
     return ok if inside else not ok
+
+
+def window_record(sel, key):
+    """The record whose price places record key in a price window: its own, or its partner's where cleaning took the
+    partner's weight (its own value then belongs to the weight that was replaced)."""
+    rep, flow, par = key
+    v = sel[key]
+    if "partner" in (v.get("cleaned") or ""):
+        return sel.get((par, "M" if flow == "X" else "X", rep), v)
+    return v
 
 
 def build_polymers(year, factor=10.0):
@@ -641,7 +652,7 @@ def mixed_streams(rows, factor=10.0, streams=None, prices=None, year=None):
             changes, _ = clean(sel, factor, None if code in NO_RULE_D else 100.0, price=price,
                                decisions=record_decisions(year, code) if year else None)
             if win:
-                keep = {key for key, v in sel.items() if in_window(v, win)}
+                keep = {key for key in sel if in_window(window_record(sel, key), win)}
                 changes = [c for c in changes if c["key"] in keep]
                 sel = {key: v for key, v in sel.items() if key in keep}
             for c in changes:

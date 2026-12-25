@@ -9,8 +9,8 @@ through a hub), shipments that cross the year end, codes chosen differently at e
 and weights estimated from value. A high score (reports that differ more from partners' reports) is not a judgement on any country.
 
 Method (after Gaulier and Zignago 2010, the BACI database, adapted to weights):
-  1. Take every route that both sides report, in every waste stream on the site, over a
-     five-year window centred on the year (modelled years are excluded). Routes whose
+  1. Take every route that both sides report, in every waste stream on the site (each once:
+     recovered paper as its four grades, not its total as well), over a five-year window centred on the year (modelled years are excluded). Routes whose
      weight was rebuilt from the partner's report in cleaning are excluded too.
   2. The disagreement on a route is d = ln(exporter's tonnes / importer's tonnes), capped
      at a factor of 10 either way. Its square is divided by the stream's typical value,
@@ -67,6 +67,8 @@ def stream_rows(found):
             if d.get("routes"):
                 out[g + ":routes"][y] = d["routes"]
             for k, rows in (d.get("hidden") or {}).items():
+                if k == "paper":
+                    continue   # the total of recovered paper, already here as its four grades
                 out.setdefault(k, {}).setdefault(y, rows)
     return out
 
