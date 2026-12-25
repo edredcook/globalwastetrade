@@ -115,6 +115,11 @@ class ReportedPart(unittest.TestCase):
                  "epcb": {"meta": {**meta, "hidden_reported_part": {}, "hidden_monthly_flows": {"epcb": ["1X"]}}, "countries": {}}}
         d = bt.joined("prec", files, {"pm": [[0, 1, 2, 60, 0, 0]], "epcb": [[0, 1, 2, 40, 0, 0]]})
         self.assertEqual(d["meta"]["hidden_annual_part"], {"prec": {"1X": 0.6}})
+        # Site files leave the reported part out in a year with nothing scaled (ships and RDF, 2025).
+        for k, m in (("pm", {}), ("epcb", {"epcb": ["1X"]})):
+            files[k]["meta"] = {**meta, "hidden_monthly_flows": m, "hidden_annual_part": {}}
+        d = bt.joined("prec", files, {"pm": [[0, 1, 2, 60, 0, 0]], "epcb": [[0, 1, 2, 40, 0, 0]]})
+        self.assertEqual(d["meta"]["hidden_annual_part"], {"prec": {"1X": 0.6}})
 
     def test_flows_carry_each_reporters_part(self):
         per = [([[0, 1, 2, 100, 1000, 0], [1, 1, 2, 90, 900, 0]], {"1": ["A", "A", "HIC"], "2": ["B", "B", "LIC"]})]
