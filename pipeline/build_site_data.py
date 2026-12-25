@@ -633,6 +633,20 @@ def reported_fractions(rows, scale, streams):
     return out
 
 
+def unscaled_flows(filed, streams, parts):
+    """{stream: ["392X", ...]}: the reporter flows built from monthly returns whose months needed no
+    scaling (reported_fractions gives them no part). Their tonnes are monthly returns, not annual ones.
+
+    filed: model_part_year.py's {"392X": [months]} (keys "<code>:392X" when the file has several codes).
+    """
+    out = {}
+    for k, specs in streams.items():
+        codes = {code_window(spec)[0] for spec in specs}
+        flows = {key.split(":")[-1] for key in filed or {} if ":" not in key or key.split(":")[0] in codes}
+        out[k] = sorted(flows - set(parts.get(k, {})))
+    return out
+
+
 def mixed_streams(rows, factor=10.0, streams=None, prices=None, year=None):
     """Comtrade routes for each mixed stream, in the site's route format.
 
@@ -1017,6 +1031,10 @@ def build_material(year, mat, factor=10.0, min_ratio=0.6):
         data["meta"].update(modelled=True, months=m.get("months"), modelled_share=m.get("modelled_share", 1.0))
         data["meta"]["source"] += "; modelled: " + m["method"]
         data["meta"]["hidden_source"] += "; modelled: " + m["method"]
+        mine = {k: v for k, v in cfg["streams"].items() if k in hidden}
+        data["meta"]["hidden_monthly_flows"] = {
+            **{k: v for k, v in plastic["meta"].get("hidden_monthly_flows", {}).items() if k in borrowed},
+            **unscaled_flows(m.get("filed"), mine, reported_fractions(rows, m.get("scale"), mine))}
     hp = {**{k: v for k, v in plastic["meta"].get("hidden_reported_part", {}).items() if k in borrowed},
           **reported_fractions(rows, m.get("scale"), {k: v for k, v in cfg["streams"].items() if k in hidden})}
     if hp:
@@ -1085,6 +1103,8 @@ def build_borrowed(year, mat):
     hp = {k: v for k, v in pm.get("hidden_reported_part", {}).items() if k in hidden}
     if hp:
         meta["hidden_reported_part"] = hp
+    if "hidden_monthly_flows" in pm:
+        meta["hidden_monthly_flows"] = {k: v for k, v in pm["hidden_monthly_flows"].items() if k in hidden}
     data = {"meta": meta, "countries": countries, "routes": [],
             "schemes": plastic.get("schemes") or load(REF / "region_schemes.json"),
             "aliases": plastic.get("aliases") or load(REF / "aliases.json"), "hidden": hidden,
@@ -1114,7 +1134,11 @@ def add_streams(year, mat, name, factor=10.0):
     apply_shares(own, {k: f for k, f in cfg.get("shares", {}).items() if k in keys})
     data["hidden"].update({k: v for k, v in own.items() if v})
     hp = {k: v for k, v in data["meta"].get("hidden_reported_part", {}).items() if k not in keys}
-    hp.update(reported_fractions(rows, raw["meta"].get("scale"), {k: v for k, v in keys.items() if k in data["hidden"]}))
+    mine = {k: v for k, v in keys.items() if k in data["hidden"]}
+    parts = reported_fractions(rows, raw["meta"].get("scale"), mine)
+    hp.update(parts)
+    if raw["meta"].get("modelled"):
+        data["meta"].setdefault("hidden_monthly_flows", {}).update(unscaled_flows(raw["meta"].get("filed"), mine, parts))
     if hp:
         data["meta"]["hidden_reported_part"] = hp
     else:
@@ -1236,9 +1260,12 @@ def main():
         if mixed_meta.get("modelled"):
             data["meta"]["hidden_source"] += "; modelled: " + mixed_meta["method"]
         data["hidden"] = {k: v for k, v in mixed.items() if v}
-        hp = reported_fractions(m["data"], mixed_meta.get("scale"), {k: v for k, v in STREAMS.items() if k in data["hidden"]})
+        mine = {k: v for k, v in STREAMS.items() if k in data["hidden"]}
+        hp = reported_fractions(m["data"], mixed_meta.get("scale"), mine)
         if hp:
             data["meta"]["hidden_reported_part"] = hp
+        if mixed_meta.get("modelled"):
+            data["meta"]["hidden_monthly_flows"] = unscaled_flows(mixed_meta.get("filed"), mine, hp)
     elif a.year >= 2019 and not raw["meta"].get("modelled"):
         warn.append("No mixed-stream download (comtrade_mixed_<year>.json); run fetch_comtrade.py --name mixed.")
 

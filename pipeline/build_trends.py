@@ -358,6 +358,8 @@ def built(years, data, imp):
         # The part of each modelled reporter flow from months filed; files built before it was kept count
         # every modelled tonne as scaled.
         part = m.get("reported_part")
+        # Files built before the flows were kept: with every reporter flow modelled, none is an annual return.
+        every = m.get("modelled") and flows is None and m.get("modelled_share") == 1
         acc = {"0": [0.0, 0.0, 0.0], "1": [0.0, 0.0, 0.0]}
         for v, ex, rc, t, *_ in d["routes"]:
             if str(ex) == str(rc):
@@ -365,9 +367,9 @@ def built(years, data, imp):
             rep, fl = (ex, "X") if v == 0 else (rc, "M")
             key = f"{rep}{fl}"
             if part is not None and m.get("modelled"):
-                # a reporter flow with no part had no months to scale: annual returns or all twelve months
+                # a reporter flow with no part had nothing scaled: an annual return, or months filed that needed no scaling
                 p = part.get(key)
-                acc[str(v)][0 if p is None and key not in mod else 1] += t * (1 if p is None else p)
+                acc[str(v)][0 if p is None and key not in mod and not every else 1] += t * (1 if p is None else p)
                 acc[str(v)][2] += 0 if p is None else t * (1 - p)
             elif allm or key in mod:
                 acc[str(v)][2] += t
@@ -415,11 +417,16 @@ def code_coverage(key, years, srcs, routes, imp, people, gaps, own_meta=True, sc
                 U[c] = list(d["countries"][c][:2]) + [c]
         meta = d.get("meta", {})
         hp = meta.get("hidden_reported_part") or {}
-        part = {kk: v for k2 in (("pm", "epcb") if key == "prec" else (key,)) for kk, v in (hp.get(k2) or {}).items()}
+        parts_of = ("pm", "epcb") if key == "prec" else (key,)
+        part = {kk: v for k2 in parts_of for kk, v in (hp.get(k2) or {}).items()}
         if not own_meta:   # a stream from another download: only what the year as a whole says
             meta = {k: meta[k] for k in ("modelled", "months", "modelled_share") if k in meta}
         if "hidden_reported_part" in d.get("meta", {}):
             meta = {**meta, "reported_part": part}
+        hm = d.get("meta", {}).get("hidden_monthly_flows")
+        if hm is not None and any(k2 in hm for k2 in parts_of):
+            meta = {**meta, "reported_part": part,
+                    "modelled_flows": sorted({kk for k2 in parts_of for kk in hm.get(k2, [])} | set(part))}
         data.append({"routes": rs, "reporting": {"universe": U, "X": [c for c in X if c in U], "M": [c for c in M if c in U]},
                      "countries": d["countries"], "schemes": d.get("schemes", {}), "meta": meta})
         ims.append(up(ir or []))

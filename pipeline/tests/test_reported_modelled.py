@@ -52,6 +52,27 @@ class ReportedPart(unittest.TestCase):
         # 3M filed all twelve months: modelled flow, nothing scaled
         self.assertEqual((out["1"]["annual"][0], out["1"]["monthly"][0], out["1"]["scaled"][0]), (0, 40, 0))
 
+    def test_months_that_needed_no_scaling_are_not_annual_returns(self):
+        # ChatGPT's audit of 25 Dec 2026 (G2): ships 2026 showed 60,345 t as annual returns, all from monthly ones.
+        cur = [mrow(1, "X", 2, 1000, 5, "2026%02d" % m, "8908") for m in range(1, 13)]
+        cur += [mrow(4, "X", 2, 1000, 5, "202601", "8908")]
+        annual = [mrow(3, "X", 2, 5000, 9, "2026", "8908")]
+        rows, filed, scale = mp.model(cur, [], None, annual)
+        streams = {"vship": ["8908"]}
+        parts = bsd.reported_fractions(rows, scale, streams)
+        self.assertEqual(set(parts["vship"]), {"4X"})
+        self.assertEqual(bsd.unscaled_flows(filed, streams, parts), {"vship": ["1X"]})
+        # several codes in the file: only the stream's own count
+        self.assertEqual(bsd.unscaled_flows({"8908:1X": [], "4707:9X": []}, streams, {}), {"vship": ["1X"]})
+        routes = [[0, 1, 2, 12, 0, 0], [0, 3, 2, 5, 0, 0], [0, 4, 2, 12, 0, 0]]
+        meta = {"modelled": True, "modelled_share": .667, "modelled_flows": ["1X", "4X"], "reported_part": parts["vship"]}
+        b = bt.built([2026], [{"meta": meta, "routes": routes}], [[]])[0]["0"]
+        self.assertEqual((b["annual"][0], b["monthly"][0], b["scaled"][0]), (5, 13, 11))
+        # files from before the flows were kept, in a year with monthly returns only
+        meta = {"modelled": True, "modelled_share": 1.0, "reported_part": {"4X": .0833}}
+        b = bt.built([2026], [{"meta": meta, "routes": routes}], [[]])[0]["0"]
+        self.assertEqual(b["annual"][0], 0)
+
     def test_flows_carry_each_reporters_part(self):
         per = [([[0, 1, 2, 100, 1000, 0], [1, 1, 2, 90, 900, 0]], {"1": ["A", "A", "HIC"], "2": ["B", "B", "LIC"]})]
         f = bt.flows([2026], per, {}, None, [2026], [{"1X": 0.8, "2M": 0.5}])
