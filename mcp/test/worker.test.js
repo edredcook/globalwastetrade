@@ -82,6 +82,8 @@ test("partner lists add up to the country's total, China with Hong Kong included
     const ct = (await call("country_totals", { country, group: "plastic", year_from: 2023, year_to: 2023 })).structuredContent.years[0][key];
     const tp = (await call("top_partners", { country, group: "plastic", year: 2023, direction })).structuredContent.totals;
     assert.ok(Math.abs(tp.resolved_t - ct.resolved_t) <= 0.05 * 3 * tp.partners + 1, `${country} ${direction}: ${tp.resolved_t} and ${ct.resolved_t}`);
+    for (const reading of ["exporter_reports", "importer_reports"])
+      assert.deepEqual((await call("top_partners", { country, group: "plastic", year: 2023, direction, reading })).structuredContent.totals, tp, `${country} ${direction} by ${reading}`);
   }
 });
 
