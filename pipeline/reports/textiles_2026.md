@@ -1,13 +1,13 @@
 # Textiles, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (2,760 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (2,763 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 770,499 | +0.0% |
-| Importers' reports | 664,210 | +0.0% |
+| Importers' reports | 664,196 | -0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -58,8 +58,8 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | tartif | 550520 | 4,207 | 5,092 | 8 / 5 / 2 / 12 |
-| tcotton | 5202 | 336,849 | 312,895 | 18 / 29 / 15 / 134 |
+| tcotton | 5202 | 336,850 | 312,883 | 19 / 29 / 15 / 134 |
 | twool | 5103, 5104 | 17,054 | 8,816 | 32 / 7 / 6 / 58 |
-| tsilk | 5003, 530130 | 412,388 | 337,407 | 23 / 21 / 2 / 61 |
+| tsilk | 5003, 530130 | 412,388 | 337,405 | 23 / 21 / 2 / 61 |
 
-Importers' values, records: 251 own FOB value, 1,129 CIF divided by each code's median CIF/FOB ratio, 35 already FOB, 0 left CIF.
+Importers' values, records: 251 own FOB value, 1,131 CIF divided by each code's median CIF/FOB ratio, 35 already FOB, 0 left CIF.

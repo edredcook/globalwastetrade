@@ -1,13 +1,13 @@
 # E-waste, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (2,395 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (2,408 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 367,890 | +0.0% |
-| Importers' reports | 463,460 | +0.0% |
+| Exporters' reports | 367,935 | +0.0% |
+| Importers' reports | 460,431 | -0.7% |
 
 Imports valued FOB, not CIF: Canada, South Africa.
 
@@ -57,7 +57,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| eprec | 854921, 854929 | 302,167 | 404,241 | 9 / 30 / 33 / 111 |
-| epcb | 711299@1-15 | 65,723 | 59,219 | 0 / 11 / 0 / 132 |
+| eprec | 854921, 854929 | 302,057 | 404,342 | 9 / 29 / 33 / 111 |
+| epcb | 711299@1-15 | 65,879 | 56,089 | 1 / 9 / 0 / 135 |
 
-Importers' values, records: 64 own FOB value, 612 CIF divided by each code's median CIF/FOB ratio, 21 already FOB, 0 left CIF.
+Importers' values, records: 64 own FOB value, 613 CIF divided by each code's median CIF/FOB ratio, 21 already FOB, 0 left CIF.

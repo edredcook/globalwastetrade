@@ -2427,7 +2427,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,276,DEU,Germany,HIC,yes,yes,0,1,0,1,0,0,43322,111212,0,0,83644258
 2026,288,GHA,Ghana,LMC,yes,no,4,0,0,0,0,0,12809,0,0,0,35697557
 2026,328,GUY,Guyana,HIC,no,yes,0,0,0,0,0,0,0,639,0,0,840890
-2026,344,HKG,Hong Kong,HIC,yes,yes,10,0,0,0,0,0,619089,4501,0,0,7378602
+2026,344,HKG,Hong Kong,HIC,yes,yes,10,0,0,0,0,0,619089,4446,0,0,7378602
 2026,348,HUN,Hungary,HIC,yes,yes,1,0,0,0,0,0,8652,67978,0,0,9585818
 2026,352,ISL,Iceland,HIC,no,yes,0,0,0,0,0,0,0,416502,0,0,402329
 2026,360,IDN,Indonesia,UMC,yes,yes,6,3,0,0,0,0,53006,11074,0,0,287886782
@@ -2472,7 +2472,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,682,SAU,Saudi Arabia,HIC,no,yes,0,0,0,0,0,0,0,558,2190,0,35165787
 2026,686,SEN,Senegal,LMC,no,no,0,0,0,0,0,0,0,0,40,0,19366548
 2026,699,IND,India,LMC,yes,yes,4494,3,1,0,0,0,309178662,144508,0,0,1476625576
-2026,702,SGP,Singapore,HIC,no,yes,0,0,0,0,0,0,0,524,18441,0,5905748
+2026,702,SGP,Singapore,HIC,no,yes,0,0,0,0,0,0,0,499,18441,0,5905748
 2026,703,SVK,Slovakia,HIC,no,yes,0,0,0,0,0,0,0,7981,0,0,5451342
 2026,704,VNM,Vietnam,UMC,no,no,0,0,4,299,15,172,0,0,1407424,4255280,102177431
 2026,705,SVN,Slovenia,HIC,no,yes,0,0,0,0,0,0,0,8,0,0,2114574

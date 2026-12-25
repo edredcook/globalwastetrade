@@ -1,13 +1,13 @@
 # Glass, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (21,111 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (21,114 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 2,999,424 | +0.0% |
-| Importers' reports | 3,574,676 | +0.0% |
+| Exporters' reports | 2,992,520 | -0.2% |
+| Importers' reports | 3,574,676 | -0.0% |
 
 Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 
@@ -57,6 +57,6 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| gcullet | 700100 | 2,999,424 | 3,574,676 | 19 / 92 / 93 / 241 |
+| gcullet | 700100 | 2,992,520 | 3,574,676 | 19 / 92 / 93 / 241 |
 
 Importers' values, records: 123 own FOB value, 467 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.

@@ -1,13 +1,13 @@
 # Batteries, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (1,455 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (1,458 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,626,617 | +0.0% |
-| Importers' reports | 2,450,483 | +0.0% |
+| Exporters' reports | 1,624,557 | -0.1% |
+| Importers' reports | 2,450,090 | -0.0% |
 
 Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 
@@ -57,11 +57,11 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| bpba | 854911 | 1,343,842 | 2,277,344 | 6 / 6 / 37 / 53 |
-| bpbo | 854912 | 102,087 | 74,035 | 7 / 11 / 32 / 45 |
+| bpba | 854911 | 1,341,782 | 2,277,344 | 6 / 6 / 37 / 53 |
+| bpbo | 854912 | 102,087 | 74,072 | 7 / 11 / 32 / 45 |
 | bsort | 854913 | 35,533 | 19,873 | 3 / 10 / 23 / 28 |
 | bunsort | 854914 | 25,044 | 19,920 | 1 / 5 / 4 / 17 |
-| both | 854919 | 119,357 | 59,311 | 18 / 12 / 21 / 75 |
+| both | 854919 | 119,357 | 58,881 | 17 / 13 / 21 / 75 |
 | ball | 854810 | 753 | 0 | 2 / 0 / 0 / 2 |
 
-Importers' values, records: 83 own FOB value, 768 CIF divided by each code's median CIF/FOB ratio, 16 already FOB, 0 left CIF.
+Importers' values, records: 83 own FOB value, 770 CIF divided by each code's median CIF/FOB ratio, 16 already FOB, 0 left CIF.

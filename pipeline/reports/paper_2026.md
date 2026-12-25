@@ -1,13 +1,13 @@
 # Paper and card, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (5,261 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (5,281 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 41,075,843 | +0.0% |
-| Importers' reports | 37,418,628 | +0.0% |
+| Exporters' reports | 41,083,549 | +0.0% |
+| Importers' reports | 37,429,280 | +0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -57,9 +57,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 26,827,015 | 20,181,556 | 16 / 45 / 44 / 125 |
-| pbleach | 470720 | 2,575,916 | 2,613,447 | 8 / 20 / 18 / 65 |
-| pmech | 470730 | 3,664,416 | 3,753,435 | 14 / 42 / 70 / 181 |
-| pmixed | 470790 | 8,008,497 | 10,870,189 | 2 / 26 / 23 / 84 |
+| pkraft | 470710 | 26,842,337 | 20,183,230 | 17 / 46 / 44 / 123 |
+| pbleach | 470720 | 2,579,126 | 2,620,551 | 8 / 20 / 19 / 64 |
+| pmech | 470730 | 3,662,376 | 3,753,476 | 16 / 43 / 71 / 178 |
+| pmixed | 470790 | 7,999,711 | 10,872,023 | 4 / 26 / 23 / 85 |
 
-Importers' values, records: 397 own FOB value, 2,193 CIF divided by each code's median CIF/FOB ratio, 46 already FOB, 0 left CIF.
+Importers' values, records: 397 own FOB value, 2,202 CIF divided by each code's median CIF/FOB ratio, 46 already FOB, 0 left CIF.

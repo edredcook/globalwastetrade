@@ -9,4 +9,4 @@ UN Comtrade API, HS as reported, downloaded 2026-12-25; same selection and clean
 | pvc | HS 3915.30 | 109,424 | 130,388 | 0 / 0 / 0 / 0 |
 | pother | HS 3915.90 | 2,119,517 | 1,700,667 | 0 / 0 / 0 / 0 |
 | All four | | 4,122,211 | 3,635,871 | |
-| HS 3915 on the site | | 5,788,477 | 5,162,126 | |
+| HS 3915 on the site | | 5,793,669 | 5,161,225 | |

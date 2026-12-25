@@ -1,13 +1,13 @@
 # Animal and organic, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (21,111 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (21,114 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 2,824,579 | +0.0% |
-| Importers' reports | 3,309,697 | +0.0% |
+| Exporters' reports | 2,823,418 | -0.0% |
+| Importers' reports | 3,265,012 | -1.4% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa, Uzbekistan.
 
@@ -44,12 +44,12 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa, Uzbekistan.
 | obone | Germany | Belgium | 81,916 | 16,487,978 |
 | obone | Germany | Netherlands | 79,882 | 3,661,417 |
 | odegras | China | Italy | 75,672 | 95,622,067 |
-| odegras | Malaysia | Singapore | 65,050 | 62,888,253 |
 | oanim | Denmark | Germany | 63,998 | 28,005,537 |
 | oanim | Austria | Germany | 53,661 | 23,251,036 |
 | odegras | Spain | Portugal | 51,166 | 52,130,523 |
 | oanim | Canada | United States | 44,618 | 51,233,292 |
 | odegras | Germany | Denmark | 40,928 | 6,297,840 |
+| odegras | Netherlands | Denmark | 40,403 | 13,077,888 |
 
 ## Animal and organic: streams
 
@@ -60,8 +60,8 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 | ohair | 050100 | 5,125 | 39 | 36 / 8 / 8 / 52 |
 | ofeath | 050590 | 206,388 | 116,992 | 11 / 23 / 22 / 81 |
 | obone | 050690 | 469,588 | 384,005 | 15 / 42 / 12 / 127 |
-| oanim | 051199 | 1,552,949 | 1,443,582 | 193 / 175 / 124 / 339 |
-| odegras | 152200 | 573,080 | 1,355,312 | 1 / 12 / 8 / 52 |
-| oleather | 411520, 411000 | 17,450 | 9,767 | 37 / 31 / 21 / 132 |
+| oanim | 051199 | 1,551,794 | 1,441,515 | 198 / 174 / 123 / 330 |
+| odegras | 152200 | 573,080 | 1,312,709 | 1 / 12 / 8 / 52 |
+| oleather | 411520, 411000 | 17,443 | 9,752 | 37 / 31 / 21 / 132 |
 
 Importers' values, records: 635 own FOB value, 1,950 CIF divided by each code's median CIF/FOB ratio, 155 already FOB, 0 left CIF.

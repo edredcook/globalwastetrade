@@ -1,13 +1,13 @@
 # Hazardous, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (21,111 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (21,114 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,439,339 | +0.0% |
-| Importers' reports | 1,620,171 | +0.0% |
+| Exporters' reports | 1,438,875 | -0.0% |
+| Importers' reports | 1,578,127 | -2.6% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -57,13 +57,13 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 1,092,045 | 966,040 | 39 / 68 / 87 / 427 |
+| zoil | 271091, 271099 | 1,091,583 | 924,004 | 39 / 68 / 87 / 427 |
 | zsludge | 382520 | 37,262 | 185,209 | 8 / 10 / 35 / 31 |
 | zclin | 382530 | 2,784 | 55 | 17 / 6 / 13 / 26 |
 | zsolv | 382541, 382549 | 56,480 | 99,765 | 6 / 10 / 19 / 34 |
 | zfluid | 382550 | 54,501 | 42,100 | 5 / 9 / 4 / 28 |
 | zchem | 382561, 382569 | 195,918 | 326,445 | 14 / 33 / 41 / 77 |
-| zpharm | 300692, 300680 | 57 | 337 | 42 / 15 / 27 / 74 |
-| zrad | 284444, 284450 | 292 | 220 | 26 / 7 / 14 / 43 |
+| zpharm | 300692, 300680 | 57 | 329 | 42 / 15 / 27 / 74 |
+| zrad | 284444, 284450 | 289 | 220 | 26 / 7 / 14 / 43 |
 
 Importers' values, records: 407 own FOB value, 1,350 CIF divided by each code's median CIF/FOB ratio, 126 already FOB, 0 left CIF.
