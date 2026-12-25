@@ -140,6 +140,14 @@ class KnownValues(unittest.TestCase):
         for v, want in zip(got, [7476588, 589811, 146406, 150715, 141317]):
             self.assertAlmostEqual(v, want, delta=want * 0.1)
 
+    def test_the_catalogue_is_short_enough_to_be_read_whole(self):
+        # Some AI assistants cut a page at about 40,000 characters. Every group and year, with room for one more year.
+        index = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))
+        man = json.loads((ROOT / "site" / "data" / "manifest.json").read_text(encoding="utf-8"))
+        index["sizes"] = {"%s/%s/%d.csv" % (k, g, y): {"rows": 12345, "bytes": 1234567}
+                          for k in ("routes", "imputed") for g in build_api.GROUPS for y in build_api.group_years(man, g) + [2099]}
+        self.assertLess(len(build_api.catalogue(index)), 40000)
+
     def test_the_catalogue_gives_the_size_of_every_file(self):
         sizes = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))["sizes"]
         for p in self.tmp.rglob("*.csv"):
