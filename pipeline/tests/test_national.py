@@ -2,6 +2,7 @@ import datetime as dt
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import fetch_national as n  # noqa: E402
@@ -186,6 +187,17 @@ class PeruSunat(unittest.TestCase):
             n.sunat_table(self.EXPORTS, "M", 2025)
         with self.assertRaises(RuntimeError):
             n.sunat_table(self.EXPORTS, "X", 2026)
+
+    def test_a_code_without_a_report_does_not_lose_the_others(self):
+        pages = {"3915900000": self.IMPORTS, "2618000000": "<html>Error</html>"}
+        with mock.patch.multiple(n, HS4=["3915", "2618"], sunat_session=lambda url: None,
+                                 sunat_codes=lambda op, h: [h + "000000" if h == "2618" else "3915900000"],
+                                 sunat_post=lambda op, url, f: pages[f["part_nandi"]], print=lambda *a, **k: None,
+                                 create=True), mock.patch.object(n.time, "sleep"):
+            self.assertEqual({k[1] for k in n._sunat_fetch(2026)}, {"3915900000"})
+            pages["3915900000"] = pages["2618000000"]
+            with self.assertRaises(RuntimeError):
+                n._sunat_fetch(2026)
 
     def test_year_so_far_shared_over_complete_months(self):
         saved = dict(n._SUNAT)

@@ -635,7 +635,7 @@ def _sunat_fetch(year):
     tariff = sunat_session(SUNAT_TARIFF)
     codes = sorted({c for h in HS4 for c in sunat_codes(tariff, h)})
     op = sunat_session(SUNAT_QUERY)
-    acc = {}
+    acc, failed = {}, []
     # Imports only. SUNAT's export table covers definitive exports and holds about 1% of the scrap
     # exports Peru reports to UN Comtrade (copper scrap 2025: 173 t against 14,000 t), while its
     # imports agree (iron and steel scrap 2025: 740 kt against 743 kt).
@@ -643,9 +643,18 @@ def _sunat_fetch(year):
         for code in codes:
             page = sunat_post(op, SUNAT_QUERY, {"ano_prese": year, "tipo_regimen": regime,
                                                 "part_nandi": code, "accion": "consultarResumenPPais"})
-            for iso2, name, value, kg in sunat_table(page, flow, year):
+            try:
+                table = sunat_table(page, flow, year)
+            except RuntimeError as e:
+                failed.append((code, e))   # one subpartida without a report does not lose the others
+                table = []
+            for iso2, name, value, kg in table:
                 acc[(flow, code, iso2, name)] = [kg, value]
             time.sleep(0.3)
+    if failed:
+        print(f"SUNAT {year}: no report for " + ", ".join(c for c, _ in failed), flush=True)
+        if len(failed) == len(codes):
+            raise failed[0][1]
     return acc
 
 
