@@ -92,6 +92,30 @@ class ReportedPart(unittest.TestCase):
         self.assertAlmostEqual(d["meta"]["hidden_reported_part"]["prec"]["1X"], 0.65)
         self.assertIsNone(bt.joined("prec", {"pm": None, "epcb": None}, {"pm": [], "epcb": []}))
 
+    def test_annual_and_monthly_codes_in_one_stream(self):
+        # ChatGPT's audit of 25 Dec 2026 (G2): 100 t filed for the year under one code, and 50 t filed of
+        # 100 t under another, all counted as monthly returns.
+        streams = {"fe": ["720410", "720449"]}
+        rows = [mrow(1, "X", 2, 100_000, 5, "2026", "720410"), mrow(1, "X", 2, 100_000, 5, "2026", "720449"),
+                mrow(3, "X", 2, 70_000, 5, "2026", "720449")]
+        filed, scale = {"720449:1X": ["01"], "720449:3X": ["01"]}, {"720449:1X": 2.0, "720449:3X": 1.0}
+        ann, parts = bsd.annual_parts(rows, filed, streams), bsd.reported_fractions(rows, scale, streams)
+        self.assertEqual((ann, parts), ({"fe": {"1X": 0.5}}, {"fe": {"1X": 0.75}}))
+        self.assertEqual(bsd.annual_parts(rows, {"3X": ["01"]}, streams), {})   # one code in the file
+        meta = {"modelled": True, "modelled_share": .5, "modelled_flows": ["1X", "3X"], "reported_part": parts["fe"],
+                "annual_part": ann["fe"]}
+        routes = [[0, 1, 2, 200, 0, 0], [0, 3, 2, 70, 0, 0], [0, 4, 2, 30, 0, 0]]
+        b = bt.built([2026], [{"meta": meta, "routes": routes}], [[]])[0]["0"]
+        self.assertEqual((b["annual"][0], b["monthly"][0], b["scaled"][0]), (130, 120, 50))
+
+    def test_streams_shown_together_keep_their_annual_part(self):
+        # Precious metals filed for the year, circuit boards by month: only the boards are monthly returns.
+        meta = {"modelled": True, "modelled_share": .5}
+        files = {"pm": {"meta": {**meta, "hidden_reported_part": {}, "hidden_monthly_flows": {"pm": []}}, "countries": {}},
+                 "epcb": {"meta": {**meta, "hidden_reported_part": {}, "hidden_monthly_flows": {"epcb": ["1X"]}}, "countries": {}}}
+        d = bt.joined("prec", files, {"pm": [[0, 1, 2, 60, 0, 0]], "epcb": [[0, 1, 2, 40, 0, 0]]})
+        self.assertEqual(d["meta"]["hidden_annual_part"], {"prec": {"1X": 0.6}})
+
     def test_flows_carry_each_reporters_part(self):
         per = [([[0, 1, 2, 100, 1000, 0], [1, 1, 2, 90, 900, 0]], {"1": ["A", "A", "HIC"], "2": ["B", "B", "LIC"]})]
         f = bt.flows([2026], per, {}, None, [2026], [{"1X": 0.8, "2M": 0.5}])
