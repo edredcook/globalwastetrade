@@ -99,7 +99,7 @@ function hkMerge(a,hi,ci){const m=new Map(),out=[];
     const key=ex*1e6+rc,j=m.get(key);if(j==null){m.set(key,out.length);out.push(ex,rc,a[p+2],a[p+3])}else{out[j+2]+=a[p+2];out[j+3]+=a[p+3]}}
   return Float64Array.from(out)}
 function hkApply(M){const hi=D.idx.get("344"),ci=D.idx.get("156"),on=S.hk==="cn"&&hi!=null&&ci!=null;
-  const f=L=>on?L.map(ys=>ys.map(a=>hkMerge(a,hi,ci))):L;M.F=f(M.F0);M.FI=f(M.FI0);M.R={};M.RM={};
+  const f=L=>on?L.map(ys=>ys.map(a=>hkMerge(a,hi,ci))):L;M.F=f(M.F0);M.FI=f(M.FI0);M.hk=on?[hi,ci]:null;M.R={};M.RM={};
   // Hong Kong's part filed joins mainland China's, weighted by the tonnes each reported
   M.P=[0,1].map(v=>M.P0[v].map((mp,i)=>{if(!on||!(mp.has(hi)||mp.has(ci)))return mp;const a=M.F0[v][i];let th=0,tc=0;
     for(let p=0;p<a.length;p+=4){const rep=v===0?a[p]:a[p+1];if(rep===hi)th+=a[p+2];else if(rep===ci)tc+=a[p+2]}
@@ -114,10 +114,11 @@ async function loadHigh(){const ys=D.years.filter(y=>!(y in HC));if(!ys.length)r
   await Promise.all(ys.map(y=>GWTData.fetch(`highcase_${y}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>HC[y]=o)))}
 function highMap(k,y){const o=HC[y]||{};if(k==="plastic"||PKEYS.includes(k))return (o.plastic||{}).routes||{};
   const h=HOME[k];if(o[h]&&o[h].hidden&&o[h].hidden[k])return o[h].hidden[k];for(const g in o)if(o[g].hidden&&o[g].hidden[k])return o[g].hidden[k];return {}}
-// M.RM[key] holds each resolved route's modelled tonnes, in route order.
+// M.RM[key] holds each resolved route's modelled tonnes, in route order. With Hong Kong counted with China, trade with
+// each is resolved on its own before the two are added (Ed, 2026-12-25), as in the Explorer's pairUp.
 function resolvedArr(k,i){const M=D.mats[k],key=S.res+i;if(M.R[key])return M.R[key];
   const y=D.years[i],sc=REL.scores[y]||{},med=REL.median[y]??.5,sv=g=>sc[D.codes[g]]??med,hm=S.res==="high"?highMap(k,y):null;
-  const x=M.F[0][i],m=M.F[1][i],idx=new Map(),out=[],mo=[],P0=M.P[0][i],P1=M.P[1][i];
+  const x=M.F0[0][i],m=M.F0[1][i],idx=new Map(),P0=M.P0[0][i],P1=M.P0[1][i];let out=[],mo=[];
   for(let p=0;p<x.length;p+=4){idx.set(x[p]*1e6+x[p+1],out.length);out.push(x[p],x[p+1],x[p+2],x[p+3]);mo.push(x[p+2]*(1-(P0.get(x[p])??1)))}
   for(let p=0;p<m.length;p+=4){const j=idx.get(m[p]*1e6+m[p+1]),mm=m[p+2]*(1-(P1.get(m[p+1])??1));
     if(j==null){out.push(m[p],m[p+1],m[p+2],m[p+3]);mo.push(mm);continue}
@@ -127,6 +128,8 @@ function resolvedArr(k,i){const M=D.mats[k],key=S.res+i;if(M.R[key])return M.R[k
     else if(S.res==="mean"||S.res==="high"){t=(xt+mt)/2;u=(xu+mu)/2;md=(mx+mm)/2;const f=hm?hm[D.codes[m[p]]+">"+D.codes[m[p+1]]]||0:0;if(f>0){const big=xt>=mt;t+=f*((big?xt:mt)-t);u+=f*((big?xu:mu)-u);md+=f*((big?mx:mm)-md)}}
     else{const im=S.res==="imp"||S.res==="max"&&mt>xt;t=im?mt:xt;u=im?mu:xu;md=im?mm:mx}
     out[j+2]=t;out[j+3]=u;mo[j/4]=md}
+  if(M.hk){const a=[],b=[];for(let p=0;p<out.length;p+=4){a.push(out[p],out[p+1],out[p+2],out[p+3]);b.push(out[p],out[p+1],mo[p/4],0)}
+    out=hkMerge(a,...M.hk);mo=hkMerge(b,...M.hk).filter((_,p)=>p%4===2)}
   M.RM[key]=Float64Array.from(mo);
   return M.R[key]=Float64Array.from(out)}
 

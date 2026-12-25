@@ -73,10 +73,9 @@ def collect():
                 for c in want:
                     D[iso[c]].update(code=c, income=INC.get(api.income(cmap, c), ""), region=wb.get(c, ""))
             for rows in api.own_streams(g, data).values():
-                for (ex, rc), pair in api.views(rows, merge_hk=True).items():
+                for (ex, rc), (rt, xt, mt, *_) in api.with_china(rows, sv).items():
                     if ex not in want and rc not in want:
                         continue
-                    rt, xt, mt = api.three(pair, sv, ex, rc)[:3]
                     v = (xt or 0, mt or 0, rt)
                     for d, me, other in (("x", ex, rc), ("m", rc, ex)):
                         if me not in want:
