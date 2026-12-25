@@ -363,7 +363,8 @@ def write_group_pages(index, streams, totals, files):
         L += ["", "Each stream is separate trade: adding streams within the group counts each shipment once.", "",
               "## World totals by year, tonnes", "",
               "Resolved, exporters' reports and importers' reports are three readings of the same trade. Never add them together.",
-              "Hong Kong is counted with mainland China. Imputed routes are not included."]
+              "Hong Kong is counted with mainland China. Imputed routes are not included.",
+              "The data record trade between countries. They do not show whether material was recycled, reused or dumped after import."]
         for k in g["streams"]:
             rows = [r for r in totals if r[2] == key and r[3] == k]
             if rows:
@@ -372,7 +373,7 @@ def write_group_pages(index, streams, totals, files):
         L += ["", "## Files (CSV)", "", "Each economy's exports and imports by year, whole group:"]
         L += ["- %s (%s rows)" % (BASE + f[3].relative_to(OUT).as_posix(), thousands(f[4])) for f in mine if f[0] == "country-totals"]
         for kind, head in (("routes", "Every route by stream, with both reports and the resolved reading, one file per year:"),
-                           ("imputed", "Imputed routes, for economies that did not report, one file per year (in no total):")):
+                           ("imputed", "Imputed routes, for economies that did not report, one file per year (not in the totals above):")):
             these = [f for f in mine if f[0] == kind]
             if these:
                 L += ["", head] + ["- %s (%s rows)" % (BASE + f[3].relative_to(OUT).as_posix(), thousands(f[4])) for f in these]
@@ -534,9 +535,11 @@ def main(out=None, groups=None, years=None, llms=False):
                            "(HS 3915, the one stream 'scrap' here) into its four polymer codes: HS 3915.10, 3915.20, 3915.30 and 3915.90."},
         "rules": [
             "Exporters' reports and importers' reports are separate readings of the same trade. Never add them together.",
+            "Some routes were reported by one side only. Keep them. A blank report means that side did not report the route. It does not mean zero.",
             "resolved_t is the site default (reliability-weighted mean). Sum one reading at a time.",
             "Route files keep Hong Kong separate, as reported. Country totals and world totals count Hong Kong with mainland China (site default), so trade between them drops out.",
-            "Imputed routes are in their own files and are not in any total.",
+            "Imputed routes are in their own files and are not in any total here. The world total on the home page includes them.",
+            "The data record trade between countries. They do not show whether material was recycled, reused or dumped after import.",
             "Streams belong to one group each, so summing streams within a group never double counts. Shares in shares.csv are only for counting material content, as the Data Explorer does when 'Allocate embedded material' is switched on.",
             "Weights are tonnes (net weight); values are US$ on an FOB basis.",
         ],
@@ -552,7 +555,9 @@ def main(out=None, groups=None, years=None, llms=False):
             "group_pages": BASE + "groups/{group}.txt",
         },
         "columns": {"routes": ROUTE_COLS, "imputed": IMPUTED_COLS, "country_totals": CT_COLS, "totals": TOTAL_COLS},
-        "sizes": {f[3].relative_to(OUT).as_posix(): {"rows": f[4], "bytes": f[3].stat().st_size} for f in files},
+        "sizes": {f[3].relative_to(OUT).as_posix(): {"rows": f[4], "bytes": f[3].stat().st_size} for f in files}
+                 | {p: {"rows": len(read_csv(OUT / p)), "bytes": (OUT / p).stat().st_size}
+                    for p in ("totals.csv", "countries.csv", "streams.csv", "shares.csv", "dictionary.csv")},
     }
     (OUT / "index.json").write_text(catalogue(index), encoding="utf-8")
     write_group_pages(index, streams, totals, files)
