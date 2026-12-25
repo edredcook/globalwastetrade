@@ -3,3 +3,5 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://globalwastetrade.org/sitemap.xml
+
+# Data for AI assistants: https://globalwastetrade.org/llms.txt

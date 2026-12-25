@@ -29,10 +29,9 @@
   const pc=v=>(v<9.95?num(v,1):num(v,0))+"%";
   const MCREELS=[["Resolve by",r=>MSHORT[r.m]],["Non-plastic in plastic scrap",r=>pc(r.d.np)],["Footwear in used clothing",r=>pc(r.d.foot)],["Plastic in paper and card",r=>pc(r.d.paper)]];
   const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
-  // AI-ready data: the three ways in, each with its address and a copy button
-  const AI=[["AI connector","https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp","","Claude, ChatGPT"],
-    ["Data API","https://globalwastetrade.org/api/v1/","api/v1/index.json","CSV, JSON"],
-    ["llms.txt","https://globalwastetrade.org/llms.txt","llms.txt","Any AI tool"]];
+  // Data for AI assistants: the prompt first, then the three direct ways in. Text: content/ai.json; the buttons: ai.js
+  let AI=null;
+  const AIW=[["connector","https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp",0],["api","https://globalwastetrade.org/api/v1/index.json",1],["llms","https://globalwastetrade.org/llms.txt",1]];
   const col=k=>matCol(k,"dark");
   const key=items=>`<ul class="lg-key">${items.map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join("")}</ul>`;
   // key in tidy columns, read down each column: swatch, name, value lined up on the right, units above
@@ -63,8 +62,10 @@
       `<div class="lg-yr" style="--n:12;height:auto;margin-top:6px">${MON.map(m=>`<span style="font-size:14px;color:var(--mu);text-align:center">${m}</span>`).join("")}</div>`+
       key([["#5cc3c6",`Filed, ${L.last}`],[hatch("#5cc3c6"),"Imputed"]]),
     imputed:L=>bar(L.imputed_by,1,0,`Imputed reports, ${L.year}`),
-    ai:()=>`<div class="lg-ai">${AI.map(([t,u,h,w])=>{const a=u.replace(/^https:\/\//,"");
-      return `<div><b>${esc(t)}</b><em>${esc(w)}</em>${h?`<a href="${esc(h)}">${esc(a)}</a>`:`<code>${esc(a)}</code>`}<button type="button" class="lg-cp" data-u="${esc(u)}" aria-label="Copy ${esc(t)} address">Copy</button></div>`}).join("")}</div>`,
+    ai:()=>AI?`<div class="lg-ai"><div class="start"><b>${esc(AI.prompt_title)}</b><em>${esc(AI.prompt_tag)}</em><p>${esc(AI.prompt_short)}</p>`+
+      `<div class="go"><button type="button" class="lg-cp main" data-copy="#prompt">${esc(AI.prompt_button)}</button><span role="status"></span></div></div>`+
+      AIW.map(([k,u,open])=>{const w=AI[k];
+        return `<div><b>${esc(w.title)}</b><em>${esc(w.tag)}</em><p>${esc(w.short)}</p>${open?`<a href="${esc(u)}">${esc(u)}</a>`:`<code>${esc(u)}</code>`}<button type="button" class="lg-cp" data-copy="${esc(u)}" aria-label="Copy ${esc(w.title)} address">Copy</button></div>`}).join("")+`</div>`:"",
     settings:()=>`<div class="lg-chips">${SETTINGS.map((x,i)=>`<span class="${[0,3,4,6,8,21].includes(i)?"on":""}">${esc(x)}</span>`).join("")}</div>`,
     plastic:L=>bar(L.plastic_by,1e6,1,`Million tonnes of plastic, ${L.year}, resolved`),
     validation:L=>`<div class="lg-dots" style="--c:#8fc25c">${Array.from({length:L.validation[1]},(x,j)=>`<i class="${j<L.validation[0]?"":"off"}"></i>`).join("")}</div>`+
@@ -91,10 +92,6 @@
     document.querySelectorAll(".lg-bar span").forEach(sp=>{const d=sp.parentNode;sp.style.visibility="";
       if(sp.scrollWidth>d.clientWidth-8||sp.offsetHeight>d.clientHeight-8)sp.style.visibility="hidden"});
   }
-  // copy an address from the AI band
-  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lg-cp");if(!b)return;
-    const done=()=>{b.textContent="Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},1800)};
-    if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.u).then(done,()=>{});});
   // a Resolve by button: the Resolved bar and its quantity change to that method's total
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lg-meth button");if(!b)return;
     b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -221,7 +218,8 @@
     });
   }
 
-  Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json())]).then(([C,D])=>{
+  Promise.all([GWTText.load("landing"),GWTData.fetch("stories_landing.json").then(r=>r.json()),window.GWTAI&&GWTAI.catch(()=>null)]).then(([C,D,W])=>{
+    AI=W;
     const L=D.landing,T=tokens(L,D.built);if(window.GWTFoot)GWTFoot.data(D.built);routes=L.routes;
     document.querySelectorAll("[data-t]").forEach(el=>{const v=C[el.dataset.t];if(v!=null)el.textContent=fill(v,T)});
     $("#ld-lede").textContent=fill(C.lede,T);

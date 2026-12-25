@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
-PAGES = {"overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "methods.html": "methods", "about.html": "about"}
+PAGES = {"overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "methods.html": "methods", "about.html": "about", "ai.html": "ai"}
 
 
 def words(s):
@@ -58,6 +58,11 @@ class Prerender(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<li>", h.split("<noscript>")[1].split("</noscript>")[0])), n)
         self.assertNotRegex(h.split("<noscript>")[1].split("</noscript>")[0], r"\{\w+\}")
         self.assertNotIn("<tbody></tbody>", self.html("validation.html"))
+        # the addresses for AI tools can be read without scripts, from Home and from the page itself
+        for page in ("index.html", "ai.html"):
+            for a in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "workers.dev/mcp"):
+                self.assertIn(a, self.html(page).split("<main")[1])
+        self.assertIn("Never add exporters", self.html("ai.html"))
 
     def test_dates(self):
         up = json.loads((SITE / "data" / "manifest.json").read_text(encoding="utf-8"))["updated"]

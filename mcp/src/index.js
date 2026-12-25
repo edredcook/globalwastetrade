@@ -4,13 +4,13 @@
 // small JSON files that pipeline/build_api.py writes to https://globalwastetrade.org/api/v1/compact/,
 // so the connector always has the site's own numbers and the site's defaults: the resolved reading
 // (reliability-weighted mean), exporters' and importers' reports kept apart and never added, Hong Kong
-// counted with mainland China in totals, imputed routes left out. No numbers are computed here beyond
+// counted with mainland China in totals and in the route files, imputed routes left out. No numbers are computed here beyond
 // filtering, ranking and summing one reading at a time.
 //
 // No dependencies, so it stays inside the Workers free plan's CPU budget and needs no build step.
 
 const NAME = "global-waste-trade";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const DEFAULT_ORIGIN = "https://globalwastetrade.org/api/v1/compact/";
 const SITE = "https://globalwastetrade.org";
@@ -25,8 +25,9 @@ const READINGS = {
 const INSTRUCTIONS = [
   "Data on the international trade in waste and secondary materials from the Global Waste Trade Data Observatory (globalwastetrade.org), built from UN Comtrade customs reports.",
   "Rules: every route is reported twice, by the exporter and by the importer. These are separate readings: never add them together. Use the resolved reading unless the user asks for one side's reports.",
-  "Weights are tonnes, values US$ FOB. Say which reading you used and give each year's status (reported, part modelled or modelled).",
-  "Hong Kong is counted with mainland China in totals and partner lists, as on the site.",
+  "Weights are tonnes, values US$ FOB. Say which reading you used, give each year's status (reported, part modelled or modelled) and the date the data were built (data_built).",
+  "Hong Kong is counted with mainland China in totals and partner lists, as on the site. Imputed routes, for economies that did not report, are not included.",
+  "'Plastic waste' and 'plastic scrap' usually mean HS 3915: group plastic, stream scrap. The whole plastic group also counts used tyres and rubber waste.",
   "Call about_data first if unsure of group or stream keys. Cite the data as: Cook, E. (2026) Global Waste Trade Data Observatory, CC BY 4.0, https://globalwastetrade.org.",
 ].join(" ");
 
@@ -125,7 +126,7 @@ const TOOLS = {
         year_status: ix.year_status,
         readings: READINGS,
         rules: ix.rules,
-        downloads: "Every file as CSV: https://globalwastetrade.org/api/v1/ (see https://globalwastetrade.org/llms.txt)",
+        downloads: "Every file as CSV: https://globalwastetrade.org/api/v1/index.json (see https://globalwastetrade.org/llms.txt)",
         ...footer(ix),
       };
     },
@@ -345,7 +346,7 @@ async function handle(msg, env) {
     case "ping":
       return { jsonrpc: "2.0", id, result: {} };
     case "tools/list":
-      return { jsonrpc: "2.0", id, result: { tools: Object.entries(TOOLS).map(([name, t]) => ({ name, title: name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()), description: t.description, inputSchema: t.inputSchema, annotations: { readOnlyHint: true, openWorldHint: false } })) } };
+      return { jsonrpc: "2.0", id, result: { tools: Object.entries(TOOLS).map(([name, t]) => ({ name, title: name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()), description: t.description, inputSchema: t.inputSchema, annotations: { title: name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()), readOnlyHint: true, destructiveHint: false, openWorldHint: false } })) } };
     case "tools/call": {
       const t = TOOLS[params.name];
       if (!t) return rpcError(id, -32602, `Unknown tool: ${params.name}`);
@@ -370,7 +371,7 @@ Add this address as a custom connector in Claude, ChatGPT or another AI app that
   {URL}
 
 Then ask about the international trade in waste and secondary materials.
-Data and method: ${SITE} . Files for download: ${SITE}/api/v1/ . Licence CC BY 4.0.
+Data and method: ${SITE} . Files for download: ${SITE}/api/v1/index.json . How to set it up: ${SITE}/ai.html . Licence CC BY 4.0.
 `;
 
 export default {

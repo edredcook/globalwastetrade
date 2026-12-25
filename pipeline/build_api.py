@@ -9,6 +9,11 @@ site/controls.js and need Node:
 
     python pipeline/build_api.py --meta    # after changing streams or shares in site/controls.js
 
+On deploy it runs with --llms, which also writes this release's details (build date, status of each
+year, groups, streams and check values) into the 'This release' section of site/llms.txt:
+
+    python pipeline/build_api.py --llms    # changes site/llms.txt: don't commit the result
+
 The rest needs only Python and site/data. Nothing here changes a number on the site: the routes, the
 three ways of reading them and the default choices are the Data Explorer's.
 
@@ -31,8 +36,11 @@ Writes, in site/api/v1/:
   country-totals/<group>.csv      each economy's exports and imports, by year
   routes/<group>/<year>.csv       every route, stream by stream, with the three readings
   imputed/<group>/<year>.csv      routes filled in for economies that did not report
+  groups/<group>.txt              one plain-text page per group: streams, world totals by year and the full address
+                                  of every file (some AI assistants open only addresses they have read somewhere)
   compact/                        the same numbers as small JSON files for the AI connector (mcp/):
-                                  index.json, totals.json, country-totals/<group>.json, routes/<group>/<year>.json
+                                  index.json, totals.json, country-totals/<group>.json, routes/<group>/<year>.json;
+                                  its routes count Hong Kong with mainland China, as the totals do
 """
 import csv
 import io
@@ -47,6 +55,7 @@ import sitefiles
 ROOT = Path(__file__).resolve().parent.parent
 SITE_DATA = ROOT / "site" / "data"
 OUT = ROOT / "site" / "api" / "v1"
+LLMS = ROOT / "site" / "llms.txt"
 BASE = "https://globalwastetrade.org/api/v1/"
 HK, CN = "344", "156"
 CITE = ("Cook, E. (2026) Global Waste Trade Data Observatory. Available at: https://globalwastetrade.org "
@@ -310,7 +319,95 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
-def main(out=None, groups=None, years=None):
+def catalogue(index):
+    """index.json with one line per entry, so it stays short enough for tools that read only part of a long file."""
+    one = lambda v: json.dumps(v, ensure_ascii=False)
+    out = []
+    for k, v in index.items():
+        if isinstance(v, dict) and k not in ("counts", "year_status"):
+            v = "{\n" + ",\n".join("  %s: %s" % (one(a), one(b)) for a, b in v.items()) + "\n }"
+        elif k in ("groups", "rules"):
+            v = "[\n" + ",\n".join("  " + one(x) for x in v) + "\n ]"
+        else:
+            v = one(v)
+        out.append(" %s: %s" % (one(k), v))
+    return "{\n" + ",\n".join(out) + "\n}\n"
+
+
+def thousands(v):
+    return "" if v in ("", None) else format(round(float(v)), ",")
+
+
+def year_words(status):
+    """'2008 to 2024 reported; 2025 part modelled; 2026 modelled'"""
+    out = []
+    for y, s in status.items():
+        if out and out[-1][2] == s:
+            out[-1][1] = y
+        else:
+            out.append([y, y, s])
+    return "; ".join("%s %s" % (a if a == b else "%s to %s" % (a, b), s) for a, b, s in out)
+
+
+def write_group_pages(index, streams, totals, files):
+    """groups/<group>.txt: everything needed to pick a file for one group, in plain text."""
+    (OUT / "groups").mkdir(parents=True, exist_ok=True)
+    for g in index["groups"]:
+        key = g["group"]
+        mine = [f for f in files if f[1] == key]
+        L = ["# %s (group key: %s)" % (g["name"], key), "",
+             "Global Waste Trade Data Observatory, data built %s. Rules for using the data: %s" % (index["built"], index["start_here"]),
+             "Years: %s." % year_words({y: index["year_status"][str(y)] for y in g["years"]}), "",
+             "## Streams", ""]
+        L += ["- %s: %s (%s)" % (k, streams[k]["stream_name"], streams[k]["hs_codes"]) for k in g["streams"]]
+        L += ["", "Each stream is separate trade: adding streams within the group counts each shipment once.", "",
+              "## World totals by year, tonnes", "",
+              "Resolved, exporters' reports and importers' reports are three readings of the same trade. Never add them together.",
+              "Hong Kong is counted with mainland China. Imputed routes are not included."]
+        for k in g["streams"]:
+            rows = [r for r in totals if r[2] == key and r[3] == k]
+            if rows:
+                L += ["", "### %s: %s" % (k, streams[k]["stream_name"]), "", "year,year_status,resolved_t,exporter_reports_t,importer_reports_t"]
+                L += [",".join([str(r[0]), r[1]] + [fmt_t(round(float(v))) for v in r[5:8]]) for r in rows]
+        L += ["", "## Files (CSV)", "", "Each economy's exports and imports by year, whole group:"]
+        L += ["- %s (%s rows)" % (BASE + f[3].relative_to(OUT).as_posix(), thousands(f[4])) for f in mine if f[0] == "country-totals"]
+        for kind, head in (("routes", "Every route by stream, with both reports and the resolved reading, one file per year:"),
+                           ("imputed", "Imputed routes, for economies that did not report, one file per year (in no total):")):
+            these = [f for f in mine if f[0] == kind]
+            if these:
+                L += ["", head] + ["- %s (%s rows)" % (BASE + f[3].relative_to(OUT).as_posix(), thousands(f[4])) for f in these]
+        (OUT / "groups" / ("%s.txt" % key)).write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+RELEASE = "## This release"
+
+
+def llms_release(text, index, streams):
+    """llms.txt with its 'This release' section written from the data just built."""
+    status = index["year_status"]
+    full = max(y for y, s in status.items() if s == "reported")
+    L = [RELEASE, "",
+         "- Data built: %s. Give this date as the version of the data." % index["built"],
+         "- Years: %s." % year_words(status),
+         "- %d material groups and %d streams. %s" % (index["counts"]["groups"], index["counts"]["streams"], index["counts"]["note"])]
+    total = [r for r in read_csv(OUT / "totals.csv") if (r["year"], r["group"], r["stream"]) == (full, "plastic", "scrap")]
+    route = OUT / "routes" / "plastic" / ("%s.csv" % full)
+    if total and route.exists():
+        gbr = [r for r in read_csv(route) if r["stream"] == "scrap" and r["exporter_iso3"] == "GBR"]
+        top = max(gbr, key=lambda r: float(r["resolved_t"]))
+        L += ["- Values to test a calculation against, plastic scrap (HS 3915) in %s: world total %s tonnes, resolved (%stotals.csv); "
+              "the United Kingdom's exports %s tonnes, resolved; of which to %s %s tonnes, resolved, where the exporter reported %s and the importer %s (%s)."
+              % (full, thousands(total[0]["resolved_t"]), BASE, thousands(sum(float(r["resolved_t"]) for r in gbr)), top["importer"],
+                 thousands(top["resolved_t"]), thousands(top["exporter_report_t"]) or "nothing", thousands(top["importer_report_t"]) or "nothing",
+                 BASE + "routes/plastic/%s.csv" % full)]
+    L += ["", "Each group has a plain-text page with its streams, HS codes, world totals by year and the address of every file:", ""]
+    L += ["- [%s](%s): %s" % (g["name"], g["page"], ", ".join("%s (%s)" % (k, streams[k]["stream_name"]) for k in g["streams"])) for g in index["groups"]]
+    head, rest = text.split(RELEASE + "\n", 1)
+    after = rest.find("\n## ")
+    return head + "\n".join(L) + "\n" + rest[after:]
+
+
+def main(out=None, groups=None, years=None, llms=False):
     global OUT
     if out:
         OUT = Path(out)
@@ -321,7 +418,7 @@ def main(out=None, groups=None, years=None):
     streams = {r["stream"]: r for r in read_csv(meta_dir / "streams.csv")}
     glab = {r["group"]: r["group_name"] for r in streams.values()}
     OUT.mkdir(parents=True, exist_ok=True)
-    for sub in ("routes", "imputed", "country-totals", "compact"):
+    for sub in ("routes", "imputed", "country-totals", "compact", "groups"):
         if (OUT / sub).exists():
             shutil.rmtree(OUT / sub)
     if OUT != meta_dir:
@@ -359,12 +456,13 @@ def main(out=None, groups=None, years=None):
                                  fmt_t(rt), fmt_t(xt), fmt_t(mt), fmt_u(ru), fmt_u(xu), fmt_u(mu),
                                  FLAG.get(pair.get(0, [0, 0, 0])[2], "") if 0 in pair else "",
                                  FLAG.get(pair.get(1, [0, 0, 0])[2], "") if 1 in pair else ""])
-                    crow.append([k, iso(ex), iso(rc), rnd(rt), rnd(xt), rnd(mt), round(ru)])
                 # World and country totals: Hong Kong counted with mainland China (site default).
                 tt = [0.0] * 6
                 merged = views(rr, merge_hk=True)
                 for (ex, rc), pair in merged.items():
                     rt, xt, mt, ru, xu, mu = three(pair, sv, ex, rc)
+                    # The connector's routes, so its partner lists add up to these totals.
+                    crow.append([k, iso(ex), iso(rc), rnd(rt), rnd(xt), rnd(mt), round(ru)])
                     for i, v in enumerate((rt, xt or 0, mt or 0, ru, xu or 0, mu or 0)):
                         tt[i] += v
                     for tot, who in ((exp_tot, ex), (imp_tot, rc)):
@@ -430,6 +528,10 @@ def main(out=None, groups=None, years=None):
         "built": max((json.loads(group_file("plastic", y).read_text(encoding="utf-8"))["meta"].get("built", "")
                       for y in years if group_file("plastic", y).exists()), default=""),
         "years": years, "default_year": man.get("default"), "year_status": {str(y): s for y, s in status.items()},
+        "start_here": "https://globalwastetrade.org/llms.txt",
+        "counts": {"groups": len(GROUPS), "streams": len(streams),
+                   "note": "The home page and the Data Explorer count 3 more streams, because they split plastic scrap "
+                           "(HS 3915, the one stream 'scrap' here) into its four polymer codes: HS 3915.10, 3915.20, 3915.30 and 3915.90."},
         "rules": [
             "Exporters' reports and importers' reports are separate readings of the same trade. Never add them together.",
             "resolved_t is the site default (reliability-weighted mean). Sum one reading at a time.",
@@ -439,18 +541,23 @@ def main(out=None, groups=None, years=None):
             "Weights are tonnes (net weight); values are US$ on an FOB basis.",
         ],
         "groups": [{"group": g, "name": glab.get(g, g), "years": group_years(man, g),
-                    "streams": [k for k, s in streams.items() if s["group"] == g]} for g in GROUPS],
+                    "streams": [k for k, s in streams.items() if s["group"] == g],
+                    "page": BASE + "groups/%s.txt" % g} for g in GROUPS],
         "files": {
             "dictionary": BASE + "dictionary.csv", "countries": BASE + "countries.csv",
             "streams": BASE + "streams.csv", "shares": BASE + "shares.csv", "totals": BASE + "totals.csv",
             "country_totals": BASE + "country-totals/{group}.csv",
             "routes": BASE + "routes/{group}/{year}.csv",
             "imputed": BASE + "imputed/{group}/{year}.csv",
+            "group_pages": BASE + "groups/{group}.txt",
         },
         "columns": {"routes": ROUTE_COLS, "imputed": IMPUTED_COLS, "country_totals": CT_COLS, "totals": TOTAL_COLS},
         "sizes": {f[3].relative_to(OUT).as_posix(): {"rows": f[4], "bytes": f[3].stat().st_size} for f in files},
     }
-    (OUT / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
+    (OUT / "index.json").write_text(catalogue(index), encoding="utf-8")
+    write_group_pages(index, streams, totals, files)
+    if llms:
+        LLMS.write_text(llms_release(LLMS.read_text(encoding="utf-8"), index, streams), encoding="utf-8")
     write_json(OUT / "compact" / "totals.json", {
         "cols": ["year", "group", "stream", "resolved_t", "exporter_reports_t", "importer_reports_t",
                  "resolved_usd", "routes"],
@@ -470,4 +577,4 @@ def main(out=None, groups=None, years=None):
 
 if __name__ == "__main__":
     import sys
-    write_meta() if "--meta" in sys.argv[1:] else main()
+    write_meta() if "--meta" in sys.argv[1:] else main(llms="--llms" in sys.argv[1:])

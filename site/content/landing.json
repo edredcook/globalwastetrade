@@ -37,12 +37,12 @@
       "link": "overview.html"
     },
     {
-      "number": "3",
+      "number": "4",
       "unit": " ways to use the data with AI",
-      "title": "Add the AI connector to Claude or ChatGPT and ask in plain English, or point any AI tool or script at the data API or llms.txt. Free, read-only, no sign-in",
+      "title": "Copy the prompt into ChatGPT, Claude, Gemini or another AI assistant and ask in plain English, or connect to the data directly. Free, read-only, no sign-in",
       "chart": "ai",
-      "link_text": "Get the data",
-      "link": "explorer.html#getdata"
+      "link_text": "How to use each one",
+      "link": "ai.html"
     },
     {
       "number": "{methods}",

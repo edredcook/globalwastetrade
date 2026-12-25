@@ -88,6 +88,9 @@ async function story(page,html){
 async function about(html){
   return fillSlots(html,(await run(html,"about",["text.js","about.js"])).slots);
 }
+async function ai(html){
+  return fillSlots(html,(await run(html,"ai",["text.js","ai.js"])).slots);
+}
 async function methods(html){
   const {by,slots}=await run(html,"methods",["text.js","controls.js","methods.js"]);
   html=fillSlots(html,slots);
@@ -106,11 +109,13 @@ async function validation(html){
 }
 // Home draws its numbers with charts that play as the reader scrolls, so its text goes in <noscript>.
 async function home(html){
-  const {by}=await run(html,"landing",["glossary.js","matcol.js","text.js","controls.js","landing.js"]);
+  const {by}=await run(html,"landing",["glossary.js","matcol.js","text.js","ai.js","controls.js","landing.js"]);
   html=byId(html,by,"ld-lede");
   const strip=s=>s.replace(/<[^>]*>/g,""),bands=good("#ld-bands",by["#ld-bands"]&&by["#ld-bands"].html).split('<section class="ld-band"').slice(1).map(b=>{
     const n=b.match(/data-n="[^"]*">([^<]*)<small[^>]*>([^<]*)<\/small>/),t=b.match(/<h2>([\s\S]*?)<\/h2>/),a=b.match(/<a class="more" href="([^"]*)">([^<]*)<\/a>/);
-    return `<li>${n[1]} ${n[2]} ${strip(t[1])}${a?` <a href="${a[1]}">${a[2]}</a>`:""}</li>`.replace(/ {2,}/g," ")});
+    // the AI band also gives its addresses
+    const w=[...b.matchAll(/<div><b>([^<]*)<\/b>.*?data-copy="(https:[^"]*)"/g)].map(m=>` ${m[1]}: <a href="${m[2]}">${m[2]}</a>.`).join("");
+    return `<li>${n[1]} ${n[2]} ${strip(t[1])}${w?"."+w:""}${a?` <a href="${a[1]}">${a[2]}</a>`:""}</li>`.replace(/ {2,}/g," ")});
   const at=html.indexOf('<div class="ld-bands"'),end=html.indexOf("</div></div>",at);
   if(at<0||end<0||!bands.length)throw new Error("no bands");
   return html.slice(0,end+6)+`<noscript><ul class="wrap">${bands.join("")}</ul></noscript>`+html.slice(end+6);
@@ -124,7 +129,7 @@ function changed(f){
     return git(["log","-1","--format=%cs","--",f]);
   }catch(e){return ""}
 }
-const CONTENT={"":"landing","overview.html":"home","plastics.html":"plastics","tyres.html":"tyres","methods.html":"methods","about.html":"about"};
+const CONTENT={"":"landing","overview.html":"home","plastics.html":"plastics","tyres.html":"tyres","methods.html":"methods","about.html":"about","ai.html":"ai"};
 // A page's date is the later of its last text edit and the dataset's last build. Terms has neither, so it gets none.
 function sitemap(xml,updated){
   return xml.replace(/<loc>([^<]+)<\/loc>(?!<lastmod>)/g,(m,loc)=>{
@@ -134,7 +139,7 @@ function sitemap(xml,updated){
 }
 
 async function main(out){
-  const updated=json("data/manifest.json").updated||"",jobs={"index.html":home,"about.html":about,"methods.html":methods,"validation.html":validation};
+  const updated=json("data/manifest.json").updated||"",jobs={"index.html":home,"about.html":about,"ai.html":ai,"methods.html":methods,"validation.html":validation};
   for(const p in STORY)jobs[p]=h=>story(p,h);
   jobs["explorer.html"]=async h=>{if(!updated)return h;const n=h.replace(/("@type":"Dataset",(?:(?!<\/script>)[\s\S])*?"datePublished":"[^"]*")(?:,"dateModified":"[^"]*")?/,`$1,"dateModified":"${updated}"`);if(n===h)throw new Error("no dataset record");return n};
   jobs["sitemap.xml"]=async x=>sitemap(x,updated);

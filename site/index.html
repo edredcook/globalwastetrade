@@ -6,6 +6,8 @@
 <title>Global Waste Trade Data Observatory: international waste trade data</title>
 <meta name="description" content="Free, open data on the international trade in waste, 2008 to 2026: metals, paper, plastic, textiles, tyres, e-waste, glass, wood, slag, hazardous waste and ships for breaking, from UN Comtrade, with a source for every number.">
 <link rel="canonical" href="https://globalwastetrade.org/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI assistants">
+<link rel="alternate" type="application/json" href="/api/v1/index.json" title="Data API catalogue">
 <meta property="og:site_name" content="Global Waste Trade Data Observatory">
 <meta property="og:title" content="Global Waste Trade Data Observatory: international waste trade data">
 <meta property="og:description" content="Free, open data on the international trade in waste, 2008 to 2026: metals, paper, plastic, textiles, tyres, e-waste, glass, wood, slag, hazardous waste and ships for breaking, from UN Comtrade, with a source for every number.">
@@ -24,8 +26,8 @@
 <meta name="theme-color" content="#13212a">
 <link rel="stylesheet" href="vendor/fonts/fonts.css?v=ca75f4d2c2">
 <link rel="stylesheet" href="stories.css?v=6240319b84">
-<link rel="stylesheet" href="share.css?v=3eadd46225">
-<link rel="stylesheet" href="landing.css?v=66304cdf1c">
+<link rel="stylesheet" href="share.css?v=3740db1ac4">
+<link rel="stylesheet" href="landing.css?v=557403de3b">
 <script>(function(){
 // Old Home links: the Data Explorer's choices go to the Data Explorer, the Overview's to the Overview. Anything else (fbclid, utm_source, ref) stays here.
 var EX=/^(mat|imp|count|to|from|part|ov|mode|lo|dlw|year|hk|c|grp|v|m|pm|inc|fd|fg|wr|hl|bt|bs|bms|bmd|bg|bsp|bn|bv|bm|btc|blt|bas|rm|sch|bsch|top|rd|reg|nr|lv|bf|tdir|tsch|ts|tr|y0|y1|ya|yb|split|ct|sm|incn|cov|ev|tfd|hdir|gdir|cdir|cgrp|with)=/,OV=/^(hv|ht|hpk|hps)=/;
@@ -40,7 +42,7 @@ else if(any(OV)||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overvi
 <header class="mast"><div class="wrap">
   <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Observatory</a>
   <span class="betab">Beta</span>
-  <nav class="top" aria-label="Pages"><a href="./" aria-current="page">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="methods.html">Methods</a><a href="validation.html">Validation</a><a href="about.html">About</a></nav>
+  <nav class="top" aria-label="Pages"><a href="./" aria-current="page">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="ai.html">AI data access</a><a href="methods.html">Methods</a><a href="validation.html">Validation</a><a href="about.html">About</a></nav>
 </div></header>
 
 <main class="ld" id="p-landing">
@@ -57,7 +59,7 @@ else if(any(OV)||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overvi
   <div class="ld-bands" id="ld-bands" aria-label="The data in numbers"><div class="ld-wait ld-wait-b"><span>Loading</span><i aria-hidden="true"></i></div></div>
   <section class="wrap ld-go">
     <h2 class="disp" data-t="pages_title">Explore site</h2>
-    <div class="ld-btns"><a class="ld-b" href="overview.html">Overview</a><a class="ld-b p" href="explorer.html">Data Explorer</a><a class="ld-b" href="plastics.html">Plastics</a><a class="ld-b" href="tyres.html">Tyres</a><a class="ld-b" href="methods.html">Methods</a><a class="ld-b" href="validation.html">Validation</a><a class="ld-b" href="about.html">About</a></div>
+    <div class="ld-btns"><a class="ld-b" href="overview.html">Overview</a><a class="ld-b p" href="explorer.html">Data Explorer</a><a class="ld-b" href="ai.html">AI data access</a><a class="ld-b" href="plastics.html">Plastics</a><a class="ld-b" href="tyres.html">Tyres</a><a class="ld-b" href="methods.html">Methods</a><a class="ld-b" href="validation.html">Validation</a><a class="ld-b" href="about.html">About</a></div>
   </section>
 </main>
 <footer class="gf" data-updated="2026-12-13"><div class="gf-in">
@@ -80,8 +82,9 @@ else if(any(OV)||/^h-(mb|paper|steel|pl|refs)$/.test(h))location.replace("overvi
 <script src="glossary.js?v=b1812a81e6"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="text.js?v=18bda190f7"></script>
+<script src="ai.js?v=f44881a29e"></script>
 <script src="controls.js?v=7c1814a74d"></script>
 <script src="montecarlo.js?v=09b47ed68c"></script>
-<script src="landing.js?v=c172f04590"></script>
+<script src="landing.js?v=d4dff9ac39"></script>
 </body>
 </html>
