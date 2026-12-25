@@ -581,7 +581,15 @@ content:
   - name: prompt
     label: The prompt that is copied
     type: text
-    description: 'Copied exactly as written: plain text, no formatting.'
+    description: 'Copied as written: plain text, no formatting. {rules} is replaced by the rules below.'
+  - name: view_prompt
+    label: The prompt copied in the Data Explorer
+    type: text
+    description: 'Plain text, no formatting. {selection}, {link}, {files} and {rules} are filled in with what the reader has selected, the link to it, the addresses of its files and the rules below.'
+  - name: prompt_rules
+    label: Rules in both prompts
+    type: text
+    description: 'Numbered lines, plain text, no formatting.'
   - name: connector
     label: AI connector
     type: object

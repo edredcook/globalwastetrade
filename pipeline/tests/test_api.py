@@ -238,16 +238,56 @@ class Addresses(unittest.TestCase):
 
     def test_a_route_is_not_said_to_have_two_reports_always(self):
         # In textiles 2023, 9,802 of 15,269 routes were reported by one side only
-        for p in ("site/llms.txt", "mcp/src/index.js", "pipeline/build_api.py"):
-            self.assertNotRegex((ROOT / p).read_text(encoding="utf-8"), r"(?i)every route is reported twice|in no total", p)
+        for p in ("site/llms.txt", "mcp/src/index.js", "pipeline/build_api.py", "site/explorer.html"):
+            self.assertNotRegex((ROOT / p).read_text(encoding="utf-8"), r"(?i)(every route|each trade) is reported twice|in no total", p)
 
     def test_the_prompt(self):
-        P = json.loads((ROOT / "site" / "content" / "ai.json").read_text(encoding="utf-8"))["prompt"]
+        A = json.loads((ROOT / "site" / "content" / "ai.json").read_text(encoding="utf-8"))
+        self.assertEqual(re.findall(r"\{\w+\}", A["prompt"]), ["{rules}"])
+        self.assertEqual(sorted(re.findall(r"\{\w+\}", A["view_prompt"])), ["{files}", "{link}", "{rules}", "{selection}"])
+        P = A["prompt"].replace("{rules}", A["prompt_rules"])
         for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "Never add", "resolved", "part modelled",
                     "only one side reported", "every row", "plain-text page"):
             self.assertIn(bit, P)
         self.assertNotIn("figure", P)
         self.assertNotRegex(P, r"\]\(|\*\*")   # copied as plain text
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_the_data_explorers_prompt(self):
+        """Copy AI prompt in the Data Explorer: the selection in words and only addresses that build_api.py writes."""
+        base = {"place": None, "dir": "", "groups": [{"key": "plastic", "name": "Plastics"}], "of": 13, "names": {"plastic": "Plastics", "paper": "Paper and card"},
+                "pages": ["plastic"], "content": False, "emb": {"on": [], "off": []}, "parts": {"out": [], "back": []}, "years": [2024], "modelled": [2026],
+                "part": [2025], "measure": "t", "pmin": 500, "view": 2, "resolve": {"k": "rel", "n": "reliability-weighted mean"}, "imp": True, "incf": "all",
+                "wr": "all", "scheme": "World Bank regions", "hk": "cn", "link": "https://globalwastetrade.org/explorer.html?mat=plastic"}
+        uk = {"name": "United Kingdom", "iso": "GBR", "traded": ["plastic"]}
+        cases = [dict(base, place=uk), base, dict(base, years=list(range(2008, 2027)), view=0), dict(base, view=2, resolve={"k": "imp", "n": "importer report preferred"}),
+                 dict(base, place=dict(uk, name="Abroad", iso="X1 ")), dict(base, content=True, pages=["plastic", "paper"]),
+                 dict(base, place={"name": "Two", "members": ["GBR", "FRA"], "names": ["United Kingdom", "France"]})]
+        js = ("const V=require(%s),A=require(%s);console.log(JSON.stringify(%s.map(s=>V.text(A,s))))"
+              % (json.dumps(str(ROOT / "site" / "aiview.js")), json.dumps(str(ROOT / "site" / "content" / "ai.json")), json.dumps(cases)))
+        T = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        for t in T:
+            self.assertNotRegex(t, r"\{\w+\}|undefined|null|NaN|\]\(|\*\*|figure")
+            self.assertIn("https://globalwastetrade.org/llms.txt", t)
+            self.assertIn("Never add", t)
+            for a in re.findall(r"/api/v1/(\S+?)[,)]?(?=\s)", t):
+                self.assertRegex(a, r"^((totals|countries|shares)\.csv|countries\.txt|countries/[\w-]+(/[a-z]+)?\.txt|groups/[a-z]+\.txt|country-totals/[a-z]+\.csv|(routes|imputed)/([a-z]+/20\d\d|<group|plastic/2026)\S*)$")
+        self.assertIn("countries/GBR/plastic.txt", T[0])
+        self.assertIn("routes/plastic/2024.csv", T[0])
+        self.assertIn("groups/plastic.txt", T[1])
+        self.assertIn("2025 is part modelled and 2026 is modelled", T[2])
+        self.assertIn("exporters' reports only", T[2])
+        self.assertIn("imputed/", T[2])
+        self.assertIn("take importer_report_t", T[3])
+        self.assertIn("countries/X1/plastic.txt", T[4].replace("X1-", "X1"))
+        self.assertIn("shares.csv", T[5])
+        self.assertIn("countries/FRA/plastic.txt", T[6])
+
+    def test_the_data_explorer_has_the_prompt_button(self):
+        h = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn('id="aiview" data-copy="#view"', h)
+        self.assertIn("window.GWTAIPage={selection:AISEL,said:toast}", h)
+        self.assertRegex(h, r'src="aiview\.js\?v=[0-9a-f]+"></script>\s*<script src="ai\.js')
 
 
 class ApiMeta(unittest.TestCase):

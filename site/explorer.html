@@ -138,6 +138,8 @@ header.mast .wrap{max-width:1934px}
 .mmat .mside .mall{order:0;gap:var(--box-pad)}
 .mside .tglbox{padding-right:8px}
 #mgplas,#morebtn{min-width:128px;justify-content:flex-end}
+#aiview{min-width:136px;justify-content:center}
+@media (max-width:1180px) and (min-width:901px){.xbar .controls>.ctl.grow{min-width:0;flex-basis:200px}}
 .mside .tglbox #mcount[hidden]{display:none}
 /* Count switch and material changes reload the page: cross-fade instead of a blank, and pick out what changed */
 @view-transition{navigation:auto}
@@ -176,7 +178,7 @@ header.mast .wrap{max-width:1934px}
 .xacts{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 #yearsbox .dual{display:none}
 @media (max-width:640px){.btop{gap:6px 12px;padding:8px 10px}.btop .vt{font-size:21px}.btop .charttype{gap:5px}.btop .charttype button{padding-inline:10px}.btop .charttype button svg{display:none}}
-@media (max-width:420px){.controls>.ctl{flex:1 1 100%;flex-wrap:wrap}.controls .seg{flex-wrap:wrap}.controls>.ctl.grow{max-width:none}.xacts{margin-left:0}}
+@media (max-width:420px){.controls>.ctl{flex:1 1 100%;flex-wrap:wrap}.controls .seg{flex-wrap:wrap}.controls>.ctl.grow{max-width:none}.xacts{margin-left:0;flex-wrap:wrap}#aiview{order:1}}
 .ctlh{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
 .ctlh{align-items:center}
 .findrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -940,13 +942,13 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
     <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
     <div class="ctl"><div class="seg" id="measure" role="group" aria-label="Measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
     <div class="ctl grow"><div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="Country" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
-    <span class="xacts"><button type="button" class="ctlbtn act clr rst" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button><button type="button" class="ctlbtn act exp" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button></span>
+    <span class="xacts"><button type="button" class="ctlbtn" id="aiview" data-copy="#view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8.5" rx="1.2"/><path d="M10.5 2.5h-7a1 1 0 0 0-1 1v7.5"/></svg><span>Copy AI prompt</span></button><button type="button" class="ctlbtn act clr rst" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button><button type="button" class="ctlbtn act exp" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button></span>
   </div>
 </div>
   <div class="card mnone" id="mnone" role="status">No material selected</div>
   <div class="hpop" id="hpop" role="dialog" aria-modal="false" hidden></div>
   <section class="card moreset" id="moreset" aria-label="More settings" hidden>
-    <div class="ctl" id="viewbox"><span class="hint" tabindex="0" data-tip="Each trade is reported twice, by the exporting country and by the importing country, and the two rarely match. Resolved combines the two reports into one.">Reporter type</span>
+    <div class="ctl" id="viewbox"><span class="hint" tabindex="0" data-tip="A trade can be reported by the exporting country, by the importing country or by both. Where both report it, the two reports rarely match, and Resolved combines them into one. Where only one country reports it, Resolved uses that report.">Reporter type</span>
       <div class="seg" id="view">
         <button data-v="0" aria-pressed="false"><span class="dot" style="background:var(--out)"></span>Exporters'</button>
         <button data-v="1" aria-pressed="false"><span class="dot" style="background:var(--in)"></span>Importers'</button>
@@ -1215,7 +1217,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 
 <div class="tip" id="tip" hidden></div>
 <div class="rmpop" id="rmpop" role="dialog" aria-label="How each method works" hidden></div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script src="vendor/d3-7.8.5.min.js?v=d6b03aefc9"></script>
 <script src="chart.js?v=9a3e6f1cf8"></script>
@@ -1230,6 +1232,8 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="controls.js?v=7c1814a74d"></script>
 <script src="timeseries.js?v=15f7d57964"></script>
 <script src="profile.js?v=5bd81326cf"></script>
+<script src="aiview.js?v=8cd1fc5f58"></script>
+<script src="ai.js?v=48d470c57e"></script>
 <script src="valuebars.js?v=a3a5c5dfb4"></script>
 <script>
 (async function(){
@@ -3624,7 +3628,7 @@ function select(c){if(!c){S.fgrp="c";pressed("#fgrp","v","c")}S.sel=c;if(!c)part
 // Nothing ticked, at either level (Clear all on the materials, or every stream unticked under Details): the charts,
 // tables and downloads give way to "No material selected".
 function anyOn(){return S.scrap&&GROUPS.includes("plastic")&&BASE.length>0||Object.keys(HS).some(k=>HON[k].on&&HROWS[k].length)}
-function render(){if(HOLD){DUE|=1;return}const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
+function render(){if(HOLD){DUE|=1;return}const none=NOMAT||!anyOn();document.body.classList.toggle("nomat",none);$("#aiview").disabled=none;if(none)$("#mnone").textContent=NOMAT?"No material selected":"No material stream selected";
   basisUI();hideTip();closePick();findSync();datSrc();side();drawMap();if(TAB==="single")drawChart();if(TAB==="data")buildDL();moreUI();routeUI();idleUI();layersUI();if(TAB==="time")GWTTS.set(tsState());if(TAB==="profile")PFUP=GWTProfile.show()}
 setType("sankey");render();
 // ---------- TABS ----------
@@ -3697,6 +3701,28 @@ function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=vi
   {const rg=q.get("reg");if(rg&&GRP&&rg===GRP.name&&S.region!==rg)setRegion(rg)}
   if(q.get("nr")==="off"||q.get("nr")==="on"){const h=q.get("nr")==="on";if(h!==S.hatch){S.hatch=h;$("#ly-nrep input").checked=h;render()}}
   const lv=(q.get("lv")||"").split(".").filter(x=>LVOPT.some(o=>o[0]===x));if(lv.length>=2&&lv.length<=LVMAX&&new Set(lv).size===lv.length&&lv.join(".")!==B.lv.join(".")){B.lv=lv;lvUI();drawChart()}}
+// What 'Copy AI prompt' puts into the prompt (aiview.js turns it into words and file addresses). In Single year the chart's
+// own reporter type and measure count.
+function AISEL(){
+  const one=TAB==="single",view=one?B.view:S.view,measure=one?B.measure:S.measure,own=k=>HS[k].core&&HON[k].on,cl=Object.keys(HS).filter(k=>HS[k].claim),on=cl.filter(k=>HON[k].on);
+  const ys=TAB==="time"?MYEARS.filter(y=>y>=(+$("#y0s").value||0)&&y<=(+$("#y1s").value||9999)):TAB==="data"?dlYears():[YEAR];
+  const groups=GROUPS.map(g=>{const ks=Object.keys(HS).filter(k=>HS[k].own===g&&HS[k].core),sc=g==="plastic",o={key:g,name:MCFG[g].n};
+    if(ks.some(k=>!own(k))||sc&&!S.scrap)o.only=(sc&&S.scrap?[{k:"scrap",n:"Plastic scrap"}]:[]).concat(ks.filter(own).map(k=>({k:HS[k].sk,n:HS[k].n})));
+    if(sc&&S.scrap&&!polyAll())o.poly=polyOn().map(k=>POLY[k].n);return o});
+  // home groups of the embedded material counted: its shipments are in their files
+  const pages=GORD.filter(g=>GROUPS.includes(g)||on.some(k=>(HOME[HS[k].sk]||HS[k].sk)===g));
+  let place=null;
+  if(S.sel){const i=iso(S.sel),mine=r=>iso(r.ex)===i||iso(r.rc)===i||HKCN&&i==="CHN"&&(iso(r.ex)==="HKG"||iso(r.rc)==="HKG"),RW=k=>k==="scrap"?data.routes:data.hidden[k]||[];
+    const has=g=>Object.keys(HOME).some(k=>HOME[k]===g&&RW(k).some(r=>mine({ex:String(r[1]),rc:String(r[2])})));
+    place={name:name(S.sel),iso:i,nopage:i==="HKG",traded:pages.filter(has)}}
+  else if(S.region){const m=Object.keys(C).filter(c=>regOf(c)===S.region),by=new Map(m.map(c=>[iso(c),name(c)]));place={name:S.region,members:[...by.keys()],names:[...by.values()]}}
+  const part=x=>{const [g,n]=x.split("|");return `${n} in ${MCFG[g].n}`},lab=k=>HS[k].n+(GROUPS.length>1?`, in ${MCFG[HS[k].own].n}`:"");
+  const u=new URL(viewURL(undefined,true));
+  return {place,dir:S.sel?"":({out:"out",in:"in"})[S.rdir]||"",groups,of:GORD.length,names:Object.fromEntries(GORD.map(g=>[g,MCFG[g].n])),pages,content:CONTENT,
+    emb:{on:on.map(lab),off:cl.filter(k=>!HON[k].on).map(lab)},parts:{out:[...INOFF].filter(x=>!INOFF0.includes(x)).map(part),back:INOFF0.filter(x=>!INOFF.has(x)).map(part)},
+    years:ys.length?ys:[YEAR],modelled:MAN.modelled||[],part:MAN.part_modelled||[],measure,pmin:PMIN,view,resolve:{k:S.resolve,n:RMETH[S.resolve]},imp:S.imp,
+    incf:S.incf,wr:S.wr,scheme:SCHEMES[S.scheme],hk:HKM,link:"https://globalwastetrade.org/explorer.html"+u.search+u.hash}}
+window.GWTAIPage={selection:AISEL,said:toast};
 // the address bar follows the view, so a copied address works too
 {let t;const sync=()=>{clearTimeout(t);t=setTimeout(()=>history.replaceState(null,"",viewURL()),0)};document.addEventListener("click",e=>{if(e.target.closest("main,.mapfull,#build,#side"))sync()});document.addEventListener("change",sync)}
 // Country profile (profile.js) reads the same choices and hands back its picks
