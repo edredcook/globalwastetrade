@@ -7,7 +7,7 @@ Downloaded 2026-12-25 from the UN Comtrade API (166,633 raw records). Built 2026
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 4,010,361 | +0.0% |
-| Importers' reports | 4,485,680 | +0.0% |
+| Importers' reports | 4,445,911 | -0.9% |
 
 ## How reporters filed
 
@@ -69,6 +69,6 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| gcullet | 700100 | 4,010,361 | 4,485,680 | 77 / 160 / 191 / 390 |
+| gcullet | 700100 | 4,010,361 | 4,445,911 | 77 / 160 / 190 / 389 |
 
 Importers' values, records: 186 own FOB value, 802 CIF divided by each code's median CIF/FOB ratio, 33 already FOB, 0 left CIF.

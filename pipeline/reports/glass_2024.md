@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (154,723 raw records). Built 2026
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 3,886,111 | +0.0% |
-| Importers' reports | 4,218,961 | +0.0% |
+| Exporters' reports | 3,819,578 | -1.7% |
+| Importers' reports | 4,152,229 | -1.6% |
 
 ## How reporters filed
 
@@ -39,8 +39,8 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | gcullet | Spain | Portugal | 68,126 | 4,357,298 |
 | gcullet | United Kingdom | Spain | 67,716 | 8,455,481 |
 | gcullet | United States | Japan | 67,562 | 41,851,385 |
-| gcullet | United States | China | 67,068 | 41,545,339 |
 | gcullet | Romania | Bulgaria | 64,470 | 8,689,524 |
+| gcullet | France | Belgium | 61,801 | 2,506,952 |
 
 ## Largest 15 routes, importers' reports
 
@@ -68,6 +68,6 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| gcullet | 700100 | 3,886,111 | 4,218,961 | 42 / 162 / 160 / 369 |
+| gcullet | 700100 | 3,819,578 | 4,152,229 | 42 / 161 / 159 / 369 |
 
 Importers' values, records: 163 own FOB value, 734 CIF divided by each code's median CIF/FOB ratio, 28 already FOB, 0 left CIF.

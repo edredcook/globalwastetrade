@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (13,006 raw records). Built 2026-
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 287,490 | -0.4% |
-| Importers' reports | 438,983 | -1.8% |
+| Exporters' reports | 287,490 | +0.0% |
+| Importers' reports | 438,983 | +0.0% |
 
 ## How reporters filed
 

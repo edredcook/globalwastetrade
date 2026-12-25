@@ -6,7 +6,7 @@ Downloaded 2026-12-25 from the UN Comtrade API (5,261 raw records). Built 2026-1
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 41,075,843 | -0.1% |
+| Exporters' reports | 41,075,843 | +0.0% |
 | Importers' reports | 37,418,628 | +0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
