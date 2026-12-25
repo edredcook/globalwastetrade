@@ -84,7 +84,9 @@ def controls():
     API and the pages can never disagree."""
     js = ("global.window={};global.document={addEventListener(){},querySelector(){return null},"
           "querySelectorAll(){return []}};require(process.argv[1]);const G=window.GWTC;"
-          "process.stdout.write(JSON.stringify({MCFG:G.MCFG,HOME:G.HOME,GLAB:G.GLAB,GORD:G.GORD,NP:G.NP,NPSRC:G.NPWHY,POLY:G.POLY}))")
+          "process.stdout.write(JSON.stringify({MCFG:G.MCFG,HOME:G.HOME,GLAB:G.GLAB,GORD:G.GORD,NP:G.NP,NPSRC:G.NPWHY,POLY:G.POLY,"
+          "CNT:Object.fromEntries(G.GORD.map(g=>[g,Object.fromEntries(Object.keys(G.MCFG[g].hs).filter(k=>!G.MCFG[g].hs[k].np)"
+          ".map(k=>[k,G.atoms(k,G.defSh).filter(a=>a.g.includes(g)).map(a=>[a.n,Math.round(a.f*1e5)/1e3])]))]))}))")
     out = subprocess.run(["node", "-e", js, str(ROOT / "site" / "controls.js")],
                          check=True, capture_output=True, text=True).stdout
     c = json.loads(out)
@@ -128,9 +130,16 @@ def stream_table(C):
             if h.get("np"):
                 continue
             if not h.get("core"):
+                # the percentage the Data Explorer counts: a share can apply to part of a shipment only (the synthetic
+                # share of clothing is of its fibre, beside footwear and other materials)
+                parts, src, pct = C["CNT"][g][k], (h.get("src") or "").strip(), h["f"]
+                total = round(sum(f for _, f in parts), 3)
+                if abs(total - h["f"]) > 0.0005:
+                    pct = total
+                    src += " Counted: %s. The %g%% is of the fibre, after other materials%s." % (
+                        " and ".join("%g%% %s" % (f, n) for n, f in parts), h["f"], " and footwear" if len(parts) > 1 else "")
                 shares.append({"group": g, "group_name": C["GLAB"][g], "stream": k,
-                               "stream_name_in_group": h["n"], "share_pct": h["f"],
-                               "source": (h.get("src") or "").strip()})
+                               "stream_name_in_group": h["n"], "share_pct": pct, "source": src})
     return streams, shares
 
 
@@ -628,7 +637,7 @@ def main(out=None, groups=None, years=None, llms=False):
             "Exporters' reports and importers' reports are separate readings of the same trade. Never add them together.",
             "Some routes were reported by one side only. Keep them. A blank report means that side did not report the route. It does not mean zero.",
             "resolved_t is the site default (reliability-weighted mean). Sum one reading at a time.",
-            "Route files keep Hong Kong separate, as reported. Country totals, world totals and country pages count Hong Kong with mainland China (site default): each route was resolved, then the two were added, and trade between them drops out. Routes added up in the same way give the same totals.",
+            "Route files keep Hong Kong separate, as reported. Country totals, world totals and country pages count Hong Kong with mainland China (site default): each route was resolved, then the two were added, and trade between them drops out. Routes added up in the same way give the same totals, within the rounding of each route (up to 0.005 t).",
             "Imputed routes are in their own files and are not in any total here. The world total on the home page includes them.",
             "The data record trade between countries. They do not show whether material was recycled, reused or dumped after import.",
             "Streams belong to one group each, so summing streams within a group never double counts. Shares in shares.csv are only for counting material content, as the Data Explorer does when 'Allocate embedded material' is switched on.",

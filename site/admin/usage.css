@@ -1,6 +1,6 @@
 [hidden]{display:none!important}
 :root{
-  --sea:#dfe8ec; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74; --panel:#ffffff; --raise:#eef3f5;
+  --sea:#dfe8ec; --border:#c3cfd4; --ink:#13212a; --muted:#566770; --panel:#ffffff; --raise:#eef3f5;
   --out:#e0531f; --in:#0f7f86; --res:#6b4fb3; --warn:#b7791f; --ok:#2f7d4f; --bad:#b8402f;
   --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5; --g-ns:#8a979e;
   --display:"Archivo","Arial Narrow",system-ui,sans-serif;

@@ -6,7 +6,7 @@ One page for each country in COUNTRIES (Ed agreed ten as a pilot, 24 December 20
 by material and by partner. Exporters' reports, importers' reports and the resolved quantity stay in separate columns.
 Numbers come from site/data through build_api.py, so they match the data API and, for the resolved quantity, the Data
 Explorer's defaults: whole shipments, each stream in its own group, reliability-weighted mean, Hong Kong counted with
-mainland China. Imputed routes are left out, as in the API; part years carry an asterisk.
+mainland China. Imputed routes are left out, as in the API; years built in part from monthly returns carry an asterisk, and years built mostly from them two.
 
 The pages hold tables; site/country.js draws the chart from the numbers in the page. Run after
 build_versions.py when site/data changes (the monthly refresh does), and after any change to the footer or header. The pages are listed in site/sitemap.xml by this script.
@@ -84,7 +84,7 @@ def collect():
                         for o in [E["years"][d][y]] + ([E["groups"][d][g], E["partners"][d][other]] if y == year else []):
                             for i in range(3):
                                 o[i] += v[i]
-    return D, names, man["years"], year, {y for y, s in status.items() if s != "reported"}
+    return D, names, man["years"], year, {y: s for y, s in status.items() if s != "reported"}
 
 
 HEAD = """<!doctype html>
@@ -152,7 +152,7 @@ def country_page(i, E, names, years, year, part, glab, chrome, og):
     slug, name, short = COUNTRIES[i]
     head, foot = chrome
     url = f"{URL}country/{slug}.html"
-    star = lambda y: f"{y}*" if y in part else str(y)
+    star = lambda y: f"{y}**" if part.get(y) == "modelled" else f"{y}*" if y in part else str(y)
     link = {E2["code"]: COUNTRIES[k][0] for k, E2 in ALL.items()}
     pname = lambda c: f'<a href="country/{link[c]}.html">{esc(names[c])}</a>' if c in link else esc("China incl. Hong Kong" if c == api.CN else names.get(c, c))
     tot = {d: E["years"][d][year] for d in "xm"}
@@ -177,7 +177,7 @@ def country_page(i, E, names, years, year, part, glab, chrome, og):
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Countries", "item": URL + "country/"},
         {"@type": "ListItem", "position": 2, "name": name, "item": url}]}
-    data = {"name": name, "slug": slug, "years": years, "part": sorted(part), "x": [[round(v) for v in E["years"]["x"][y]] for y in years],
+    data = {"name": name, "slug": slug, "years": years, "part": sorted(part), "mod": sorted(y for y in part if part[y] == "modelled"), "x": [[round(v) for v in E["years"]["x"][y]] for y in years],
             "m": [[round(v) for v in E["years"]["m"][y]] for y in years]}
     sub = " · ".join(esc(t) for t in ((f'{E["income"]} ({year})' if E["income"] else ""), E["region"], "Includes Hong Kong" if i == "CHN" else "") if t)
     others = "".join(f'<li><a href="country/{s}.html">{esc(n)}</a></li>' for k, (s, n, _) in COUNTRIES.items() if k != i)
@@ -201,7 +201,7 @@ def country_page(i, E, names, years, year, part, glab, chrome, og):
     {table(f"{esc(name)}: waste imports by origin, {year}", "Exporter", partners("m"), False, "Percentage of imports, resolved")}
     </div>
     {table(f"{esc(name)}: waste exports and imports by year", "Year", trend)}
-    <p class="ct-star">* Partly imputed year</p>
+    <p class="ct-star">* Partly imputed year, mostly annual returns<br>** Partly imputed year, mostly monthly returns</p>
     <nav class="ct-more" aria-label="Other countries"><h2>Other countries</h2><ul>{others}</ul></nav>
   </section>
 </main>

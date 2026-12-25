@@ -523,7 +523,7 @@ function tyShare(T){
 }
 // India's suppliers in 2025: ranked glowing bars that grow in when scrolled into view
 function tySuppliers(v){
-  const i=D.years.indexOf(2025), R=D.tyreRoutes[v][i].filter(r=>r[1]==="699"&&D.countries[r[0]]).sort((a,b)=>b[2]-a[2]), tot=d3.sum(R,r=>r[2]), top=R.slice(0,10);
+  const i=D.years.indexOf(2025), R=D.tyreRoutes[v][i].filter(r=>r[1]==="699"&&D.countries[r[0]]).sort((a,b)=>b[2]-a[2]), tot=D.tyresIndia[v].india[i], top=R.slice(0,10);
   const narrow=innerWidth<560, rh=24, f=frame("#t-from",top.length*rh+8,{t:4,r:narrow?88:110,b:4,l:narrow?108:120});
   const x=d3.scaleLinear().domain([0,top[0][2]]).range([0,f.iw]), df=f.svg.append("defs"), g=df.append("linearGradient").attr("id","tyB");
   g.append("stop").attr("offset",0).attr("stop-color","#ff4d2e");g.append("stop").attr("offset",1).attr("stop-color","#ffd166");
@@ -1038,15 +1038,18 @@ function viewURL(hash){const u=new URL(location.href),p=u.searchParams;
 const nmC=c=>D.countries[c]?D.countries[c].n:c==="699"?"India":c;
 const INC=["High income","Upper middle income","Lower middle income","Low income"],INCL={H:INC[0],U:INC[1],M:INC[2],L:INC[3]};
 const rnd=v=>Math.round(v||0);
+// tyreRoutes holds the largest routes only: the rest of a year's total is one row, so the rows add up to it
+const restOf=(R,tot)=>{const o=tot-d3.sum(R,r=>r[2]);return o>=1?[["Other exporters",o]]:[]};
 Object.assign(ROWS,{
   "h-paper":()=>[["year","China, tonnes","India, tonnes"],D.years.map((y,i)=>({year:y,"China, tonnes":rnd(D.paper["1"].China[i]),"India, tonnes":rnd(D.paper["1"].India[i])}))],
   "h-steel":()=>[["year","Turkey, tonnes","India, tonnes"],D.years.map((y,i)=>({year:y,"Turkey, tonnes":rnd(D.steel["1"].Turkey[i]),"India, tonnes":rnd(D.steel["1"].India[i])}))],
   "h-mb":()=>{const i=D.years.indexOf(2023),M=D.homeMat[S.hv];return [["year","material","all trade, tonnes","all trade, US$","high-income to middle- and low-income, tonnes","high-income to middle- and low-income, US$"],
     Object.entries(M).map(([k,m])=>({year:2023,material:k,"all trade, tonnes":rnd(m.t[i]),"all trade, US$":rnd(m.usd[i]),"high-income to middle- and low-income, tonnes":rnd(m.hm[i]),"high-income to middle- and low-income, US$":rnd(m.hmusd[i])})).sort((a,b)=>b["all trade, tonnes"]-a["all trade, tonnes"])]},
   "t-share":()=>{const T=D.tyresIndia[S.pv];return [["year","India, tonnes","World, tonnes","India's share"],D.years.map((y,i)=>({year:y,"India, tonnes":rnd(T.india[i]),"World, tonnes":rnd(T.world[i]),"India's share":T.world[i]?+(T.india[i]/T.world[i]).toFixed(4):""}))]},
-  "t-from":()=>{const i=D.years.indexOf(2025),R=D.tyreRoutes[S.pv][i].filter(r=>r[1]==="699").sort((a,b)=>b[2]-a[2]),t=d3.sum(R,r=>r[2]);
-    return [["year","supplier","tonnes","share"],R.map(r=>({year:2025,supplier:nmC(r[0]),tonnes:rnd(r[2]),share:t?+(r[2]/t).toFixed(4):""}))]},
-  "ty-box":()=>[["year","exporter","importer","tonnes"],D.years.flatMap((y,i)=>D.tyreRoutes[S.pv][i].map(r=>({year:y,exporter:nmC(r[0]),importer:nmC(r[1]),tonnes:rnd(r[2])})))],
+  "t-from":()=>{const i=D.years.indexOf(2025),R=D.tyreRoutes[S.pv][i].filter(r=>r[1]==="699").sort((a,b)=>b[2]-a[2]),t=D.tyresIndia[S.pv].india[i];
+    return [["year","supplier","tonnes","share"],[...R.map(r=>[nmC(r[0]),r[2]]),...restOf(R,t)].map(([n,v])=>({year:2025,supplier:n,tonnes:rnd(v),share:t?+(v/t).toFixed(4):""}))]},
+  "ty-box":()=>[["year","exporter","importer","tonnes"],D.years.flatMap((y,i)=>{const R=D.tyreRoutes[S.pv][i].filter(r=>r[1]==="699").sort((a,b)=>b[2]-a[2]);
+    return [...R.map(r=>[nmC(r[0]),r[2]]),...restOf(R,D.tyresIndia[S.pv].india[i])].map(([n,v])=>({year:y,exporter:n,importer:nmC("699"),tonnes:rnd(v)}))})],
   "p-hic":()=>{const X=D.hicX,mats=S.pk==="all"?MKEYS:MKEYS.slice(0,1),exps=[...X.top,"other"],ex=c=>c==="other"?"Other high-income":X.names[c]?X.names[c][1]:nmC(c);
     return [["year","exporter","material","recipient's income group","tonnes"],D.years.flatMap((y,i)=>X.data[S.pv][i].filter(r=>exps.includes(r[0])&&mats.some(m=>m[0]===r[1])).map(r=>({year:y,exporter:ex(r[0]),material:r[1],"recipient's income group":INC[r[2]],tonnes:rnd(r[3])})))]},
   "p-recv":()=>{const C=D.csel[S.pv],n=D.years.length,cs=Object.keys(C).filter(c=>D.countries[c]),mc=MKEYS.map(m=>m[1]+", tonnes");
