@@ -37,10 +37,12 @@ jobs:
           ls joined; rm -rf pipeline/raw/national && cp -r joined/raw/national pipeline/raw/national
           ls pipeline/raw/national | wc -l
           RAWS=$(python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(' '.join(b.raw_names()))")
-          { for y in 2025 2026; do
-              echo "--year $y"; echo "--year $y --name mixed"
+          # 2026 is scaled from 2025's files, so 2025 must be finished first
+          for y in 2025 2026; do
+            { echo "--year $y"; echo "--year $y --name mixed"
               for r in $RAWS; do echo "--year $y --name $r"; done
-            done; } | xargs -P 4 -I{} sh -c 'python pipeline/model_part_year.py {}'
+            } | xargs -P 4 -I{} sh -c 'python pipeline/model_part_year.py {}'
+          done
           for y in 2025 2026; do
             python pipeline/build_site_data.py --year $y
             python pipeline/build_site_data.py --year $y --polymers
