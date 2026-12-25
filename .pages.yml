@@ -540,6 +540,124 @@ content:
     - name: link
       label: Link
       type: string
+- name: ai
+  label: AI data access
+  type: file
+  path: site/content/ai.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+  - name: lead
+    label: Opening statement
+    type: text
+  - name: prompt_title
+    label: Prompt heading
+    type: string
+  - name: prompt_tag
+    label: Tag under the prompt heading
+    type: string
+  - name: prompt_short
+    label: Prompt text on Home
+    type: text
+  - name: prompt_steps
+    label: Prompt steps
+    type: text
+    description: 'Numbered lines: 1. 2. 3.'
+  - name: prompt_button
+    label: Prompt button
+    type: string
+  - name: prompt_done
+    label: Message after copying
+    type: string
+  - name: prompt_show
+    label: Label that opens the prompt
+    type: string
+  - name: prompt
+    label: The prompt that is copied
+    type: text
+    description: 'Copied exactly as written: plain text, no formatting.'
+  - name: connector
+    label: AI connector
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: tag
+      label: Tag
+      type: string
+    - name: short
+      label: Text on Home
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+    - name: steps
+      label: How to use it
+      type: text
+      description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+  - name: api
+    label: Data API
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: tag
+      label: Tag
+      type: string
+    - name: short
+      label: Text on Home
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+    - name: steps
+      label: How to use it
+      type: text
+      description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+  - name: llms
+    label: llms.txt
+    type: object
+    fields:
+    - name: title
+      label: Heading
+      type: string
+    - name: tag
+      label: Tag
+      type: string
+    - name: short
+      label: Text on Home
+      type: string
+    - name: text
+      label: Text
+      type: text
+      description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+    - name: steps
+      label: How to use it
+      type: text
+      description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+  - name: how
+    label: Label that opens the steps
+    type: string
+  - name: limits_title
+    label: Limits heading
+    type: string
+  - name: limits
+    label: Limits text
+    type: text
+    description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
+  - name: check_title
+    label: Check heading
+    type: string
+  - name: check
+    label: Check text
+    type: text
+    description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
 - name: about
   label: About
   type: file

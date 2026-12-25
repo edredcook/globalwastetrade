@@ -890,13 +890,15 @@ def stage12(store):
     man = json.load(open(D + 'manifest.json'))
     ys = store['years']; n = len(ys); y = man['default']; i = ys.index(y); last = ys[-1]
     out = {'year': y, 'first': ys[0], 'last': last, 'nyears': n, 'imputed_pct': imputed_percent(ys)}
-    # Streams, groups and HS codes as the pipeline selects them (Plastics counts its polymers, tyres and rubber)
+    # Streams, groups and HS codes as the pipeline selects them. Plastics counts its polymers, tyres and rubber; the data
+    # API keeps plastic scrap as one stream, so it lists 3 fewer (test_api.py checks this). The paper total repeats its
+    # four grades, so it is not a stream of its own.
     from polymers import KEYS
     streams = {'plastic': list(KEYS) + ['tyres', 'rubber']}
     for g, m in bsd.MATERIALS.items():
         streams[g] = list(m['streams'])
     for k, g in (('clothing', 'textiles'), ('rags', 'textiles'), ('fibre', 'textiles'), ('weee', 'ewaste'),
-                 ('weeeo', 'ewaste'), ('rdf', 'rdf'), ('paper', 'paper')):
+                 ('weeeo', 'ewaste'), ('rdf', 'rdf')):
         streams[g].append(k)
     codes = {c.split('@')[0] for v in bsd.STREAMS.values() for c in v} | {'391510', '391520', '391530', '391590'}
     for m in bsd.MATERIALS.values():

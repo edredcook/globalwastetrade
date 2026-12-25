@@ -1,0 +1,38 @@
+{
+  "title": "AI data access",
+  "lead": "Use an AI assistant to search, compare and analyse the Observatory's data on the international waste trade.",
+  "prompt_title": "Ask an AI assistant",
+  "prompt_tag": "Recommended",
+  "prompt_short": "Copy a ready-made prompt and paste it into your AI assistant. If the assistant cannot open web data, the prompt asks it to list the files to download.",
+  "prompt_steps": "1. Copy the prompt.\n2. Paste it into ChatGPT, Claude, Gemini, Perplexity or another AI assistant.\n3. Ask a question, for example: 'Which countries received the most plastic scrap from the UK in 2024?'",
+  "prompt_button": "Copy AI prompt",
+  "prompt_done": "Prompt copied. Paste it into your AI assistant.",
+  "prompt_show": "Read the prompt",
+  "prompt": "I would like you to help me analyse the international trade in waste and secondary materials, using data from the Global Waste Trade Data Observatory.\n\nStart by opening these two pages:\nhttps://globalwastetrade.org/llms.txt (instructions, and where to find every file)\nhttps://globalwastetrade.org/api/v1/index.json (catalogue of the data files)\n\nFollow these rules:\n1. Answer from the Observatory's data. Open the files and calculate from the numbers in them, using code if you can run it. If you have the Observatory's AI connector, you can use that instead.\n2. Use the resolved quantities unless I ask for exporters' or importers' reports. Never add exporters' and importers' reports together.\n3. With every result, state the material group and stream, the years, the unit, the countries covered and how you calculated it. Say whether each year is reported, part modelled or modelled.\n4. Keep results calculated from the data separate from your own interpretation.\n5. Give the address of each data file you used and the date the data were built, and cite the Observatory as llms.txt asks.\n6. If you cannot open or analyse a file, say so. Give me a direct link to each file I should download and upload to this conversation. Do not invent numbers, and do not use memory, search results or other sources in place of the data without telling me first.\n\nBefore anything else, tell me which of the two pages you were able to open. Then ask me what I would like to investigate.",
+  "connector": {
+    "title": "AI connector",
+    "tag": "Claude, ChatGPT",
+    "short": "Add it once, then ask without pasting the prompt",
+    "text": "Once added to an AI assistant, the connector lets it look up world totals, country totals, rankings and trading partners directly, without pasting the prompt each time. Free, read-only, no sign-in.",
+    "steps": "**Claude.** Open [Connectors](https://claude.ai/customize/connectors), select Add, then 'Add custom connector'. Paste the address, choose 'No sign-in' and select Add. Free accounts can have one custom connector. See [Claude's guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).\n\n**ChatGPT.** On the ChatGPT website, open [Plugins](https://chatgpt.com/plugins), select the plus button, then 'Add custom MCP server'. Paste the address as the server URL, set Authentication to 'No authentication' and select 'Create as a plugin'. Install the plugin before using it. Not every ChatGPT plan allows this. See [OpenAI's guide](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt).\n\n**Other assistants.** Look in the settings for 'custom connector' or 'MCP server' and paste the address there."
+  },
+  "api": {
+    "title": "Data API",
+    "tag": "CSV, JSON",
+    "short": "The data files, for scripts, spreadsheets and assistants that run code",
+    "text": "The Observatory's data as CSV and JSON files. The address opens a catalogue of the files, their columns and their sizes. No key or sign-in.",
+    "steps": "Useful files to start with:\n\n- [World totals](https://globalwastetrade.org/api/v1/totals.csv), by material, stream and year\n- [Country totals for plastics](https://globalwastetrade.org/api/v1/country-totals/plastic.csv), exports and imports by year\n- [Data dictionary](https://globalwastetrade.org/api/v1/dictionary.csv), the meaning and unit of every column\n\nIf an AI assistant cannot open an address, download the file and upload it to the conversation."
+  },
+  "llms": {
+    "title": "llms.txt",
+    "tag": "Any AI tool",
+    "short": "Instructions for AI assistants, in plain text",
+    "text": "A plain-text page written for AI assistants. It gives the rules for using the data, which file answers which question, worked examples and how to cite.",
+    "steps": "Give the address to an AI assistant and ask it to read the page before it answers. The prompt above already does this."
+  },
+  "how": "How to use it",
+  "limits_title": "What an AI assistant can open",
+  "limits": "AI assistants differ. Whether one can open the data depends on the assistant, the subscription, its settings and whether it has internet access. The prompt asks the assistant to say when it cannot open a file, and to list the files to download and upload to the conversation.",
+  "check_title": "Check the answer",
+  "check": "AI assistants make mistakes, and some answer from memory or search results without opening the data. Ask which file each number came from, and compare it with the [Data Explorer](explorer.html). [Methods](methods.html) explains how the data were created, and [About](about.html#cite) shows how to cite them."
+}

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 CONTENT = SITE / "content"
 PAGES = {"index.html": "landing", "overview.html": "home", "plastics.html": "plastics", "tyres.html": "tyres", "ewaste.html": "ewaste",
-         "textiles.html": "textiles", "slag.html": "slag", "methods.html": "methods", "about.html": "about"}
+         "textiles.html": "textiles", "slag.html": "slag", "methods.html": "methods", "about.html": "about", "ai.html": "ai"}
 
 
 def load(name):
@@ -52,7 +52,7 @@ class Content(unittest.TestCase):
                         self.assertTrue(v.strip())
             pos = html.find('src="text.js')
             self.assertGreater(pos, 0, page)
-            self.assertLess(pos, html.find({"about": 'src="about.js', "methods": 'src="methods.js', "landing": 'src="landing.js'}.get(name, 'src="stories.js')), page)
+            self.assertLess(pos, html.find({"about": 'src="about.js', "methods": 'src="methods.js', "landing": 'src="landing.js', "ai": 'src="ai.js'}.get(name, 'src="stories.js')), page)
 
     def test_citations_name_a_story_source(self):
         S = load("sources")["sources"]

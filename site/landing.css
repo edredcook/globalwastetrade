@@ -103,15 +103,24 @@ body.ld-page{background:#13212a;color:#eef3f5;color-scheme:dark}
 .lg-dots i{aspect-ratio:1;border-radius:50%;background:var(--c,#3fc1b5)}
 .lg-dots i.off{background:none;border:2px solid #4a5d69}
 .lg-ai{display:grid;gap:10px}
-.lg-ai>div{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t c" "a c";gap:4px 14px;align-items:center;padding:14px 16px;border:1.5px solid var(--ln);border-radius:8px;background:var(--pn)}
-.lg-ai b{grid-area:t;font-size:17px;color:var(--ink)}
-.lg-ai em{font-style:normal;font-size:14px;color:var(--mu);margin-left:10px;font-weight:400}
-.lg-ai b+em{grid-area:t;justify-self:end;margin:0}
-.lg-ai a,.lg-ai code{grid-area:a;font:500 15px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7fd6cf;overflow-wrap:anywhere;text-decoration:none}
+.lg-ai>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:14px 16px;border:1.5px solid var(--ln);border-radius:8px;background:var(--pn)}
+.lg-ai b{font-size:17px;color:var(--ink)}
+.lg-ai em{justify-self:end;font-style:normal;font-size:14px;color:var(--mu);font-weight:400}
+.lg-ai p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.45;color:var(--mu)}
+.lg-ai a,.lg-ai code{margin-top:4px;font:500 15px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7fd6cf;overflow-wrap:anywhere;text-decoration:none}
 .lg-ai a:hover{text-decoration:underline}
-.lg-cp{grid-area:c;color:var(--ink);background:#13212a;border-color:var(--ln);cursor:pointer}
+.lg-ai .start{border-color:var(--or);padding:16px}
+.lg-ai .start b{font-size:19px}
+.lg-ai .start em{color:var(--or);font-weight:600}
+.lg-ai .start p{color:var(--ink)}
+.lg-ai .go{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:15px;font-weight:600;color:#8fc25c}
+.lg-cp{justify-self:end;color:var(--ink);background:#13212a;border-color:var(--ln);cursor:pointer}
 .lg-cp:hover{border-color:var(--mu)}
+.lg-cp.main{--ctl-h:44px;--ctl-fs:16px;padding-inline:20px;border-color:var(--or);background:var(--or);color:#1a0d05}
+.lg-cp.main:hover{border-color:#ff9a66;background:#ff9a66}
 .lg-cp.ok{border-color:#8fc25c;color:#8fc25c}
+.lg-cp.main.ok{background:#8fc25c;color:#13212a}
+.lg-cp.ok::before{content:"\2713"}
 .ld-go{padding-block:clamp(40px,6vw,80px)}
 .ld-go h2{font-size:clamp(28px,3.4vw,44px);margin:0 0 20px}
 .ld-go .ld-b{min-height:56px;font-size:17px}

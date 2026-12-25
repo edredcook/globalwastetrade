@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI data access · Global Waste Trade Data Observatory</title>
+<meta name="description" content="Use ChatGPT, Claude, Gemini and other AI assistants with free data on the international waste trade: a ready-made prompt, an AI connector (MCP), a data API (CSV and JSON) and llms.txt.">
+<link rel="canonical" href="https://globalwastetrade.org/ai.html">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI assistants">
+<link rel="alternate" type="application/json" href="/api/v1/index.json" title="Data API catalogue">
+<meta property="og:site_name" content="Global Waste Trade Data Observatory">
+<meta property="og:title" content="AI data access · Global Waste Trade Data Observatory">
+<meta property="og:description" content="Use ChatGPT, Claude, Gemini and other AI assistants with free data on the international waste trade: a ready-made prompt, an AI connector (MCP), a data API (CSV and JSON) and llms.txt.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://globalwastetrade.org/ai.html">
+<meta property="og:image" content="https://globalwastetrade.org/img/preview/home-08c2373960.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Map of the largest waste trade routes between countries">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://globalwastetrade.org/img/preview/home-08c2373960.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AI data access","url":"https://globalwastetrade.org/ai.html","description":"Use ChatGPT, Claude, Gemini and other AI assistants with free data on the international waste trade: a ready-made prompt, an AI connector (MCP), a data API (CSV and JSON) and llms.txt.","isPartOf":{"@type":"WebSite","url":"https://globalwastetrade.org/"}}</script>
+<meta name="theme-color" content="#13212a">
+<link rel="preload" href="vendor/fonts/IBMPlexSans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=ca75f4d2c2">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+:root{
+  --sea:#dfe8ec; --land:#f7f9f9; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
+  --panel:#ffffff; --raise:#eef3f5;
+  --out:#e0531f;  /* sent / exports: container orange */
+  --in:#0f7f86;   /* received / imports: harbour teal */
+  --res:#6b4fb3;  /* resolved */
+  --warn:#b7791f; --ok:#2f7d4f; --hi:#ffd9c4;
+  --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5; --g-ns:#8a979e;
+  --display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
+  --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sea:#0c151b; --land:#1b2730; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --warn:#e0a84a; --ok:#5cc48a; --hi:#5a2a14;
+  --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8; --g-ns:#7c8a92; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--sea);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#13212a}
+header.mast{background:#13212a;color:#f2f5f6;position:sticky;top:env(safe-area-inset-top,0px);z-index:15}
+header.mast .wrap{display:flex;align-items:center;gap:20px;padding-block:10px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:22px;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:22px;height:14px;border:3px solid #ff7a3d;border-radius:2px;position:relative}
+.brand i:after{content:"";position:absolute;inset:2px 4px;border-left:2px solid #ff7a3d;border-right:2px solid #ff7a3d}
+nav.top{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav.top a{color:inherit;opacity:.75;text-decoration:none;padding:6px 10px;border-radius:4px;font-weight:500;font-size:14px}
+nav.top a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav.top a[aria-current]{opacity:1;background:rgba(255,255,255,.12)}
+.brand{color:inherit;text-decoration:none}
+.betab{justify-self:center;font:700 13px/1 var(--body);color:#ffb38f;border:1px solid rgba(255,122,61,.7);border-radius:999px;padding:4px 10px 3px}
+@media (max-width:759px){header.mast>.wrap{gap:6px 10px;padding-block:8px}header.mast .brand{font-size:18px;gap:8px}header.mast nav.top a{padding:4px 8px}}
+@media (max-width:430px){header.mast .brand{font-size:15px}}
+@media (min-width:1400px){header.mast>.wrap{display:grid;grid-template-columns:1fr auto 1fr}header.mast .brand{justify-self:start}header.mast nav.top{justify-self:end}}
+main.wrap{padding-block:40px 56px}
+main p{margin:0;font-size:16px;line-height:1.6}
+main p+p{margin-top:12px}
+main a{color:var(--in);text-underline-offset:2px;overflow-wrap:anywhere}
+main h1{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.25}
+main h2{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.25}
+.lead{max-width:26em;padding-bottom:36px;font-size:28px;line-height:1.32;text-wrap:pretty}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 44px;padding:28px 0 32px;border-top:1px solid color-mix(in srgb,var(--muted) 45%,var(--sea));scroll-margin-top:80px}
+.row.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.row>*{min-width:0}
+.row h2{margin-bottom:2px}
+.tag{font-size:15px;color:var(--muted)}
+.tag.rec{color:var(--out);font-weight:600}
+.md p,.md li{max-width:78ch}
+.md ol,.md ul{margin:0;padding-left:1.3em;font-size:16px;line-height:1.6}
+.md p+ul{margin-top:8px}.md ul+p{margin-top:12px}
+.cp{border-color:var(--border);background:var(--panel);color:var(--ink);cursor:pointer}
+.cp:hover,.cp:focus-visible{border-color:var(--out)}
+.cp.main{--ctl-h:44px;--ctl-fs:16px;padding-inline:20px;border-color:#ff7a3d;background:#ff7a3d;color:#1a0d05}
+.cp.main:hover,.cp.main:focus-visible{border-color:#ff9a66;background:#ff9a66}
+.cp.ok,.cp.main.ok{border-color:var(--ok);background:var(--ok);color:var(--sea)}
+.cp.ok::before{content:"\2713"}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:16px;font-size:15px;font-weight:600;color:var(--ok)}
+.row.two h2{margin-bottom:8px}
+.addr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.addr a,.addr code{font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--in);overflow-wrap:anywhere}
+details{margin-top:14px}
+summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:#ff7a3d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%231a0d05' stroke-width='2'%3E%3Cpath d='M5.5 7.5 9 11l3.5-3.5'/%3E%3C/svg%3E")}
+details[open] summary::after{transform:rotate(180deg)}
+details .md{margin-top:8px}
+pre{margin:8px 0 0;padding:16px 18px;border:1px solid var(--border);border-radius:var(--box-r);background:var(--panel);font:400 15px/1.55 var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:899px){.lead{font-size:24px;padding-bottom:28px}.row,.row.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px){main.wrap{padding-block:28px 40px}.lead{font-size:21px}}
+</style>
+<link rel="stylesheet" href="share.css?v=3740db1ac4">
+<script src="swipe.js?v=9a348c9da9"></script>
+<script src="usage.js?v=3566bf54b5" defer></script>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="./"><i aria-hidden="true"></i>Global Waste Trade Data Observatory</a>
+  <span class="betab">Beta</span>
+  <nav class="top" aria-label="Pages">
+    <a href="./">Home</a><a href="overview.html">Overview</a><a href="plastics.html">Plastics</a><a href="tyres.html">Tyres</a><a class="navx" href="explorer.html">Data Explorer</a><a href="ai.html" aria-current="page">AI data access</a><a href="methods.html">Methods</a><a href="validation.html">Validation</a><a href="about.html">About</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <h1 data-t="title">AI data access</h1>
+  <p class="lead" data-t="lead"></p>
+  <section class="row" id="prompt">
+    <div><h2 data-t="prompt_title">Ask an AI assistant</h2><span class="tag rec" data-t="prompt_tag"></span></div>
+    <div>
+      <div class="md" data-md="prompt_steps"></div>
+      <div class="go"><button type="button" class="copy cp main" data-copy="#prompt" data-t="prompt_button">Copy AI prompt</button><span role="status"></span></div>
+      <details><summary data-t="prompt_show">Read the prompt</summary><pre data-t="prompt"></pre></details>
+    </div>
+  </section>
+  <section class="row" id="connector">
+    <div><h2 data-t="connector.title">AI connector</h2><span class="tag" data-t="connector.tag"></span></div>
+    <div>
+      <div class="md" data-md="connector.text"></div>
+      <div class="addr"><code>https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp</code><button type="button" class="copy cp" data-copy="https://globalwastetrade-mcp.globalwastetrade.workers.dev/mcp" aria-label="Copy AI connector address">Copy</button></div>
+      <details><summary data-t="how">How to use it</summary><div class="md" data-md="connector.steps"></div></details>
+    </div>
+  </section>
+  <section class="row" id="api">
+    <div><h2 data-t="api.title">Data API</h2><span class="tag" data-t="api.tag"></span></div>
+    <div>
+      <div class="md" data-md="api.text"></div>
+      <div class="addr"><a href="https://globalwastetrade.org/api/v1/index.json">https://globalwastetrade.org/api/v1/index.json</a><button type="button" class="copy cp" data-copy="https://globalwastetrade.org/api/v1/index.json" aria-label="Copy Data API address">Copy</button></div>
+      <details><summary data-t="how">How to use it</summary><div class="md" data-md="api.steps"></div></details>
+    </div>
+  </section>
+  <section class="row" id="llms">
+    <div><h2 data-t="llms.title">llms.txt</h2><span class="tag" data-t="llms.tag"></span></div>
+    <div>
+      <div class="md" data-md="llms.text"></div>
+      <div class="addr"><a href="https://globalwastetrade.org/llms.txt">https://globalwastetrade.org/llms.txt</a><button type="button" class="copy cp" data-copy="https://globalwastetrade.org/llms.txt" aria-label="Copy llms.txt address">Copy</button></div>
+      <details><summary data-t="how">How to use it</summary><div class="md" data-md="llms.steps"></div></details>
+    </div>
+  </section>
+  <div class="row two">
+    <section><h2 data-t="limits_title">What an AI assistant can open</h2><div class="md" data-md="limits"></div></section>
+    <section><h2 data-t="check_title">Check the answer</h2><div class="md" data-md="check"></div></section>
+  </div>
+</main>
+<footer class="gf" data-name="AI data access" data-updated="2026-12-13"><div class="gf-in">
+  <section class="gf-share gwt-pageshare" aria-label="Share this page"></section>
+  <div class="gf-mid">
+    <section class="gf-cite"><h2>Cite this page</h2><p></p><div class="gf-row"><button type="button" class="gf-btn gf-copy">Copy citation</button></div></section>
+    <div><h2>Data</h2><ul><li><a href="methods.html#src-comtrade">UN Comtrade</a></li><li class="gf-more"><button type="button" aria-expanded="false" aria-controls="gf-other">Other sources</button><div class="gf-pop" id="gf-other" hidden><a href="methods.html#sources">National data sources</a><a href="methods.html#method">Assumptions</a></div></li></ul><p class="gf-upd"></p></div>
+    <div><h2>Licence</h2><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a></p></div>
+    <div><h2>Contact</h2><p><a href="mailto:ed@globalwastetrade.org">ed@globalwastetrade.org</a></p></div>
+    <div><h2>Built with</h2><p>Claude, by Anthropic</p></div>
+  </div>
+  <nav class="gf-nav" aria-label="Site"><a href="country/">Countries</a><a href="about.html">About</a><a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></nav>
+</div></footer>
+<script src="footer.js?v=52e18cee64"></script>
+<script src="share.js?v=79cce1510b"></script>
+<script src="text.js?v=18bda190f7"></script>
+<script src="ai.js?v=f44881a29e"></script>
+</body>
+</html>

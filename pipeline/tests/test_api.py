@@ -83,8 +83,20 @@ class ApiBuild(unittest.TestCase):
         self.assertEqual(ix["countries"]["IND"][2][ix["years"].index(2023)], "M")   # India, lower-middle income
         self.assertEqual(ix["countries"]["USA"][2][ix["years"].index(2023)], "H")
         r = json.loads((self.tmp / "compact" / "routes" / "plastic" / "2023.json").read_text(encoding="utf-8"))
-        site = sum(num(x["resolved_t"]) for x in self.routes)
+        # its routes count Hong Kong with mainland China, so they add up to the world totals
+        self.assertNotIn("HKG", r["iso3"])
+        site = sum(num(x["resolved_t"]) for x in rows(self.tmp / "totals.csv") if x["group"] == "plastic")
         self.assertAlmostEqual(sum(row[3] for row in r["rows"]), site, delta=len(r["rows"]) * 0.05 + 1)
+
+    def test_group_pages_list_every_file_by_its_full_address(self):
+        # some AI assistants open only addresses they have read, so patterns such as {group}/{year} are not enough
+        t = (self.tmp / "groups" / "plastic.txt").read_text(encoding="utf-8")
+        for f in ("country-totals/plastic.csv", "routes/plastic/2023.csv", "imputed/plastic/2023.csv"):
+            self.assertIn(build_api.BASE + f, t)
+        for a in re.findall(re.escape(build_api.BASE) + r"(\S+)", t):
+            self.assertTrue((self.tmp / a).exists(), a)
+        tot = next(r for r in rows(self.tmp / "totals.csv") if r["stream"] == "scrap")
+        self.assertIn("2023,reported,%d," % round(num(tot["resolved_t"])), t)
 
     def test_dictionary_labels(self):
         d = rows(self.tmp / "dictionary.csv")
@@ -100,6 +112,99 @@ class ApiBuild(unittest.TestCase):
         idx = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))
         self.assertIn("routes/plastic/2023.csv", idx["sizes"])
         self.assertEqual(idx["licence"].split(",")[0], "CC BY 4.0")
+
+
+class KnownValues(unittest.TestCase):
+    """Plastic scrap (HS 3915) in 2024 as an independent test read it from the live site on 2026-12-24 (Ed, 2026-12-25).
+    Monthly updates revise the data, so the values may move by up to 10%; every way in must agree exactly."""
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.llms = build_api.LLMS
+        build_api.LLMS = cls.tmp / "llms.txt"
+        shutil.copy(LLMS, build_api.LLMS)
+        build_api.main(out=cls.tmp, groups=["plastic"], years=[2024], llms=True)
+        cls.text = build_api.LLMS.read_text(encoding="utf-8")
+        cls.uk = [r for r in rows(cls.tmp / "routes" / "plastic" / "2024.csv") if r["stream"] == "scrap" and r["exporter_iso3"] == "GBR"]
+        cls.world = next(r for r in rows(cls.tmp / "totals.csv") if r["stream"] == "scrap")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+        build_api.OUT, build_api.LLMS = META, cls.llms
+
+    def test_values(self):
+        tur = next(r for r in self.uk if r["importer_iso3"] == "TUR")
+        got = [num(self.world["resolved_t"]), sum(num(r["resolved_t"]) for r in self.uk),
+               num(tur["resolved_t"]), num(tur["exporter_report_t"]), num(tur["importer_report_t"])]
+        for v, want in zip(got, [7476588, 589811, 146406, 150715, 141317]):
+            self.assertAlmostEqual(v, want, delta=want * 0.1)
+
+    def test_llms_release_section_gives_the_same_values(self):
+        sec = self.text.split("## This release")[1].split("\n## ")[0]
+        built = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))["built"]
+        for want in (built, "2024 reported", format(round(num(self.world["resolved_t"])), ","),
+                     format(round(sum(num(r["resolved_t"]) for r in self.uk)), ",")):
+            self.assertIn(want, sec)
+        for g in build_api.GROUPS:
+            self.assertIn(build_api.BASE + "groups/%s.txt" % g, sec)
+        # the rest of the page is untouched
+        page = LLMS.read_text(encoding="utf-8")
+        self.assertEqual(self.text.split("## This release")[0], page.split("## This release")[0])
+        self.assertEqual(self.text[self.text.index("\n## Groups and streams"):], page[page.index("\n## Groups and streams"):])
+
+    def test_written_on_deploy(self):
+        self.assertIn("build_api.py --llms", (ROOT / "render.yaml").read_text(encoding="utf-8"))
+
+
+class Counts(unittest.TestCase):
+    def test_home_and_api_count_the_same_streams(self):
+        # Home and the Explorer split plastic scrap into its four polymer codes; the API keeps it as one stream
+        L = json.loads((ROOT / "site" / "data" / "stories_landing.json").read_text(encoding="utf-8"))["landing"]
+        api = rows(META / "streams.csv")
+        self.assertEqual(L["groups"], len({r["group"] for r in api}))
+        self.assertEqual(L["streams"], len(api) + 3)
+        for g, n in L["streams_by"].items():
+            want = sum(r["group_name"] == g for r in api) + (3 if g == "Plastics" else 0)
+            self.assertEqual(n, want, g)
+
+
+class Addresses(unittest.TestCase):
+    """Every address given to people and AI tools is complete and leads to something the site serves."""
+    PLACES = ["site/llms.txt", "site/robots.txt", "site/ai.html", "site/landing.js", "site/content/ai.json", "mcp/src/index.js", "README.md"]
+    MADE = {"api/v1/index.json", "api/v1/totals.csv", "api/v1/countries.csv", "api/v1/dictionary.csv", "api/v1/streams.csv", "api/v1/shares.csv"}
+
+    def test_each_address_exists(self):
+        man = json.loads((ROOT / "site" / "data" / "manifest.json").read_text(encoding="utf-8"))
+        made = set(self.MADE)
+        for g in build_api.GROUPS:
+            made |= {"api/v1/country-totals/%s.csv" % g, "api/v1/groups/%s.txt" % g}
+            made |= {"api/v1/%s/%s/%d.csv" % (k, g, y) for k in ("routes", "imputed") for y in build_api.group_years(man, g)}
+        for p in self.PLACES:
+            text = (ROOT / p).read_text(encoding="utf-8")
+            for a in re.findall(r"https://globalwastetrade\.org/([^\s\"'`)<>#?]*)", text):
+                a = a.rstrip(".,;")
+                with self.subTest(place=p, address=a):
+                    if a == "api/v1/compact/" or a == "api/v1/":   # a base address, not one to open
+                        self.assertIn(p, ("mcp/src/index.js", "site/llms.txt"))
+                        continue
+                    self.assertTrue(a == "" or a in made or (ROOT / "site" / a).is_file(), a)
+
+    def test_the_api_root_answers(self):
+        r = (ROOT / "render.yaml").read_text(encoding="utf-8")
+        for src in ("/api/v1", "/api/v1/"):
+            self.assertIn("source: %s\n        destination: /api/v1/index.json" % src, r)
+
+    def test_copy_buttons_hold_complete_addresses(self):
+        for a in re.findall(r'data-copy="([^"]*)"', (ROOT / "site" / "ai.html").read_text(encoding="utf-8")):
+            self.assertRegex(a, r"^(#prompt|https://\S+[a-z])$")
+
+    def test_the_prompt(self):
+        P = json.loads((ROOT / "site" / "content" / "ai.json").read_text(encoding="utf-8"))["prompt"]
+        for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "Never add", "resolved", "part modelled"):
+            self.assertIn(bit, P)
+        self.assertNotIn("figure", P)
+        self.assertNotRegex(P, r"\]\(|\*\*")   # copied as plain text
 
 
 class ApiMeta(unittest.TestCase):

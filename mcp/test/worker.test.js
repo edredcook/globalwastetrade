@@ -77,6 +77,14 @@ test("top partners: Japan's plastic exports 2023, Hong Kong with China", async (
   assert.ok(r.partners[0].resolved_t >= r.partners[1].resolved_t);
 });
 
+test("partner lists add up to the country's total, China with Hong Kong included", async () => {
+  for (const country of ["CHN", "USA", "GBR"]) for (const [direction, key] of [["exports", "exports"], ["imports", "imports"]]) {
+    const ct = (await call("country_totals", { country, group: "plastic", year_from: 2023, year_to: 2023 })).structuredContent.years[0][key];
+    const tp = (await call("top_partners", { country, group: "plastic", year: 2023, direction })).structuredContent.totals;
+    assert.ok(Math.abs(tp.resolved_t - ct.resolved_t) <= 0.05 * 3 * tp.partners + 1, `${country} ${direction}: ${tp.resolved_t} and ${ct.resolved_t}`);
+  }
+});
+
 test("country totals and ranking agree", async () => {
   const ct = (await call("country_totals", { country: "USA", group: "metals", year_from: 2023, year_to: 2023 })).structuredContent;
   const rk = (await call("rank_countries", { group: "metals", year: 2023, direction: "exports", limit: 50 })).structuredContent;
