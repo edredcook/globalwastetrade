@@ -62,6 +62,10 @@ def main():
         rows += [{k: r.get(k) for k in KEEP} for r in part
                  if r.get("partnerCode") not in (0, None) and r.get("partnerCode") != r.get("reporterCode")]
         print(f"{a.year} {','.join(cs[i:i + 6])}: {len(part):,} records", file=sys.stderr)
+    if not rows and a.year >= dt.date.today().year - 1:
+        # Annual returns for a year start to arrive after it ends; build_grey_ewaste.py carries the last one forward.
+        print(f"{a.year}: no annual returns in UN Comtrade yet.")
+        return
     if not rows:
         raise SystemExit("Comtrade returned no records.")
     RAW.mkdir(exist_ok=True)
