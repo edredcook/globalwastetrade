@@ -1,13 +1,13 @@
 # Metals, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (159,576 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (159,576 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 114,546,226 | +0.0% |
-| Importers' reports | 113,643,968 | +0.0% |
+| Exporters' reports | 114,057,320 | -0.4% |
+| Importers' reports | 113,592,758 | -0.0% |
 
 ## How reporters filed
 
@@ -35,9 +35,9 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | fe | Canada | United States | 3,456,199 | 1,398,540,024 |
 | fe | United States | Mexico | 2,978,074 | 893,906,825 |
 | fe | Japan | South Korea | 2,540,715 | 963,199,348 |
-| fe | United Kingdom | India | 2,200,862 | 813,971,395 |
-| fe | Netherlands | Turkey | 2,085,852 | 787,912,803 |
+| fe | Netherlands | Turkey | 2,085,848 | 787,912,810 |
 | fe | France | Spain | 1,791,262 | 655,240,498 |
+| fe | United Kingdom | India | 1,746,650 | 813,971,395 |
 | fe | Japan | Vietnam | 1,685,243 | 639,675,778 |
 | fe | Germany | Netherlands | 1,658,190 | 616,524,202 |
 | fe | United States | India | 1,500,435 | 746,285,574 |
@@ -56,7 +56,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | fe | Japan | South Korea | 2,567,950 | 950,956,412 |
 | fe | Netherlands | Turkey | 2,163,700 | 713,480,067 |
 | fe | United States | Mexico | 2,110,016 | 886,720,297 |
-| fe | Germany | Netherlands | 1,901,436 | 679,140,745 |
+| fe | Germany | Netherlands | 1,901,433 | 679,140,751 |
 | fe | United States | India | 1,822,721 | 780,094,421 |
 | fe | France | Spain | 1,798,896 | 612,509,964 |
 | fe | France | Belgium | 1,704,940 | 558,480,006 |
@@ -73,16 +73,16 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| fe | 720410, 720429, 720430, 720441, 720449, 720450 | 89,816,166 | 89,319,546 | 163 / 105 / 87 / 408 |
-| ss | 720421 | 5,030,693 | 4,896,644 | 41 / 42 / 15 / 112 |
+| fe | 720410, 720429, 720430, 720441, 720449, 720450 | 89,327,281 | 89,258,197 | 23 / 119 / 182 / 411 |
+| ss | 720421 | 5,030,766 | 4,906,013 | 8 / 52 / 27 / 113 |
 | al | 7602 | 12,094,530 | 12,253,952 | 60 / 44 / 6 / 67 |
-| cu | 7404 | 5,206,510 | 5,379,894 | 30 / 62 / 9 / 118 |
+| cu | 7404 | 5,206,510 | 5,379,893 | 30 / 62 / 9 / 118 |
 | pb | 7802 | 683,151 | 340,862 | 6 / 6 / 1 / 28 |
 | zn | 7902 | 510,435 | 340,719 | 12 / 17 / 3 / 39 |
 | ni | 7503 | 173,643 | 170,080 | 0 / 17 / 3 / 57 |
-| sn | 8002 | 140,694 | 55,206 | 6 / 13 / 7 / 73 |
-| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 136,982 | 133,889 | 176 / 303 / 347 / 381 |
-| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 180,413 | 175,281 | 27 / 38 / 30 / 133 |
-| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 573,010 | 577,896 | 93 / 189 / 40 / 433 |
+| sn | 8002 | 140,694 | 55,206 | 5 / 13 / 7 / 73 |
+| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 137,000 | 133,928 | 93 / 320 / 398 / 379 |
+| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 180,413 | 175,710 | 9 / 43 / 41 / 133 |
+| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 572,897 | 578,200 | 29 / 216 / 73 / 426 |
 
 Importers' values, records: 2,599 own FOB value, 14,584 CIF divided by each code's median CIF/FOB ratio, 504 already FOB, 0 left CIF.

@@ -1,13 +1,13 @@
 # Textiles, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (17,897 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (17,897 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 676,766 | +0.0% |
-| Importers' reports | 594,733 | +0.0% |
+| Exporters' reports | 676,765 | -0.0% |
+| Importers' reports | 594,731 | -0.0% |
 
 ## How reporters filed
 
@@ -69,9 +69,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| tartif | 550520 | 6,236 | 6,031 | 5 / 2 / 11 / 38 |
+| tartif | 550520 | 6,236 | 6,029 | 0 / 4 / 14 / 36 |
 | tcotton | 5202 | 383,497 | 289,307 | 25 / 50 / 25 / 203 |
 | twool | 5103, 5104 | 14,959 | 15,897 | 5 / 12 / 5 / 65 |
-| tsilk | 5003, 530130 | 272,073 | 283,498 | 2 / 23 / 10 / 87 |
+| tsilk | 5003, 530130 | 272,072 | 283,498 | 2 / 23 / 10 / 87 |
 
 Importers' values, records: 341 own FOB value, 1,609 CIF divided by each code's median CIF/FOB ratio, 64 already FOB, 0 left CIF.

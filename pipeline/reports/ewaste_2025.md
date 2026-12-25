@@ -1,22 +1,22 @@
 # E-waste, 2025: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (13,073 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (13,058 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 326,991 | +0.0% |
-| Importers' reports | 469,976 | +0.0% |
+| Exporters' reports | 330,682 | +0.0% |
+| Importers' reports | 472,045 | -0.1% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 87 | 89 |
-| HS 2017 | 1 | 1 |
+| HS 2022 | 86 | 88 |
+| HS 2017 | 2 | 1 |
 
-On an older edition: Faroe Islands, Guyana.
+On an older edition: Cayman Islands, Faroe Islands, Guyana.
 
 Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 
@@ -24,7 +24,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| eprec | Netherlands | Japan | 47,439 | 187,684,743 |
+| eprec | Netherlands | Japan | 47,439 | 187,684,745 |
 | eprec | United States | South Korea | 21,325 | 84,185,297 |
 | eprec | United States | Japan | 17,255 | 109,252,736 |
 | eprec | United States | Canada | 15,301 | 101,050,441 |
@@ -32,7 +32,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 | eprec | United Kingdom | Belgium | 9,545 | 11,069,342 |
 | eprec | Germany | Canada | 9,173 | 27,313,121 |
 | eprec | Brazil | Japan | 8,854 | 76,402,375 |
-| eprec | Netherlands | Germany | 8,745 | 17,071,552 |
+| eprec | Netherlands | Germany | 8,741 | 17,074,301 |
 | epcb | Singapore | Japan | 6,259 | 83,647,605 |
 | epcb | Germany | Spain | 5,996 | 12,391,390 |
 | eprec | Italy | Germany | 4,634 | 37,277 |
@@ -66,7 +66,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| eprec | 854921, 854929 | 257,483 | 364,239 | 7 / 29 / 69 / 120 |
-| epcb | 711299@1-15 | 69,508 | 105,737 | 2 / 47 / 0 / 151 |
+| eprec | 854921, 854929 | 258,119 | 364,235 | 0 / 32 / 69 / 121 |
+| epcb | 711299@1-15 | 72,563 | 107,810 | 2 / 44 / 0 / 151 |
 
-Importers' values, records: 84 own FOB value, 737 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.
+Importers' values, records: 84 own FOB value, 725 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.

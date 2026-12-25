@@ -1,13 +1,13 @@
 # E-waste, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (12,951 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (12,951 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 257,037 | +0.0% |
-| Importers' reports | 439,588 | +0.0% |
+| Exporters' reports | 259,773 | +1.1% |
+| Importers' reports | 439,587 | -0.0% |
 
 ## How reporters filed
 
@@ -26,8 +26,8 @@ Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| eprec | Netherlands | Japan | 42,872 | 129,561,009 |
-| epcb | Netherlands | Germany | 34,167 | 180,006,674 |
+| eprec | Netherlands | Japan | 42,872 | 129,561,010 |
+| epcb | Netherlands | Germany | 34,167 | 180,006,676 |
 | eprec | United States | Canada | 16,184 | 79,268,109 |
 | epcb | Germany | Sweden | 8,199 | 33,388,359 |
 | eprec | Canada | Japan | 6,821 | 3,431,649 |
@@ -68,7 +68,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| eprec | 854921, 854929 | 139,734 | 336,517 | 11 / 37 / 54 / 161 |
+| eprec | 854921, 854929 | 142,470 | 336,516 | 1 / 40 / 60 / 160 |
 | epcb | 711299@1-15 | 117,303 | 103,071 | 7 / 50 / 0 / 179 |
 
 Importers' values, records: 78 own FOB value, 783 CIF divided by each code's median CIF/FOB ratio, 24 already FOB, 0 left CIF.

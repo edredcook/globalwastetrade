@@ -1,19 +1,19 @@
 # Ships for breaking, 2024: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (154,606 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (154,723 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 619,052 | +0.0% |
-| Importers' reports | 2,481,535 | +0.0% |
+| Exporters' reports | 630,186 | +1.8% |
+| Importers' reports | 2,492,679 | +0.4% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 38 | 74 |
+| HS 2022 | 39 | 75 |
 | HS 2017 | 0 | 1 |
 | HS 2012 | 1 | 0 |
 
@@ -36,10 +36,10 @@ Imports valued FOB, not CIF: Canada, South Africa.
 | vship | Nigeria | Spain | 15,750 | 4,497,993 |
 | vship | Norway | Turkey | 15,706 | 4,127,050 |
 | vship | Netherlands | Turkey | 13,262 | 54 |
+| vship | Mexico | United States | 11,134 | 3,179,758 |
 | vship | India | Sri Lanka | 6,969 | 1,990,386 |
 | vship | United Kingdom | Turkey | 6,267 | 1,585,375 |
 | vship | Germany | Turkey | 5,207 | 3,684,448 |
-| vship | Thailand | Singapore | 4,768 | 18,140,289 |
 
 ## Largest 15 routes, importers' reports
 
@@ -67,8 +67,8 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| vship | 890800 | 619,052 | 2,481,535 | 105 / 10 / 79 / 81 |
+| vship | 890800 | 630,186 | 2,492,679 | 75 / 17 / 104 / 80 |
 
-vship: weights from value at a scrap price of US$286 per tonne (observed this year); 54 Comtrade estimates replaced.
+vship: weights from value at a scrap price of US$286 per tonne (observed this year); 52 Comtrade estimates replaced.
 
-Importers' values, records: 59 own FOB value, 180 CIF divided by each code's median CIF/FOB ratio, 5 already FOB, 0 left CIF.
+Importers' values, records: 59 own FOB value, 179 CIF divided by each code's median CIF/FOB ratio, 5 already FOB, 0 left CIF.

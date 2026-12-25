@@ -1,13 +1,13 @@
 # Paper and card, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (35,533 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (35,533 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 42,971,489 | +0.0% |
-| Importers' reports | 45,655,049 | +0.0% |
+| Exporters' reports | 43,371,687 | +0.9% |
+| Importers' reports | 46,069,471 | +0.9% |
 
 ## How reporters filed
 
@@ -39,17 +39,17 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | pmixed | United Kingdom | India | 685,273 | 100,176,861 |
 | pkraft | United States | Taiwan | 624,558 | 116,102,254 |
 | pkraft | United Kingdom | Malaysia | 538,862 | 83,068,512 |
+| pkraft | United Kingdom | India | 491,846 | 81,401,025 |
 | pkraft | Japan | Taiwan | 444,130 | 61,262,427 |
 | pkraft | United States | China | 429,357 | 91,725,992 |
-| pkraft | Canada | United States | 426,747 | 58,123,457 |
 
 ## Largest 15 routes, importers' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | pkraft | United States | Thailand | 1,960,335 | 313,863,282 |
+| pkraft | United States | Malaysia | 1,421,395 | 250,998,872 |
 | pmixed | United States | India | 1,190,450 | 191,441,282 |
-| pkraft | United States | Malaysia | 1,148,603 | 250,998,872 |
 | pkraft | United States | India | 957,248 | 155,114,605 |
 | pmixed | United Kingdom | India | 952,616 | 125,292,297 |
 | pkraft | United States | Vietnam | 882,122 | 113,763,583 |
@@ -69,9 +69,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 25,537,957 | 25,364,697 | 88 / 60 / 40 / 206 |
-| pbleach | 470720 | 3,355,260 | 3,134,582 | 21 / 17 / 17 / 102 |
-| pmech | 470730 | 4,240,031 | 4,689,432 | 84 / 58 / 55 / 235 |
-| pmixed | 470790 | 9,838,241 | 12,466,337 | 51 / 37 / 36 / 147 |
+| pkraft | 470710 | 25,945,310 | 25,672,984 | 3 / 78 / 83 / 211 |
+| pbleach | 470720 | 3,360,693 | 3,140,599 | 1 / 21 / 29 / 103 |
+| pmech | 470730 | 4,233,296 | 4,588,731 | 2 / 72 / 101 / 241 |
+| pmixed | 470790 | 9,832,388 | 12,667,157 | 4 / 50 / 58 / 151 |
 
 Importers' values, records: 615 own FOB value, 3,166 CIF divided by each code's median CIF/FOB ratio, 93 already FOB, 0 left CIF.

@@ -1,19 +1,19 @@
 # Animal and organic, 2024: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (154,606 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (154,723 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 3,207,483 | +0.0% |
-| Importers' reports | 3,554,583 | +0.0% |
+| Exporters' reports | 3,201,588 | -0.2% |
+| Importers' reports | 3,542,181 | -0.3% |
 
 ## How reporters filed
 
 | HS edition | Exporters | Importers |
 |---|---:|---:|
-| HS 2022 | 114 | 129 |
+| HS 2022 | 114 | 130 |
 | HS 2017 | 4 | 8 |
 | HS 2012 | 3 | 2 |
 | HS 2007 | 1 | 2 |
@@ -29,7 +29,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | odegras | Indonesia | Spain | 127,026 | 110,939,062 |
 | oanim | Germany | Netherlands | 120,498 | 37,702,490 |
 | obone | Germany | Belgium | 85,323 | 2,411,947 |
-| oanim | Netherlands | Germany | 66,268 | 48,139,135 |
+| oanim | Netherlands | Germany | 66,243 | 48,032,820 |
 | ofeath | United States | Indonesia | 54,969 | 21,979,429 |
 | oanim | Denmark | Germany | 52,289 | 22,467,549 |
 | oanim | Belgium | Netherlands | 50,162 | 23,693,314 |
@@ -48,18 +48,18 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 |---|---|---|---:|---:|
 | odegras | Indonesia | Spain | 219,935 | 219,426,836 |
 | odegras | Indonesia | Italy | 124,073 | 113,385,932 |
-| oanim | Germany | Netherlands | 120,498 | 42,921,702 |
-| odegras | Indonesia | Netherlands | 116,708 | 129,299,897 |
+| oanim | Germany | Netherlands | 120,498 | 43,457,218 |
+| odegras | Indonesia | Netherlands | 111,708 | 125,868,747 |
 | obone | Germany | Belgium | 85,323 | 24,216,648 |
 | oanim | Ireland | United Kingdom | 84,222 | 13,119,817 |
 | odegras | Malaysia | Italy | 70,423 | 66,145,115 |
-| oanim | Netherlands | Germany | 66,268 | 50,345,012 |
+| oanim | Netherlands | Germany | 66,243 | 50,345,012 |
 | odegras | Malaysia | Spain | 61,116 | 58,919,896 |
-| odegras | Malaysia | Netherlands | 55,992 | 60,366,983 |
+| odegras | Malaysia | Netherlands | 55,992 | 60,366,984 |
 | ofeath | United States | Indonesia | 54,969 | 18,520,064 |
 | oanim | Denmark | Germany | 52,289 | 29,673,458 |
 | odegras | Indonesia | South Korea | 51,745 | 30,764,819 |
-| oanim | Belgium | Netherlands | 50,162 | 15,854,319 |
+| oanim | Belgium | Netherlands | 50,162 | 20,086,831 |
 | oanim | Germany | France | 48,928 | 13,109,698 |
 
 ## Animal and organic: streams
@@ -68,11 +68,11 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| ohair | 050100 | 5,862 | 4,361 | 12 / 17 / 14 / 97 |
-| ofeath | 050590 | 255,383 | 156,923 | 51 / 66 / 34 / 152 |
-| obone | 050690 | 561,887 | 520,626 | 3 / 66 / 20 / 203 |
-| oanim | 051199 | 1,731,746 | 1,640,252 | 186 / 348 / 210 / 521 |
-| odegras | 152200 | 640,835 | 1,216,437 | 8 / 19 / 10 / 72 |
-| oleather | 411520, 411000 | 11,771 | 15,985 | 39 / 59 / 17 / 193 |
+| ohair | 050100 | 5,862 | 4,362 | 12 / 16 / 13 / 105 |
+| ofeath | 050590 | 254,901 | 155,860 | 9 / 71 / 46 / 151 |
+| obone | 050690 | 562,268 | 520,621 | 0 / 68 / 22 / 201 |
+| oanim | 051199 | 1,726,051 | 1,634,873 | 160 / 358 / 228 / 522 |
+| odegras | 152200 | 640,735 | 1,210,482 | 1 / 21 / 16 / 72 |
+| oleather | 411520, 411000 | 11,771 | 15,984 | 39 / 59 / 17 / 194 |
 
-Importers' values, records: 709 own FOB value, 3,009 CIF divided by each code's median CIF/FOB ratio, 171 already FOB, 0 left CIF.
+Importers' values, records: 709 own FOB value, 3,012 CIF divided by each code's median CIF/FOB ratio, 174 already FOB, 0 left CIF.
