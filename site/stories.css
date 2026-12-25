@@ -3,7 +3,7 @@ body{margin:0}
 :root{
   --sea:#dfe8ec; --border:#c3cfd4; --ink:#13212a; --muted:#566770;
   --panel:#ffffff; --raise:#eef3f5; --slate:#13212a; --slate-ink:#f2f5f6; --line2:#b3c1c7;
-  --out:#e0531f; --in:#0f7f86; --res:#6b4fb3;
+  --out:#e0531f; --in:#0f7f86; --link:#0b6f75; --res:#6b4fb3;
   --risk0:#f3d9a4; --risk1:#7a1020; --g-hic:#c8423b; --g-umc:#3a9a5b; --g-lmc:#8a5fb8; --g-lic:#2f6fb5;
   --d1:#0b5a60; --d2:#3e9aa0; --d3:#8cc9cb; --d4:#e0531f; --d5:#b5577f; --d6:#c5d0d5; --d7:#d9a13b; --d8:#7b868c; --d9:#4f74ad; --d10:#a9c3e6;
   --m1:#4d6470; --m2:#3d7fc4; --m3:#8a7a96; --m4:#e0531f; --m5:#2e3a40; --m6:#5f9a86; --m7:#a39a3e;
@@ -14,14 +14,14 @@ body{margin:0}
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --sea:#0c151b; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
-  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --seg-on:#3d5361; --seg-on-ink:#ffffff; --seg-on-line:inset 0 -2px 0 #3cc3c4; --line2:var(--border);
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --link:#3cc3c4; --res:#a48ef0; --seg-on:#3d5361; --seg-on-ink:#ffffff; --seg-on-line:inset 0 -2px 0 #3cc3c4; --line2:var(--border);
   --risk0:#5a4a2a; --risk1:#ff5a6e; --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8;
   --d1:#2a9aa0; --d2:#5cc3c6; --d3:#a3dcdd; --d4:#ff7a3d; --d5:#e08ab0; --d6:#3a4a53; --d7:#f0b955; --d8:#7d8b93; --d9:#6f95d4; --d10:#3c5a82;
   --m1:#7f98a4; --m2:#6fa8e6; --m3:#a796b3; --m4:#ff7a3d; --m5:#c9d3d8; --m6:#7fbca7; --m7:#c9be62;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --sea:#0c151b; --border:#2e3d47; --ink:#e4ebee; --muted:#93a5af;
-  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --seg-on:#3d5361; --seg-on-ink:#ffffff; --seg-on-line:inset 0 -2px 0 #3cc3c4; --line2:var(--border);
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --link:#3cc3c4; --res:#a48ef0; --seg-on:#3d5361; --seg-on-ink:#ffffff; --seg-on-line:inset 0 -2px 0 #3cc3c4; --line2:var(--border);
   --risk0:#5a4a2a; --risk1:#ff5a6e; --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8;
   --d1:#2a9aa0; --d2:#5cc3c6; --d3:#a3dcdd; --d4:#ff7a3d; --d5:#e08ab0; --d6:#3a4a53; --d7:#f0b955; --d8:#7d8b93; --d9:#6f95d4; --d10:#3c5a82;
   --m1:#7f98a4; --m2:#6fa8e6; --m3:#a796b3; --m4:#ff7a3d; --m5:#c9d3d8; --m6:#7fbca7; --m7:#c9be62;
@@ -30,7 +30,7 @@ body{margin:0}
 body{background:var(--sea);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.6}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--slate)}
 .wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-a{color:var(--in)}
+a{color:var(--link)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--out);outline-offset:2px}
 
@@ -80,7 +80,7 @@ svg.chart:not([viewBox]){height:400px}.p-grid2 svg.chart:not([viewBox]){height:3
 .card h3{font-size:21px;margin-bottom:8px}
 
 /* citations */
-.cites{vertical-align:super;font:600 .68em/1 var(--mono);color:var(--in);white-space:nowrap;margin-left:1px}
+.cites{vertical-align:super;font:600 .68em/1 var(--mono);color:var(--link);white-space:nowrap;margin-left:1px}
 .cite{padding:0 1px;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
 .cite:hover{text-decoration:underline}
 #pop{position:absolute;z-index:40;max-width:min(420px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;font-size:15.5px;line-height:1.45}
@@ -186,7 +186,7 @@ svg text.ytitle{font-size:14.5px;font-weight:600;letter-spacing:.04em}
 .sk-key p::before{content:"";display:inline-block;vertical-align:-1px;margin-right:8px;width:44px;height:10px;border-radius:2px;background:linear-gradient(90deg,var(--risk0),var(--risk1))}.rc-wrap{position:relative}
 /* dark chart cards on Home and Plastics */
 .page.dk .card,.page.dk .p-card,.page.dk .p-tiles{--sea:#16232b; --border:#40535e; --ink:#f6f8f9; --muted:#d0dbe0;
-  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --res:#a48ef0; --seg-on:#3d5361; --seg-on-ink:#ffffff; --seg-on-line:inset 0 -2px 0 #3cc3c4; --line2:var(--border);
+  --panel:#121d24; --raise:#18252d; --out:#ff7a3d; --in:#3cc3c4; --link:#3cc3c4; --res:#a48ef0; --seg-on:#3d5361; --seg-on-ink:#ffffff; --seg-on-line:inset 0 -2px 0 #3cc3c4; --line2:var(--border);
   --risk0:#8a7440; --risk1:#ff5a6e; --g-hic:#ec6a5e; --g-umc:#5cc483; --g-lmc:#b08de0; --g-lic:#6ea6e8;
   --d1:#2a9aa0; --d2:#5cc3c6; --d3:#a3dcdd; --d4:#ff7a3d; --d5:#e08ab0; --d6:#62747f; --d7:#f0b955; --d8:#7d8b93; --d9:#6f95d4; --d10:#5a7db0;
   --m1:#7f98a4; --m2:#6fa8e6; --m3:#a796b3; --m4:#ff7a3d; --m5:#c9d3d8; --m6:#7fbca7; --m7:#c9be62;

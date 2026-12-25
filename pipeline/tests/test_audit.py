@@ -83,6 +83,14 @@ class Files(unittest.TestCase):
         self.assertEqual(float(s["plastic", "rags"]["share_pct"]), 63.7)
         self.assertIn("4.96% plastic footwear", s["plastic", "clothing"]["source"])
 
+    def test_stories_count_the_same_plastic_as_the_explorer(self):
+        import build_stories as bs
+        with open(ROOT / "site" / "api" / "v1" / "shares.csv", encoding="utf-8") as f:
+            pct = {r["stream"]: float(r["share_pct"]) for r in csv.DictReader(f) if r["group"] == "plastic" and r["stream"] != "scrap"}
+        for k, f in bs.F.items():
+            if k in pct:
+                self.assertAlmostEqual(f * 100, pct[k], places=3, msg=k)
+
     def test_part_filed_by_value_where_no_weight_was_filed(self):
         row = {"reporterCode": 1, "flowCode": "M", "partnerCode": 2, "partner2Code": 0, "customsCode": "C00", "motCode": "0",
                "mosCode": "0", "netWgt": 0, "isNetWgtEstimated": False, "primaryValue": 400, "qty": None, "qtyUnitAbbr": "kg",

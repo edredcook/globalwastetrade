@@ -1096,7 +1096,7 @@ function chartParts(k){const pl=all=>all?HSP+" "+HSE:HSP,V=cap1(VIEW[S.pv]).slic
   else if(k==="p-dest")o.mat=pl(S.pk==="all");
   else if(k==="p-hic")Object.assign(o,{mat:pl(S.pk==="all"),oth:[HKN]});
   else if(k==="h-paper")Object.assign(o,{mat:HSPA,rep:"Importers' reports."});
-  else if(/^t-|^ty-/.test(k))Object.assign(o,{mat:HST,mod:k!=="t-from"});
+  else if(/^t-|^ty-/.test(k))Object.assign(o,{mat:HST,mod:k!=="t-from",oth:k==="t-from"||k==="ty-box"?["Importer: India. Exporters with less than 500 t in a year are added together as 'Other exporters'. Each quantity is rounded to 1 t."]:[]});
   else if(k==="e-all"||k==="e-from")Object.assign(o,{mat:ECODES,rep:V+" for customs records; exporters' reports for shipments as used goods.",oth:[EGREY],mod:k!=="e-from"});
   else if(k==="e-inc")Object.assign(o,{mat:ECODES,oth:["Income groups: World Bank, by year."]});
   else if(k==="e-ginc")Object.assign(o,{mat:EGREY,rep:"Exporters' reports.",oth:["Receiving countries outside the OECD and the Gulf only. Income groups: World Bank, by year."]});
