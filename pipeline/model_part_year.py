@@ -82,32 +82,32 @@ def months_in(rows):
 
 @functools.lru_cache(maxsize=None)
 def national_months(year, folder):
-    """({(source, reporter ISO3, flow, month)}, {source: HS codes with a row in any month of the year})."""
-    months, codes = set(), defaultdict(set)
+    """[(reporter ISO3, flow, month, codes)]: codes are those the office was asked for and answered that
+    month (fetch_national.codes_file), or without that list those it has rows for."""
+    out = []
     for p in sorted((folder / "national").glob(f"*_{year}[01][0-9].json")):
-        for r in load(p):
-            src = r.get("source") or p.stem[:-7]
-            months.add((src, r.get("reporterISO"), r.get("flow"), p.stem[-2:]))
-            codes[src].add(str(r.get("cmd", "")))
-    return months, dict(codes)
+        rows, asked = load(p), p.with_suffix(".codes")
+        codes = tuple(asked.read_text(encoding="utf-8").strip().split(",")) if asked.exists() \
+            else tuple(sorted({str(r.get("cmd", "")) for r in rows}))
+        out += [(a, flow, p.stem[-2:], codes) for a, flow in {(r.get("reporterISO"), r.get("flow")) for r in rows}]
+    return out
 
 
 def months_filed(rows, year, iso, folder=None, code=None):
     """(reporter, flow) -> months that reporter has filed for the year: those Comtrade lists for
     it (comtrade_months_<year>.json), those its national office published for the flow, and
-    those seen in rows. With a code, an office's months count only where its files hold that code
-    for some month: a code that was never downloaded from it says nothing about trade."""
-    out = months_in(rows)
+    those seen in rows. With a code, an office's month counts only if the office was asked for
+    that code that month: a code that was never downloaded says nothing about trade."""
+    # supplement() has already put the offices' rows for every code of the file among rows
+    out = months_in([r for r in rows or [] if code is None or not r.get("source") or str(r.get("cmdCode")) == code])
     p = (folder or RAW) / f"comtrade_months_{year}.json"
     if p.exists():
         for rep, ms in load(p)["months"].items():
             for flow in ("X", "M"):
                 out[(int(rep), flow)] |= set(ms)
-    national, held = national_months(year, folder or RAW)
-    has = {s for s, cs in held.items() if code is None or any(c.startswith(code) for c in cs)}
-    for src, a, flow, m in national:
+    for a, flow, m, codes in national_months(year, folder or RAW):
         rep = iso.get(ISO_ALIAS.get(a, a))
-        if src in has and rep and flow:
+        if rep and flow and (code is None or any(code.startswith(c) or c.startswith(code) for c in codes if c)):
             out[(rep[0], flow)].add(m)
     return out
 

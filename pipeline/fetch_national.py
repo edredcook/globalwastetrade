@@ -51,6 +51,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -86,6 +87,15 @@ HS6_OF = {"3915": ["391510", "391520", "391530", "391590"], "6309": ["630900"],
           "5202": ["520210", "520291", "520299"], "5103": ["510310", "510320", "510330"],
           "5104": ["510400"], "5003": ["500300"]}
 EU27 = ("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE").split()
+
+
+UNANSWERED = defaultdict(set)   # source -> codes it gave no report for
+
+
+def codes_file(path):
+    """Beside each month's rows, the codes the office was asked for and answered. A code asked for with
+    no rows had no trade; a code not on the list says nothing (model_part_year.months_filed)."""
+    return path.with_suffix(".codes")
 
 
 def prefixes():
@@ -178,15 +188,15 @@ def parse_jsonstat(js):
 def comext(month):
     acc = {}
     period = month.replace("-", "")
-    products = product_codes_hs6()
+    products = product_codes_hs6()   # 120 a request
     for flow_code, flow in (("1", "M"), ("2", "X")):
         for rep in EU27:
             cells = defaultdict(dict)
-            for i in range(0, len(products), 50):   # 50 products a request
+            for i in range(0, len(products), 120):
                 params = [("format", "JSON"), ("lang", "en"), ("freq", "M"), ("reporter", rep),
                           ("flow", flow_code), ("time", month),
                           ("indicators", "VALUE_IN_EUROS"), ("indicators", "QUANTITY_IN_100KG")]
-                params += [("product", p) for p in products[i:i + 50]]
+                params += [("product", p) for p in products[i:i + 120]]
                 for dims, v in parse_jsonstat(get(COMEXT + "?" + urllib.parse.urlencode(params))):
                     cells[(dims["partner"], dims["product"])][dims["indicators"]] = v
                 time.sleep(0.5)
@@ -657,6 +667,7 @@ def _sunat_fetch(year):
         print(f"SUNAT {year}: no report for " + ", ".join(c for c, _ in failed), flush=True)
         if len(failed) == len(codes):
             raise failed[0][1]
+        UNANSWERED["sunat"] |= {h for h in HS4 for c, _ in failed if c.startswith(h)}
     return acc
 
 
@@ -845,10 +856,11 @@ def singstat(month):
     y, m = month.split("-")
     period = f"{y} {MONTH_ABBR[int(m) - 1]}"
     acc = {}
-    for hs in prefixes():
-        for table, measure in SINGSTAT_TABLES:
-            singstat_rows(acc, singstat_rows_for(table, period, hs), measure, hs, f"{y}{m}")
-            time.sleep(0.3)
+    # Each answer takes several seconds, so six are asked for at a time.
+    asks = [(hs, table, measure) for hs in prefixes() for table, measure in SINGSTAT_TABLES]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for (hs, _, measure), items in zip(asks, pool.map(lambda a: singstat_rows_for(a[1], period, a[0]), asks)):
+            singstat_rows(acc, items, measure, hs, f"{y}{m}")
     return rows_from(acc)
 
 
@@ -1213,7 +1225,9 @@ def main():
                 out.append(f"| {s} | {month} | no rows yet |")
                 empty += 1
                 continue
-            (RAW / f"{s}_{month.replace('-', '')}.json").write_text(json.dumps(rows), encoding="utf-8")
+            path = RAW / f"{s}_{month.replace('-', '')}.json"
+            path.write_text(json.dumps(rows), encoding="utf-8")
+            codes_file(path).write_text(",".join(c for c in HS4 if c not in UNANSWERED[s]), encoding="utf-8")
             kt = {f: sum(r["kg"] for r in rows if r["flow"] == f) / 1e6 for f in "XM"}
             unmatched = sorted({r["partnerName"] for r in rows if not r["partnerISO"]})
             note = f"{len(rows)} rows, exports {kt['X']:.1f} kt, imports {kt['M']:.1f} kt"
@@ -1228,7 +1242,6 @@ def main():
 
     # Each source is a different host, so with --parallel they download side by side.
     if args.parallel:
-        from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=len(names)) as pool:
             results = list(pool.map(run, names))
     else:

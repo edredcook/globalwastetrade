@@ -9,12 +9,19 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 75
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        source: [comext, hmrc, census, estat, kcs, hkcsd, moc, psa, singstat, sars, sunat, tuik]
-        year: ["2025", "2026"]
+        include:
+          - {id: moc-2025, months: "2025-01 2025-02 2025-03 2025-04"}
+          - {id: moc-2026, months: "2026-01 2026-02"}
+          - {id: kcs-2025, months: "2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12"}
+          - {id: sunat-2026, months: "2026-01 2026-02 2026-03 2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10 2026-11"}
+          - {id: hkcsd-both, months: "2025-04 2025-09 2026-02"}
+          - {id: singstat-2025, months: "2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12"}
+          - {id: singstat-2026, months: "2026-01 2026-02 2026-03 2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10 2026-11"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,25 +29,24 @@ jobs:
           python-version: "3.12"
       - name: Fetch
         env:
-          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
-          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-          S: ${{ matrix.source }}
-          Y: ${{ matrix.year }}
+          ID: ${{ matrix.id }}
+          MONTHS: ${{ matrix.months }}
         run: |
-          # Only the codes the download of 25 December lacked; all codes for the four sources it read in part
-          case "$S" in singstat|hkcsd|sars|tuik) ;; *)
+          S=${ID%-*}
+          case "$S" in singstat|hkcsd) ;; *)
             export NATIONAL_CODES=$(python -c "import sys; sys.path.insert(0, 'pipeline'); import fetch_national as f; print(','.join(['711230'] + f.WASTE_CODES[f.WASTE_CODES.index('854929') + 1:]))") ;;
           esac
-          echo "codes: ${NATIONAL_CODES:-all}"
-          M=""; for m in 01 02 03 04 05 06 07 08 09 10 11 12; do [ "$Y$m" -lt 202612 ] && M="$M --month $Y-$m"; done
+          mkdir -p pipeline/raw/national; echo "$S" > pipeline/raw/national/source.txt
+          M=""; for m in $MONTHS; do M="$M --month $m"; done
           python pipeline/fetch_national.py --source "$S" $M || true
-          mkdir -p pipeline/raw/national; echo "${NATIONAL_CODES:-all}" > "pipeline/raw/national/$S-$Y.codes"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: nat-${{ matrix.source }}-${{ matrix.year }}
+          name: again-${{ matrix.id }}
           path: pipeline/raw/national/
   rebuild:
     needs: fetch
+    if: always()
     runs-on: ubuntu-latest
     env:
       PYTHONHASHSEED: "0"
@@ -58,28 +64,45 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: nat-*
+          run-id: 51806924864
+          github-token: ${{ github.token }}
           path: nat
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: again-*
+          path: again
       - name: Join the national months
         run: |
           mkdir -p pipeline/raw && cp -r download/raw/. pipeline/raw/ && rm -rf download
           python - <<'P'
-          import json
+          import json, sys
           from pathlib import Path
+          sys.path.insert(0, "pipeline")
+          import fetch_national as f
           N = Path("pipeline/raw/national")
+          cut = f.WASTE_CODES.index("854929") + 1
+          before, added = f.WASTE_CODES[:cut], ["711230"] + f.WASTE_CODES[cut:]
+          for p in N.glob("*_20[0-9][0-9][01][0-9].json"):   # what the download of 25 December asked for
+              p.with_suffix(".codes").write_text(",".join(before))
+          def join(p, codes):
+              """Put one month's rows for these codes beside the rows held for others."""
+              q = N / p.name
+              c = tuple(codes)
+              old = json.loads(q.read_text()) if q.exists() else []
+              had = q.with_suffix(".codes").read_text().split(",") if q.exists() else []
+              q.write_text(json.dumps([r for r in old if not str(r["cmd"]).startswith(c)] + json.loads(p.read_text())))
+              q.with_suffix(".codes").write_text(",".join(sorted(set(had) | set(c))))
           for d in sorted(Path("nat").iterdir()):
-              s, y = d.name.split("-")[1:]
-              codes = (d / f"{s}-{y}.codes").read_text().strip()
-              new = {p.name: json.loads(p.read_text()) for p in d.glob("*.json")}
-              had = {p.name for p in N.glob(f"{s}_{y}[01][0-9].json")}
-              for name in sorted(had | set(new)):
-                  old = json.loads((N / name).read_text()) if name in had else []
-                  if codes == "all":
-                      rows = new.get(name) or old
-                  else:
-                      rows = [r for r in old if not str(r["cmd"]).startswith(tuple(codes.split(",")))] + new.get(name, [])
-                  (N / name).write_text(json.dumps(rows))
-              print(s, y, "months before", len(had), "with the added codes", len(new),
-                    "NOT FETCHED: " + ", ".join(sorted(had - set(new))) if had - set(new) else "")
+              codes = next(d.glob("*.codes")).read_text().strip()
+              for p in sorted(d.glob("*.json")):
+                  join(p, f.WASTE_CODES if codes == "all" else codes.split(","))
+          for d in sorted(Path("again").iterdir()):
+              for p in sorted(d.glob("*.json")):
+                  join(p, p.with_suffix(".codes").read_text().split(","))
+          for s in f.SOURCES:
+              files = sorted(N.glob(f"{s}_202[56][01][0-9].json"))
+              part = [p.stem[-6:] for p in files if not set(added) <= set(p.with_suffix(".codes").read_text().split(","))]
+              print(f"{s}: {len(files)} months; without some of the added codes: {' '.join(part) or 'none'}")
           P
       - name: Build
         run: |
