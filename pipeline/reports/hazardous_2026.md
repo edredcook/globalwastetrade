@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (24,508 raw records). Built 2026-
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,594,121 | +10.8% |
-| Importers' reports | 1,800,302 | +14.1% |
+| Exporters' reports | 1,594,131 | +0.0% |
+| Importers' reports | 1,800,367 | +0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -60,9 +60,9 @@ Whole stream tonnes, code by code.
 | zoil | 271091, 271099 | 1,175,921 | 1,043,769 | 74 / 100 / 123 / 528 |
 | zsludge | 382520 | 41,616 | 186,407 | 11 / 15 / 33 / 41 |
 | zclin | 382530 | 2,852 | 123 | 20 / 13 / 18 / 34 |
-| zsolv | 382541, 382549 | 76,649 | 145,097 | 6 / 19 / 26 / 40 |
+| zsolv | 382541, 382549 | 76,658 | 145,097 | 6 / 19 / 26 / 40 |
 | zfluid | 382550 | 55,010 | 42,390 | 8 / 11 / 4 / 33 |
-| zchem | 382561, 382569 | 241,681 | 381,747 | 17 / 49 / 58 / 90 |
+| zchem | 382561, 382569 | 241,681 | 381,812 | 17 / 49 / 58 / 90 |
 | zpharm | 300692, 300680 | 62 | 560 | 52 / 24 / 47 / 85 |
 | zrad | 284444, 284450 | 330 | 209 | 32 / 9 / 13 / 44 |
 
