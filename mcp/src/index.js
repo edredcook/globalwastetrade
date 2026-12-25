@@ -10,7 +10,7 @@
 // No dependencies, so it stays inside the Workers free plan's CPU budget and needs no build step.
 
 const NAME = "global-waste-trade";
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const DEFAULT_ORIGIN = "https://globalwastetrade.org/api/v1/compact/";
 const SITE = "https://globalwastetrade.org";
@@ -47,6 +47,16 @@ async function getJSON(env, path) {
 }
 
 class UserError extends Error {}
+
+// An option the tool does not offer is an error: ignored, it would come back as "no trade".
+function checkOptions(tool, args) {
+  const props = tool.inputSchema.properties || {};
+  for (const [k, v] of Object.entries(args)) {
+    if (!props[k]) throw new UserError(`Unknown option '${k}'. Options: ${Object.keys(props).join(", ") || "none"}.`);
+    if (props[k].enum && v != null && v !== "" && !props[k].enum.includes(v)) throw new UserError(`'${k}' must be one of: ${props[k].enum.join(", ")}.`);
+  }
+  for (const k of tool.inputSchema.required || []) if (args[k] == null || args[k] === "") throw new UserError(`'${k}' is required.`);
+}
 
 const round = (v, d = 1) => (v == null ? null : Math.round(v * 10 ** d) / 10 ** d);
 
@@ -351,7 +361,9 @@ async function handle(msg, env) {
       const t = TOOLS[params.name];
       if (!t) return rpcError(id, -32602, `Unknown tool: ${params.name}`);
       try {
-        const out = await t.run(env, params.arguments || {});
+        const args = params.arguments || {};
+        checkOptions(t, args);
+        const out = await t.run(env, args);
         return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: out, isError: false } };
       } catch (e) {
         const text = e instanceof UserError ? e.message : `The data could not be read just now (${e.message}). Try again shortly.`;
