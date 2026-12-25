@@ -162,16 +162,11 @@ def own_streams(g, data):
     return out
 
 
-def views(rows, merge_hk=False):
+def views(rows):
     """{(exporter, importer): {0: [t, usd, flag], 1: [...]}} with numeric codes as strings."""
     out = defaultdict(dict)
     for v, ex, rc, t, usd, est in rows:
         ex, rc = str(ex), str(rc)
-        if merge_hk:
-            ex = CN if ex == HK else ex
-            rc = CN if rc == HK else rc
-            if ex == rc:
-                continue
         cur = out[(ex, rc)].get(v)
         if cur:
             cur[0] += t
@@ -216,6 +211,18 @@ def three(pair, sv, ex, rc):
         ru = max(x[1], m[1])
     xu, mu = (x[1] if 0 in pair else None), (m[1] if 1 in pair else None)
     return rt, xt, mt, ru, xu, mu
+
+
+def with_china(rows, sv):
+    """{(exporter, importer): three(...)} with Hong Kong counted with mainland China, as the site does by default.
+    Each route is resolved before the two are added, so a report of trade with one of them is never averaged with a
+    report of trade with the other (Ed, 2026-12-25). Trade between the two drops out."""
+    out = {}
+    for (ex, rc), pair in views(rows).items():
+        key = (CN if ex == HK else ex, CN if rc == HK else rc)
+        if key[0] != key[1]:
+            add_read(out.setdefault(key, [None] * 6), three(pair, sv, ex, rc))
+    return out
 
 
 def fmt_t(v):
@@ -423,7 +430,8 @@ def write_country_pages(index, streams, countries, econ):
                  "- Unit: tonnes, net weight.",
                  "- resolved: one number made from the two reports, or the only report where one side reported.",
                  "- own: as this economy reported. partners: as its trading partners reported. Never add own and partners together.",
-                 "- Blank: not reported. Hong Kong is counted with mainland China. Imputed routes are not included.",
+                 "- Blank: not reported. Imputed routes are not included.",
+                 "- Hong Kong is counted with mainland China: trade with each was resolved, then the two were added. Trade between them is left out.",
                  "- The data record trade between countries. They do not show whether material was recycled, reused or dumped after import."]
             for k in index["streams_of"][g]:
                 if k not in econ[iso, g]:
@@ -474,8 +482,7 @@ def llms_release(text, index, streams):
         gbr = [r for r in read_csv(route) if r["stream"] == "scrap" and r["exporter_iso3"] == "GBR"]
         top = max(gbr, key=lambda r: float(r["resolved_t"]))
         L += ["- Values to test a calculation against, plastic scrap (HS 3915) in %s: world total %s tonnes, resolved (%stotals.csv); "
-              "the United Kingdom's exports %s tonnes, resolved; of which to %s %s tonnes, resolved, where the exporter reported %s and the importer %s (%s). "
-              "The country pages and the AI connector can give a slightly different total for one economy, because they count Hong Kong with mainland China before the two reports are resolved."
+              "the United Kingdom's exports %s tonnes, resolved; of which to %s %s tonnes, resolved, where the exporter reported %s and the importer %s (%s)."
               % (full, thousands(total[0]["resolved_t"]), BASE, thousands(sum(float(r["resolved_t"]) for r in gbr)), top["importer"],
                  thousands(top["resolved_t"]), thousands(top["exporter_report_t"]) or "nothing", thousands(top["importer_report_t"]) or "nothing",
                  BASE + "routes/plastic/%s.csv" % full)]
@@ -539,9 +546,8 @@ def main(out=None, groups=None, years=None, llms=False):
                                  FLAG.get(pair.get(1, [0, 0, 0])[2], "") if 1 in pair else ""])
                 # World and country totals: Hong Kong counted with mainland China (site default).
                 tt = [0.0] * 6
-                merged = views(rr, merge_hk=True)
-                for (ex, rc), pair in merged.items():
-                    rt, xt, mt, ru, xu, mu = three(pair, sv, ex, rc)
+                merged = with_china(rr, sv)
+                for (ex, rc), (rt, xt, mt, ru, xu, mu) in merged.items():
                     # The connector's routes, so its partner lists add up to these totals.
                     crow.append([k, iso(ex), iso(rc), rnd(rt), rnd(xt), rnd(mt), round(ru)])
                     for me, other, d, vals in ((iso(ex), iso(rc), "exports", (rt, xt, mt)), (iso(rc), iso(ex), "imports", (rt, mt, xt))):
@@ -622,7 +628,7 @@ def main(out=None, groups=None, years=None, llms=False):
             "Exporters' reports and importers' reports are separate readings of the same trade. Never add them together.",
             "Some routes were reported by one side only. Keep them. A blank report means that side did not report the route. It does not mean zero.",
             "resolved_t is the site default (reliability-weighted mean). Sum one reading at a time.",
-            "Route files keep Hong Kong separate, as reported. Country totals and world totals count Hong Kong with mainland China (site default), so trade between them drops out.",
+            "Route files keep Hong Kong separate, as reported. Country totals, world totals and country pages count Hong Kong with mainland China (site default): each route was resolved, then the two were added, and trade between them drops out. Routes added up in the same way give the same totals.",
             "Imputed routes are in their own files and are not in any total here. The world total on the home page includes them.",
             "The data record trade between countries. They do not show whether material was recycled, reused or dumped after import.",
             "Streams belong to one group each, so summing streams within a group never double counts. Shares in shares.csv are only for counting material content, as the Data Explorer does when 'Allocate embedded material' is switched on.",

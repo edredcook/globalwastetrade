@@ -107,7 +107,7 @@ function footer(ix, extra = []) {
   return {
     notes: [
       "Exporters' and importers' reports are separate readings of the same trade and are never added together.",
-      "Hong Kong is counted with mainland China; trade between them is left out.",
+      "Hong Kong is counted with mainland China: trade with each was resolved, then the two were added. Trade between them is left out.",
       "Imputed routes (for economies that did not report) are not included.",
       "A resolved total can be larger than either side's total, because it also counts routes that only one side reported.",
       ...extra,

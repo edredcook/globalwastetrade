@@ -65,6 +65,20 @@ def wmean(a, b, ex, rc, i):
     return w * a + (1 - w) * b
 
 
+def with_china(x, m, i):
+    """Resolved [t, usd] by route in year index i, Hong Kong counted with mainland China; x and m are the exporters' and
+    importers' reports with the two apart. Each route is resolved before the two are added (Ed, 2026-12-25), and trade
+    between them drops out."""
+    out = {}
+    for k in sorted(set(x) | set(m)):
+        key = tuple('156' if c == '344' else c for c in k)
+        if key[0] == key[1]:
+            continue
+        r = [wmean(x[k][j], m[k][j], k[0], k[1], i) for j in (0, 1)] if k in x and k in m else x.get(k, m.get(k))
+        t, u = out.get(key, (0, 0)); out[key] = (t + r[0], u + r[1])
+    return out
+
+
 def L(s):
     return json.load(open(D + (s if s == 'flows' else 'flows_' + s) + '.json'))
 
@@ -619,8 +633,7 @@ def stage11(store):
     for d in cache.values():
         for c, ii, rg, nm in zip(d['codes'], d['inc'], d['regions']['wb'], d['names']):
             inc[c] = ii; reg[c] = rg; names[c] = nm[1]
-    hk = lambda c: '156' if c == '344' else c
-    def view(d, v, i):
+    def view(d, v, i, hk=lambda c: '156' if c == '344' else c):
         out = {}
         for part in ('flows', 'imputed'):
             A = d.get(part, {}).get(v, [[]] * n)[i]
@@ -633,14 +646,7 @@ def stage11(store):
     def routes(s, v, i):
         if v != '2':
             return view(cache[s], v, i)
-        x = view(cache[s], '0', i); m = view(cache[s], '1', i)
-        out = {}
-        for k in set(x) | set(m):
-            if k in x and k in m:
-                out[k] = (wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
-            else:
-                out[k] = x.get(k, m.get(k))
-        return out
+        return with_china(view(cache[s], '0', i, str), view(cache[s], '1', i, str), i)
     REG = ['Sub-Saharan Africa', 'Middle East & North Africa', 'South Asia',
            'East Asia & Pacific', 'Latin America & Caribbean', 'Europe & Central Asia', 'North America']
     tx = {'streams': {}, 'usd': {}, 'toInc': {}, 'toReg': {}, 'hm': {}, 'from': {}, 'to': {}, 'regions': REG}
@@ -688,8 +694,7 @@ def stage13(store):
     for d in cache.values():
         for c, ii, nm in zip(d['codes'], d['inc'], d['names']):
             inc[c] = ii; names[c] = nm[1]
-    hk = lambda c: '156' if c == '344' else c
-    def view(d, v, i):
+    def view(d, v, i, hk=lambda c: '156' if c == '344' else c):
         out = {}
         for part in ('flows', 'imputed'):
             A = d.get(part, {}).get(v, [[]] * n)[i]
@@ -702,9 +707,7 @@ def stage13(store):
     def routes(s, v, i):
         if v != '2':
             return view(cache[s], v, i)
-        x = view(cache[s], '0', i); m = view(cache[s], '1', i)
-        return {k: ((wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
-                    if k in x and k in m else x.get(k, m.get(k))) for k in set(x) | set(m)}
+        return with_china(view(cache[s], '0', i, str), view(cache[s], '1', i, str), i)
     top = lambda dd, m=15: [[c, round(t)] for c, t in sorted(dd.items(), key=lambda kv: -kv[1])[:m] if t >= 500]
     r = lambda a: [round(x) for x in a]
     sl = {'streams': {}, 'usd': {}, 'toInc': {}, 'hm': {}, 'from': {}, 'to': {}, 'use': {}}
@@ -761,8 +764,7 @@ def stream_totals(streams):
     if not cache:
         return None
     n = len(next(iter(cache.values()))['years'])
-    hk = lambda c: '156' if c == '344' else c
-    def view(d, v, i):
+    def view(d, v, i, hk=lambda c: '156' if c == '344' else c):
         out = {}
         for part in ('flows', 'imputed'):
             A = d.get(part, {}).get(v, [[]] * n)[i]
@@ -778,9 +780,7 @@ def stream_totals(streams):
         for s, d in cache.items():
             for i in range(n):
                 if v == '2':
-                    x = view(d, '0', i); m = view(d, '1', i)
-                    rs = {k: ((wmean(x[k][0], m[k][0], k[0], k[1], i), wmean(x[k][1], m[k][1], k[0], k[1], i))
-                              if k in x and k in m else x.get(k, m.get(k))) for k in set(x) | set(m)}
+                    rs = with_china(view(d, '0', i, str), view(d, '1', i, str), i)
                 else:
                     rs = view(d, v, i)
                 for t, u in rs.values():

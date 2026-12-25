@@ -158,8 +158,7 @@ class KnownValues(unittest.TestCase):
         page = (self.tmp / "countries" / "GBR" / "plastic.txt").read_text(encoding="utf-8")
         sec = page.split("## scrap:")[1].split("\n## ")[0]
         year = next(l for l in sec.split("\n") if l.startswith("2024,")).split(",")
-        # the page counts Hong Kong with China before the two reports are resolved, so it can differ slightly
-        self.assertAlmostEqual(num(year[2]), sum(num(r["resolved_t"]) for r in self.uk), delta=500)
+        self.assertAlmostEqual(num(year[2]), sum(num(r["resolved_t"]) for r in self.uk), delta=1)
         tur = next(r for r in self.uk if r["importer_iso3"] == "TUR")
         self.assertIn(",Turkey,TUR,%d,%d,%d" % tuple(round(num(tur[c])) for c in ("resolved_t", "exporter_report_t", "importer_report_t")), sec)
         # the listed partners and 'All other partners' add up to the year's total
@@ -249,6 +248,11 @@ class Addresses(unittest.TestCase):
         for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "Never add", "resolved", "part modelled",
                     "only one side reported", "every row", "plain-text page"):
             self.assertIn(bit, P)
+        # the addresses that still work when llms.txt does not open, with every group key
+        for bit in ("countries/GBR/plastic.txt", "groups/plastic.txt", "routes/plastic/2024.csv", "totals.csv"):
+            self.assertIn(build_api.BASE + bit, P)
+        keys = P.split("The material groups are ")[1].split(".")[0].replace(" and ", ", ").split(", ")
+        self.assertEqual(keys, list(build_api.GROUPS))
         self.assertNotIn("figure", P)
         self.assertNotRegex(P, r"\]\(|\*\*")   # copied as plain text
 

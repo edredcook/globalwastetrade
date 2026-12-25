@@ -974,7 +974,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
     <div class="ctl" id="impbox"><div class="ctlh"><span class="hint" tabindex="0" data-tip="Imputed fills trade that a country did not report, from its partners' reports, the years either side or the trend, and labels it as imputed. As reported shows only what countries filed.">Data gaps</span><a class="infolink" href="#reporting-coverage"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4" fill="currentColor"/></svg>Reporting coverage</a></div>
           <div class="seg" id="imp"><button data-i="1" aria-pressed="true">Imputed</button><button data-i="0" aria-pressed="false">As reported</button></div></div>
     <label class="ctl mini" id="linebox"><span>Line width <output id="mo-line"></output></span><input type="range" id="m-line" min="0.3" max="3" step="0.1" aria-label="Line width"></label>
-    <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
+    <div class="ctl" id="hkbox"><span class="hint" tabindex="0" data-tip="Hong Kong re-exports much of the waste it imports, so the same shipment can appear twice: as trade into Hong Kong and again as trade from Hong Kong to its final destination. Counted with mainland China treats Hong Kong and mainland China as one economy, in China&#39;s income group, so trade between them (mostly re-exports) drops out and is not counted twice. In resolved reports, trade with each is resolved first and the two are then added. Shown separately keeps Hong Kong as its own customs territory, a high-income economy.">Hong Kong trade</span>
           <div class="seg" id="hk"><button data-h="cn" aria-pressed="true">Counted with mainland China</button><button data-h="sep" aria-pressed="false">Shown separately</button></div></div>
     <div class="ctl" id="pminbox"><span class="hint" tabindex="0" data-tip="US$ per tonne is shown only where at least this quantity was traded. Below 500 t a few shipments can move the price a long way, so prices from smaller trades are shown faded and labelled small trade.">Price minimum</span>
           <div class="seg" id="pmin"><button data-p="500" aria-pressed="true">500 t</button><button data-p="50" aria-pressed="false">50 t</button><button data-p="10" aria-pressed="false">10 t</button><button data-p="0" aria-pressed="false">None</button></div></div>
@@ -1230,7 +1230,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="glossary.js?v=b1812a81e6"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=7c1814a74d"></script>
-<script src="timeseries.js?v=15f7d57964"></script>
+<script src="timeseries.js?v=10baa6b680"></script>
 <script src="profile.js?v=5bd81326cf"></script>
 <script src="aiview.js?v=8cd1fc5f58"></script>
 <script src="ai.js?v=48d470c57e"></script>
@@ -1444,10 +1444,14 @@ const HASPART=data.meta.reported_part!==undefined||data.scrapPart!==undefined||O
 {const ann=(rows,P)=>{if(!P||!Array.isArray(rows))return;for(const r of rows){const p=P[r[0]===0?r[1]+"X":r[2]+"M"];if(p==null)continue;while(r.length<6)r.push(0);r[6]=r[3]*(1-p);r[7]=r[4]*(1-p)}};
   ann(data.routes,data.meta.reported_part);ann(data.scrap,data.scrapPart);for(const k in data.hidden)ann(data.hidden[k],HPART[k])}
 // Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
-// one side's with the other's), and routes between the two drop out.
+// one side's with the other's), and routes between the two drop out. c.pa keeps the reports behind each of these routes,
+// Hong Kong's and mainland China's apart, so that pairUp resolves each before it adds them (Ed, 2026-12-25).
+// mf: the part of a route's tonnes (and US$) that was modelled
+const mfOf=r=>r[6]&&r[3]>0?Math.min(1,r[6]/r[3]):0;
 if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;const m=new Map();
     for(const r of rows){const ex=String(r[1])===H?CN:r[1],rc=String(r[2])===H?CN:r[2];if(String(ex)===String(rc))continue;
-      const k=r[0]+"|"+ex+"|"+rc,o=m.get(k);if(!o){const c=r.slice();c[1]=ex;c[2]=rc;m.set(k,c)}else for(let j=3;j<r.length;j++)o[j]=j<n||j>5?(o[j]||0)+(r[j]||0):Math.max(o[j],r[j])}
+      const k=r[0]+"|"+ex+"|"+rc,o=m.get(k),pa=+ex===CN||+rc===CN?{ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r)}:null;
+      if(!o){const c=r.slice();c[1]=ex;c[2]=rc;if(pa)c.pa=[pa];m.set(k,c)}else{if(pa)o.pa.push(pa);for(let j=3;j<r.length;j++)o[j]=j<n||j>5?(o[j]||0)+(r[j]||0):Math.max(o[j],r[j])}}
     return [...m.values()]};
   data.routes=mg(data.routes,5);if(data.scrap)data.scrap=mg(data.scrap,5);if(data.scrapImp)data.scrapImp=mg(data.scrapImp,5);for(const k in data.hidden)data.hidden[k]=mg(data.hidden[k],5);if(IMP)for(const k in IMP)IMP[k]=mg(IMP[k],5);if(PD&&PD.routes)PD.routes=mg(PD.routes,11);
   data.countries={...data.countries};delete data.countries[H];if(data.countries[CN]){data.countries[CN]=data.countries[CN].slice();data.countries[CN][1]="China incl. Hong Kong"}for(const sc in data.schemes){data.schemes[sc]={...data.schemes[sc]};delete data.schemes[sc][H]}
@@ -1535,10 +1539,8 @@ const datSrc=()=>{$("#datsrc").textContent=`Source: UN Comtrade ${YL0}${NATL}.`+
 const srcFit=()=>{if(TAB!=="map")return;const b=$("#mapsrc").parentElement,sv=b.querySelector(".save");if(!b.clientWidth)return;
   b.classList.remove("stack");const side=b.offsetHeight,beside=sv.offsetLeft>$("#mapsrc").offsetLeft+20;
   b.classList.add("stack");if(beside&&side<=b.offsetHeight)b.classList.remove("stack")};
-// mf: the part of a route's tonnes (and US$) that was modelled
-const mfOf=r=>r[6]&&r[3]>0?Math.min(1,r[6]/r[3]):0;
-const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r),basis:r[0]===0?"exporter report":"importer report"}));
-const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r)})).filter(r=>C[r.ex]&&C[r.rc]);
+const BASE=data.routes.map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r),pa:r.pa,basis:r[0]===0?"exporter report":"importer report"}));
+const HROWS={};for(const k in HS)HROWS[k]=(data.hidden[HS[k].sk]||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r),pa:r.pa})).filter(r=>C[r.ex]&&C[r.rc]);
 const IMPHOW={1:"from partner reports",2:"straight line between reported years",3:"trend from nearest reported year"};
 const impRows=k=>((IMP&&IMP[k])||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:0,imp:r[5],basis:"imputed, "+IMPHOW[r[5]]})).filter(r=>C[r.ex]&&C[r.rc]);
 const BASEI=impRows("plastic"),HIMP={};for(const k in HS)HIMP[k]=impRows(HS[k].sk);
@@ -1555,7 +1557,7 @@ function polyShares(rows){const R=new Map(),EX=[new Map(),new Map()],IM=[new Map
 const SPD=!!(PD&&PD.routes&&PD.routes.length),HASP=GROUPS.includes("plastic")&&SPD;
 const PON=Object.fromEntries(PKEYS.map(k=>[k,true]));
 // Every plastic scrap route, reported and imputed: the plastic group's own, or (SCRN) only for the paper and metal in it.
-const SROWS=GROUPS.includes("plastic")?BASE.concat(BASEI):(data.scrap||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r)}))
+const SROWS=GROUPS.includes("plastic")?BASE.concat(BASEI):(data.scrap||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:r[5],mf:mfOf(r),pa:r.pa}))
   .concat((data.scrapImp||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:0,imp:r[5],basis:"imputed, "+IMPHOW[r[5]]}))).filter(r=>C[r.ex]&&C[r.rc]);
 for(const r of SROWS){r.t0=r.t;r.u0=r.usd}
 if(HASP){try{const sv=JSON.parse(localStorage.getItem("gwt-poly")||"null");if(sv)for(const k of PKEYS)if(typeof sv[k]==="boolean")PON[k]=sv[k]}catch(e){}
@@ -1603,21 +1605,33 @@ async function loadHigh(){if(HFY===YEAR)return;const o=await GWTData.fetch(`high
   HFR=(o.plastic||{}).routes||{};HFH={};for(const g of Object.keys(o)){const h=(o[g]||{}).hidden||{};for(const k in h)if(!(k in HFH)||HOME[k]===g)HFH[k]=h[k]}HFY=YEAR}
 // A route's key as a number, kept on its rows: exporter and importer each count from 0 (far quicker to look up than text).
 const RKN=new Map(),rkN=c=>{let i=RKN.get(c);if(i===undefined)RKN.set(c,i=RKN.size);return i},rkOf=r=>r.rk??(r.rk=rkN(r.ex)*4096+rkN(r.rc));
-function pairUp(RAW,fk=HFR){
-  const m=new Map();for(const r of RAW){const k=rkOf(r);let p=m.get(k);if(!p)m.set(k,p=[null,null]);p[r.v]=r}
-  const out=[],high=S.resolve==="high"&&fk;
-  for(const [x,i] of m.values()){
+// One route from its two reports (either may be missing), by the method chosen.
+function pairOne(x,i,fk){
     let t,usd,est,basis,pt=null,pu=null,mt;const md=r=>r.t*(r.mf||0);
     if(x&&i){basis="both reported";
       if(S.resolve==="rel"){const w=relW(x.ex,x.rc),mix=(a,b)=>w*a+(1-w)*b;t=mix(x.t,i.t);usd=mix(x.usd,i.usd);est=x.est&&i.est;mt=mix(md(x),md(i));
         if(x.pt&&i.pt){pt=x.pt.map((a,j)=>mix(a,i.pt[j]));pu=x.pu.map((a,j)=>mix(a,i.pu[j]))}}
       else if(S.resolve==="mean"||S.resolve==="high"){t=(x.t+i.t)/2;usd=(x.usd+i.usd)/2;est=x.est&&i.est;mt=(md(x)+md(i))/2;if(x.pt&&i.pt){pt=x.pt.map((a,j)=>(a+i.pt[j])/2);pu=x.pu.map((a,j)=>(a+i.pu[j])/2)}
-        const f=high?fk[x.ex+">"+x.rc]||0:0;
+        const f=fk?fk[x.ex+">"+x.rc]||0:0;
         if(f>0){const p=x.t>=i.t?x:i;t+=f*(p.t-t);usd+=f*(p.usd-usd);mt+=f*(md(p)-mt);if(pt&&p.pt){pt=pt.map((a,j)=>a+f*(p.pt[j]-a));pu=pu.map((a,j)=>a+f*(p.pu[j]-a))}}}
       else{const pick=S.resolve==="imp"?i:S.resolve==="exp"?x:(x.t>=i.t?x:i);t=pick.t;usd=pick.usd;est=pick.est;pt=pick.pt;pu=pick.pu;mt=md(pick)}}
     else if(x){t=x.t;usd=x.usd;est=x.est;basis="exporter only";pt=x.pt;pu=x.pu;mt=md(x)}
     else{t=i.t;usd=i.usd;est=i.est;basis="importer only";pt=i.pt;pu=i.pu;mt=md(i)}
-    const s=x||i,o={v:2,ex:s.ex,rc:s.rc,rk:s.rk,t:Math.round(t*100)/100,usd:Math.round(usd),est,basis,mf:t>0?Math.min(1,mt/t):0};if(pt){o.pt=pt;o.pu=pu}out.push(o);
+    return {t,usd,est,basis,pt,pu,mt}}
+// The reports behind a row that counts Hong Kong with mainland China (r.pa), each cut to the polymers the row counts now.
+const partsOf=r=>{const T=d3.sum(r.pa,p=>p.t),U=d3.sum(r.pa,p=>p.usd),ft=T>0?r.t/T:0,fu=U>0?r.usd/U:0;
+  return r.pa.map(p=>({...p,t:p.t*ft,usd:p.usd*fu,pt:r.pt?r.pt.map(a=>T>0?a*p.t/T:0):null,pu:r.pu?r.pu.map(a=>U>0?a*p.usd/U:0):null}))};
+// China incl. Hong Kong: trade with each is resolved on its own, then the two are added.
+function pairParts(x,i,fk){const m=new Map();
+  [x,i].forEach((r,v)=>{if(r)for(const p of partsOf(r)){const k=p.ex+">"+p.rc;let q=m.get(k);if(!q)m.set(k,q=[null,null]);q[v]=p}});
+  const L=[...m.values()].map(q=>pairOne(q[0],q[1],fk)),s=k=>d3.sum(L,o=>o[k]),v4=k=>L.every(o=>o[k])?L[0][k].map((_,j)=>d3.sum(L,o=>o[k][j])):null;
+  return {t:s("t"),usd:s("usd"),mt:s("mt"),est:d3.max(L,o=>+o.est||0),basis:x&&i?"both reported":x?"exporter only":"importer only",pt:v4("pt"),pu:v4("pu")}}
+function pairUp(RAW,fk=HFR){
+  const m=new Map();for(const r of RAW){const k=rkOf(r);let p=m.get(k);if(!p)m.set(k,p=[null,null]);p[r.v]=r}
+  const out=[],hf=S.resolve==="high"&&fk||null;
+  for(const [x,i] of m.values()){
+    const s=x||i,{t,usd,est,basis,pt,pu,mt}=(s.pa?pairParts:pairOne)(x,i,hf);
+    const o={v:2,ex:s.ex,rc:s.rc,rk:s.rk,t:Math.round(t*100)/100,usd:Math.round(usd),est,basis,mf:t>0?Math.min(1,mt/t):0};if(pt){o.pt=pt;o.pu=pu}out.push(o);
   }
   return out;
 }
