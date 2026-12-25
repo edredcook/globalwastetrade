@@ -507,6 +507,12 @@ def hic_to_mlic(inc, ex, rc, i, n):
     return ex != '344' and inc.get(ex, 'N' * n)[i] == 'H' and inc.get(HKCN.get(rc, rc), 'N' * n)[i] in 'UML'
 
 
+def within_china(ex, rc):
+    """True for trade between mainland China and Hong Kong, which drops out where the two are counted as one economy: the
+    totals on Home and Overview leave it out, as the Data Explorer and the API do."""
+    return HKCN.get(ex, ex) == HKCN.get(rc, rc)
+
+
 def _mean_pair(a, b, ex, rc, i):
     return (a + b) / 2 if a > 0 and b > 0 else max(a, b)
 
@@ -520,6 +526,8 @@ def stage9(store):
             A = d.get(part, {}).get(v, [[]] * n)[i]
             for k in range(0, len(A), 4):
                 key = (d['codes'][A[k]], d['codes'][A[k + 1]])
+                if within_china(*key):
+                    continue
                 r = out.setdefault(key, [0, 0]); r[0] += A[k + 2]; r[1] += A[k + 3]
         return out
     def rows(d, v, i):
@@ -804,24 +812,41 @@ MC_STREAMS = ['pe', 'ps', 'pvc', 'pother', 'fibre', 'clothing', 'rags', 'weee', 
 MC_METHODS = ['rel', 'mean', 'exp', 'imp', 'high', 'max']
 
 
-def by_method(s, i, hc):
-    """[tonnes by each of MC_METHODS] for every route of stream s in year index i; hc is that year's high-case file."""
-    d = L(s); n = len(d['years'])
-    hm = (hc.get('plastic', {}).get('routes') if s in ('flows', 'pe', 'ps', 'pvc', 'pother') else
-          next((g['hidden'][s] for g in hc.values() if s in (g.get('hidden') or {})), None)) or {}
-    r = {}
+def both_reports(s, i):
+    """{(exporter, importer): [exporter's tonnes, importer's tonnes]} of stream s in year index i, imputed reports
+    included, less trade between mainland China and Hong Kong."""
+    d = L(s); n = len(d['years']); r = {}
     for v in '01':
         for part in ('flows', 'imputed'):
             A = d.get(part, {}).get(v, [[]] * n)[i]
             for k in range(0, len(A), 4):
                 key = (d['codes'][A[k]], d['codes'][A[k + 1]])
-                r.setdefault(key, [0, 0])[int(v)] += A[k + 2]
-    for (ex, rc), (a, b) in r.items():
+                if not within_china(*key):
+                    r.setdefault(key, [0, 0])[int(v)] += A[k + 2]
+    return r
+
+
+def by_method(s, i, hc):
+    """[tonnes by each of MC_METHODS] for every route of stream s in year index i; hc is that year's high-case file."""
+    hm = (hc.get('plastic', {}).get('routes') if s in ('flows', 'pe', 'ps', 'pvc', 'pother') else
+          next((g['hidden'][s] for g in hc.values() if s in (g.get('hidden') or {})), None)) or {}
+    for (ex, rc), (a, b) in both_reports(s, i).items():
         if not (a > 0 and b > 0):
             yield [max(a, b)] * len(MC_METHODS)
             continue
         mean = (a + b) / 2; f = hm.get(f'{ex}>{rc}', 0)
         yield [wmean(a, b, ex, rc, i), mean, a, b, mean + f * (max(a, b) - mean) if f > 0 else mean, max(a, b)]
+
+
+def home_plastic(i):
+    """{view: {stream group: tonnes of plastic}} in year index i for the landing Home: the Plastics page's streams, less
+    trade between mainland China and Hong Kong."""
+    out = {v: {g: 0.0 for g in GROUP.values()} for v in '012'}
+    for s, f in F.items():
+        for (ex, rc), (a, b) in both_reports(s, i).items():
+            for v, t in (('0', a), ('1', b), ('2', wmean(a, b, ex, rc, i))):
+                out[v][GROUP[s]] += t * f
+    return {v: {g: round(t) for g, t in d.items()} for v, d in out.items()}
 
 
 def high_case(y):
@@ -869,6 +894,8 @@ def imputed_percent(ys):
                         r.setdefault((d['codes'][A[k]], d['codes'][A[k + 1]]), {})[v] = (
                             A[k + 2], A[k + 2] * (1 - part.get(A[k + int(v)], 1)))
                 for (ex, rc), o in r.items():
+                    if within_china(ex, rc):
+                        continue
                     (a, ma), (b, mb) = o.get('0', (0, 0)), o.get('1', (0, 0))
                     w = exweight(ex, rc, i) if a > 0 and b > 0 else float(a >= b)
                     tot[i] += w * a + (1 - w) * b; imp[i] += w * ma + (1 - w) * mb
@@ -909,8 +936,8 @@ def stage12(store):
     # Totals in the default year, each view
     hm = store['homeMat']
     out['total'] = {v: [sum(g['t'][i] for g in hm[v].values()), sum(g['usd'][i] for g in hm[v].values())] for v in hm}
-    st = store['streams']
-    out['plastic'] = {v: [st[v]['Plastic scrap'][i], sum(x[i] for x in st[v].values())] for v in st}
+    st = home_plastic(i)
+    out['plastic'] = {v: [st[v]['Plastic scrap'], sum(st[v].values())] for v in st}
     # Months filed for the latest year, and the national sources that filled months not yet in UN Comtrade
     meta = json.load(open(D + f'plastic_{last}.json'))['meta']
     out['months'] = len(json.loads(meta.get('months', '[]')) if isinstance(meta.get('months'), str) else meta.get('months') or [])
@@ -977,7 +1004,7 @@ def stage12(store):
     out['streams_by'] = {names[g]: len(v) for g, v in streams.items()}
     out['imputed_by'] = {names[g]: c for g, c in sorted(imp.items(), key=lambda kv: -kv[1])}
     out['mat'] = {g: hm['2'][g]['t'][i] for g in sorted(hm['2'], key=lambda g: -hm['2'][g]['t'][i])}
-    out['plastic_by'] = {g: st['2'][g][i] for g in st['2']}
+    out['plastic_by'] = st['2']
     comp = json.load(open(D + 'completeness.json'))
     out['universe'] = comp['universe'][comp['years'].index(y)]
     out['national']['by'] = {k: NATIONAL[k] for k in sorted(srcs)}

@@ -89,9 +89,35 @@ class Files(unittest.TestCase):
                "period": "2026", "cmdCode": "890800"}
         self.assertEqual(bsd.reported_fractions([row], {"1M": 4.0}, {"vship": ["890800"]}), {"vship": {"1M": 0.25}})
 
+    def test_partner_weight_is_placed_by_the_partners_price(self):
+        # Canada to or from France, HS 7112.99, 2024: one side's 2 kg at US$8 was given the other's 696 t
+        sel = {(251, "X", 124): {"t": 695.795, "usd": 3559635, "est": 0},
+               (124, "M", 251): {"t": 695.795, "usd": 8, "est": 2, "cleaned": "weight from partner's report"},
+               (124, "M", 276): {"t": 10, "usd": 5e6, "est": 0}}
+        win = bsd.code_window("711299@1-15")[1]
+        keep = {k for k in sel if bsd.in_window(bsd.window_record(sel, k), win)}
+        self.assertEqual(keep, {(251, "X", 124), (124, "M", 251)})
+
     def test_rest_of_the_year_counts_as_imputed(self):
         js = (SITE / "timeseries.js").read_text(encoding="utf-8")
         self.assertIn("o.imp=o.scaled+o.partner+o.line+o.trend", js)
+
+
+class Totals(unittest.TestCase):
+    def test_the_paper_total_is_not_scored_beside_its_grades(self):
+        import build_reliability as rel
+        streams = rel.stream_rows(rel.group_files())
+        self.assertNotIn("paper", streams)
+        self.assertTrue({"pkraft", "pbleach", "pmech", "pmixed"} <= set(streams))
+
+    def test_home_totals_leave_out_trade_within_china(self):
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        import build_stories as st
+        self.assertTrue(st.within_china("344", "156") and st.within_china("156", "344"))
+        self.assertFalse(st.within_china("344", "702"))
+        L = json.loads((SITE / "data" / "stories_landing.json").read_text(encoding="utf-8"))["landing"]
+        self.assertEqual(L["resolved_by"]["rel"] // 100, L["total"]["2"][0] // 100)
+        self.assertAlmostEqual(sum(L["plastic_by"].values()), L["plastic"]["2"][1], delta=3)
 
 
 if __name__ == "__main__":
