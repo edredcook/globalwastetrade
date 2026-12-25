@@ -1,13 +1,13 @@
 # Metals, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (164,481 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (164,497 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 108,821,465 | +0.0% |
-| Importers' reports | 103,764,564 | +0.0% |
+| Exporters' reports | 108,821,484 | +0.0% |
+| Importers' reports | 103,764,587 | +0.0% |
 
 ## How reporters filed
 
@@ -76,7 +76,7 @@ Whole stream tonnes, code by code.
 | ni | 7503 | 199,275 | 167,930 | 2 / 16 / 9 / 52 |
 | sn | 8002 | 124,509 | 16,435 | 1 / 1 / 8 / 55 |
 | pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 149,874 | 190,321 | 88 / 299 / 302 / 317 |
-| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 347,570 | 205,867 | 15 / 37 / 41 / 166 |
+| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 347,589 | 205,890 | 17 / 39 / 45 / 161 |
 | omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 541,659 | 531,103 | 32 / 170 / 88 / 401 |
 
-Importers' values, records: 2,713 own FOB value, 13,501 CIF divided by each code's median CIF/FOB ratio, 554 already FOB, 0 left CIF.
+Importers' values, records: 2,713 own FOB value, 13,510 CIF divided by each code's median CIF/FOB ratio, 554 already FOB, 0 left CIF.

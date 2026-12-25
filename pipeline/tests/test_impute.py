@@ -194,6 +194,37 @@ class PartYear(unittest.TestCase):
             got = mp.months_filed([mrow(792, "M", 276, 1, 1, "202604")], 2026, iso, Path(d))
         self.assertEqual(dict(got), {(276, "X"): {"01", "02", "03"}, (276, "M"): {"01", "02"}, (792, "M"): {"04"}})
 
+    def test_an_office_month_counts_only_for_codes_it_was_asked_for(self):
+        iso = {"DEU": (276, "Germany")}
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "comtrade_months_2026.json").write_text(json.dumps({"months": {"276": ["01", "02"]}}))
+            Path(d, "national").mkdir()
+            for m, asked in (("03", "4707,2618"), ("04", "4707"), ("05", None)):
+                Path(d, "national", f"comext_2026{m}.json").write_text(json.dumps(
+                    [{"source": "comext", "reporterISO": "DEU", "flow": "X", "cmd": "470710"}]))
+                if asked:
+                    Path(d, "national", f"comext_2026{m}.codes").write_text(asked)
+            get = lambda c: mp.months_filed([], 2026, iso, Path(d), code=c)[(276, "X")]
+            self.assertEqual(get("470790"), {"01", "02", "03", "04"})   # asked for, no trade
+            self.assertEqual(get("470710"), {"01", "02", "03", "04", "05"})
+            self.assertEqual(get("4707"), {"01", "02", "03", "04", "05"})
+            self.assertEqual(get("261800"), {"01", "02", "03"})         # not asked for in April
+
+    def test_another_code_of_the_same_file_does_not_add_a_national_month(self):
+        # supplement() puts the office's row for 7204.10 among the rows; 8104.20 was never downloaded from it
+        rows = [dict(mrow(276, "X", 251, 10000, 5, "202608"), cmdCode="810420"),
+                dict(mrow(276, "X", 251, 10000, 5, "202609"), cmdCode="720410", source="comext")]
+        with tempfile.TemporaryDirectory() as d:
+            get = lambda c: mp.months_filed(rows, 2026, {}, Path(d), code=c)[(276, "X")]
+            self.assertEqual(get("810420"), {"08"})
+            self.assertEqual(get("720410"), {"08", "09"})
+
+    def test_months_can_be_given_by_code(self):
+        cur = [dict(mrow(1, "X", 2, 10000, 5, "202601"), cmdCode=c) for c in ("261800", "470710")]
+        _, _, scale = mp.model_codes(cur, [], None, None,
+                                     lambda c: {(1, "X"): {"01", "02"} if c == "470710" else {"01"}}, lambda c: {})
+        self.assertEqual(scale, {"261800:1X": 12.0, "470710:1X": 6.0})
+
 
 if __name__ == "__main__":
     unittest.main()

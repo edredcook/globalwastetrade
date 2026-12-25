@@ -1,12 +1,12 @@
 # Ships for breaking, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (166,049 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (166,143 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 141,976 | +0.0% |
+| Exporters' reports | 144,413 | +1.7% |
 | Importers' reports | 3,038,438 | +0.0% |
 
 ## How reporters filed
@@ -29,6 +29,7 @@ Imports valued FOB, not CIF: Bermuda, South Africa.
 | vship | Nigeria | Angola | 14,575 | 4,247,479 |
 | vship | Nigeria | Equatorial Guinea | 14,575 | 4,247,479 |
 | vship | United Kingdom | Turkey | 8,384 | 3,046,620 |
+| vship | Japan | South Korea | 2,437 | 110,243 |
 | vship | Germany | Turkey | 2,282 | 1,015,024 |
 | vship | Dominican Republic | United States | 1,450 | 422,500 |
 | vship | Australia | Pakistan | 1,382 | 402,707 |
@@ -38,7 +39,6 @@ Imports valued FOB, not CIF: Bermuda, South Africa.
 | vship | Spain | France | 656 | 191,292 |
 | vship | Ireland | Germany | 614 | 179,065 |
 | vship | Malaysia | Singapore | 466 | 135,696 |
-| vship | Iceland | Faroe Islands | 322 | 30,549 |
 
 ## Largest 15 routes, importers' reports
 
@@ -66,7 +66,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| vship | 890800 | 141,976 | 3,038,438 | 87 / 17 / 106 / 76 |
+| vship | 890800 | 144,413 | 3,038,438 | 88 / 17 / 106 / 76 |
 
 vship: weights from value at a scrap price of US$291 per tonne (observed this year); 8 Comtrade estimates replaced.
 

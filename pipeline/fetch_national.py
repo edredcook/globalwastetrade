@@ -51,9 +51,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build_site_data import raw_codes, raw_names  # noqa: E402
+
 RAW = HERE / "raw" / "national"
 CODES = json.loads((HERE / "reference" / "national_codes.json").read_text(encoding="utf-8"))
 # TurkStat partner names (Turkish) to ISO3. Turkish free zones, "Gizli Ülke" (confidential)
@@ -66,16 +70,45 @@ WASTE_CODES = ["3915", "550510", "6309", "6310", "854931", "854939", "854991", "
                "7204", "7404", "7602", "7503", "7802", "7902", "8002", "7112",
                "550520", "5202", "5103", "5104", "5003", "530130",
                "854911", "854912", "854913", "854914", "854919", "854921", "854929"]
+# Codes of earlier HS editions, which the offices no longer use.
+OLD_CODES = {"262020", "262050", "262090", "262100", "300680", "411000", "440130", "440140", "711210", "711220",
+             "711290", "810600", "810730", "810930", "811291", "854810"}
+# Every other code the site counts, so that a group added to build_site_data is downloaded from here on.
+# Until December 2026 slag, wood, glass, hazardous, organic, ships and some minor metals were missing.
+WASTE_CODES += sorted({c for n in raw_names() for c in raw_codes(n)
+                       if c not in OLD_CODES and not c.startswith(tuple(WASTE_CODES))})
 HS4 = os.environ.get("NATIONAL_CODES", ",".join(WASTE_CODES)).split(",")
 # Comext is asked for HS6 subheadings; these expand the four-digit codes.
 HS6_OF = {"3915": ["391510", "391520", "391530", "391590"], "6309": ["630900"],
           "6310": ["631010", "631090"], "4707": ["470710", "470720", "470730", "470790"],
           "7204": ["720410", "720421", "720429", "720430", "720441", "720449", "720450"],
           "7404": ["740400"], "7602": ["760200"], "7503": ["750300"], "7802": ["780200"],
-          "7902": ["790200"], "8002": ["800200"], "7112": ["711291", "711292", "711299"],
+          "7902": ["790200"], "8002": ["800200"], "7112": ["711230", "711291", "711292", "711299"],
           "5202": ["520210", "520291", "520299"], "5103": ["510310", "510320", "510330"],
           "5104": ["510400"], "5003": ["500300"]}
 EU27 = ("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE").split()
+
+
+UNANSWERED = defaultdict(set)   # source -> codes it gave no report for
+
+
+def codes_file(path):
+    """Beside each month's rows, the codes the office was asked for and answered. A code asked for with
+    no rows had no trade; a code not on the list says nothing (model_part_year.months_filed)."""
+    return path.with_suffix(".codes")
+
+
+def prefixes():
+    """HS4 with three or more codes under one heading asked for as that heading, to save requests;
+    the answers must then be filtered with wanted()."""
+    heads = defaultdict(list)
+    for h in HS4:
+        heads[h[:4]].append(h)
+    return [p for k, hs in heads.items() for p in ([k] if len(hs) > 2 else hs)]
+
+
+def wanted(code):
+    return str(code).startswith(tuple(HS4))
 
 
 def get(url, headers=None, tries=4, raw=False, wait=10, retry=(429, 500, 502, 503, 504)):
@@ -155,17 +188,18 @@ def parse_jsonstat(js):
 def comext(month):
     acc = {}
     period = month.replace("-", "")
+    products = product_codes_hs6()   # 120 a request
     for flow_code, flow in (("1", "M"), ("2", "X")):
         for rep in EU27:
-            params = [("format", "JSON"), ("lang", "en"), ("freq", "M"), ("reporter", rep),
-                      ("flow", flow_code), ("time", month),
-                      ("indicators", "VALUE_IN_EUROS"), ("indicators", "QUANTITY_IN_100KG")]
-            params += [("product", p) for p in product_codes_hs6()]
-            js = get(COMEXT + "?" + urllib.parse.urlencode(params))
             cells = defaultdict(dict)
-            for dims, v in parse_jsonstat(js):
-                k = (dims["partner"], dims["product"])
-                cells[k][dims["indicators"]] = v
+            for i in range(0, len(products), 120):
+                params = [("format", "JSON"), ("lang", "en"), ("freq", "M"), ("reporter", rep),
+                          ("flow", flow_code), ("time", month),
+                          ("indicators", "VALUE_IN_EUROS"), ("indicators", "QUANTITY_IN_100KG")]
+                params += [("product", p) for p in products[i:i + 120]]
+                for dims, v in parse_jsonstat(get(COMEXT + "?" + urllib.parse.urlencode(params))):
+                    cells[(dims["partner"], dims["product"])][dims["indicators"]] = v
+                time.sleep(0.5)
             for (par, prod), ind in cells.items():
                 par3 = iso3_from_iso2(par)
                 if par3 is None and not par.isalpha():
@@ -174,7 +208,6 @@ def comext(month):
                     continue
                 add(acc, "comext", iso3_from_iso2(rep), par3, par, flow, prod, period,
                     (ind.get("QUANTITY_IN_100KG") or 0) * 100, ind.get("VALUE_IN_EUROS"), "EUR")
-            time.sleep(0.5)
     return rows_from(acc)
 
 
@@ -199,15 +232,18 @@ def hmrc(month):
             countries[c["CountryId"]] = (c.get("CountryCodeAlpha"), c.get("CountryName"))
         url = res.get("@odata.nextLink")
     acc = {}
-    for h in HS4:
-        lo, hi = int(h.ljust(8, "0")), int(h.ljust(8, "9"))
-        flt = f"MonthId eq {period} and CommodityId ge {lo} and CommodityId le {hi}"
+    pre = prefixes()
+    for i in range(0, len(pre), 8):   # eight ranges of codes a request
+        rng = " or ".join(f"(CommodityId ge {h.ljust(8, '0')} and CommodityId le {h.ljust(8, '9')})" for h in pre[i:i + 8])
+        flt = f"MonthId eq {period} and ({rng})"
         url = HMRC + "/OTS?" + urllib.parse.urlencode({"$filter": flt}, quote_via=urllib.parse.quote)
         while url:
             # HMRC answers 403 when its rate limit is hit, so wait and try again.
             res = get(url, tries=6, wait=30, retry=(403, 429, 500, 502, 503, 504))
             time.sleep(1)
             for r in res.get("value", []):
+                if not wanted(str(r["CommodityId"]).zfill(8)):
+                    continue
                 flow = "M" if r["FlowTypeId"] in (1, 3) else "X"
                 a2, name = countries.get(r["CountryId"], (None, str(r["CountryId"])))
                 add(acc, "hmrc", "GBR", iso3_from_iso2(a2) if a2 else None, name or a2, flow,
@@ -230,7 +266,7 @@ def census(month):
              ("imports", "M", "I_COMMODITY", "GEN_VAL_MO", "GEN_QY1_MO"))
     errors = []
     for path, flow, comm, val, qty in specs:
-        for h in HS4:
+        for h in prefixes():
             # Quantities are only given at the 10-digit level, so ask for HS10 lines.
             params = {"get": f"CTY_CODE,CTY_NAME,{comm},{val},{qty},UNIT_QY1",
                       "COMM_LVL": "HS10", comm: h + "*", "time": month, "key": key}
@@ -250,13 +286,13 @@ def census(month):
             ix = {c: i for i, c in enumerate(head)}
             for r in rows:
                 code, name = r[ix["CTY_CODE"]], r[ix["CTY_NAME"]]
-                if not code.isdigit() or code.startswith("0"):
-                    continue  # totals and country groups
+                if not code.isdigit() or code.startswith("0") or not wanted(r[ix[comm]]):
+                    continue  # totals and country groups, and codes not asked for
                 unit = r[ix["UNIT_QY1"]]
                 kg = float(r[ix[qty]] or 0) * {"KG": 1, "T": 1000}.get(unit, 0)
                 add(acc, "census", "USA", iso3_from_name(name), name, flow, r[ix[comm]], period,
                     kg, r[ix[val]], "USD")
-    if errors and not acc:
+    if errors:   # a month with some codes missing would read as no trade in them
         raise RuntimeError(errors[0])
     return rows_from(acc)
 
@@ -470,6 +506,8 @@ def hkcsd(month):
                 msg = " ".join(status.get("message") or [status.get("description", "")])
                 if "is not defined" in msg:   # month not published yet
                     return []
+                if "No record found" in msg:   # no trade in any of these codes that month
+                    continue
                 raise RuntimeError(f"C&SD answered: {msg[:200]}")
             items += [dict(it, flow=flow, partner=it.get(key), partnerName=it.get(key + "DescEN"))
                       for it in res.get("dataSet") or []]
@@ -609,7 +647,7 @@ def _sunat_fetch(year):
     tariff = sunat_session(SUNAT_TARIFF)
     codes = sorted({c for h in HS4 for c in sunat_codes(tariff, h)})
     op = sunat_session(SUNAT_QUERY)
-    acc = {}
+    acc, failed = {}, []
     # Imports only. SUNAT's export table covers definitive exports and holds about 1% of the scrap
     # exports Peru reports to UN Comtrade (copper scrap 2025: 173 t against 14,000 t), while its
     # imports agree (iron and steel scrap 2025: 740 kt against 743 kt).
@@ -617,9 +655,19 @@ def _sunat_fetch(year):
         for code in codes:
             page = sunat_post(op, SUNAT_QUERY, {"ano_prese": year, "tipo_regimen": regime,
                                                 "part_nandi": code, "accion": "consultarResumenPPais"})
-            for iso2, name, value, kg in sunat_table(page, flow, year):
+            try:
+                table = sunat_table(page, flow, year)
+            except RuntimeError as e:
+                failed.append((code, e))   # one subpartida without a report does not lose the others
+                table = []
+            for iso2, name, value, kg in table:
                 acc[(flow, code, iso2, name)] = [kg, value]
             time.sleep(0.3)
+    if failed:
+        print(f"SUNAT {year}: no report for " + ", ".join(c for c, _ in failed), flush=True)
+        if len(failed) == len(codes):
+            raise failed[0][1]
+        UNANSWERED["sunat"] |= {h for h in HS4 for c, _ in failed if c.startswith(h)}
     return acc
 
 
@@ -808,10 +856,11 @@ def singstat(month):
     y, m = month.split("-")
     period = f"{y} {MONTH_ABBR[int(m) - 1]}"
     acc = {}
-    for hs in HS4:
-        for table, measure in SINGSTAT_TABLES:
-            singstat_rows(acc, singstat_rows_for(table, period, hs), measure, hs, f"{y}{m}")
-            time.sleep(0.3)
+    # Each answer takes several seconds, so six are asked for at a time.
+    asks = [(hs, table, measure) for hs in prefixes() for table, measure in SINGSTAT_TABLES]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for (hs, _, measure), items in zip(asks, pool.map(lambda a: singstat_rows_for(a[1], period, a[0]), asks)):
+            singstat_rows(acc, items, measure, hs, f"{y}{m}")
     return rows_from(acc)
 
 
@@ -823,7 +872,7 @@ def singstat_rows(acc, items, measure, hs, period):
         code, _, desc = line.partition(" - ")
         flow = SINGSTAT_FLOWS.get(it.get("tradeType"))
         market = (it.get("market") or "").strip()
-        if not code.startswith(hs) or not flow or market in SINGSTAT_GROUPS:
+        if not code.startswith(hs) or not wanted(code) or not flow or market in SINGSTAT_GROUPS:
             continue
         num = _num(it.get(measure))
         if not num:
@@ -1164,7 +1213,7 @@ def main():
 
     def run(s):
         """Every month of one source: (summary lines, failed)."""
-        out, bad, empty = [], False, 0
+        out, bad, empty, start = [], False, 0, time.time()
         for month in months:
             try:
                 rows = SOURCES[s](month)
@@ -1176,7 +1225,9 @@ def main():
                 out.append(f"| {s} | {month} | no rows yet |")
                 empty += 1
                 continue
-            (RAW / f"{s}_{month.replace('-', '')}.json").write_text(json.dumps(rows), encoding="utf-8")
+            path = RAW / f"{s}_{month.replace('-', '')}.json"
+            path.write_text(json.dumps(rows), encoding="utf-8")
+            codes_file(path).write_text(",".join(c for c in HS4 if c not in UNANSWERED[s]), encoding="utf-8")
             kt = {f: sum(r["kg"] for r in rows if r["flow"] == f) / 1e6 for f in "XM"}
             unmatched = sorted({r["partnerName"] for r in rows if not r["partnerISO"]})
             note = f"{len(rows)} rows, exports {kt['X']:.1f} kt, imports {kt['M']:.1f} kt"
@@ -1186,11 +1237,11 @@ def main():
         if empty == len(months) >= 6:  # a source that answers but gives nothing has probably changed its format
             out.append(f"| {s} | all | no rows in any month: check whether the source has changed |")
             bad = True
+        print(f"{s}: {len(months)} months in {(time.time() - start) / 60:.0f} minutes", flush=True)
         return out, bad
 
     # Each source is a different host, so with --parallel they download side by side.
     if args.parallel:
-        from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=len(names)) as pool:
             results = list(pool.map(run, names))
     else:
