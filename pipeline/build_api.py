@@ -179,7 +179,7 @@ def views(rows):
 
 def resolve(x, m, sx, sm):
     """The reliability-weighted mean of the exporter's (x) and importer's (m) reports;
-    sx, sm their agreement scores. Where only one side reports, that report."""
+    sx, sm their disagreement scores. Where only one side reports, that report."""
     if not (x > 0) or not (m > 0):
         return max(x, m)
     w = sm / (sx + sm) if sx + sm > 0 else 0.5

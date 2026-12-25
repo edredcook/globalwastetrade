@@ -49,6 +49,9 @@ def tonnes(r):
     w = r.get("netWgt")
     if w in (None, 0) and s(r.get("qtyUnitAbbr")).lower() == "kg":
         w = r.get("qty")
+    # Monthly records without a net weight sometimes give it as the alternative quantity, in kg (unit 8).
+    if w in (None, 0) and r.get("altQtyUnitCode") == 8:
+        w = r.get("altQty")
     return (w or 0) / 1000.0
 
 

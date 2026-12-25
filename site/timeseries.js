@@ -80,7 +80,7 @@ const hideTip=()=>tip.hidden=true;
 // Each material file has its own country list; all are mapped onto one shared index.
 let OECD={};
 const D={codes:[],idx:new Map(),names:[],inc:[],regions:{},years:null,mats:{},nc:0,span:[0,0],modelled:[]};
-// Agreement scores for the reliability-weighted mean (pipeline/build_reliability.py).
+// Disagreement scores for the reliability-weighted mean (pipeline/build_reliability.py).
 let REL={scores:{},median:{}},RELP=null;
 async function load(k){await RELP;if(D.mats[k])return;const r=await GWTData.fetch(k==="plastic"?"flows.json":`flows_${k}.json`);if(!r.ok)throw new Error(r.status);const d=await r.json();
   if(!D.years){D.years=d.years;D.modelled=d.modelled||[]}
