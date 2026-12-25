@@ -218,7 +218,7 @@ const scrapAtoms=(p,y)=>{const o=npOf(p,y);return atoms("scrap",g=>g==="plastic"
 const npRange=n=>{const i=n==="paper"?1:2,v=Object.values(NP).flat().map(r=>r[i]),a=Math.min(...v),b=Math.max(...v);return a===b?a+"%":a+" to "+b+"%"};
 // How each Resolve by method works: a pop-out with the same worked example for every method, and its sources.
 // Each method names who used it ("Method used by") apart from sources it only borrows an idea from ("Idea drawn from").
-function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (2010) BACI: international trade database at the product-level. The 1994–2007 version. CEPII Working Paper 2010-23.","https://www.cepii.fr/PDF_PUB/wp/2010/wp2010-23.pdf"],
+function resolveHelp(pop,btn,sel){const SRCS=[["Gaulier, G. and Zignago, S. (2010) BACI: international trade database at the product-level. The 1994–2007 version. CEPII Working Paper 2010-23.","https://cepii.fr/CEPII/en/publications/wp/abstract.asp?NoDoc=2726"],
   ["Bustos, S. et al. (2025) Tackling discrepancies in trade data: the Harvard Growth Lab international trade datasets. Growth Lab Working Paper 251. Harvard Kennedy School.","https://growthlab.hks.harvard.edu/wp-content/uploads/2025/10/2025-07-glwp-251-tackling-discrepancies-in-trade-data.pdf"],
   ["Feenstra, R.C., Lipsey, R.E., Deng, H., Ma, A.C. and Mo, H. (2005) World trade flows: 1962–2000. NBER Working Paper 11040.","https://www.nber.org/papers/w11040"],
   ["Baldé, C.P., D'Angelo, E., Luda, V., Deubzer, O. and Kuehr, R. (2022) Global Transboundary E-waste Flows Monitor 2022. Bonn: UNITAR.","https://ewastemonitor.info/gtf-2022/"],

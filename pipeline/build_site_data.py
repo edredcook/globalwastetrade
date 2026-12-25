@@ -582,7 +582,8 @@ def reported_fractions(rows, scale, streams):
     scale: model_part_year.py's {"392X": f} (keys "<code>:392X" when the file has several codes):
     the reporter flow's months filed were multiplied by f to make a year, so 1 / f of its tonnes
     were reported and the rest modelled. streams: {stream: [code, ...]}; a stream with several
-    codes takes each code's own scale, weighted by its tonnes. Returns {stream: {"392X": part}},
+    codes takes each code's own scale, weighted by its tonnes, or by its value where the flow
+    reported no weights (ships for breaking, India's exports). Returns {stream: {"392X": part}},
     only for reporter flows with some modelled tonnes; the site counts every other route as reported.
     """
     if not scale:
@@ -594,6 +595,7 @@ def reported_fractions(rows, scale, streams):
     out = {}
     for k, specs in streams.items():
         acc = defaultdict(lambda: [0.0, 0.0])
+        value = defaultdict(lambda: [0.0, 0.0])
         for spec in specs:
             code = code_window(spec)[0]
             for (rep, flow, _), v in select(by_code.get(code, [])).items():
@@ -601,6 +603,9 @@ def reported_fractions(rows, scale, streams):
                 f = scale.get(f"{code}:{key}" if multi else key, 1.0) or 1.0
                 acc[key][0] += v["t"]
                 acc[key][1] += v["t"] / f
+                value[key][0] += v["usd"]
+                value[key][1] += v["usd"] / f
+        acc = {key: w if w[0] > 0 else value[key] for key, w in acc.items()}
         part = {key: round(b / a, 4) for key, (a, b) in acc.items() if a > 0 and b < a * 0.99995}
         if part:
             out[k] = dict(sorted(part.items()))

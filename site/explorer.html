@@ -76,7 +76,7 @@ body{margin:0}
 /* Layout: one long chart-room page. Masthead with sticky page links, material card, full-width map with a side panel of map controls and a Layers menu in the map tools stack, summary panel, chart builder (chart design at the foot of its options), country table, data builder. */
 :root{
   --water:#8db9d3; --sea:#dfe8ec; --land:#f7f9f9;
-  --sea-n:#aed2e8; --land-n:#d5e6bf; --water-n:#6fa8d0; --border-n:#a9bf98; --border:#c3cfd4; --ink:#13212a; --muted:#5a6b74;
+  --sea-n:#aed2e8; --land-n:#d5e6bf; --water-n:#6fa8d0; --border-n:#a9bf98; --border:#c3cfd4; --ink:#13212a; --muted:#566770;
   --panel:#ffffff; --raise:#eef3f5;
   --out:#e0531f;  /* sent / exports: container orange */
   --in:#0f7f86;   /* received / imports: harbour teal */
@@ -654,7 +654,7 @@ tbody tr:hover td{background:var(--raise)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hatchdot{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--muted) 45%,transparent) 0 .8px,transparent .8px 4px)!important;border:1px solid var(--border)}
 .stripedot{background:repeating-linear-gradient(45deg,var(--muted) 0 2.2px,var(--panel) 2.2px 3.6px)!important}
-.btn{border-color:var(--out);padding-inline:16px;cursor:pointer;background:var(--out);color:#fff}
+.btn{border-color:#c94616;padding-inline:16px;cursor:pointer;background:#c94616;color:#fff}
 .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--border)}
 .btn.ghost:hover{border-color:var(--ink);background:var(--raise)}
 .btn.sm{padding-inline:var(--ctl-px)}
@@ -666,11 +666,11 @@ body .xband{background:transparent;border-bottom:0;box-shadow:none}
   .xbar,#moreset,.grpcard,#mnone{--panel:#e9eff2;--raise:#d5dfe4;--border:#b3c1c7}
   body :is(.xbar,#moreset,.grpcard,#mnone){background:transparent;border-color:transparent}
   #moreset{margin-top:-10px;padding-top:0}
-  #map{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}}
+  #map{--border:#c3cfd4;--ink:#13212a;--muted:#566770;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl,.pfview){--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark;background:var(--panel);color:var(--ink);border-color:#2b3b45}
 /* the map under each look: slate, or the light blue and green whatever the device's own dark setting */
 :is([data-maplook="glow"],[data-maplook="dots"],[data-maplook="slate"],[data-maplook="white"]) #map{--sea:var(--msea);--land:var(--mland);--water:#1f3a49;--border:#566a74;--mhalo:#16242e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#16242e;--res:#a48ef0;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;color-scheme:dark}
-[data-maplook="black"] #map{--sea-n:var(--msea);--land-n:var(--mland);--land:#f7f9f9;--water-n:#6fa8d0;--border-n:#a9bf98;--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#fff;--res:#6b4fb3;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
+[data-maplook="black"] #map{--sea-n:var(--msea);--land-n:var(--mland);--land:#f7f9f9;--water-n:#6fa8d0;--border-n:#a9bf98;--border:#c3cfd4;--ink:#13212a;--muted:#566770;--panel:#fff;--res:#6b4fb3;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
 :is([data-maplook="nat"],[data-maplook="grey"]) #legend{--mx:var(--out);--mi:var(--in);--mn:var(--net)}
 /* black marks need the map's own green behind them on the dark card */
 [data-maplook="black"] #legend .lk svg{background:var(--mland);box-shadow:0 0 0 3px var(--mland);border-radius:2px;margin-inline:3px}
@@ -686,7 +686,7 @@ body .xband{background:transparent;border-bottom:0;box-shadow:none}
 :root:not(.xlight) :is(.mapbox,aside.side,.builder,#tsview,.card.dl,.pfview) :is(.seg button[aria-pressed="true"],.ctlbtn[aria-pressed="true"],.charttype button[aria-pressed="true"],.charttype button[aria-selected="true"]){background:#4d6573;color:#fff;border-color:#7d97a5}
 .mapbox .bar svg{background:none}
 select.savebg{width:auto;flex:0 0 auto;align-self:center}
-:root.xlight{--border:#c3cfd4;--ink:#13212a;--muted:#5a6b74;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
+:root.xlight{--border:#c3cfd4;--ink:#13212a;--muted:#566770;--panel:#ffffff;--raise:#eef3f5;--line2:#b3c1c7;--out:#e0531f;--in:#0f7f86;--net:#8f6a00;--res:#6b4fb3;--warn:#b7791f;--ok:#2f7d4f;--hi:#ffd9c4;--g-hic:#c8423b;--g-umc:#3a9a5b;--g-lmc:#8a5fb8;--g-lic:#2f6fb5;--g-ns:#8a979e;color-scheme:light}
 :root.xdark{--border:#40535e;--ink:#f6f8f9;--muted:#c3d0d6;--panel:#1c2a33;--raise:#26363f;--line2:#4a5f6b;--out:#ff7a3d;--in:#3cc3c4;--res:#a48ef0;--net:#e3b84f;--warn:#e0a84a;--ok:#5cc48a;--hi:#5a2a14;--g-hic:#ec6a5e;--g-umc:#5cc483;--g-lmc:#b08de0;--g-lic:#6ea6e8;--g-ns:#7c8a92;--ch-ink:#f6f8f9;--ch-text:#c3d0d6;color-scheme:dark}
 </style>
 <link rel="stylesheet" href="controls.css?v=d3f1b6c19b">
@@ -941,7 +941,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
     <div class="ctl" id="yearbox"><select id="year" aria-label="Year"></select><span class="yrsel" id="dltobox" hidden>to<select id="dlto" aria-label="Last year in the file"></select></span></div>
     <div class="ctl" id="yearsbox" hidden><div class="yrsh"><span class="yrsel"><select id="y0s" aria-label="First year"></select>to<select id="y1s" aria-label="Last year"></select></span></div><div class="dual"><div class="track"></div><div class="fill" id="yfill"></div><input type="range" id="y0" aria-label="First year"><input type="range" id="y1" aria-label="Last year"></div></div>
     <div class="ctl"><div class="seg" id="measure" role="group" aria-label="Measure"><button data-m="t" aria-pressed="true">Tonnes</button><button data-m="usd" aria-pressed="false">US$</button><button data-m="ppt" aria-pressed="false">US$ per tonne</button></div></div>
-    <div class="ctl grow"><div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="Country" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
+    <div class="ctl grow"><div class="findrow"><div class="findcombo"><input type="text" id="find" placeholder="Country" aria-label="Select a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="findx" id="findx" aria-label="Clear the country" title="Clear the country" hidden>×</button><div class="grpsug findsug" id="findsug" role="listbox" tabindex="-1" aria-label="Countries" hidden></div></div><button class="ctlbtn grpbtn" id="grpbtn" type="button" aria-expanded="false" aria-controls="grpcard" title="Pick several countries to treat as one group, like a region"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Group</button></div></div>
     <span class="xacts"><button type="button" class="ctlbtn" id="aiview" data-copy="#view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8.5" rx="1.2"/><path d="M10.5 2.5h-7a1 1 0 0 0-1 1v7.5"/></svg><span>Copy AI prompt</span></button><button type="button" class="ctlbtn act clr rst" id="resetall" title="Start again from the default view"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v3.3h3.3"/></svg>Reset all</button><button type="button" class="ctlbtn act exp" id="morebtn" aria-expanded="false" aria-controls="moreset"><span id="morel">More</span><em id="moren" hidden></em></button></span>
   </div>
 </div>
@@ -995,7 +995,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
       <div class="ctl"><span class="hint" tabindex="0" data-tip="Regions, income groups and OECD membership as in the year shown; blocs with their current members. You can add or remove countries after choosing one.">Start from</span><select id="grppre" aria-label="Start from"></select></div>
       <div class="ctl"><span>Name</span><input type="text" id="grpname" maxlength="40" aria-label="Group name"></div>
       <div class="ctl grpmem"><span>Countries <output id="grpn"></output></span><div class="grpchips" id="grpchips"></div>
-        <div class="grpcombo"><input type="text" id="grpadd" placeholder="Add a country" aria-label="Add a country to the group" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="grpsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="grpsug" id="grpsug" role="listbox" aria-label="Countries" hidden></div></div></div>
+        <div class="grpcombo"><input type="text" id="grpadd" placeholder="Add a country" aria-label="Add a country to the group" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="grpsug" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="grpsug" id="grpsug" role="listbox" tabindex="-1" aria-label="Countries" hidden></div></div></div>
       <div class="actions"><button class="btn" id="grpgo" type="button">Show group</button><button class="ctlbtn act clr" id="grpoff" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>Clear group</button></div>
     </div>
   </section>
@@ -1007,7 +1007,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
     <div class="mapmain">
       <div class="mapwrap">
         <div class="maphead"><h2 id="maptitle">Loading…</h2></div>
-        <svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of plastic waste trade flows"></svg>
+        <svg id="map" viewBox="0 0 960 500" role="img" aria-labelledby="maptitle"></svg>
         <div class="zhint">Drag to move. Ctrl + scroll or pinch to zoom.</div>
         <div class="zoomctl" role="toolbar" aria-label="Map tools"><button id="zlayers" type="button" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zin" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zgap" aria-hidden="true"></span><button id="zreset" type="button" aria-label="Whole map" title="Whole map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button><button class="fsbtn" id="zfull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
         <div class="layers" id="layers" role="dialog" aria-label="Layers" hidden>
@@ -1229,8 +1229,8 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="text.js?v=18bda190f7"></script>
 <script src="glossary.js?v=b1812a81e6"></script>
 <script src="matcol.js?v=d2b5945535"></script>
-<script src="controls.js?v=7c1814a74d"></script>
-<script src="timeseries.js?v=09077b0ec2"></script>
+<script src="controls.js?v=b57717afec"></script>
+<script src="timeseries.js?v=8b168dd0a5"></script>
 <script src="profile.js?v=5bd81326cf"></script>
 <script src="aiview.js?v=8cd1fc5f58"></script>
 <script src="ai.js?v=48d470c57e"></script>
@@ -1328,6 +1328,11 @@ const isDef=k=>!HON[k].byInc&&+HON[k].f===+HS[k].f;
 for(const k in HS)HON[k]=HDEF(k);
 // Claims keep each group's saved shares and ticks.
 for(const k in HS){const s=HS[k];if(!s.claim)continue;try{const sv=JSON.parse(localStorage.getItem(GSTORE(s.own))||"null");if(sv&&sv.streams&&sv.streams[s.sk])HON[k].on=sv.streams[s.sk].on!==false}catch(e){}}
+// xs= in the address: what differs from the page's own ticks ("none" when nothing does), so a link opens the same streams
+// whatever the reader last ticked. A stream by its key, plastic scrap as "scrap", a polymer as "poly-PE" and a part as "group.part".
+const XSQ=new URLSearchParams(location.search).get("xs"),XSET=new Set((XSQ||"").split(","));
+if(XSQ!=null){for(const k in HS)HON[k].on=!HS[k].off!==XSET.has(k);
+  for(const x of XSET){const i=x.indexOf("."),y=x.slice(0,i)+"|"+x.slice(i+1);if(i>0&&CONTENT&&GROUPS.includes(x.slice(0,i)))INOFF0.includes(y)?INOFF.delete(y):INOFF.add(y)}}
 recount();
 // Each group's claims are saved in that group's store, so the shares carry over between selections.
 function saveShares(){for(const g of GROUPS){const ks=Object.keys(HS).filter(k=>HS[k].claim&&HS[k].own===g);if(!ks.length)continue;
@@ -1347,7 +1352,7 @@ const S={basis:"split",imp:new URLSearchParams(location.search).get("imp")!=="0"
 // Hong Kong: "cn" counts it as part of mainland China (the default, Ed 30 Nov 2026); "sep" keeps it as its own economy.
 // From the page address if given, otherwise the reader's last choice (shared with the Trends page).
 const HKM=(()=>{const q=new URLSearchParams(location.search).get("hk");if(q==="cn"||q==="sep")return q;try{return localStorage.getItem("gwt-hk2")==="sep"?"sep":"cn"}catch(e){return "cn"}})(),HKCN=HKM==="cn";
-S.scrap=GROUPS.includes("plastic");
+S.scrap=GROUPS.includes("plastic")&&!XSET.has("scrap");
 let TAB=routeOf(location.hash)[0];// the tab showing: map, single, time or data
 // While the page starts up, the link's and the carried-over choices are replayed one by one: resolving and drawing wait
 // until all are in (letGo), and then happen once. DUE: 1 draw, 2 resolve, 4 material amounts.
@@ -1561,6 +1566,7 @@ const SROWS=GROUPS.includes("plastic")?BASE.concat(BASEI):(data.scrap||[]).map(r
   .concat((data.scrapImp||[]).map(r=>({v:r[0],ex:String(r[1]),rc:String(r[2]),t:r[3],usd:r[4],est:0,imp:r[5],basis:"imputed, "+IMPHOW[r[5]]}))).filter(r=>C[r.ex]&&C[r.rc]);
 for(const r of SROWS){r.t0=r.t;r.u0=r.usd}
 if(HASP){try{const sv=JSON.parse(localStorage.getItem("gwt-poly")||"null");if(sv)for(const k of PKEYS)if(typeof sv[k]==="boolean")PON[k]=sv[k]}catch(e){}
+  if(XSQ!=null)for(const k of PKEYS)PON[k]=!XSET.has("poly-"+k);
   for(const k of PKEYS)HSCOL[k]=POLY[k].col}
 if(SPD){const sh=polyShares(PD.routes);for(const r of SROWS){const f=sh(r.v,r.ex,r.rc);r.pt=f?f[0].map(x=>x*r.t):null;r.pu=f?f[1].map(x=>x*r.usd):null}}
 // Non-plastic shares of each polymer's scrap this year. A route without polymer data is taken as other plastics.
@@ -1568,7 +1574,7 @@ const NPY=Object.fromEntries(PKEYS.map(p=>[p,GWTC.npOf(p,YEAR)])),SATY=PKEYS.map
 // Paper and metal found in plastic scrap: the part's tonnes on every scrap route, from that route's polymers.
 for(const vk in HS){const n=HS[vk].np;if(!n)continue;
   const part=r=>{if(!r.pt){const f=NPY.pother[n];return [r.t0*f,r.u0*f]}let t=0,u=0;PKEYS.forEach((p,j)=>{t+=r.pt[j]*NPY[p][n];u+=r.pu[j]*NPY[p][n]});return [t,u]};
-  const rows=imp=>SROWS.filter(r=>!r.imp===!imp).map(r=>{const [t,u]=part(r);return {...r,t,usd:u,pt:null,pu:null}}).filter(r=>r.t>0);
+  const rows=imp=>SROWS.filter(r=>!r.imp===!imp).map(r=>{const [t,u]=part(r);return {...r,t,usd:u,pt:null,pu:null}}).filter(r=>r.t>0||r.usd>0);
   HROWS[vk]=rows(false);HIMP[vk]=rows(true)}
 const polyOn=()=>PKEYS.filter(k=>PON[k]),polyAll=()=>!HASP||PKEYS.every(k=>PON[k]);
 // Share of each polymer's scrap that the plastic total counts: all of it for whole shipments; for material content,
@@ -1581,9 +1587,9 @@ function applyPoly(){CF=CONTENT?SATY.map(A=>d3.sum(A,a=>ownerOf("scrap",a)==="pl
     let t=0,u=0;for(let j=0;j<4;j++)if(ix[j]){t+=r.pt[j]*CF[j];u+=r.pu[j]*CF[j]}r.t=t;r.usd=u}}
 if(HASP&&!polyOn().length)S.scrap=false;
 // The plastic scrap in a row, by ticked polymer: [[key, tonnes, US$], ...] (one "scrap" part without polymer data).
-function scrapParts(r){const sc=r.t-(r.hid||0),su=r.usd-(r.hu||0);if(!(sc>1e-6))return [];if(!HASP||!r.pt)return [["scrap",sc,su]];
+function scrapParts(r){const sc=Math.max(0,r.t-(r.hid||0)),su=r.usd-(r.hu||0);if(!(sc>1e-6||su>.5))return [];if(!HASP||!r.pt)return [["scrap",sc,su]];
   const on=PKEYS.map((k,j)=>[k,j]).filter(([k])=>PON[k]),st=d3.sum(on,([,j])=>r.pt[j]*CF[j]),sv=d3.sum(on,([,j])=>r.pu[j]*CF[j]);
-  return on.map(([k,j])=>[k,st>0?sc*r.pt[j]*CF[j]/st:0,sv>0?su*r.pu[j]*CF[j]/sv:0]).filter(x=>x[1]>1e-6)}
+  return on.map(([k,j])=>[k,st>0?sc*r.pt[j]*CF[j]/st:0,sv>0?su*r.pu[j]*CF[j]/sv:0]).filter(x=>x[1]>1e-6||x[2]>.5)}
 // Non-plastic in a row's plastic scrap, ticked polymers only, whoever counts it: {paper, metal, other} in tonnes.
 function scrapNP(r){const o={paper:0,metal:0,other:0};if(!r.pt)return null;PKEYS.forEach((p,j)=>{if(PON[p])for(const n in o)o[n]+=r.pt[j]*NPY[p][n]});return o}
 const listAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
@@ -1608,7 +1614,10 @@ const RKN=new Map(),rkN=c=>{let i=RKN.get(c);if(i===undefined)RKN.set(c,i=RKN.si
 // One route from its two reports (either may be missing), by the method chosen.
 function pairOne(x,i,fk){
     let t,usd,est,basis,pt=null,pu=null,mt;const md=r=>r.t*(r.mf||0);
-    if(x&&i){basis="both reported";
+    // a report with a value but no weight is a missing weight, not 0 t: the quantity comes from the other report, whatever the method
+    if(x&&i&&!(x.t>0&&i.t>0)){const p=x.t>=i.t?x:i,q=x.usd>=i.usd?x:i;t=p.t;usd=q.usd;est=p.est;mt=md(p);if(p.pt&&q.pu){pt=p.pt;pu=q.pu}
+      basis=t>0?`both reported, weight from the ${p===x?"exporter":"importer"} only`:"both reported, without weight"}
+    else if(x&&i){basis="both reported";
       if(S.resolve==="rel"){const w=relW(x.ex,x.rc),mix=(a,b)=>w*a+(1-w)*b;t=mix(x.t,i.t);usd=mix(x.usd,i.usd);est=x.est&&i.est;mt=mix(md(x),md(i));
         if(x.pt&&i.pt){pt=x.pt.map((a,j)=>mix(a,i.pt[j]));pu=x.pu.map((a,j)=>mix(a,i.pu[j]))}}
       else if(S.resolve==="mean"||S.resolve==="high"){t=(x.t+i.t)/2;usd=(x.usd+i.usd)/2;est=x.est&&i.est;mt=(md(x)+md(i))/2;if(x.pt&&i.pt){pt=x.pt.map((a,j)=>(a+i.pt[j])/2);pu=x.pu.map((a,j)=>(a+i.pu[j])/2)}
@@ -1618,20 +1627,27 @@ function pairOne(x,i,fk){
     else if(x){t=x.t;usd=x.usd;est=x.est;basis="exporter only";pt=x.pt;pu=x.pu;mt=md(x)}
     else{t=i.t;usd=i.usd;est=i.est;basis="importer only";pt=i.pt;pu=i.pu;mt=md(i)}
     return {t,usd,est,basis,pt,pu,mt}}
+// Where a resolved quantity's weight comes from: tonnes with a weight from both sides, the exporter only and the importer only.
+const byOf=o=>{const b=o.basis;return b==="both reported"?[o.t,0,0]:/exporter only$/.test(b)?[0,o.t,0]:/importer only$/.test(b)?[0,0,o.t]:[0,0,0]};
+const byAdd=(r,h,t)=>{if(h.t>0){const b=h.by||byOf(h),a=r.by||(r.by=[0,0,0]);for(let j=0;j<3;j++)a[j]+=b[j]*t/h.t}};
+// the same in words, for one route: "both reported", or the percentage of each when its streams differ
+const byTxt=r=>{const b=r.by||[0,0,0],T=b[0]+b[1]+b[2],N=["both reported","exporter only","importer only"];if(!(T>0))return "value only, no weight reported";
+  const L=b.map((x,j)=>[x/T,N[j]]).filter(x=>x[0]>=.0005);return L.length===1?L[0][1]:L.map(([f,n])=>`${n} ${pcR(f)}`).join(", ")};
 // The reports behind a row that counts Hong Kong with mainland China (r.pa), each cut to the polymers the row counts now.
 const partsOf=r=>{const T=d3.sum(r.pa,p=>p.t),U=d3.sum(r.pa,p=>p.usd),ft=T>0?r.t/T:0,fu=U>0?r.usd/U:0;
   return r.pa.map(p=>({...p,t:p.t*ft,usd:p.usd*fu,pt:r.pt?r.pt.map(a=>T>0?a*p.t/T:0):null,pu:r.pu?r.pu.map(a=>U>0?a*p.usd/U:0):null}))};
 // China incl. Hong Kong: trade with each is resolved on its own, then the two are added.
 function pairParts(x,i,fk){const m=new Map();
   [x,i].forEach((r,v)=>{if(r)for(const p of partsOf(r)){const k=p.ex+">"+p.rc;let q=m.get(k);if(!q)m.set(k,q=[null,null]);q[v]=p}});
-  const L=[...m.values()].map(q=>pairOne(q[0],q[1],fk)),s=k=>d3.sum(L,o=>o[k]),v4=k=>L.every(o=>o[k])?L[0][k].map((_,j)=>d3.sum(L,o=>o[k][j])):null;
-  return {t:s("t"),usd:s("usd"),mt:s("mt"),est:d3.max(L,o=>+o.est||0),basis:x&&i?"both reported":x?"exporter only":"importer only",pt:v4("pt"),pu:v4("pu")}}
+  const L=[...m.values()].map(q=>({...pairOne(q[0],q[1],fk),hk:[q[0]||q[1]].some(p=>p.ex==="344"||p.rc==="344")})),s=k=>d3.sum(L,o=>o[k]),v4=k=>L.every(o=>o[k])?L[0][k].map((_,j)=>d3.sum(L,o=>o[k][j])):null;
+  return {t:s("t"),usd:s("usd"),mt:s("mt"),est:d3.max(L,o=>+o.est||0),basis:L.every(o=>o.basis===L[0].basis)?L[0].basis:L.map(o=>`${o.hk?"Hong Kong":"mainland China"}: ${o.basis}`).join("; "),
+    by:L.map(byOf).reduce((a,b)=>a.map((v,j)=>v+b[j]),[0,0,0]),pt:v4("pt"),pu:v4("pu")}}
 function pairUp(RAW,fk=HFR){
   const m=new Map();for(const r of RAW){const k=rkOf(r);let p=m.get(k);if(!p)m.set(k,p=[null,null]);p[r.v]=r}
   const out=[],hf=S.resolve==="high"&&fk||null;
   for(const [x,i] of m.values()){
-    const s=x||i,{t,usd,est,basis,pt,pu,mt}=(s.pa?pairParts:pairOne)(x,i,hf);
-    const o={v:2,ex:s.ex,rc:s.rc,rk:s.rk,t:Math.round(t*100)/100,usd:Math.round(usd),est,basis,mf:t>0?Math.min(1,mt/t):0};if(pt){o.pt=pt;o.pu=pu}out.push(o);
+    const s=x||i,{t,usd,est,basis,by,pt,pu,mt}=(s.pa?pairParts:pairOne)(x,i,hf);
+    const o={v:2,ex:s.ex,rc:s.rc,rk:s.rk,t:Math.round(t*100)/100,usd:Math.round(usd),est,basis,mf:t>0?Math.min(1,mt/t):0};if(by)o.by=by;if(pt){o.pt=pt;o.pu=pu}out.push(o);
   }
   return out;
 }
@@ -1653,7 +1669,7 @@ function resolve(){if(HOLD){DUE|=2;return}
   const RAW=S.scrap?nz(BASE):[],out=pairUp(RAW);BWORLD=[[0,0],[0,0],[0,0]];
   const keep=r=>{const k=bKeep(r);BWORLD[r.v][0]+=r.t;BWORLD[r.v][1]+=r.imp?r.t:r.t*(r.mf||0);if(!k)return null;
     const o={...r,hid:0,hu:0,hs:null,hsu:null};if(k!==1){o.t=r.t*k;o.usd=r.usd*k;if(r.pt){o.pt=r.pt.map(x=>x*k);o.pu=r.pu.map(x=>x*k)}}
-    o.mt=bMod(r,o.t);o.it=r.imp?o.t:0;
+    o.mt=bMod(r,o.t);o.it=r.imp?o.t:0;o.by=null;if(r.v===2)byAdd(o,r,o.t);
     // the plastic scrap part on its own, for Get the data: imputed tonnes, how (bits, see IMPBIT) and weight estimated
     o.si=o.it+o.mt;o.sh=(r.imp?1<<r.imp:0)|(o.mt>0?1:0);o.sest=r.est;return o};
   const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[],out).map(keep).filter(Boolean);
@@ -1664,7 +1680,7 @@ function resolve(){if(HOLD){DUE|=2;return}
       for(const h of hViews(k)){const {v,ex,rc}=h,f=shareOf(k,ex),key=v*16777216+rkOf(h),kb=bKeep(h);
         BWORLD[v][0]+=h.t*f;BWORLD[v][1]+=h.imp?h.t*f:h.t*f*(h.mf||0);if(!kb)continue;let r=idx.get(key);
         if(!r){r={v,ex,rc,rk:h.rk,t:0,usd:0,est:false,basis:"embedded plastic only",hid:0,hu:0,hs:null,hsu:null,mt:0,it:0};rows.push(r);idx.set(key,r)}
-        const tt=h.t*f*kb,uu=h.usd*f*kb,md=bMod(h,tt);r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=md;if(h.imp)r.it+=tt;
+        const tt=h.t*f*kb,uu=h.usd*f*kb,md=bMod(h,tt);r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=md;if(h.imp)r.it+=tt;if(v===2)byAdd(r,h,tt);
         // stream by stream, for Get the data: imputed tonnes, how (bits, see IMPBIT), weight estimated and resolved basis
         if(h.imp||md>0){(r.hsi||(r.hsi={}))[k]=(r.hsi[k]||0)+(h.imp?tt:md);(r.hsh||(r.hsh={}))[k]=(r.hsh[k]||0)|(h.imp?1<<h.imp:1)}
         if(h.est)(r.hse||(r.hse={}))[k]=Math.max(r.hse[k]||0,h.est===2?2:1);if(v===2&&h.basis)(r.hsb||(r.hsb={}))[k]=h.basis;if(!core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt;(r.hsu||(r.hsu={}))[k]=(r.hsu[k]||0)+uu}}
@@ -2259,7 +2275,7 @@ function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
     .each(r=>r.sw=sw(r[w])).attr("vector-effect","non-scaling-stroke").attr("d",r=>arcD(r,pos[r.ex],pos[r.rc]))
     .attr("stroke",(r,i)=>PPT?PR.col(r):GRAD?`url(#lg${i})`:S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):S.rdir==="in"?css("--mi"):css("--mx"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
-    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(r.basis)}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
+    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(byTxt(r))}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
     .on("mouseleave",hideTip).on("click",(e,r)=>{if(!stray(e))select(S.sel===r.ex?r.rc:r.ex)});
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
     const tmid=routeMix()(.5),tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):GRAD?MLFIX()?tmid:c:S.rdir==="in"?css("--mi"):css("--mx");
@@ -2376,8 +2392,8 @@ function drawFocusRegions(rs,w){
 function bars(arr,color,m,lab=name){const vals=arr.map(d=>d[1]).filter(v=>v!=null);const mx=d3.max(vals)||1;return arr.map(([k,v,a])=>{const sm=m==="ppt"&&v!=null&&a&&small(a.t);return `<div class="row${sm?" small":""}" data-c="${esc(k)}" role="button" tabindex="0"><span class="nm">${esc(lab(k))}</span><span class="v">${fmt(v,m)}${sm?" · small trade":""}</span><span class="b" style="width:${v==null?0:Math.max(2,v/mx*100)}%;background:${typeof color==="function"?color(k):color}"></span></div>`}).join("")}
 function topBy(rs,key,m,n){const g=d3.rollups(rs,v=>agg(v),r=>r[key]).map(([k,a])=>[k,mval(a,m),a]).filter(d=>d[1]!=null);
   if(m==="ppt")g.sort((a,b)=>b[2].t-a[2].t);else g.sort((a,b)=>b[1]-a[1]);return g.slice(0,n)}
-function ledger(){const v=S.view;if(v===2){const rs=routes(2);const b=d3.rollup(rs,x=>d3.sum(x,r=>r.t),r=>r.basis);const t=d3.sum(rs,r=>r.t)||1;
-  return `<span data-def="res">Resolved</span> by ${RMETH[S.resolve]}. ${d3.format(".0%")((b.get("both reported")||0)/t)} of the quantity is reported by both sides, ${d3.format(".0%")((b.get("exporter only")||0)/t)} by the exporter only and ${d3.format(".0%")((b.get("importer only")||0)/t)} by the importer only.`}
+function ledger(){const v=S.view;if(v===2){const b=[0,0,0];for(const r of routes(2))if(r.by)r.by.forEach((x,j)=>b[j]+=x);const t=b[0]+b[1]+b[2]||1,p=j=>d3.format(".0%")(b[j]/t);
+  return `<span data-def="res">Resolved</span> by ${RMETH[S.resolve]}. ${p(0)} of the quantity is reported by both sides, ${p(1)} by the exporter only and ${p(2)} by the importer only.`}
   const o=agg(R.filter(r=>r.v===1-v&&pass(r))),r2=agg(routes(2));return `The other side of the ledger: ${v===0?"importers":"exporters"} report <b>${fT(o.t)}</b> and <b>${fU(o.usd)}</b> for the same trade. <span data-def="res">Resolved</span>: <b style="color:var(--res)">${fT(r2.t)}</b>.`}
 // The summary's breakdown: one bar per selected material, then one per stream. For one country's exports or imports
 // (one=true) the plastic scrap polymers count as one stream, Plastic scrap, and the ten largest streams are listed.
@@ -3032,9 +3048,10 @@ function dlSet(det,sel){const G=new Map(),SC=sel?new Set(Object.keys(C).filter(c
     if(!o)G.set(k,o={ex:r.ex,rc:r.rc,it,c:[],a:[zero(),zero(),zero()],b:[]});
     const x=o.a[r.v];if(!x)return;if(!o.c.includes(it.c))o.c.push(it.c);x.t+=t;x.u+=u;x.i+=imp;x.h|=how;x.e=Math.max(x.e,est===2?2:est?1:0);if(r.v===2&&basis&&!o.b.includes(basis))o.b.push(basis)};
   for(const r of R){if(SC&&!SC.has(r.ex)&&!SC.has(r.rc)||!pass(r))continue;
+    // a report with a value but no weight keeps its row
     const sc=r.t-(r.hid||0);
-    if(S.scrap&&sc>1e-9)for(const [k,t,u] of scrapParts(r))put(r,item(k,k!=="scrap"),t,u,(r.si||0)*t/sc,r.sh||0,r.sest||0,r.basis);
-    if(r.hs)for(const k in r.hs){const t=r.hs[k];if(t>0)put(r,item(k,false),t,r.hsu[k]||0,(r.hsi&&r.hsi[k])||0,(r.hsh&&r.hsh[k])||0,(r.hse&&r.hse[k])||0,r.hsb&&r.hsb[k])}}
+    if(S.scrap)for(const [k,t,u] of scrapParts(r))put(r,item(k,k!=="scrap"),t,u,sc>0?(r.si||0)*t/sc:0,r.sh||0,r.sest||0,r.basis);
+    if(r.hs)for(const k in r.hs){const t=r.hs[k],u=r.hsu[k]||0;if(t>0||u>0)put(r,item(k,false),t,u,(r.hsi&&r.hsi[k])||0,(r.hsh&&r.hsh[k])||0,(r.hse&&r.hse[k])||0,r.hsb&&r.hsb[k])}}
   // a year modelled whole, with no months filed to split it by (older builds), counts as imputed throughout
   const RG=new Map();for(const c in C){const g=regOf(c);if(g&&!RG.has(C[c][0]))RG.set(C[c][0],g)}const reg=c=>regOf(c)||(C[c]&&RG.get(C[c][0]))||"";
   const r2=x=>Math.round(x*100)/100,WHOLE=MODY.has(YEAR)&&!HASPART,src=`UN Comtrade ${YL0}${NATL}`;
@@ -3050,7 +3067,7 @@ function dlSet(det,sel){const G=new Map(),SC=sel?new Set(Object.keys(C).filter(c
       exporter_iso:iso(o.ex),exporter:name(o.ex),exporter_income:inc(o.ex),exporter_region:reg(o.ex),
       importer_iso:iso(o.rc),importer:name(o.rc),importer_income:inc(o.rc),importer_region:reg(o.rc),
       res_t:r2(s.t),res_usd:Math.round(s.u),res_ppt:s.t>0?Math.round(s.u/s.t):"",res_imp:r2(s.i),
-      res_basis:[...o.b].map(b=>b==="both reported"?`${b} (${RMETH[S.resolve]})`:b).join("; "),
+      res_basis:[...new Set(o.b.map(b=>b.replace(/both reported(?!,)/g,m=>`${m} (${RMETH[S.resolve]})`)))].join("; "),
       ex_t:r2(x.t),ex_usd:Math.round(x.u),ex_imp:r2(x.i),ex_est:EST[x.e],im_t:r2(m.t),im_usd:Math.round(m.u),im_imp:r2(m.i),im_est:EST[m.e],mirror:x.t>0&&m.t>0?Math.round(m.t/x.t*1000)/1000:"",
       how,source:src}};
   let all=null;return {length:L.length,head:n=>all?all.slice(0,n):L.slice(0,n).map(row),all:()=>all||(all=L.map(row))}}
@@ -3458,7 +3475,7 @@ $("#hpoff").onclick=()=>{const ks=claimKs();if(ownOnly()){for(const k of ks)HON[
 // The materials and the count live in the address, so a view can be shared; changing them reloads the data.
 const matURL=(gs,content=CONTENT)=>{const u=new URL(location.href),list=GORD.filter(g=>gs.includes(g));u.hash=TAB==="map"?"":location.hash;
   u.searchParams.set("mat",!list.length?"none":list.length===GORD.length?"all":list.join(","));
-  u.searchParams.delete("part");u.searchParams.delete("ov");
+  u.searchParams.delete("part");u.searchParams.delete("ov");u.searchParams.delete("xs");
   if(content)u.searchParams.set("count","content");else u.searchParams.delete("count");
   if(S.sel)u.searchParams.set("c",S.sel);else u.searchParams.delete("c");
   if(!yearsOf(list.length?list:GROUPS).includes(YEAR))u.searchParams.delete("year");return u},
@@ -3568,7 +3585,7 @@ function cMatch(q,skip){q=cNorm(q);const L=skip&&skip.size?ALLC.filter(o=>!skip.
  {const inp=$("#grpadd"),sug=$("#grpsug"),norm=cNorm;
   let hits=[],hi=0;
   const find=q=>cMatch(q,new Set(draft.members));
-  const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" id="grpo${j}" data-c="${o.k}" aria-selected="${j===hi}">${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
+  const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" tabindex="-1" id="grpo${j}" data-c="${o.k}" aria-selected="${j===hi}">${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
     inp.setAttribute("aria-activedescendant",hits.length?"grpo"+hi:"")};
   const show=()=>{hits=find(inp.value);hi=0;paint();$("#grpgo").disabled=!draft.members.length&&!norm(inp.value);sug.hidden=false;inp.setAttribute("aria-expanded","true")};
   const hide=()=>{sug.hidden=true;inp.setAttribute("aria-expanded","false")};
@@ -3617,7 +3634,7 @@ $("#mapreset").onclick=()=>{if(S.sel)select(null);if(S.region)setRegion(null);sv
 // iPad only sends 'change' when the box loses focus, so a typed name could sit there unused). The box shows the
 // country picked, on the map or here; × or an emptied box clears it.
 {const inp=$("#find"),sug=$("#findsug"),clr=$("#findx");let hits=[],hi=0,typed=false;
-  const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" id="fndo${j}" data-c="${o.k}" aria-selected="${j===hi}"${o.k===S.sel?' class="cur"':""}>${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
+  const paint=()=>{sug.innerHTML=hits.length?hits.map((o,j)=>`<button type="button" role="option" tabindex="-1" id="fndo${j}" data-c="${o.k}" aria-selected="${j===hi}"${o.k===S.sel?' class="cur"':""}>${esc(o.n)}</button>`).join(""):`<div class="none">No country matches</div>`;
     inp.setAttribute("aria-activedescendant",hits.length?"fndo"+hi:"")};
   const show=()=>{hits=typed?cMatch(inp.value):ALLC;hi=Math.max(0,typed?0:hits.findIndex(o=>o.k===S.sel));paint();sug.hidden=false;inp.setAttribute("aria-expanded","true");
     if(!typed){const b=$("#fndo"+hi);if(b)sug.scrollTop=b.offsetTop-sug.clientHeight/2+b.offsetHeight/2;else sug.scrollTop=0}};
@@ -3700,11 +3717,15 @@ const VS=[["bas","#basis"],["rm","#resmethod"],["sch","#scheme"],["bsch","#bsche
 const viewState=()=>{const o={};for(const [k,sel,a] of VQ){const b=document.querySelector(sel+' button[aria-pressed="true"]');if(b&&b.dataset[a]!=null)o[k]=b.dataset[a]}o.inc=S.incf;o.rd=S.rdir;o.reg=S.region||"";
   for(const [k,sel] of VS){const el=$(sel);if(el)o[k]=String(el.value)}o.nr=S.hatch?"on":"off";o.lv=B.lv.join(".");return o};
 const VDEF=viewState();
+// Streams, polymers and parts whose ticks differ from the page's own (see XSQ)
+const xsNow=()=>[...Object.keys(HS).filter(k=>HROWS[k].length&&HON[k].on===!!HS[k].off),...(GROUPS.includes("plastic")&&BASE.length&&!S.scrap?["scrap"]:[]),...(HASP?PKEYS.filter(k=>!PON[k]).map(k=>"poly-"+k):[]),
+  ...(CONTENT?[...INOFF].filter(x=>!INOFF0.includes(x)).concat(INOFF0.filter(x=>!INOFF.has(x))).map(x=>x.replace("|",".")):[])].join(",");
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
   for(const k in V){if(V[k]!==VDEF[k])p.set(k,V[k]);else p.delete(k)}
   if(S.sel)p.set("c",S.sel);else p.delete("c");
   if(GRP)p.set("grp",GRP.name+"~"+GRP.members.map(iso).join(","));else p.delete("grp");
   p.delete("bf");
+  const xs=xsNow();if(xs||full)p.set("xs",xs||"none");else p.delete("xs");
   if(full){p.set("year",YEAR);p.set("hk",HKM)}
   if(hash!==undefined)u.hash=hash;return u.toString()}
 {const q=new URLSearchParams(location.search);
