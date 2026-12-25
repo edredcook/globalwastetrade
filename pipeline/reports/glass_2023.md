@@ -1,13 +1,13 @@
 # Glass, 2023: data check
 
-Downloaded 2026-12-13 from the UN Comtrade API (166,633 raw records). Built 2026-12-13.
+Downloaded 2026-12-25 from the UN Comtrade API (166,633 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 4,005,789 | +0.0% |
-| Importers' reports | 4,479,425 | +0.0% |
+| Exporters' reports | 4,010,361 | +0.1% |
+| Importers' reports | 4,485,680 | +0.1% |
 
 ## How reporters filed
 
@@ -31,8 +31,8 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | gcullet | United Kingdom | Portugal | 221,499 | 11,552,673 |
 | gcullet | Belgium | Germany | 122,031 | 13,329,279 |
 | gcullet | Canada | United States | 109,415 | 17,327,827 |
+| gcullet | United States | Japan | 104,391 | 48,620,125 |
 | gcullet | Switzerland | Germany | 103,385 | 2,653,621 |
-| gcullet | United States | Japan | 100,488 | 48,620,125 |
 | gcullet | France | Italy | 95,759 | 7,316,182 |
 | gcullet | United Kingdom | Belgium | 94,818 | 7,312,414 |
 | gcullet | Netherlands | Belgium | 76,567 | 5,156,607 |
@@ -56,7 +56,7 @@ Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 | gcullet | Belgium | Germany | 112,991 | 10,969,469 |
 | gcullet | France | Italy | 110,329 | 6,875,507 |
 | gcullet | Canada | United States | 109,412 | 16,260,269 |
-| gcullet | United States | Japan | 100,488 | 19,559,308 |
+| gcullet | United States | Japan | 104,391 | 19,559,308 |
 | gcullet | United Kingdom | Belgium | 94,818 | 2,287,092 |
 | gcullet | United States | Canada | 90,889 | 5,601,319 |
 | gcullet | Netherlands | Belgium | 76,567 | 5,160,252 |
@@ -69,6 +69,6 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| gcullet | 700100 | 4,005,789 | 4,479,425 | 79 / 159 / 187 / 391 |
+| gcullet | 700100 | 4,010,361 | 4,485,680 | 77 / 160 / 191 / 390 |
 
 Importers' values, records: 186 own FOB value, 802 CIF divided by each code's median CIF/FOB ratio, 33 already FOB, 0 left CIF.
