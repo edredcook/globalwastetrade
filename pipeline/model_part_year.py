@@ -14,6 +14,9 @@ For each reporter and flow, the months it has filed this year are summed route b
 and scaled to a full year by its own pattern last year: its annual total divided by its
 total for the same months (tonnes, or US$ where tonnes are missing). Where last year's
 months are missing the scale is 12 / months filed. Scales are clipped to 1 - 2 x that.
+Months filed are the months the reporter filed with Comtrade for any goods (the list
+fetch_comtrade.py --months saves) or that its national office published for that flow, so
+a month in which it filed but traded none of this code counts as a month with no trade.
 Months with value but no weight are covered by scaling the weight of the other months
 by value; a route with no weight in any month is left without one for the cleaning step.
 
@@ -67,7 +70,39 @@ def totals(sel):
     return t
 
 
-def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
+def months_in(rows):
+    """(reporter, flow) -> months with a trade record of any of the codes in rows."""
+    out = defaultdict(set)
+    for r in rows or []:
+        if r.get("period"):
+            out[(int(r["reporterCode"]), str(r.get("flowCode")).strip())].add(str(r["period"])[-2:])
+    return out
+
+
+def months_filed(rows, year, iso, folder=None):
+    """(reporter, flow) -> months that reporter has filed for the year: those Comtrade lists for
+    it (comtrade_months_<year>.json), those its national office published for the flow, and
+    those seen in rows."""
+    out = months_in(rows)
+    p = (folder or RAW) / f"comtrade_months_{year}.json"
+    if p.exists():
+        for rep, ms in load(p)["months"].items():
+            for flow in ("X", "M"):
+                out[(int(rep), flow)] |= set(ms)
+    for p in sorted(((folder or RAW) / "national").glob(f"*_{year}[01][0-9].json")):
+        m = p.stem[-2:]
+        for a, flow in {(r.get("reporterISO"), r.get("flow")) for r in load(p)}:
+            rep = iso.get(ISO_ALIAS.get(a, a))
+            if rep and flow:
+                out[(rep[0], flow)].add(m)
+    return out
+
+
+def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None, months=None, prev_months=None):
+    """months and prev_months: months_filed() for this year and last; without them, the months
+    with a record in the rows given."""
+    months = months_in(cur_rows) if months is None else months
+    prev_months = months_in(prev_rows) if prev_months is None else prev_months
     cur = {m: select(rs) for m, rs in by_month(cur_rows).items()}
     prev = {m: totals(select(rs)) for m, rs in by_month(prev_rows).items()}
     annual = totals(select(prev_annual_rows)) if prev_annual_rows else {}
@@ -97,14 +132,15 @@ def model(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
             r["desc"] = r["desc"] or v["rows"][0]
 
     scale = {}
-    for key, months in filed.items():
-        naive = 12 / len(months)
-        if len(months) == 12:
+    for key in filed:
+        ms = filed[key] = filed[key] | set(months.get(key, ()))
+        naive = 12 / len(ms)
+        if len(ms) == 12:
             scale[key] = 1.0
             continue
         a = annual.get(key)
-        s = [sum(prev[m][key][k] for m in months if m in prev and key in prev[m]) for k in (0, 1)]
-        have = all(m in prev and key in prev[m] for m in months)
+        s = [sum(prev[m][key][k] for m in ms if m in prev and key in prev[m]) for k in (0, 1)]
+        have = ms <= set(prev_months.get(key, ()))
         f = None
         if a and have:
             if a[0] > 0 and s[0] > 0:
@@ -231,8 +267,10 @@ def supplement(rows, nat, iso):
     return out, info
 
 
-def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
+def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None, months=None, prev_months=None):
     """model() for each HS code in the files; filed and scale keys carry the code when there are several."""
+    months = months_in(cur_rows) if months is None else months
+    prev_months = months_in(prev_rows) if prev_months is None else prev_months
     def split(rows):
         out = defaultdict(list)
         for r in rows or []:
@@ -242,7 +280,8 @@ def model_codes(cur_rows, prev_rows, prev_annual_rows, annual_rows=None):
     codes = sorted(set(cur) | set(an))
     rows, filed, scale = [], {}, {}
     for c in codes:
-        rs, fl, sc = model(cur.get(c, []), prev.get(c, []), pa.get(c) or None, an.get(c) or None)
+        rs, fl, sc = model(cur.get(c, []), prev.get(c, []), pa.get(c) or None, an.get(c) or None,
+                           months, prev_months)
         rows += rs
         filed.update({(f"{c}:{k}" if len(codes) > 1 else k): v for k, v in fl.items()})
         scale.update({(f"{c}:{k}" if len(codes) > 1 else k): v for k, v in sc.items()})
@@ -278,7 +317,8 @@ def main():
     if NAT.exists():
         cur_rows, national = supplement(cur_rows, load_national(a.year, codes, iso), iso)
         prev_rows, _ = supplement(prev_rows, load_national(a.year - 1, codes, iso), iso)
-    rows, filed, scale = model_codes(cur_rows, prev_rows, pa_rows, annual)
+    rows, filed, scale = model_codes(cur_rows, prev_rows, pa_rows, annual,
+                                     months_filed(cur_rows, a.year, iso), months_filed(prev_rows, a.year - 1, iso))
     months = sorted({int(str(r["period"])[-2:]) for r in cur_rows if r.get("period")})
     method = "months filed so far scaled to a full year by each reporter's pattern the year before"
     if national:

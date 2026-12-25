@@ -45,7 +45,7 @@ GROUP = {'flows': 'Plastic scrap', 'clothing': 'Textiles', 'rags': 'Textiles', '
          'rubber': 'Rubber and tyres', 'paper': 'Paper and card'}
 
 
-# Reliability-weighted mean (see build_reliability.py): weights from each country's agreement score.
+# Reliability-weighted mean (see build_reliability.py): weights from each country's disagreement score.
 _REL = json.load(open(D + 'reliability.json')) if os.path.exists(D + 'reliability.json') else {'scores': {}, 'median': {}}
 _YEARS = json.load(open(D + 'flows.json'))['years']
 

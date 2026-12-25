@@ -49,6 +49,31 @@ class Impute(unittest.TestCase):
         r = [x for x in imp[1] if x[0] == 0 and x[1] == 1]
         self.assertEqual(r, [[0, 1, 3, 50, 50, TREND]])
 
+    def test_economy_that_filed_without_the_stream_is_not_carried_forward(self):
+        # As above, but country 1 filed a return in year 2 with none of this stream.
+        y0 = [[0, 1, 3, 100, 100, 0], [0, 2, 4, 1000, 1000, 0]]
+        y1 = [[0, 2, 4, 500, 500, 0]]
+        filed = [({"1", "2"}, set()), ({"1", "2"}, set())]
+        self.assertEqual([r for r in impute([1, 2], [y0, y1], [U, U], filed)[1] if r[1] == 1], [])
+        # What a partner recorded with it still counts.
+        y1 = [[1, 1, 3, 40, 40, 0]]
+        r = [x for x in impute([1, 2], [y0, y1], [U, U], filed)[1] if x[0] == 0]
+        self.assertEqual(r, [[0, 1, 3, 40, 40, PARTNER]])
+
+    def test_modelled_year_is_no_source_for_a_reported_one(self):
+        y1 = [[0, 1, 3, 900, 900, 0]]
+        self.assertEqual(impute([2025, 2026], [[], y1], [U, U], None, {2026})[0], [])
+        self.assertEqual(len(impute([2025, 2026], [y1, []], [U, U], None, {2026})[1]), 1)
+
+    def test_no_imputed_routes_while_a_code_was_out_of_use(self):
+        # Sawdust: ten reporters a year, one while HS 2012 put it in another code. Ships: a small year
+        # with the usual number of reporters stays.
+        full = [[0, k, 99, 100, 1, 0] for k in range(10)]
+        per = [(full, {}), ([[0, 1, 99, 5, 1, 0]], {}), (full, {})]
+        self.assertEqual([len(x) for x in bt.in_use(per, [[1], [1], [1]])], [1, 0, 1])
+        per[1] = ([[0, k, 99, 1, 1, 0] for k in range(10)], {})
+        self.assertEqual([len(x) for x in bt.in_use(per, [[1], [1], [1]])], [1, 1, 1])
+
     def test_outside_universe_not_filled(self):
         y0 = [[1, 9, 2, 40, 450, 0]]
         self.assertEqual(impute([1], [y0], [U])[0], [])
@@ -135,9 +160,39 @@ class PartYear(unittest.TestCase):
                dict(mrow(1, "X", 2, 2000, 5, "202601"), cmdCode="4004"),
                dict(mrow(1, "X", 2, 2000, 5, "202602"), cmdCode="4004")]
         rows, filed, scale = mp.model_codes(cur, [], None)
-        self.assertEqual({r["cmdCode"]: r["netWgt"] for r in rows}, {"4707": 12000, "4004": 24000})
-        self.assertEqual(filed, {"4004:1X": ["01", "02"], "4707:1X": ["01"]})
-        self.assertEqual(scale, {"4004:1X": 6.0, "4707:1X": 12.0})
+        # Code 4707 traded in January only, but the reporter filed February too: two months, not one
+        self.assertEqual({r["cmdCode"]: r["netWgt"] for r in rows}, {"4707": 6000, "4004": 24000})
+        self.assertEqual(filed, {"4004:1X": ["01", "02"], "4707:1X": ["01", "02"]})
+        self.assertEqual(scale, {"4004:1X": 6.0, "4707:1X": 6.0})
+
+    def test_months_filed_without_trade_count(self):
+        # Fiji filed January to August and traded this code in July only: 12 / 8, not 12 / 1
+        cur = [mrow(242, "X", 490, 1000, 5, "202607")]
+        ms = {(242, "X"): {f"{m:02d}" for m in range(1, 9)}}
+        rows, filed, scale = mp.model(cur, [], None, None, ms, {})
+        self.assertEqual(scale, {"242X": 1.5})
+        self.assertEqual(rows[0]["netWgt"], 1500)
+        self.assertEqual(len(filed["242X"]), 8)
+
+    def test_last_year_month_without_trade_is_zero(self):
+        # Last year: filed all 12 months, traded in January (100 t) and December (300 t). This year
+        # January and February are filed: the year is 400 / 100 times them.
+        prev = [mrow(1, "X", 2, 100000, 5, "202501"), mrow(1, "X", 2, 300000, 5, "202512")]
+        annual = [mrow(1, "X", 2, 400000, 10, "2025")]
+        year = {(1, "X"): {f"{m:02d}" for m in range(1, 13)}}
+        _, _, scale = mp.model([mrow(1, "X", 2, 50000, 5, "202601")], prev, annual, None,
+                               {(1, "X"): {"01", "02"}}, year)
+        self.assertEqual(scale, {"1X": 4.0})
+
+    def test_months_filed_from_comtrade_and_national_lists(self):
+        iso = {"DEU": (276, "Germany"), "TUR": (792, "Türkiye")}
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "comtrade_months_2026.json").write_text(json.dumps({"months": {"276": ["01", "02"]}}))
+            Path(d, "national").mkdir()
+            Path(d, "national", "comext_202603.json").write_text(json.dumps(
+                [{"reporterISO": "DEU", "flow": "X", "cmd": "470710"}]))
+            got = mp.months_filed([mrow(792, "M", 276, 1, 1, "202604")], 2026, iso, Path(d))
+        self.assertEqual(dict(got), {(276, "X"): {"01", "02", "03"}, (276, "M"): {"01", "02"}, (792, "M"): {"04"}})
 
 
 if __name__ == "__main__":

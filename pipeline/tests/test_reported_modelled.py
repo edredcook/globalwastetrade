@@ -35,10 +35,12 @@ class ReportedPart(unittest.TestCase):
         self.assertEqual(bsd.reported_fractions(rows, {}, {"scrap": ["3915"]}), {})
 
     def test_stream_of_several_codes_weights_each_codes_scale(self):
-        # 4707 scaled by 12 (one month), 4004 by 6 (two months): 12 t and 24 t, of which 1 t and 4 t filed.
+        # 4707 scaled by 12 (last year's pattern), 4004 by 6 (two months filed): 12 t and 24 t, of which 1 t and 4 t filed.
         cur = [mrow(1, "X", 2, 1000, 5, "202601", "4707"),
                mrow(1, "X", 2, 2000, 5, "202601", "4004"), mrow(1, "X", 2, 2000, 5, "202602", "4004")]
-        rows, _, scale = mp.model_codes(cur, [], None)
+        prev = [mrow(1, "X", 2, 1000, 5, "2025%02d" % m, "4707") for m in (1, 2)]
+        rows, _, scale = mp.model_codes(cur, prev, [mrow(1, "X", 2, 24000, 120, "2025", "4707")])
+        self.assertEqual(scale, {"4707:1X": 12.0, "4004:1X": 6.0})
         got = bsd.reported_fractions(rows, scale, {"both": ["4707", "4004"]})
         self.assertAlmostEqual(got["both"]["1X"], 5 / 36, places=4)
 

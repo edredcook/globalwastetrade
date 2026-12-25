@@ -78,6 +78,11 @@ jobs:
             done; done
             python pipeline/fetch_national.py --source all --parallel $MONTHS > national.log 2>&1 &
             NATIONAL_PID=$!
+            # The months each reporter has filed for any goods, so that a month in which it traded none of
+            # a code counts as no trade. Listed before the months are downloaded, never after.
+            for y in $((Y-2)) $((Y-1)) $Y; do
+              python pipeline/fetch_comtrade.py --year "$y" --months || echo "$y: no list of the months filed" >> failed.txt
+            done
           fi
           # Every code the site uses, checked against Comtrade's code list for each HS edition
           python pipeline/check_hs_editions.py || echo "HS codes: problems, see pipeline/reports/hs_editions.md" >> failed.txt

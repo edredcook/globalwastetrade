@@ -204,7 +204,7 @@ class Content(unittest.TestCase):
         self.assertEqual(set(buttons), set(re.findall(r'value="(\w+)"', sel)))
         self.assertEqual(set(buttons), set(L["resolved_by"]))
         self.assertEqual(L["resolve_methods"], len(buttons))
-        self.assertEqual(L["resolved_by"]["rel"], L["total"]["2"][0])
+        self.assertAlmostEqual(L["resolved_by"]["rel"], L["total"]["2"][0], delta=1)  # rounding
 
     def test_editor_fields_match_the_files(self):
         try:

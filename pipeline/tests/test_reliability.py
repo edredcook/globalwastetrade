@@ -51,5 +51,14 @@ class Reliability(unittest.TestCase):
         self.assertTrue(math.isclose(wy / w, 1.0))   # one route: equals its stream's typical value
 
 
+class WasteOnly(unittest.TestCase):
+    def test_packaging_goods_do_not_count_towards_scores_or_the_high_case(self):
+        import build_high_case as h
+        self.assertTrue(list(r.SITE_DATA.glob("packaging_*.json")))
+        self.assertNotIn("packaging", r.group_files())
+        self.assertNotIn("packaging", h.groups())
+        self.assertIn("plastic", r.group_files())
+
+
 if __name__ == "__main__":
     unittest.main()

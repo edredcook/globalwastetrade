@@ -1230,7 +1230,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
 <script src="glossary.js?v=b1812a81e6"></script>
 <script src="matcol.js?v=d2b5945535"></script>
 <script src="controls.js?v=7c1814a74d"></script>
-<script src="timeseries.js?v=10baa6b680"></script>
+<script src="timeseries.js?v=09077b0ec2"></script>
 <script src="profile.js?v=5bd81326cf"></script>
 <script src="aiview.js?v=8cd1fc5f58"></script>
 <script src="ai.js?v=48d470c57e"></script>
@@ -1593,7 +1593,7 @@ let R=[],findSync=()=>{};
 const HAS_HID=Object.values(HROWS).some(x=>x.length);
 const hidOn=()=>!HAS_HID?[]:Object.keys(HS).filter(k=>HON[k].on&&(CNT[k].f>0||INCS.some(i=>CNT[k].inc[i]>0)));
 const embOn=()=>hidOn().filter(k=>!HS[k].core&&HROWS[k].length),coreOn=()=>hidOn().filter(k=>HS[k].core&&HROWS[k].length);
-// Reliability-weighted mean: each country's agreement score for this year (pipeline/build_reliability.py). Where both
+// Reliability-weighted mean: each country's disagreement score for this year (pipeline/build_reliability.py). Where both
 // sides report, the exporter's report gets weight s(importer) / (s(exporter) + s(importer)), so the country whose reports
 // agree more with its partners' counts more. A country with no score takes the typical score.
 const RELO=await GWTData.fetch("reliability.json").then(r=>r.ok?r.json():null).catch(()=>null);

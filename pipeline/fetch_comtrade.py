@@ -7,6 +7,7 @@ or --key-from-proxy where a network proxy adds the Ocp-Apim-Subscription-Key hea
 
     python pipeline/fetch_comtrade.py --year 2023
     python pipeline/fetch_comtrade.py --year 2026 --monthly   # every month published so far
+    python pipeline/fetch_comtrade.py --year 2026 --months    # which months each reporter has filed
 """
 import argparse
 import datetime as dt
@@ -22,6 +23,7 @@ from pathlib import Path
 
 API = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
 API_M = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
+AVAILABLE_M = "https://comtradeapi.un.org/data/v1/getDa/C/M/HS"
 REPORTERS = "https://comtradeapi.un.org/files/v1/app/reference/Reporters.json"
 MAX_RECORDS = 100_000
 BATCH = 15  # reporters per call when one call would hit the record cap
@@ -30,6 +32,7 @@ KEEP = [
     "partnerCode", "partnerISO", "partnerDesc", "partner2Code",
     "customsCode", "mosCode", "motCode", "cmdCode",
     "netWgt", "isNetWgtEstimated", "qty", "qtyUnitAbbr", "qtyUnitCode", "isQtyEstimated",
+    "altQty", "altQtyUnitCode",
     "primaryValue", "cifvalue", "fobvalue", "classificationCode", "isReported", "isAggregate", "period",
 ]
 RAW = Path(__file__).resolve().parent / "raw"
@@ -111,6 +114,19 @@ def fetch(key, year, cmd, api=API, both=False):
     return out
 
 
+def filed_months(key, year):
+    """{reporter code: ["01", ...]}: the months each reporter has filed for any goods."""
+    out = {}
+    for q in range(1, 13, 3):
+        periods = ",".join(f"{year}{m:02d}" for m in range(q, q + 3))
+        res = get_json(AVAILABLE_M + "?" + urllib.parse.urlencode({"period": periods}), key)
+        for r in res.get("data") or []:
+            if r.get("totalRecords") != 0:
+                out.setdefault(str(r["reporterCode"]), set()).add(str(r["period"])[-2:])
+        time.sleep(1.5)
+    return {k: sorted(v) for k, v in sorted(out.items(), key=lambda kv: int(kv[0]))}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--year", type=int, required=True)
@@ -118,12 +134,24 @@ def main():
     ap.add_argument("--name", help="file name part instead of hs<cmd>, e.g. mixed")
     ap.add_argument("--monthly", action="store_true",
                     help="fetch each month of the year (one period per call) into ..._<year>_monthly.json")
+    ap.add_argument("--months", action="store_true",
+                    help="only list the months each reporter has filed, into comtrade_months_<year>.json")
     ap.add_argument("--key-from-proxy", action="store_true",
                     help="send no key; a network proxy adds the subscription header")
     a = ap.parse_args()
     key = os.environ.get("COMTRADE_API_KEY", "").strip()
     if not key and not a.key_from_proxy:
         raise SystemExit("Set COMTRADE_API_KEY first, or pass --key-from-proxy.")
+    if a.months:
+        months = filed_months(key, a.year)
+        if not months:
+            raise SystemExit("Comtrade listed no months.")
+        RAW.mkdir(exist_ok=True)
+        path = RAW / f"comtrade_months_{a.year}.json"
+        path.write_text(json.dumps({"meta": {"downloaded": dt.date.today().isoformat(), "year": a.year},
+                                    "months": months}), encoding="utf-8")
+        print(f"Wrote {path} ({len(months)} reporters)")
+        return
     if a.monthly:
         rows, months = [], []
         today = dt.date.today()

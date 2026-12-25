@@ -33,6 +33,7 @@ from pathlib import Path
 import sitefiles
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REPORTS = Path(__file__).resolve().parent / "reports"
+SKIP = {"imputed", "polymers", "trends", "flows", "highcase", "packaging"}   # packaging goods are not waste
 CHINA_HK = {156, 344}
 EU27 = {40, 56, 100, 196, 203, 208, 233, 246, 251, 276, 300, 348, 372, 380, 428, 440,
         442, 470, 528, 616, 620, 642, 703, 705, 724, 752}
@@ -110,7 +111,7 @@ def groups():
     found = defaultdict(list)
     for f in SITE_DATA.glob("*_*.json"):
         m = re.fullmatch(r"([a-z]+)_(\d{4})", f.stem)
-        if m and m.group(1) not in {"imputed", "polymers", "trends", "flows", "highcase"}:
+        if m and m.group(1) not in SKIP:
             found[m.group(1)].append(int(m.group(2)))
     return {g: sorted(ys) for g, ys in found.items()}
 

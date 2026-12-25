@@ -98,6 +98,16 @@ def summarise(years, per_year):
 INC_CODE = {"HIC": "H", "UMC": "U", "LMC": "M", "LIC": "L", "NS": "N"}
 
 
+def packed(x):
+    """A whole number from 10 up, two significant digits below. A small report has to survive the
+    rounding: a report rounded to nothing would leave the other side's report to stand for the
+    route alone, and the resolved total would differ from the Explorer map's and the data API's."""
+    if x >= 10:
+        return round(x)
+    r = float(f"{x:.2g}") if x >= 0.0005 else 0
+    return int(r) if r == int(r) else r
+
+
 def flows(years, per_year, schemes, imputed=None, modelled=(), parts=None):
     """Compact route table. flows[view][i] is a flat list [ex, rc, tonnes, kUS$, ...] for
     year i, with ex and rc as indexes into codes. inc[k] holds one letter per year
@@ -116,11 +126,14 @@ def flows(years, per_year, schemes, imputed=None, modelled=(), parts=None):
     def pack(all_routes):
         out = {str(v): [[] for _ in years] for v in (0, 1)}
         for i, routes in enumerate(all_routes):
+            # Reports that round to nothing are left out, unless the other side reports the route
+            seen = {(str(r[1]), str(r[2])) for r in routes if round(r[3]) or round(r[4] / 1000)}
             for v, ex, rc, t, usd, *_ in routes:
                 ex, rc = str(ex), str(rc)
-                if ex == rc or (round(t) == 0 and round(usd / 1000) == 0):
+                a, b = packed(t), packed(usd / 1000)
+                if ex == rc or (a == 0 and b == 0) or (ex, rc) not in seen:
                     continue
-                out[str(v)][i] += [idx[ex], idx[rc], round(t), round(usd / 1000)]
+                out[str(v)][i] += [idx[ex], idx[rc], a, b]
         return out
     res = {
         "years": years,
@@ -442,13 +455,35 @@ def write(name, out):
 def in_use(per, imk, share=0.05):
     """No imputed routes before a stream's codes came into use or after they were replaced
     (HS 8549 before 2022, HS 8548.10 after 2021): the years at either end in which the stream
-    was reported at under `share` of its largest year."""
+    was reported at under `share` of its largest year. The same for years in between when the
+    codes were out of use (sawdust, 2012 to 2016, when HS 4401.39 held it): under `share` of the
+    largest year and under half the usual number of reporters."""
     tot = [sum(r[3] for r in rs if r[1] != r[2]) for rs, _ in per]
     top = max(tot) if tot else 0
     used = [i for i, t in enumerate(tot) if top and t >= share * top]
     if not used:
         return [[] for _ in imk]
-    return [rs if used[0] <= i <= used[-1] else [] for i, rs in enumerate(imk)]
+    n = [len({(r[0], r[1 + r[0]]) for r in rs}) for rs, _ in per]
+    usual = sorted(n[i] for i in used)[len(used) // 2]
+    return [rs if used[0] <= i <= used[-1] and (i in used or n[i] >= usual / 2) else [] for i, rs in enumerate(imk)]
+
+
+def filers(years):
+    """For each year, (exporters, importers) that reported waste of any kind: every stream of every group."""
+    out = []
+    for y in years:
+        got = (set(), set())
+        for m in ("plastic", *MATERIALS):
+            p = SITE_DATA / f"{m}_{y}.json"
+            if not p.exists():
+                continue
+            d = sitefiles.read(p)
+            for rs in (d["routes"], *d.get("hidden", {}).values()):
+                for r in rs:
+                    got[r[0]].add(str(r[1 + r[0]]))
+        out.append(got)
+    return out
+
 
 def main():
     files = sorted(SITE_DATA.glob("plastic_*.json"), key=lambda p: int(p.stem.split("_")[1]))
@@ -458,12 +493,14 @@ def main():
     per = [(d["routes"], d["countries"]) for d in data]
     write("trends.json", summarise(years, per))
     universes = [set((d.get("reporting") or {}).get("universe", {})) for d in data]
-    imp = impute(years, [d["routes"] for d in data], universes)
+    filed = filers(years)
+    mostly = {y for y, d in zip(years, data) if d["meta"].get("modelled") and d["meta"].get("modelled_share", 1) >= 0.5}
+    imp = impute(years, [d["routes"] for d in data], universes, filed, mostly)
     people = population()
     # Reporting coverage also counts the economies the World Bank left unclassified. What they traded is
     # imputed for that chart only: these routes are not in the site's imputed totals.
     gaps = unclassified(years)
-    gimp = impute(years, [d["routes"] for d in data], [set(g) for g in gaps])
+    gimp = impute(years, [d["routes"] for d in data], [set(g) for g in gaps], filed, mostly)
     comp, rows = completeness(years, [{**d, "reporting": with_gaps(d.get("reporting"), g)} for d, g in zip(data, gaps)],
                               [a + b for a, b in zip(imp, gimp)], people)
     comp["imputed_t"] = {str(v): [round(sum(r[3] for r in rs if r[0] == v)) for rs in imp] for v in (0, 1)}
@@ -471,7 +508,7 @@ def main():
     comp["default"] = default_year(comp)
     write("completeness.json", comp)
     # "modelled": mostly modelled from monthly returns; "part_modelled": some reporters modelled.
-    modelled = [y for y, d in zip(years, data) if d["meta"].get("modelled") and d["meta"].get("modelled_share", 1) >= 0.5]
+    modelled = [y for y in years if y in mostly]
     part = [y for y, d in zip(years, data) if d["meta"].get("modelled") and y not in modelled]
     mat_years = {m: [y for y in years if (SITE_DATA / f"{m}_{y}.json").exists()] for m in MATERIALS}
     write("manifest.json", {"latest": years[-1], "default": comp["default"], "years": years,
@@ -500,7 +537,7 @@ def main():
     streams = sorted({k for d in data for k in d.get("hidden", {})})
     for k in streams:
         per = [(d.get("hidden", {}).get(k, []), d["countries"]) for d in data]
-        imk = in_use(per, impute(years, [r for r, _ in per], universes))
+        imk = in_use(per, impute(years, [r for r, _ in per], universes, filed, mostly))
         cov[k] = (data, [r for r, _ in per], imk, False)
         write(f"trends_{k}.json", summarise(years, per))
         write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled, rparts(data, k)))
@@ -527,7 +564,7 @@ def main():
                         mimp[i][k] = by_year[i][k]
                 continue
             per = [((d or {}).get("hidden", {}).get(k, []), (d or data[i])["countries"]) for i, d in enumerate(mdata)]
-            imk = in_use(per, impute(years, [r for r, _ in per], munis))
+            imk = in_use(per, impute(years, [r for r, _ in per], munis, filed, mostly))
             cov[k] = (mdata, [r for r, _ in per], imk, True)
             write(f"trends_{k}.json", summarise(years, per))
             write(f"flows_{k}.json", flows(years, per, schemes, imk, modelled, rparts(mdata, k)))

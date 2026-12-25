@@ -1,0 +1,30 @@
+name: Links
+# Every outside address in the page text, once a month and when the checker changes. A run fails only
+# when a page is gone (404 or 410) or its host no longer exists. Findings also show as annotations.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 12 * *" # 05:17 UTC on the 12th of each month
+  pull_request:
+    paths:
+      - pipeline/check_links.py
+      - .github/workflows/links.yml
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the addresses
+        run: |
+          set +e
+          python pipeline/check_links.py > links.txt; CODE=$?
+          cat links.txt; cat links.txt >> "$GITHUB_STEP_SUMMARY"
+          # One annotation holds the whole report (line breaks are %0A in an annotation)
+          echo "::notice title=Links::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' links.txt)"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then exit 0; fi
+          exit $CODE

@@ -6,7 +6,7 @@
 Every route is reported twice, once by the exporter and once by the importer, and the two
 rarely match. The usual causes are ordinary: partners named differently (goods sent on
 through a hub), shipments that cross the year end, codes chosen differently at each border,
-and weights estimated from value. A low agreement score is not a judgement on any country.
+and weights estimated from value. A high score (reports that differ more from partners' reports) is not a judgement on any country.
 
 Method (after Gaulier and Zignago 2010, the BACI database, adapted to weights):
   1. Take every route that both sides report, in every waste stream on the site, over a
@@ -39,7 +39,8 @@ from pathlib import Path
 import sitefiles
 SITE_DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 REPORTS = Path(__file__).resolve().parent / "reports"
-SKIP = {"imputed", "polymers", "trends", "flows", "highcase"}
+# packaging_<year>.json holds packaging goods, not waste (the hidden Packaging page)
+SKIP = {"imputed", "polymers", "trends", "flows", "highcase", "packaging"}
 CAP = math.log(10)
 HALF_WINDOW = 2       # five years: the year and two either side
 SHRINK = 20           # a country with 20 routes is pulled half way to the typical score
@@ -183,7 +184,7 @@ def main():
         w = csv.writer(f)
         w.writerow(["year", "code", "country", "score", "routes"])
         w.writerows(rows)
-    print(f"Wrote agreement scores for {len(years)} years.")
+    print(f"Wrote disagreement scores for {len(years)} years.")
 
 
 if __name__ == "__main__":
