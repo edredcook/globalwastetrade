@@ -146,6 +146,28 @@ class KnownValues(unittest.TestCase):
             k = p.relative_to(self.tmp).as_posix()
             self.assertEqual(sizes[k], {"rows": len(rows(p)), "bytes": p.stat().st_size}, k)
 
+    def test_country_pages(self):
+        page = (self.tmp / "countries" / "GBR" / "plastic.txt").read_text(encoding="utf-8")
+        sec = page.split("## scrap:")[1].split("\n## ")[0]
+        year = next(l for l in sec.split("\n") if l.startswith("2024,")).split(",")
+        # the page counts Hong Kong with China before the two reports are resolved, so it can differ slightly
+        self.assertAlmostEqual(num(year[2]), sum(num(r["resolved_t"]) for r in self.uk), delta=500)
+        tur = next(r for r in self.uk if r["importer_iso3"] == "TUR")
+        self.assertIn(",Turkey,TUR,%d,%d,%d" % tuple(round(num(tur[c])) for c in ("resolved_t", "exporter_report_t", "importer_report_t")), sec)
+        # the listed partners and 'All other partners' add up to the year's total
+        part = sec.split("Exported to 2024")[1].split("\n\n")[0].split("\n")[2:]
+        for col, want in ((3, year[2]), (4, year[3]), (5, year[4])):
+            self.assertAlmostEqual(sum(num(l.split(",")[col]) or 0 for l in part), num(want), delta=len(part))
+        # imports: 'own' is this economy's report as importer
+        imp = [r for r in rows(self.tmp / "routes" / "plastic" / "2024.csv") if r["stream"] == "scrap" and r["importer_iso3"] == "GBR"]
+        self.assertAlmostEqual(num(year[6]), sum(num(r["importer_report_t"]) or 0 for r in imp), delta=1)
+        lst = (self.tmp / "countries.txt").read_text(encoding="utf-8")
+        for a in re.findall(r"https://globalwastetrade\.org/api/v1/(countries/\S+)", lst):
+            t = (self.tmp / a).read_text(encoding="utf-8")
+            for b in re.findall(r"https://globalwastetrade\.org/api/v1/(countries/\S+)", t):
+                self.assertLess((self.tmp / b).stat().st_size, 38000, b)
+        self.assertNotIn("countries/HKG", lst)
+
     def test_llms_release_section_gives_the_same_values(self):
         sec = self.text.split("## This release")[1].split("\n## ")[0]
         built = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))["built"]
@@ -178,7 +200,8 @@ class Counts(unittest.TestCase):
 class Addresses(unittest.TestCase):
     """Every address given to people and AI tools is complete and leads to something the site serves."""
     PLACES = ["site/llms.txt", "site/robots.txt", "site/ai.html", "site/landing.js", "site/content/ai.json", "mcp/src/index.js", "README.md"]
-    MADE = {"api/v1/index.json", "api/v1/totals.csv", "api/v1/countries.csv", "api/v1/dictionary.csv", "api/v1/streams.csv", "api/v1/shares.csv"}
+    MADE = {"api/v1/index.json", "api/v1/totals.csv", "api/v1/countries.csv", "api/v1/dictionary.csv", "api/v1/streams.csv", "api/v1/shares.csv",
+            "api/v1/countries.txt", "api/v1/countries/GBR/plastic.txt"}
 
     def test_each_address_exists(self):
         man = json.loads((ROOT / "site" / "data" / "manifest.json").read_text(encoding="utf-8"))
