@@ -36,6 +36,9 @@ Writes, in site/api/v1/:
   country-totals/<group>.csv      each economy's exports and imports, by year
   routes/<group>/<year>.csv       every route, stream by stream, with the three readings
   imputed/<group>/<year>.csv      routes filled in for economies that did not report
+  countries.txt, countries/<ISO3>.txt, countries/<ISO3>/<group>.txt
+                                  plain-text pages per economy: totals by stream and year, and the largest partners
+                                  in the two latest reported years
   groups/<group>.txt              one plain-text page per group: streams, world totals by year and the full address
                                   of every file (some AI assistants open only addresses they have read somewhere)
   compact/                        the same numbers as small JSON files for the AI connector (mcp/):
@@ -45,6 +48,7 @@ Writes, in site/api/v1/:
 import csv
 import io
 import json
+import re
 import shutil
 import subprocess
 from collections import defaultdict
@@ -380,6 +384,78 @@ def write_group_pages(index, streams, totals, files):
         (OUT / "groups" / ("%s.txt" % key)).write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+PARTNERS = 10        # partners listed for each stream and direction
+PARTNER_YEARS = 2    # the latest reported years
+
+
+def add_read(a, vals):
+    """Adds one route's three readings to a running sum; a reading nobody gave stays None."""
+    for i, v in enumerate(vals):
+        if v is not None:
+            a[i] = (a[i] or 0) + v
+
+
+def write_country_pages(index, streams, countries, econ):
+    """countries.txt, countries/<ISO3>.txt and countries/<ISO3>/<group>.txt: one economy's totals by stream and
+    year, with its largest partners, short enough for AI assistants that cannot open or read whole CSV files."""
+    root = OUT / "countries"
+    root.mkdir(parents=True, exist_ok=True)
+    name = {c["iso3"]: c["name"] for c in countries.values()}
+    name["CHN"] = "China incl. Hong Kong"
+    slug = lambda iso: re.sub(r"[^A-Za-z0-9_]+", "-", iso.strip())   # some areas' codes hold a colon or a space
+    url = lambda iso, g=None: BASE + "countries/%s%s.txt" % (slug(iso), "/" + g if g else "")
+    glab = {g["group"]: g["name"] for g in index["groups"]}
+    status = index["year_status"]
+    line = lambda vals: ",".join(fmt_t(None if v is None else round(v)) for v in vals)
+    built = "Global Waste Trade Data Observatory, data built %s. Rules for using the data: %s" % (index["built"], index["start_here"])
+    of = defaultdict(list)
+    for iso, g in econ:
+        of[iso].append(g)
+    pages = 0
+    for iso, gs in of.items():
+        (root / slug(iso)).mkdir(exist_ok=True)
+        S = ["# %s (%s)" % (name.get(iso, iso), iso), "", built, "",
+             "Each page gives this economy's exports and imports by stream and year, and its largest trading partners:", ""]
+        for g in (g for g in GROUPS if g in gs):
+            S.append("- %s: %s" % (glab[g], url(iso, g)))
+            L = ["# %s: %s (%s, group key: %s)" % (name.get(iso, iso), glab[g], iso, g), "", built, "",
+                 "- Unit: tonnes, net weight.",
+                 "- resolved: one number made from the two reports, or the only report where one side reported.",
+                 "- own: as this economy reported. partners: as its trading partners reported. Never add own and partners together.",
+                 "- Blank: not reported. Hong Kong is counted with mainland China. Imputed routes are not included.",
+                 "- The data record trade between countries. They do not show whether material was recycled, reused or dumped after import."]
+            for k in index["streams_of"][g]:
+                if k not in econ[iso, g]:
+                    continue
+                tot, par = econ[iso, g][k]
+                L += ["", "## %s: %s (%s)" % (k, streams[k]["stream_name"], streams[k]["hs_codes"]), "",
+                      "year,year_status,exports_resolved,exports_own,exports_partners,imports_resolved,imports_own,imports_partners"]
+                blank = [None] * 3
+                for y in sorted({y for y, d in tot}):
+                    L.append("%d,%s,%s,%s" % (y, status[str(y)], line(tot.get((y, "exports"), blank)), line(tot.get((y, "imports"), blank))))
+                for d in ("exports", "imports"):
+                    for y in sorted({y for y, e in par if e == d}, reverse=True):
+                        rows = sorted(par[y, d].items(), key=lambda kv: -(kv[1][0] or 0))
+                        L += ["", "%s %d, %s:" % ("Exported to" if d == "exports" else "Imported from", y,
+                                                  "%d largest of %d partners" % (PARTNERS, len(rows)) if len(rows) > PARTNERS else "all partners"),
+                              "rank,partner,iso3,resolved,own,partners"]
+                        L += ["%d,%s,%s,%s" % (i + 1, name.get(p, p).replace(",", ""), p, line(v)) for i, (p, v) in enumerate(rows[:PARTNERS])]
+                        rest = [None] * 3
+                        for p, v in rows[PARTNERS:]:
+                            add_read(rest, v)
+                        if rows[PARTNERS:]:
+                            L.append(",All other partners,,%s" % line(rest))
+            L += ["", "Every partner and year: %sroutes/%s/<year>.csv, addresses in %sgroups/%s.txt" % (BASE, g, BASE, g)]
+            (root / slug(iso) / ("%s.txt" % g)).write_text("\n".join(L) + "\n", encoding="utf-8")
+            pages += 1
+        (root / ("%s.txt" % slug(iso))).write_text("\n".join(S) + "\n", encoding="utf-8")
+    L = ["# Countries and territories", "", built, "",
+         "Each address opens a list of that economy's plain-text pages, one per material group. Hong Kong is counted with China.", ""]
+    L += ["- %s (%s): %s" % (name.get(i, i), i, url(i)) for i in sorted(of, key=lambda i: name.get(i, i))]
+    (OUT / "countries.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+    return pages
+
+
 RELEASE = "## This release"
 
 
@@ -419,7 +495,7 @@ def main(out=None, groups=None, years=None, llms=False):
     streams = {r["stream"]: r for r in read_csv(meta_dir / "streams.csv")}
     glab = {r["group"]: r["group_name"] for r in streams.values()}
     OUT.mkdir(parents=True, exist_ok=True)
-    for sub in ("routes", "imputed", "country-totals", "compact", "groups"):
+    for sub in ("routes", "imputed", "country-totals", "compact", "groups", "countries"):
         if (OUT / sub).exists():
             shutil.rmtree(OUT / sub)
     if OUT != meta_dir:
@@ -428,6 +504,8 @@ def main(out=None, groups=None, years=None, llms=False):
 
     countries = {}   # code -> dict
     totals, files = [], []
+    econ = defaultdict(dict)   # (iso3, group) -> stream -> ({(year, direction): readings}, {(year, direction): {partner: readings}})
+    recent = sorted(y for y, s in status.items() if s == "reported")[-PARTNER_YEARS:]
     for g in groups or GROUPS:
         ct_rows = []
         for y in group_years(man, g):
@@ -464,6 +542,11 @@ def main(out=None, groups=None, years=None, llms=False):
                     rt, xt, mt, ru, xu, mu = three(pair, sv, ex, rc)
                     # The connector's routes, so its partner lists add up to these totals.
                     crow.append([k, iso(ex), iso(rc), rnd(rt), rnd(xt), rnd(mt), round(ru)])
+                    for me, other, d, vals in ((iso(ex), iso(rc), "exports", (rt, xt, mt)), (iso(rc), iso(ex), "imports", (rt, mt, xt))):
+                        tot, par = econ[me, g].setdefault(k, ({}, {}))
+                        add_read(tot.setdefault((y, d), [None] * 3), vals)
+                        if y in recent:
+                            add_read(par.setdefault((y, d), {}).setdefault(other, [None] * 3), vals)
                     for i, v in enumerate((rt, xt or 0, mt or 0, ru, xu or 0, mu or 0)):
                         tt[i] += v
                     for tot, who in ((exp_tot, ex), (imp_tot, rc)):
@@ -553,6 +636,7 @@ def main(out=None, groups=None, years=None, llms=False):
             "routes": BASE + "routes/{group}/{year}.csv",
             "imputed": BASE + "imputed/{group}/{year}.csv",
             "group_pages": BASE + "groups/{group}.txt",
+            "country_pages": BASE + "countries/{iso3}/{group}.txt", "country_page_list": BASE + "countries.txt",
         },
         "columns": {"routes": ROUTE_COLS, "imputed": IMPUTED_COLS, "country_totals": CT_COLS, "totals": TOTAL_COLS},
         "sizes": {f[3].relative_to(OUT).as_posix(): {"rows": f[4], "bytes": f[3].stat().st_size} for f in files}
@@ -561,6 +645,7 @@ def main(out=None, groups=None, years=None, llms=False):
     }
     (OUT / "index.json").write_text(catalogue(index), encoding="utf-8")
     write_group_pages(index, streams, totals, files)
+    write_country_pages(dict(index, streams_of={g["group"]: g["streams"] for g in index["groups"]}), streams, countries, econ)
     if llms:
         LLMS.write_text(llms_release(LLMS.read_text(encoding="utf-8"), index, streams), encoding="utf-8")
     write_json(OUT / "compact" / "totals.json", {

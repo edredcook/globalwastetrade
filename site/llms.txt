@@ -44,6 +44,7 @@ The build date, the status of each year, the number of streams and the size of e
 
 - World trade in a group or stream, any year: [totals.csv](https://globalwastetrade.org/api/v1/totals.csv), one row per group, stream and year
 - One economy's exports and imports of a whole group, by year, or a ranking of economies: country-totals/{group}.csv, for example [plastics](https://globalwastetrade.org/api/v1/country-totals/plastic.csv)
+- One economy's exports and imports of a stream by year, and its ten largest partners in the two latest reported years, in plain text: countries/{ISO3}/{group}.txt. The [list of countries](https://globalwastetrade.org/api/v1/countries.txt) leads to every page, for example [United Kingdom, plastics](https://globalwastetrade.org/api/v1/countries/GBR/plastic.txt). In these pages Hong Kong is counted with mainland China
 - Trading partners, a single route, or one stream for one economy: routes/{group}/{year}.csv, for example [plastics, 2024](https://globalwastetrade.org/api/v1/routes/plastic/2024.csv)
 - Trade between income groups or regions: the routes files, joined to [countries.csv](https://globalwastetrade.org/api/v1/countries.csv) by ISO3 code (columns region and income_{year})
 - Economies that did not report in a year: imputed/{group}/{year}.csv, for example [plastics, 2023](https://globalwastetrade.org/api/v1/imputed/plastic/2023.csv)
@@ -65,8 +66,8 @@ Every address starts with https://globalwastetrade.org/api/v1/ and every CSV is 
 ## Large files
 
 - Routes files can hold more than ten thousand rows. A file opened as a web page may be cut short without a warning. Compare the number of rows you read, without the header, with 'sizes' in the catalogue before you add anything up.
-- Some AI assistants can open the plain-text pages and not the CSV files. World totals by stream and year are also on each group's plain-text page.
-- If a file is too long to read whole, run code that downloads it and filters it, or use a smaller file: a group's plain-text page, or totals.csv.
+- Some AI assistants can open the plain-text pages and not the CSV files. World totals by stream and year are also on each group's plain-text page, and one economy's totals and largest partners are on its country page.
+- If a file is too long to read whole, run code that downloads it and filters it, or use a smaller file: a country page, a group's plain-text page, or totals.csv.
 - Routes files are ordered by stream, then from the route with the largest reported quantity to the smallest, so the order is not a ranking by resolved_t. Sort by the reading you use. A total needs every row.
 - Never present part of a file as a total.
 
