@@ -10,7 +10,7 @@
 // No dependencies, so it stays inside the Workers free plan's CPU budget and needs no build step.
 
 const NAME = "global-waste-trade";
-const VERSION = "1.0.2";
+const VERSION = "1.0.3";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const DEFAULT_ORIGIN = "https://globalwastetrade.org/api/v1/compact/";
 const SITE = "https://globalwastetrade.org";
@@ -314,12 +314,13 @@ const TOOLS = {
       const key = { resolved: "r", exporter_reports: "x", importer_reports: "m" }[a.reading || "resolved"];
       const list = [...by.entries()].filter(([, e]) => e[key] > 0).sort((p, q) => q[1][key] - p[1][key]);
       const tot = { r: 0, x: 0, m: 0 };
-      for (const [, e] of list) { tot.r += e.r; tot.x += e.x; tot.m += e.m; }
+      // Totals cover every partner, also those the ranked side did not report.
+      for (const e of by.values()) { tot.r += e.r; tot.x += e.x; tot.m += e.m; }
       return {
         economy: countryInfo(ix, iso, y), group: a.group, group_name: g.name,
         stream: a.stream ? `${a.stream}: ${ix.streams[a.stream].name}` : "all streams in the group (whole shipments)",
         year: y, year_status: yearStatus(ix, y), direction: a.direction, ranked_by: READINGS[a.reading || "resolved"],
-        totals: { resolved_t: round(tot.r), exporter_reports_t: round(tot.x), importer_reports_t: round(tot.m), partners: list.length },
+        totals: { resolved_t: round(tot.r), exporter_reports_t: round(tot.x), importer_reports_t: round(tot.m), partners: by.size },
         partners: list.slice(0, a.limit || 15).map(([p, e], i) => ({
           rank: i + 1, ...countryInfo(ix, p, y),
           resolved_t: round(e.r), exporter_report_t: e.xn ? round(e.x) : null, importer_report_t: e.mn ? round(e.m) : null,
