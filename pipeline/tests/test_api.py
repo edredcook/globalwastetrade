@@ -140,6 +140,12 @@ class KnownValues(unittest.TestCase):
         for v, want in zip(got, [7476588, 589811, 146406, 150715, 141317]):
             self.assertAlmostEqual(v, want, delta=want * 0.1)
 
+    def test_the_catalogue_gives_the_size_of_every_file(self):
+        sizes = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))["sizes"]
+        for p in self.tmp.rglob("*.csv"):
+            k = p.relative_to(self.tmp).as_posix()
+            self.assertEqual(sizes[k], {"rows": len(rows(p)), "bytes": p.stat().st_size}, k)
+
     def test_llms_release_section_gives_the_same_values(self):
         sec = self.text.split("## This release")[1].split("\n## ")[0]
         built = json.loads((self.tmp / "index.json").read_text(encoding="utf-8"))["built"]
@@ -199,9 +205,15 @@ class Addresses(unittest.TestCase):
         for a in re.findall(r'data-copy="([^"]*)"', (ROOT / "site" / "ai.html").read_text(encoding="utf-8")):
             self.assertRegex(a, r"^(#prompt|https://\S+[a-z])$")
 
+    def test_a_route_is_not_said_to_have_two_reports_always(self):
+        # In textiles 2023, 9,802 of 15,269 routes were reported by one side only
+        for p in ("site/llms.txt", "mcp/src/index.js", "pipeline/build_api.py"):
+            self.assertNotRegex((ROOT / p).read_text(encoding="utf-8"), r"(?i)every route is reported twice|in no total", p)
+
     def test_the_prompt(self):
         P = json.loads((ROOT / "site" / "content" / "ai.json").read_text(encoding="utf-8"))["prompt"]
-        for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "Never add", "resolved", "part modelled"):
+        for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "Never add", "resolved", "part modelled",
+                    "only one side reported", "every row", "plain-text page"):
             self.assertIn(bit, P)
         self.assertNotIn("figure", P)
         self.assertNotRegex(P, r"\]\(|\*\*")   # copied as plain text

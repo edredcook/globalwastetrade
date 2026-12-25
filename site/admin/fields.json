@@ -945,6 +945,12 @@
      "type": "string"
     },
     {
+     "name": "prompt_fallback",
+     "label": "Text under the prompt button",
+     "type": "text",
+     "description": "Blank line = new paragraph. *italic*, **bold**, [link text](https://…)."
+    },
+    {
      "name": "prompt_show",
      "label": "Label that opens the prompt",
      "type": "string"

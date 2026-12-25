@@ -90,6 +90,7 @@ main h2{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.25}
 .cp.ok,.cp.main.ok{border-color:var(--ok);background:var(--ok);color:var(--sea)}
 .cp.ok::before{content:"\2713"}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:16px;font-size:15px;font-weight:600;color:var(--ok)}
+.go+.md{margin-top:12px}
 .row.two h2{margin-bottom:8px}
 .addr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
 .addr a,.addr code{font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--in);overflow-wrap:anywhere}
@@ -123,6 +124,7 @@ pre{margin:8px 0 0;padding:16px 18px;border:1px solid var(--border);border-radiu
     <div>
       <div class="md" data-md="prompt_steps"></div>
       <div class="go"><button type="button" class="copy cp main" data-copy="#prompt" data-t="prompt_button">Copy AI prompt</button><span role="status"></span></div>
+      <div class="md" data-md="prompt_fallback"></div>
       <details><summary data-t="prompt_show">Read the prompt</summary><pre data-t="prompt"></pre></details>
     </div>
   </section>

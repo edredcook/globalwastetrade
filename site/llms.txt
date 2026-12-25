@@ -17,13 +17,15 @@ If you can open only addresses that you have already been given, use the ones on
 
 ## Rules for using the data
 
-- Every route is reported twice: by the exporting economy and by the importing economy. The two reports rarely match. They are separate readings of the same trade. Never add them together.
+- A route can be reported by the exporting economy, by the importing economy or by both. Where both report, the two rarely match. They are separate readings of the same trade. Never add them together.
+- Keep routes that only one side reported. A blank report means that side did not report the route. It does not mean zero.
 - 'Resolved' is one number per route made from the two reports. The default is the reliability-weighted mean: the report of the economy whose reports agree more closely with its partners' reports counts more (weight on the exporter's report = s(importer) / (s(exporter) + s(importer)), where s is an economy's agreement score). Where only one side reports, that report is used. A lower agreement score is no judgement on a country: reports differ for ordinary reasons, such as goods sent on through a hub, shipments that cross the year end and different codes at each border.
 - Use the resolved reading unless asked for one side's reports. Sum one reading at a time. A resolved total can be larger than either side's total, because it also counts routes that only one side reported.
 - Quantities are net weight in tonnes. Values are US$ on an FOB basis (importers' CIF values were converted).
 - Each stream belongs to one material group, so summing streams within a group counts each shipment once, and so does summing the groups.
-- Country totals and world totals count Hong Kong with mainland China, so re-exports between the two are not counted twice. Route files keep Hong Kong (HKG) as reported. To combine them, leave out trade between CHN and HKG. A sum of routes then comes close to the total but does not match it exactly, because in the totals the reports of the two were added before they were resolved. Quote the totals files for totals.
-- Imputed routes (filled in for economies that did not report a year) are in separate files, labelled by method, and are in no total.
+- Country totals and world totals count Hong Kong with mainland China, so re-exports between the two are not counted twice. Route files keep Hong Kong (HKG) as reported. To combine them, leave out trade between CHN and HKG. A sum of routes then comes close to the total but does not match it exactly, because in the totals the reports of the two were added before they were resolved. Quote the totals files for totals, with one exception: country totals are for whole groups, so the total of one stream for one economy is the sum of its routes. Say that it is a sum of routes.
+- Imputed routes (filled in for economies that did not report a year) are in separate files, labelled by method. No total in these files or in the AI connector includes them. The world total on the home page does.
+- The data record trade between countries. They do not show whether material was recycled, reused or dumped after import, and a gap between two customs reports is no evidence of any of these.
 - Income groups are the World Bank's for each year: HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income. Regions are current World Bank regions.
 
 ## This release
@@ -54,7 +56,7 @@ Every address starts with https://globalwastetrade.org/api/v1/ and every CSV is 
 ## Worked examples
 
 - How much plastic scrap was traded in 2024? In https://globalwastetrade.org/api/v1/totals.csv take the row with year 2024, group plastic, stream scrap, and read resolved_t.
-- Where did the UK's plastic scrap go in 2024? In https://globalwastetrade.org/api/v1/routes/plastic/2024.csv keep stream scrap and exporter_iso3 GBR, then sort by resolved_t.
+- Where did the UK's plastic scrap go in 2024? In https://globalwastetrade.org/api/v1/routes/plastic/2024.csv keep stream scrap and exporter_iso3 GBR, including rows where one report is blank, then sort by resolved_t. The UK's total is the sum of resolved_t over those rows.
 - How far apart are the UK's and Turkey's reports of that trade? In the same file take the row with exporter_iso3 GBR, importer_iso3 TUR and stream scrap, and compare exporter_report_t with importer_report_t. Show both. Do not add them.
 - Which economies imported the most e-waste in 2024? In https://globalwastetrade.org/api/v1/country-totals/ewaste.csv keep year 2024 and sort by imports_resolved_t.
 - How much paper and card went from high-income to middle- and low-income countries in 2024? In https://globalwastetrade.org/api/v1/routes/paper/2024.csv match exporter_iso3 and importer_iso3 to income_2024 in https://globalwastetrade.org/api/v1/countries.csv, keep exporters that are HIC and importers that are UMC, LMC or LIC, and add up resolved_t.
@@ -62,9 +64,10 @@ Every address starts with https://globalwastetrade.org/api/v1/ and every CSV is 
 
 ## Large files
 
-- Routes files can hold more than ten thousand rows. A file opened as a web page may be cut short without a warning. Compare the number of rows you read with 'sizes' in the catalogue before you add anything up.
+- Routes files can hold more than ten thousand rows. A file opened as a web page may be cut short without a warning. Compare the number of rows you read, without the header, with 'sizes' in the catalogue before you add anything up.
+- Some AI assistants can open the plain-text pages and not the CSV files. World totals by stream and year are also on each group's plain-text page.
 - If a file is too long to read whole, run code that downloads it and filters it, or use a smaller file: a group's plain-text page, or totals.csv.
-- Routes files are ordered by stream, then from the route with the largest reported quantity to the smallest, so the first rows of a stream are its largest routes. A total needs every row.
+- Routes files are ordered by stream, then from the route with the largest reported quantity to the smallest, so the order is not a ranking by resolved_t. Sort by the reading you use. A total needs every row.
 - Never present part of a file as a total.
 
 ## Uncertainty and missing reports
@@ -72,9 +75,8 @@ Every address starts with https://globalwastetrade.org/api/v1/ and every CSV is 
 - year_status is 'reported' (annual returns), 'part modelled' (some annual returns are not yet out, so those economies' year was built from monthly returns) or 'modelled' (the current year, provisional, built from monthly returns). Say so when you use a part modelled or modelled year, and do not read a change from a reported year to a modelled year as a trend without that warning.
 - The Data Explorer shows modelled quantities and imputed routes together as 'Imputed'. In these files they are apart: year_status marks modelled years, and the imputed files hold the routes filled in for economies that did not report.
 - The home page's world total includes imputed routes, so it is larger than the sum of totals.csv.
-- A blank exporter_report_t or importer_report_t in a routes file means that side did not report the route. It does not mean zero.
 - The gap between the two reports of a route shows how uncertain it is. Give both when they differ widely. The files hold no confidence intervals: do not make one up.
-- exporter_report_weight_estimated and importer_report_weight_estimated mark weights that were estimated by the reporter or in cleaning.
+- exporter_report_weight_estimated and importer_report_weight_estimated mark weights that were estimated by the reporter or in cleaning. A year with the status 'reported' can hold estimated weights.
 - No trade reported is not proof of no trade. Illegal and misdeclared shipments are not in customs reports.
 
 ## If you cannot open the files
@@ -89,7 +91,7 @@ Every address starts with https://globalwastetrade.org/api/v1/ and every CSV is 
 - Give the citation above, the address of each file used, and the date the data were built ('built' in the catalogue), in the form: data built <date>.
 - The data are updated every month and each update replaces the files at the same addresses. Anyone who needs to repeat a calculation exactly should keep a copy of the files used.
 - Data derived from UN Comtrade should also carry 'Source: UN Comtrade'.
-- Separate what the files show from your own interpretation. The data record trade between countries. They do not show how the material was treated after import.
+- Separate what the files show from your own interpretation.
 
 ## AI connector
 
