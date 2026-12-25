@@ -1,13 +1,13 @@
 # Hazardous, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (166,049 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (166,143 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,322,186 | +0.0% |
-| Importers' reports | 1,554,818 | +0.0% |
+| Exporters' reports | 1,322,189 | +0.0% |
+| Importers' reports | 1,556,740 | +0.1% |
 
 ## How reporters filed
 
@@ -67,13 +67,13 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 861,871 | 991,183 | 52 / 150 / 150 / 655 |
+| zoil | 271091, 271099 | 861,896 | 992,917 | 52 / 150 / 151 / 671 |
 | zsludge | 382520 | 39,525 | 117,946 | 10 / 14 / 50 / 80 |
-| zclin | 382530 | 3,611 | 232 | 18 / 15 / 17 / 60 |
-| zsolv | 382541, 382549 | 66,151 | 134,594 | 5 / 26 / 42 / 45 |
+| zclin | 382530 | 3,612 | 232 | 19 / 15 / 17 / 60 |
+| zsolv | 382541, 382549 | 66,169 | 134,597 | 5 / 26 / 43 / 46 |
 | zfluid | 382550 | 8,934 | 10,215 | 10 / 16 / 14 / 41 |
-| zchem | 382561, 382569 | 341,669 | 298,982 | 8 / 42 / 56 / 94 |
+| zchem | 382561, 382569 | 341,628 | 299,168 | 8 / 44 / 57 / 92 |
 | zpharm | 300692, 300680 | 117 | 1,527 | 25 / 27 / 31 / 105 |
 | zrad | 284444, 284450 | 307 | 139 | 38 / 6 / 18 / 62 |
 
-Importers' values, records: 491 own FOB value, 2,369 CIF divided by each code's median CIF/FOB ratio, 193 already FOB, 0 left CIF.
+Importers' values, records: 491 own FOB value, 2,387 CIF divided by each code's median CIF/FOB ratio, 193 already FOB, 0 left CIF.

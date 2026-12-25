@@ -1,13 +1,13 @@
 # Animal and organic, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (166,049 raw records). Built 2026-12-25.
+Downloaded 2026-12-25 from the UN Comtrade API (166,143 raw records). Built 2026-12-25.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 3,197,026 | +0.0% |
-| Importers' reports | 3,413,740 | +0.0% |
+| Exporters' reports | 3,197,038 | +0.0% |
+| Importers' reports | 3,413,744 | +0.0% |
 
 ## How reporters filed
 
@@ -67,11 +67,11 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| ohair | 050100 | 6,542 | 5,064 | 12 / 18 / 25 / 93 |
-| ofeath | 050590 | 199,904 | 122,095 | 8 / 44 / 55 / 119 |
+| ohair | 050100 | 6,542 | 5,065 | 12 / 18 / 25 / 93 |
+| ofeath | 050590 | 199,924 | 122,095 | 8 / 45 / 55 / 119 |
 | obone | 050690 | 502,517 | 513,216 | 16 / 75 / 28 / 213 |
 | oanim | 051199 | 1,855,409 | 1,668,277 | 168 / 337 / 226 / 481 |
 | odegras | 152200 | 609,130 | 1,092,851 | 0 / 21 / 20 / 57 |
-| oleather | 411520, 411000 | 23,524 | 12,237 | 16 / 52 / 18 / 209 |
+| oleather | 411520, 411000 | 23,516 | 12,240 | 16 / 50 / 20 / 218 |
 
-Importers' values, records: 704 own FOB value, 2,896 CIF divided by each code's median CIF/FOB ratio, 179 already FOB, 0 left CIF.
+Importers' values, records: 704 own FOB value, 2,897 CIF divided by each code's median CIF/FOB ratio, 179 already FOB, 0 left CIF.
