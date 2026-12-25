@@ -1014,7 +1014,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
           <div class="lyhd"><b>Layers</b><button class="ctlbtn act clr" type="button" id="lyclose" aria-label="Close layers"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>Close</button></div>
           <section class="lysec"><h3>Map look</h3>
             <div class="lybox"><div class="seg" id="look" role="group" aria-label="Map look"><button data-v="plain" aria-pressed="true">Plain</button><button data-v="relief" aria-pressed="false">Relief</button></div>
-            <label class="mini" id="reliefbox" hidden><span>Relief strength <output id="mo-relief"></output></span><input type="range" id="m-relief" min="0.2" max="1" step="0.05"></label></div>
+            <label class="mini" id="reliefbox" hidden><span>Relief strength <output id="mo-relief"></output></span><input type="range" aria-label="Relief strength" id="m-relief" min="0.2" max="1" step="0.05"></label></div>
             <div class="ctl lybox"><span>Map colours</span><div class="presets maplooks" id="maplook" role="group" aria-label="Map colours"></div></div>
             <div class="ctl lybox"><span>Map area</span><div class="seg" id="globe"><button data-v="trade" aria-pressed="true">Trading world</button><button data-v="full" aria-pressed="false">Whole globe</button></div></div></section>
           <section class="lysec" id="shadebox"><h3>Shade countries</h3>
@@ -1031,8 +1031,8 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
         <div class="ctl lybox half"><span>Decimals</span><div class="seg" id="dec"><button data-v="0" aria-pressed="false">0</button><button data-v="1" aria-pressed="true">1</button><button data-v="2" aria-pressed="false">2</button></div></div>
         <div class="ctl lybox"><span>Text</span><select id="d-lab" aria-label="Label text"><option value="both">Name and value</option><option value="net">Value only</option><option value="name">Names only</option><option value="none">No labels</option></select></div>
         <div class="ctl lybox"><span>Position</span><select id="d-lpos" aria-label="Label position"><option value="auto">Beside the dot, centred when zoomed in</option><option value="centre">Always centred</option><option value="offset">Always beside the dot</option></select></div>
-        <label class="mini lybox"><span>Label size <output id="mo-lsize"></output></span><input type="range" id="m-lsize" min="8" max="16" step="1"></label>
-        <label class="mini lybox"><span>How many labels <output id="mo-ldens"></output></span><input type="range" id="m-ldens" min="1" max="5" step="1"></label>
+        <label class="mini lybox"><span>Label size <output id="mo-lsize"></output></span><input type="range" aria-label="Label size" id="m-lsize" min="8" max="16" step="1"></label>
+        <label class="mini lybox"><span>How many labels <output id="mo-ldens"></output></span><input type="range" aria-label="How many labels" id="m-ldens" min="1" max="5" step="1"></label>
           </section>
           <section class="lysec"><h3>Colours</h3>
             <div class="lybox"><div class="presets" id="presets"></div>
@@ -1052,7 +1052,7 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
     </div>
     <div class="maptools row2">
       <div class="tbox">
-        <label class="mini"><span>Routes shown <output id="mo-maxr"></output></span><input type="range" id="m-maxr" min="0" max="24" step="1"></label>
+        <label class="mini"><span>Routes shown <output id="mo-maxr"></output></span><input type="range" aria-label="Routes shown" id="m-maxr" min="0" max="24" step="1"></label>
 </div>
     </div>
     </div></aside>
@@ -1096,13 +1096,13 @@ html[data-wait="data"] .card.dl{min-height:calc(var(--wait-h,70vh) - 46px)}
         <div class="ctl follow" data-for="sankey bars treemap scatter stack"><span>Measure</span><div class="seg" id="bmeasure"><button data-v="t" aria-pressed="true">Tonnes</button><button data-v="usd" aria-pressed="false">US$</button><button data-v="ppt" aria-pressed="false" data-only="bars">US$/t</button></div></div>
         <div class="ctl" data-for="sankey bars treemap stack value"><label class="lab hint" for="btopn" tabindex="0" data-tip="Keeps the largest traders by the chosen measure, biggest first. In Flows this many are kept on each side and the rest are grouped as Everyone else; in Shares the rest are grouped too.">Show</label><div class="topn"><input type="number" id="btopn" min="1" max="200" value="15" aria-label="Number of countries"><input type="range" id="btopr" min="1" max="60" value="15" aria-label="Number of countries, slider"></div></div>
         <details class="ctl cdes" id="cdes"><summary class="ctlbtn act exp">Chart design</summary>
-          <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" id="d-font" min="9" max="18" step="1"></label>
+          <label class="mini"><span>Label size <output id="o-font"></output></span><input type="range" aria-label="Label size" id="d-font" min="9" max="18" step="1"></label>
           <div class="ctl"><span>Values on labels</span><div class="seg" id="vals"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div></div>
           <div class="ctl" data-for="sankey"><span>Colour flows by</span><select id="d-lcol" aria-label="Colour flows by"><option value="source">Exporter</option><option value="target">Importer</option><option value="grey">Plain grey</option></select></div>
-          <label class="mini" data-for="sankey"><span>Sankey node width <output id="o-nodew"></output></span><input type="range" id="d-nodew" min="4" max="40" step="1"></label>
-          <label class="mini" data-for="sankey"><span>Sankey gap <output id="o-gap"></output></span><input type="range" id="d-gap" min="2" max="40" step="1"></label>
-          <label class="mini" data-for="sankey"><span>Flow opacity <output id="o-op"></output></span><input type="range" id="d-op" min="0.1" max="0.9" step="0.05"></label>
-          <label class="mini"><span>Chart height <output id="o-h"></output></span><input type="range" id="d-h" min="0.6" max="2" step="0.1"></label>
+          <label class="mini" data-for="sankey"><span>Sankey node width <output id="o-nodew"></output></span><input type="range" aria-label="Sankey node width" id="d-nodew" min="4" max="40" step="1"></label>
+          <label class="mini" data-for="sankey"><span>Sankey gap <output id="o-gap"></output></span><input type="range" aria-label="Sankey gap" id="d-gap" min="2" max="40" step="1"></label>
+          <label class="mini" data-for="sankey"><span>Flow opacity <output id="o-op"></output></span><input type="range" aria-label="Flow opacity" id="d-op" min="0.1" max="0.9" step="0.05"></label>
+          <label class="mini"><span>Chart height <output id="o-h"></output></span><input type="range" aria-label="Chart height" id="d-h" min="0.6" max="2" step="0.1"></label>
         </details>
       </div>
       <button class="sidetab" id="bopen" type="button" aria-controls="bopts" aria-expanded="false" title="Show chart controls"><span class="st-arr" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span><span class="st-txt">Controls</span></button>
