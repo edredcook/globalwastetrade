@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (13,058 raw records). Built 2026-
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 330,682 | +0.0% |
-| Importers' reports | 472,045 | -0.1% |
+| Exporters' reports | 330,398 | -0.1% |
+| Importers' reports | 437,069 | -7.4% |
 
 ## How reporters filed
 
@@ -46,19 +46,19 @@ Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 |---|---|---|---:|---:|
 | eprec | Netherlands | Japan | 46,210 | 181,510,996 |
 | eprec | United States | Japan | 27,143 | 244,703,630 |
-| epcb | Germany | Switzerland | 26,707 | 86,816,626 |
 | eprec | United States | South Korea | 26,322 | 92,803,080 |
 | eprec | Taiwan | Japan | 19,580 | 125,744,498 |
-| epcb | Netherlands | Germany | 17,261 | 140,396,710 |
+| epcb | Netherlands | Germany | 17,261 | 127,139,384 |
 | eprec | United States | Canada | 16,329 | 101,243,206 |
 | eprec | United Kingdom | Japan | 10,667 | 38,136,099 |
-| epcb | Germany | Belgium | 9,779 | 59,844,166 |
 | eprec | Brazil | Japan | 9,494 | 70,697,585 |
 | eprec | United Kingdom | Belgium | 9,471 | 17,348,259 |
 | eprec | Canada | Japan | 9,149 | 21,567,952 |
 | eprec | Germany | Canada | 8,780 | 20,682,146 |
 | eprec | Germany | Belgium | 8,648 | 18,048,751 |
 | eprec | South Korea | Japan | 6,102 | 54,517,345 |
+| eprec | Sweden | Japan | 6,064 | 17,521,638 |
+| eprec | Netherlands | Germany | 5,944 | 13,926,130 |
 
 ## E-waste: streams
 
@@ -67,6 +67,6 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | eprec | 854921, 854929 | 258,119 | 364,235 | 0 / 32 / 69 / 121 |
-| epcb | 711299@1-15 | 72,563 | 107,810 | 2 / 44 / 0 / 151 |
+| epcb | 711299@1-15 | 72,279 | 72,833 | 0 / 36 / 0 / 151 |
 
-Importers' values, records: 84 own FOB value, 725 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.
+Importers' values, records: 83 own FOB value, 718 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.

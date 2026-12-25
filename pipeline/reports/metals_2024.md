@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (156,146 raw records). Built 2026
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 109,796,534 | +0.2% |
-| Importers' reports | 107,467,929 | +0.4% |
+| Exporters' reports | 109,797,578 | +0.0% |
+| Importers' reports | 107,475,806 | +0.0% |
 
 ## How reporters filed
 
@@ -76,8 +76,8 @@ Whole stream tonnes, code by code.
 | zn | 7902 | 558,619 | 331,157 | 12 / 7 / 1 / 26 |
 | ni | 7503 | 206,516 | 167,349 | 1 / 14 / 2 / 48 |
 | sn | 8002 | 99,548 | 28,812 | 4 / 9 / 12 / 70 |
-| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 104,205 | 151,569 | 84 / 265 / 279 / 428 |
+| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 105,249 | 159,445 | 85 / 267 / 279 / 428 |
 | om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 240,402 | 191,257 | 8 / 40 / 49 / 165 |
 | omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 639,914 | 630,089 | 12 / 205 / 70 / 380 |
 
-Importers' values, records: 2,768 own FOB value, 13,706 CIF divided by each code's median CIF/FOB ratio, 482 already FOB, 0 left CIF.
+Importers' values, records: 2,770 own FOB value, 13,699 CIF divided by each code's median CIF/FOB ratio, 481 already FOB, 0 left CIF.

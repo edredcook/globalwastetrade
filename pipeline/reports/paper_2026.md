@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (5,261 raw records). Built 2026-1
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 41,120,568 | -1.2% |
-| Importers' reports | 37,418,628 | -3.3% |
+| Exporters' reports | 41,075,843 | -0.1% |
+| Importers' reports | 37,418,628 | +0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa.
 
@@ -57,7 +57,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 26,871,739 | 20,181,556 | 16 / 45 / 45 / 125 |
+| pkraft | 470710 | 26,827,015 | 20,181,556 | 16 / 45 / 44 / 125 |
 | pbleach | 470720 | 2,575,916 | 2,613,447 | 8 / 20 / 18 / 65 |
 | pmech | 470730 | 3,664,416 | 3,753,435 | 14 / 42 / 70 / 181 |
 | pmixed | 470790 | 8,008,497 | 10,870,189 | 2 / 26 / 23 / 84 |

@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (13,006 raw records). Built 2026-
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 288,534 | -12.2% |
-| Importers' reports | 446,859 | +5.5% |
+| Exporters' reports | 287,490 | -0.4% |
+| Importers' reports | 438,983 | -1.8% |
 
 ## How reporters filed
 
@@ -47,19 +47,19 @@ Imports valued FOB, not CIF: Bermuda, Canada, South Africa.
 |---|---|---|---:|---:|
 | eprec | Netherlands | Japan | 47,072 | 148,551,108 |
 | eprec | United States | Japan | 26,347 | 171,112,774 |
-| epcb | Spain | Belgium | 25,398 | 63,346,749 |
+| epcb | Spain | Belgium | 25,398 | 62,024,983 |
 | eprec | Taiwan | Japan | 18,433 | 104,377,342 |
 | eprec | United States | South Korea | 17,164 | 49,738,527 |
-| epcb | Netherlands | Germany | 15,812 | 133,572,602 |
+| epcb | Netherlands | Germany | 15,812 | 130,785,534 |
 | eprec | United States | Canada | 11,925 | 56,233,525 |
 | eprec | United Kingdom | Japan | 10,833 | 35,104,284 |
-| epcb | Netherlands | Belgium | 10,053 | 10,323,631 |
-| epcb | Germany | Belgium | 8,820 | 54,647,261 |
+| epcb | Netherlands | Belgium | 10,053 | 10,108,222 |
 | eprec | Canada | Japan | 8,301 | 17,489,388 |
 | eprec | Germany | Japan | 7,708 | 28,643,356 |
 | eprec | Germany | Belgium | 7,280 | 11,269,430 |
 | eprec | Germany | Canada | 7,132 | 12,767,766 |
 | eprec | Poland | Japan | 7,059 | 31,320,407 |
+| eprec | Brazil | Japan | 6,591 | 43,733,154 |
 
 ## E-waste: streams
 
@@ -68,6 +68,6 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | eprec | 854921, 854929 | 209,722 | 333,992 | 4 / 35 / 52 / 151 |
-| epcb | 711299@1-15 | 78,813 | 112,867 | 2 / 43 / 0 / 163 |
+| epcb | 711299@1-15 | 77,769 | 104,991 | 1 / 41 / 0 / 163 |
 
-Importers' values, records: 92 own FOB value, 756 CIF divided by each code's median CIF/FOB ratio, 29 already FOB, 0 left CIF.
+Importers' values, records: 90 own FOB value, 763 CIF divided by each code's median CIF/FOB ratio, 30 already FOB, 0 left CIF.

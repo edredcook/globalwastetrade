@@ -2,10 +2,6 @@
 
 Downloaded 2026-12-25 from the UN Comtrade API (21,111 raw records). Built 2026-12-25.
 
-## Warnings
-
-- View 0 tonnes fell to 52% of the previous file.
-
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |

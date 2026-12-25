@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (25,984 raw records). Built 2026-
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 110,967,400 | -1.0% |
-| Importers' reports | 101,373,318 | -1.4% |
+| Exporters' reports | 110,974,928 | +0.0% |
+| Importers' reports | 101,400,504 | +0.0% |
 
 Imports valued FOB, not CIF: Bermuda, Canada, Mexico, South Africa, Uzbekistan.
 
@@ -70,8 +70,8 @@ Whole stream tonnes, code by code.
 | zn | 7902 | 551,722 | 311,356 | 5 / 4 / 2 / 16 |
 | ni | 7503 | 172,784 | 151,731 | 5 / 9 / 2 / 27 |
 | sn | 8002 | 125,546 | 13,664 | 13 / 6 / 7 / 39 |
-| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 173,062 | 181,573 | 250 / 229 / 211 / 309 |
+| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 180,590 | 208,758 | 252 / 242 / 211 / 309 |
 | om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 245,982 | 202,852 | 35 / 27 / 25 / 91 |
 | omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 158,321 | 382,870 | 164 / 95 / 46 / 285 |
 
-Importers' values, records: 2,137 own FOB value, 11,305 CIF divided by each code's median CIF/FOB ratio, 381 already FOB, 0 left CIF.
+Importers' values, records: 2,140 own FOB value, 11,305 CIF divided by each code's median CIF/FOB ratio, 381 already FOB, 0 left CIF.

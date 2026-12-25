@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (2,395 raw records). Built 2026-1
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 375,405 | -1.9% |
-| Importers' reports | 490,657 | +0.1% |
+| Exporters' reports | 367,890 | -2.0% |
+| Importers' reports | 463,460 | -5.5% |
 
 Imports valued FOB, not CIF: Canada, South Africa.
 
@@ -37,19 +37,19 @@ Imports valued FOB, not CIF: Canada, South Africa.
 |---|---|---|---:|---:|
 | eprec | Netherlands | Japan | 47,544 | 185,482,322 |
 | eprec | United States | South Korea | 39,924 | 140,327,851 |
-| epcb | Germany | Switzerland | 27,113 | 132,709,744 |
 | eprec | United States | Japan | 22,970 | 267,618,707 |
 | eprec | Taiwan | Japan | 17,738 | 165,178,262 |
 | eprec | Netherlands | Germany | 15,273 | 17,607,172 |
 | eprec | United States | Canada | 12,790 | 128,578,423 |
 | eprec | Germany | Canada | 12,206 | 34,786,666 |
-| epcb | Taiwan | Japan | 11,118 | 123,995,905 |
+| epcb | Taiwan | Japan | 11,118 | 127,346,951 |
 | eprec | Brazil | Japan | 9,572 | 101,806,514 |
 | eprec | Canada | Japan | 8,297 | 32,688,765 |
 | eprec | Italy | Germany | 8,216 | 22,783,742 |
 | eprec | Germany | Belgium | 7,021 | 18,707,711 |
 | eprec | France | South Korea | 6,881 | 30,970,408 |
-| epcb | Germany | France | 6,510 | 16,630,824 |
+| epcb | Germany | France | 6,510 | 17,080,280 |
+| eprec | Sweden | Japan | 6,166 | 25,565,247 |
 
 ## E-waste: streams
 
@@ -58,6 +58,6 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | eprec | 854921, 854929 | 302,167 | 404,241 | 9 / 30 / 33 / 111 |
-| epcb | 711299@1-15 | 73,239 | 86,416 | 2 / 24 / 0 / 132 |
+| epcb | 711299@1-15 | 65,723 | 59,219 | 0 / 11 / 0 / 132 |
 
-Importers' values, records: 67 own FOB value, 612 CIF divided by each code's median CIF/FOB ratio, 21 already FOB, 0 left CIF.
+Importers' values, records: 64 own FOB value, 612 CIF divided by each code's median CIF/FOB ratio, 21 already FOB, 0 left CIF.

@@ -6,8 +6,8 @@ Downloaded 2026-12-25 from the UN Comtrade API (1,455 raw records). Built 2026-1
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,626,617 | +3.9% |
-| Importers' reports | 2,450,483 | -1.8% |
+| Exporters' reports | 1,626,617 | +0.0% |
+| Importers' reports | 2,450,483 | +0.0% |
 
 Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 
