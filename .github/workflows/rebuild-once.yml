@@ -1,4 +1,4 @@
-name: Rebuild from the last download (once)
+name: Rebuild from the last download (once, second pass)
 on:
   push:
     branches: [claude/project-thread-0nee99]
