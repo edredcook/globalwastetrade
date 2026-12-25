@@ -458,7 +458,7 @@ def joined(key, files, routes):
         return d
     metas = {k: (f or {}).get("meta", {}) for k, f in files.items()}
     meta = {k: v for k, v in d["meta"].items() if k not in ("hidden_reported_part", "hidden_monthly_flows", "hidden_annual_part")}
-    if any("hidden_reported_part" in m for m in metas.values()):
+    if any(f in m for m in metas.values() for f in ("hidden_reported_part", "hidden_annual_part")):   # a file with nothing scaled has no reported part
         acc = defaultdict(lambda: [0.0, 0.0, 0.0])
         for k, rs in routes.items():
             part, ann = ((metas[k].get(f) or {}).get(k) or {} for f in ("hidden_reported_part", "hidden_annual_part"))
