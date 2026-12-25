@@ -73,6 +73,25 @@ class ReportedPart(unittest.TestCase):
         b = bt.built([2026], [{"meta": meta, "routes": routes}], [[]])[0]["0"]
         self.assertEqual(b["annual"][0], 0)
 
+    def test_code_split_by_price_weighs_in_its_own_stream(self):
+        # ChatGPT's audit of 25 Dec 2026 (G51): 80 t of HS 7112.91 filed of 100 t, and 50 t of HS 7112.99 filed of
+        # 100 t, all circuit boards at US$5 per kg. Precious metals took a part of 0.65 from the boards' code.
+        rows = [mrow(1, "X", 2, 100_000, 20_000_000, "2026", "711291"), mrow(1, "X", 2, 100_000, 500_000, "2026", "711299")]
+        rows += [mrow(9, "X", p, 100_000, 500_000, "2026", "711299") for p in (4, 5, 6)]
+        scale = {"711291:1X": 1.25, "711299:1X": 2.0}
+        streams = {"pm": bsd.MATERIALS["metals"]["streams"]["pm"], "epcb": bsd.MATERIALS["ewaste"]["streams"]["epcb"]}
+        used = {}
+        routes, _ = bsd.mixed_streams(rows, streams=streams, used=used)
+        parts = bsd.reported_fractions(rows, scale, streams, used)
+        self.assertEqual(parts, {"pm": {"1X": 0.8}, "epcb": {"1X": 0.5}})
+        # Shown together in Reporting coverage: 130 t filed of 200 t.
+        meta = lambda k: {"modelled": True, "modelled_share": 1.0, "hidden_reported_part": {k: parts[k]},
+                          "hidden_monthly_flows": {k: ["9X"]}}
+        d = bt.joined("prec", {k: {"meta": meta(k), "countries": {}} for k in parts}, routes)
+        self.assertEqual(d["meta"]["hidden_monthly_flows"], {"prec": ["9X"]})
+        self.assertAlmostEqual(d["meta"]["hidden_reported_part"]["prec"]["1X"], 0.65)
+        self.assertIsNone(bt.joined("prec", {"pm": None, "epcb": None}, {"pm": [], "epcb": []}))
+
     def test_flows_carry_each_reporters_part(self):
         per = [([[0, 1, 2, 100, 1000, 0], [1, 1, 2, 90, 900, 0]], {"1": ["A", "A", "HIC"], "2": ["B", "B", "LIC"]})]
         f = bt.flows([2026], per, {}, None, [2026], [{"1X": 0.8, "2M": 0.5}])
