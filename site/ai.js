@@ -6,7 +6,7 @@
   if(/[?&]dlw=1(&|$)/.test(location.search))return;  // the hidden copies behind Get the data
   let A={};
   window.GWTAI=GWTText.load("ai").then(C=>{
-    A={...C,prompt:C.prompt.replace("{rules}",()=>C.prompt_rules)};
+    A={...C,prompt:C.prompt.replace("{terms}",()=>C.prompt_terms)};
     if(document.body.dataset.page==="ai"){
       GWTText.fill(A);
       if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}

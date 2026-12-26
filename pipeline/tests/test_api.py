@@ -242,11 +242,11 @@ class Addresses(unittest.TestCase):
 
     def test_the_prompt(self):
         A = json.loads((ROOT / "site" / "content" / "ai.json").read_text(encoding="utf-8"))
-        self.assertEqual(re.findall(r"\{\w+\}", A["prompt"]), ["{rules}"])
-        self.assertEqual(sorted(re.findall(r"\{\w+\}", A["view_prompt"])), ["{files}", "{link}", "{rules}", "{selection}"])
-        P = A["prompt"].replace("{rules}", A["prompt_rules"])
-        for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "Never add", "resolved", "part modelled",
-                    "only one side reported", "every row", "plain-text page"):
+        self.assertEqual(re.findall(r"\{\w+\}", A["prompt"]), ["{terms}"])
+        self.assertEqual(sorted(re.findall(r"\{\w+\}", A["view_prompt"])), ["{files}", "{link}", "{selection}", "{terms}"])
+        P = A["prompt"].replace("{terms}", A["prompt_terms"])
+        for bit in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "count the trade twice", "Resolved", "part modelled",
+                    "only one side reported", "does not mean zero", "Imputed", "Hong Kong", "(used goods)", "Cook, E. (2026)"):
             self.assertIn(bit, P)
         # the addresses that still work when llms.txt does not open, with every group key
         for bit in ("countries/GBR/plastic.txt", "groups/plastic.txt", "routes/plastic/2024.csv", "totals.csv"):
@@ -254,6 +254,8 @@ class Addresses(unittest.TestCase):
         keys = P.split("The material groups are ")[1].split(".")[0].replace(" and ", ", ").split(", ")
         self.assertEqual(keys, list(build_api.GROUPS))
         self.assertNotIn("figure", P)
+        # it introduces the data and leaves the analysis to the reader (Ed, 2026-12-26)
+        self.assertNotRegex(P, r"(?i)\b(rules?|you must|never|do not|round(ed|ing)?)\b")
         self.assertNotRegex(P, r"\]\(|\*\*")   # copied as plain text
 
     @unittest.skipUnless(shutil.which("node"), "needs Node")
@@ -273,9 +275,9 @@ class Addresses(unittest.TestCase):
         for t in T:
             self.assertNotRegex(t, r"\{\w+\}|undefined|null|NaN|\]\(|\*\*|figure")
             self.assertIn("https://globalwastetrade.org/llms.txt", t)
-            self.assertIn("Never add", t)
+            self.assertIn("count the trade twice", t)
             for a in re.findall(r"/api/v1/(\S+?)[,)]?(?=\s)", t):
-                self.assertRegex(a, r"^((totals|countries|shares)\.csv|countries\.txt|countries/[\w-]+(/[a-z]+)?\.txt|groups/[a-z]+\.txt|country-totals/[a-z]+\.csv|(routes|imputed)/([a-z]+/20\d\d|<group|plastic/2026)\S*)$")
+                self.assertRegex(a, r"^(index\.json|(totals|countries|shares)\.csv|countries\.txt|countries/[\w-]+(/[a-z]+)?\.txt|groups/[a-z]+\.txt|country-totals/[a-z]+\.csv|(routes|imputed)/([a-z]+/20\d\d|<group|plastic/2026)\S*)$")
         self.assertIn("countries/GBR/plastic.txt", T[0])
         self.assertIn("routes/plastic/2024.csv", T[0])
         self.assertIn("groups/plastic.txt", T[1])

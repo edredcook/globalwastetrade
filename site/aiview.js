@@ -18,29 +18,29 @@
   function selection(s){
     const L=[],p=s.place,add=t=>L.push("- "+t);
     if(!p)add("Place: the whole world");
-    else if(p.members){add(`Place: ${p.name}, a group of ${p.members.length} economies: ${p.members.join(", ")}. Keep trade between its members apart from its trade with other economies, and say which each number covers.`)}
+    else if(p.members){add(`Place: ${p.name}, a group of ${p.members.length} economies: ${p.members.join(", ")}. The Data Explorer shows trade between its members separately from its trade with other economies.`)}
     else add(`Place: ${p.name} (${p.iso})`);
     if(s.dir)add(`Direction: ${s.dir==="out"?"exports":"imports"} only`);
     const all=s.groups.every(g=>!g.only&&!g.poly);
     add(`Material groups: ${s.groups.length===s.of?`all ${s.of}`:and(s.groups.map(g=>`${g.name} (group key: ${g.key})`))}${all?", every stream":""}`);
     for(const g of s.groups){
       if(g.only)add(`${g.name}: only ${g.only.length?and(g.only.map(x=>`${x.n} (${x.k})`)):"the embedded material listed below"}`);
-      if(g.poly)add(`Plastic scrap: only ${and(g.poly)}. The files keep plastic scrap (HS 3915) as one stream and do not divide it by polymer. To answer for these polymers, ask me for the file from 'Get the data' in the Data Explorer.`);
+      if(g.poly)add(`Plastic scrap: only ${and(g.poly)}. The files keep plastic scrap (HS 3915) as one stream and do not divide it by polymer. 'Get the data' in the Data Explorer does.`);
     }
     if(s.content){
-      add("Counting: material content. Each shipment is divided into its materials by the percentages in shares.csv, and each part is counted once, with the group of its own material. The files hold whole shipments, so multiply by the percentages and call the results estimates.");
+      add("Counting: material content. Each shipment is divided into its materials by the percentages in shares.csv, and each part is counted once, with the group of its own material. The files hold whole shipments, so material content is the quantity multiplied by the percentage.");
       if(s.emb.on.length)add(`Embedded material counted: ${s.emb.on.length<=16?s.emb.on.join("; "):"the streams in shares.csv"+(s.emb.off.length?", except "+s.emb.off.join("; "):"")}`);
       if(s.parts.out.length)add(`Parts I have left out: ${s.parts.out.join("; ")}`);
       if(s.parts.back.length)add(`Parts I have counted that are usually left out: ${s.parts.back.join("; ")}`);
     }else add("Counting: whole shipments, without embedded material from other groups");
     add(years(s));
-    add("Measure: "+(s.measure==="t"?"quantity, in tonnes":s.measure==="usd"?"value, in US$":`price, in US$ per tonne. Divide the value by the quantity, and leave out prices based on less than ${s.pmin||0} tonnes.`));
-    if(s.view===3)add("Reports: exporters' reports, importers' reports and resolved reports, side by side. Never add them together.");
+    add("Measure: "+(s.measure==="t"?"quantity, in tonnes":s.measure==="usd"?"value, in US$":`price, in US$ per tonne. It is the value divided by the quantity. The Data Explorer leaves out prices based on less than ${s.pmin||0} tonnes.`));
+    if(s.view===3)add("Reports: exporters' reports, importers' reports and resolved reports, side by side");
     else if(s.view===2){const m=s.resolve;
       add(`Reports: resolved reports, by ${m.k==="rel"?"reliability-weighted mean, as in the files":`'${m.n}'. The resolved numbers in the files use the reliability-weighted mean. `+
-        (HOW[m.k]?`For this method, ${HOW[m.k]} in the routes files, and where only one side reported, take that report.`:"The files do not hold this method, so say that your numbers use the reliability-weighted mean.")}`)}
+        (HOW[m.k]?`This method can be repeated from the routes files: ${HOW[m.k]}. Where only one side reported a route, that report is used.`:"The files do not hold this method.")}`)}
     else{add(`Reports: ${READ[s.view]} only`);
-      add(s.imp?"Missing reports: filled in. These are in the imputed files, apart from the reported routes. Say how much of a total is imputed.":"Missing reports: not filled in")}
+      add(s.imp?"Missing reports: filled in. These are in the imputed files, apart from the reported routes.":"Missing reports: not filled in")}
     if(s.incf==="hl")add("Routes: only from high-income to middle- and low-income countries, by World Bank income group in each year");
     if(s.incf==="oe")add("Routes: only from OECD members to other countries, by membership in each year");
     if(s.wr!=="all")add(`Trade within regions: ${s.wr==="only"?"only trade within a region":"only trade between regions"}, by ${s.scheme}`);
@@ -51,7 +51,7 @@
   function files(s){
     const L=[],p=s.place,add=(a,t)=>L.push(`- ${a} (${t})`);
     const nm=k=>s.names[k].toLowerCase(),G=s.pages,Y=s.years,usd=s.measure!=="t";
-    add(SITE+"llms.txt","rules for using the data, and which file answers which question");
+    add(SITE+"llms.txt","guide to the data, and which file answers which question");
     const page=(iso,n,k)=>add(`${API}countries/${slug(iso)}/${k}.txt`,`${n}, ${nm(k)}: exports and imports by stream for every year, and its largest partners in the two latest reported years, in tonnes`);
     if(p&&p.members){
       if(p.members.length*G.length<=MAXPAGES)p.members.forEach((iso,i)=>G.forEach(k=>page(iso,p.names[i],k)));
@@ -76,7 +76,7 @@
     if(s.content)add(API+"shares.csv","percentages of embedded material, with sources");
     return L.join("\n");
   }
-  const text=(A,s)=>A.view_prompt.replace(/\{(selection|files|rules|link)\}/g,(m,k)=>k==="selection"?selection(s):k==="files"?files(s):k==="link"?s.link:A.prompt_rules);
+  const text=(A,s)=>A.view_prompt.replace(/\{(selection|files|terms|link)\}/g,(m,k)=>k==="selection"?selection(s):k==="files"?files(s):k==="link"?s.link:A.prompt_terms);
   root.GWTAIV={text,selection,files};
   if(typeof module!=="undefined")module.exports=root.GWTAIV;
 })(typeof window!=="undefined"?window:globalThis);
