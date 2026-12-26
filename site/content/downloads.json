@@ -90,11 +90,11 @@
     },
     {
       "name": "Exports, imputed (tonnes)",
-      "meaning": "The quantity of the country's exports for a year in which it filed no export return. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The quantity of the country's exports for a year in which it filed no export return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Imports, imputed (tonnes)",
-      "meaning": "The quantity of the country's imports for a year in which it filed no import return. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The quantity of the country's imports for a year in which it filed no import return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Exports, of which imputed (tonnes)",
@@ -122,11 +122,11 @@
     },
     {
       "name": "Exports, imputed (US$)",
-      "meaning": "The value of the country's exports for a year in which it filed no export return. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The value of the country's exports for a year in which it filed no export return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Imports, imputed (US$)",
-      "meaning": "The value of the country's imports for a year in which it filed no import return. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The value of the country's imports for a year in which it filed no import return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Exports plus imports (tonnes)",

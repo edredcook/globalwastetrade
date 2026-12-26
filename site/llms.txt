@@ -26,7 +26,7 @@ If you can open only addresses that you have already been given, use the ones on
 - Country totals, world totals and country pages count Hong Kong with mainland China, so re-exports between the two are not counted twice. Routes files keep Hong Kong (HKG) apart, as reported. Each route was resolved first and Hong Kong and mainland China were added afterwards. A sum of resolved_t over the routes, without the trade between CHN and HKG, therefore matches the totals, apart from rounding. Say in your answer that Hong Kong is counted with mainland China, or that you kept it apart.
 - China incl. Hong Kong can have a resolved quantity larger than both reports of a route, where one report covers trade with mainland China and the other covers trade with Hong Kong.
 - country-totals files hold whole groups. For the total of one stream for one economy, use its country page, or add up its routes.
-- Imputed routes (filled in for economies that did not report a year) are in separate files, labelled by method. No total in these files or in the AI connector includes them. The world total on the home page does.
+- Imputed routes (filled in for economies that did not report a year, or reported under 1% of the tonnes their partners did) are in separate files, labelled by method. No total in these files or in the AI connector includes them. The world total on the home page does.
 - The data record trade between countries. They do not show whether material was recycled, reused or dumped after import, and a gap between two customs reports is no evidence of any of these.
 - Income groups are the World Bank's for each year: HIC high income, UMC upper-middle income, LMC lower-middle income, LIC low income. Regions are current World Bank regions.
 
