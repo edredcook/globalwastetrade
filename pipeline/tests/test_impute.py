@@ -60,6 +60,31 @@ class Impute(unittest.TestCase):
         r = [x for x in impute([1, 2], [y0, y1], [U, U], filed)[1] if x[0] == 0]
         self.assertEqual(r, [[0, 1, 3, 40, 40, PARTNER]])
 
+    def test_token_report_does_not_keep_out_partners_reports(self):
+        # Country 1 reports 5 t to country 2 (0.5%); countries 3 and 4 record 700 and 300 from it.
+        y = [[0, 1, 2, 5, 50, 0], [1, 1, 2, 8, 80, 0], [1, 1, 3, 700, 7000, 0], [1, 1, 4, 300, 3000, 0]]
+        filed = [({"1"}, {"2", "3", "4"})]
+        r = [x for x in impute([1], [y], [U], filed)[0] if x[0] == 0]
+        # Its own report of the route to country 2 stays, and the token is no source for the scaling.
+        self.assertEqual(r, [[0, 1, 3, 700, 7000, PARTNER], [0, 1, 4, 300, 3000, PARTNER]])
+
+    def test_report_of_one_percent_or_more_is_kept_as_the_whole_return(self):
+        y = [[0, 1, 2, 10, 50, 0], [1, 1, 3, 1000, 7000, 0]]
+        self.assertEqual([x for x in impute([1], [y], [U], [({"1"}, {"3"})])[0] if x[0] == 0], [])
+
+    def test_token_year_is_no_source_and_is_not_carried_over(self):
+        # Year 0 is a token (4 t of 1,000 t, reported at half its partner's 8 t); year 1 has no report.
+        y0 = [[0, 1, 2, 4, 40, 0], [1, 1, 2, 8, 80, 0], [1, 1, 3, 992, 9920, 0]]
+        y1 = [[1, 1, 3, 100, 1000, 0]]
+        r = [x for x in impute([1, 2], [y0, y1], [U, U])[1] if x[0] == 0]
+        self.assertEqual(r, [[0, 1, 3, 100, 1000, PARTNER]])
+
+    def test_report_with_a_value_but_no_weight_is_not_a_token(self):
+        y = [[0, 1, 2, 0, 5000, 0], [1, 1, 3, 1000, 7000, 0]]
+        self.assertEqual([x for x in impute([1], [y], [U])[0] if x[0] == 0], [])
+        y[0][4] = 5
+        self.assertEqual(len([x for x in impute([1], [y], [U])[0] if x[0] == 0]), 1)
+
     def test_modelled_year_is_no_source_for_a_reported_one(self):
         y1 = [[0, 1, 3, 900, 900, 0]]
         self.assertEqual(impute([2025, 2026], [[], y1], [U, U], None, {2026})[0], [])

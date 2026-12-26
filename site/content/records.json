@@ -69,7 +69,7 @@
     {
       "key": "partner",
       "name": "Imputed from partner reports",
-      "what": "An economy with no return for that direction gets the trade its partners reported with it, scaled by how its own reports compared with its partners' reports in its nearest reporting years (held between half and double)."
+      "what": "An economy with no return for that direction gets the trade its partners reported with it, scaled by how its own reports compared with its partners' reports in its nearest reporting years (held between half and double). An economy whose own report was under 1% of the quantity its partners reported for the same trade was treated in the same way for the routes missing from its report."
     },
     {
       "key": "line",

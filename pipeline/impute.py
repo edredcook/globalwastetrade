@@ -24,6 +24,14 @@ return without this stream recorded no such trade, and only what its partners re
 (method 1) is filled in. A year that is mostly modelled is never the source for a year that is
 not (modelled).
 
+A report under 1% of what partners recorded with the economy, for the same stream, year and view
+(TOKEN), counts as no report (Ed, 2026-12-26): Japan's 2,437 t of ships to South Korea in 2025 had
+kept out the 1.05 Mt that India, Pakistan and Turkey recorded from it. The economy's own routes stay as
+reported and only the routes it left out are filled in, by method 1. Where both sides report a route,
+a gap that wide is rare (about 1 case in 90; 1 in 22 at 10%), so ordinary disagreement seldom sets
+it off. Such a year is no source for methods 1 to 3 in other years either. A report with a value but
+no weight is a missing weight, not 0 t, so it is not held to be a token.
+
 Routes are [view, exporter, recipient, tonnes, US$, method]. Only economies in that
 year's reporting universe (World Bank-classified, or any reporter) are filled.
 """
@@ -34,10 +42,19 @@ TREND_YEARS = 3
 MAX_GAP = 2
 NEAREST = 3
 CLIP = (0.5, 2.0)
+TOKEN = 0.01
 
 
 def _clip(x):
     return min(CLIP[1], max(CLIP[0], x))
+
+
+def _token(own, mir):
+    """Whether an economy's own routes {partner: (t, usd)} amount to under TOKEN of its partners' records."""
+    if not sum(t for t, _ in own.values()) < TOKEN * sum(t for t, _ in mir.values()):
+        return False
+    unweighed = sum(u for t, u in own.values() if t <= 0)
+    return not unweighed or unweighed < TOKEN * sum(u for _, u in mir.values())
 
 
 def impute(years, routes_by_year, universes, filed=None, modelled=()):
@@ -63,6 +80,10 @@ def impute(years, routes_by_year, universes, filed=None, modelled=()):
                 rep[i][1].add(rc)
                 own[i][1][rc][ex] = (t, usd)
                 mir[i][0][ex][rc] = (t, usd)       # an importer's record of what it got from ex
+    token = [[{c for c in rep[i][v] if _token(own[i][v][c], mir[i][v].get(c, {}))} for v in (0, 1)] for i in range(n)]
+    for i in range(n):
+        for v in (0, 1):
+            rep[i][v] -= token[i][v]
     reported_years = defaultdict(list)             # (v, c) -> year indexes with a report
     for i in range(n):
         for v in (0, 1):
@@ -110,10 +131,12 @@ def impute(years, routes_by_year, universes, filed=None, modelled=()):
                 if m:
                     rt, ru = ratio(v, c, i)
                     for p, (t, usd) in m.items():
+                        if p in own[i][v].get(c, {}):   # its own report of the route stays
+                            continue
                         filled[p] = (t * rt, usd * ru, PARTNER)
                 ys = [j for j in reported_years[(v, c)] if j in usable]
-                if filed and c in filed[i][v]:
-                    ys = []              # filed that year, with none of this stream
+                if (filed and c in filed[i][v]) or c in token[i][v]:
+                    ys = []              # filed that year, with none or next to none of this stream
                 before = [j for j in ys if j < i]
                 after = [j for j in ys if j > i]
                 if before and after and after[0] - before[-1] - 1 <= MAX_GAP:
