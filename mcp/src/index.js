@@ -24,8 +24,8 @@ const READINGS = {
 
 const INSTRUCTIONS = [
   "Data on the international trade in waste and secondary materials from the Global Waste Trade Data Observatory (globalwastetrade.org), built from UN Comtrade customs reports.",
-  "Rules: a route can be reported by the exporter, by the importer or by both. These are separate readings: never add them together. Use the resolved reading unless the user asks for one side's reports.",
-  "Weights are tonnes, values US$ FOB. Say which reading you used, give each year's status (reported, part modelled or modelled) and the date the data were built (data_built).",
+  "A route can be reported by the exporter, by the importer or by both. These are separate readings: never add them together. Use the resolved reading unless the user asks for one side's reports.",
+  "Weights are tonnes, values US$ FOB. Results give each year's status (reported, part modelled or modelled) and the date the data were built (data_built).",
   "Hong Kong is counted with mainland China in totals and partner lists, as on the site. Imputed routes, for economies that did not report, are not included. The data do not show whether material was recycled, reused or dumped after import.",
   "'Plastic waste' and 'plastic scrap' usually mean HS 3915: group plastic, stream scrap. The whole plastic group also counts used tyres and rubber waste.",
   "Call about_data first if unsure of group or stream keys. Cite the data as: Cook, E. (2026) Global Waste Trade Data Observatory, CC BY 4.0, https://globalwastetrade.org.",

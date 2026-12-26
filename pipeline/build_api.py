@@ -377,7 +377,7 @@ def write_group_pages(index, streams, totals, files):
         key = g["group"]
         mine = [f for f in files if f[1] == key]
         L = ["# %s (group key: %s)" % (g["name"], key), "",
-             "Global Waste Trade Data Observatory, data built %s. Rules for using the data: %s" % (index["built"], index["start_here"]),
+             "Global Waste Trade Data Observatory, data built %s. What the data mean: %s" % (index["built"], index["start_here"]),
              "Years: %s." % year_words({y: index["year_status"][str(y)] for y in g["years"]}), "",
              "## Streams", ""]
         L += ["- %s: %s (%s)" % (k, streams[k]["stream_name"], streams[k]["hs_codes"]) for k in g["streams"]]
@@ -424,7 +424,7 @@ def write_country_pages(index, streams, countries, econ):
     glab = {g["group"]: g["name"] for g in index["groups"]}
     status = index["year_status"]
     line = lambda vals: ",".join(fmt_t(None if v is None else round(v)) for v in vals)
-    built = "Global Waste Trade Data Observatory, data built %s. Rules for using the data: %s" % (index["built"], index["start_here"])
+    built = "Global Waste Trade Data Observatory, data built %s. What the data mean: %s" % (index["built"], index["start_here"])
     of = defaultdict(list)
     for iso, g in econ:
         of[iso].append(g)
@@ -626,8 +626,7 @@ def main(out=None, groups=None, years=None, llms=False):
         "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
         "cite_as": CITE,
         "source": "UN Comtrade (HS as reported), cleaned and reconciled by the Observatory; see https://globalwastetrade.org/methods.html",
-        "built": max((json.loads(group_file("plastic", y).read_text(encoding="utf-8"))["meta"].get("built", "")
-                      for y in years if group_file("plastic", y).exists()), default=""),
+        "built": man["updated"],   # the latest build of any file (build_versions.py), as in the pages' footer
         "years": years, "default_year": man.get("default"), "year_status": {str(y): s for y, s in status.items()},
         "start_here": "https://globalwastetrade.org/llms.txt",
         "counts": {"groups": len(GROUPS), "streams": len(streams),

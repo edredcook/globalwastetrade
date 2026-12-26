@@ -62,7 +62,7 @@ class Prerender(unittest.TestCase):
         for page in ("index.html", "ai.html"):
             for a in ("https://globalwastetrade.org/llms.txt", "https://globalwastetrade.org/api/v1/index.json", "workers.dev/mcp"):
                 self.assertIn(a, self.html(page).split("<main")[1])
-        self.assertIn("Never add exporters", self.html("ai.html"))
+        self.assertIn("would count the trade twice", self.html("ai.html"))
 
     def test_dates(self):
         up = json.loads((SITE / "data" / "manifest.json").read_text(encoding="utf-8"))["updated"]
