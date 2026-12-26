@@ -2175,7 +2175,7 @@ function placeLabels(){
   const col={in:mlab("--mi"),out:mlab("--mx"),net:css("--mt")};
   const vx0=-t.x/k,vy0=(42-t.y)/k,vx1=(960-t.x)/k,vy1=(500-t.y)/k;
   const items=LAB.map(it=>({it,p:it.force?Infinity:effPri(it)})).sort((a,b)=>b.p-a.p);
-  const maxP=d3.max(items,d=>isFinite(d.p)?d.p:0)||1,dens=[0,2,6,20,80,400][D.ldens]||20,pad=2/k;
+  const maxP=d3.max(items,d=>isFinite(d.p)?d.p:0)||1,top=mapScale(S.measure==="usd"?"usd":"t").total,dens=[0,2,6,20,80,400][D.ldens]||20,pad=2/k;
   const centre=D.lpos==="centre"||(D.lpos==="auto"&&k>=3);
   const dots=[];gN.selectAll("circle").each(function(){dots.push([+this.getAttribute("cx"),+this.getAttribute("cy"),+this.getAttribute("r")||0])});
   const placed=[],boxHit=b=>placed.some(q=>b[0]<q[2]+pad&&b[2]>q[0]-pad&&b[1]<q[3]+pad&&b[3]>q[1]-pad);
@@ -2189,7 +2189,7 @@ function placeLabels(){
     if(!it.force&&(!(p>0)||p<maxP/(dens*k*k)))continue;
     const x=it.x,y=it.y;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;
     const lines=labLines(it,k,col);if(!lines.length)continue;
-    const fsPx=D.lsize*(it.force?1.2:(.85+.45*Math.sqrt(Math.min(1,p/maxP))))*(it.kind==="reg"?1.15:1);
+    const fsPx=D.lsize*(it.force?1.2:(.85+.45*Math.sqrt(Math.min(1,p/top))))*(it.kind==="reg"?1.15:1);
     const fs=fsPx/k,w=d3.max(lines,l=>l.t.length)*fs*.58,h=lines.length*fs*1.15,r=(it.r||0)/Math.sqrt(k);
     const cands=[];
     if(centre||!it.r)cands.push({dx:0,dy:0,d:0});
@@ -2221,7 +2221,20 @@ const dirCol=()=>css("--mt");
 function arcMid(a,b){const [x1,y1]=a,[x2,y2]=b,dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),cx=(x1+x2)/2-dy*.25,cy=(y1+y2)/2+dx*.25-d*.05;return[.25*x1+.5*cx+.25*x2,.25*y1+.5*cy+.25*y2]}
 function arcD(d,a,b){d.__ab=[a,b];return arcPath(a,b)}
 function arcPath(a,b){const [x1,y1]=a,[x2,y2]=b;const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);return `M${x1},${y1}Q${(x1+x2)/2-dy*.25},${(y1+y2)/2+dx*.25-d*.05} ${x2},${y2}`}
-let partnerVals=new Map(),partnerMax=1,mapRows=[];
+let partnerVals=new Map(),mapRows=[];
+// One scale for everything the map sizes or shades by quantity. It is set by all the trade in the data shown (R: year,
+// materials, reporter type), never by the country, group or routes picked, so a quantity looks the same whichever is picked.
+// route: the largest route; pair: the most two countries trade, both ways; total: the most one country trades, in and out.
+let MSC=null;
+function mapScale(w){if(MSC&&MSC.R===R&&MSC.v===S.view&&MSC.w===w)return MSC;
+  const tot=new Map(),two=new Map();let route=0,pair=0,total=0;
+  for(const r of R){if(r.v!==S.view)continue;const x=r[w]||0;
+    for(const c of [r.ex,r.rc])if(pos[c]){const t=(tot.get(c)||0)+x;tot.set(c,t);if(t>total)total=t}
+    if(r.ex===r.rc||!pos[r.ex]||!pos[r.rc])continue;if(x>route)route=x;
+    const k=r.ex<r.rc?r.ex+">"+r.rc:r.rc+">"+r.ex,t=(two.get(k)||0)+x;two.set(k,t);if(t>pair)pair=t}
+  route=route||1;pair=pair||1;total=total||1;
+  return MSC={R,v:S.view,w,total,width:x=>Math.max(.5,(.6+7.4*Math.sqrt(Math.max(0,x)/route))*D.line*thin()),
+    dot:x=>(2+6*Math.sqrt(Math.max(0,x)/total))*Math.sqrt(D.line),shade:x=>SHADE(Math.sqrt(Math.min(1,Math.max(0,x)/pair)))}}
 // US$ per tonne on the map: lines coloured by price (log scale, 5th to 95th percentile of the lines shown, PMIN tonnes or more),
 // line width still by tonnes. Lines under PMIN tonnes have no price and are grey; lines under 500 t are small trades, faded.
 const priceOf=o=>pOK(o.t)?o.usd/o.t:null,dimOf=o=>priceOf(o)>0&&small(o.t);
@@ -2243,7 +2256,7 @@ function selShade(...rows){return {h:"Country shading",items:[...rows.flat(),KI.
 function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
   gR.selectAll("*").remove();gP.selectAll("*").remove();gradDefs.selectAll("*").remove();hatch();
   $("#focusbox").hidden=$("#fgrpbox").hidden=!S.sel;
-  const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m;
+  const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m,MS=mapScale(w);
   let ramp=null,metric=new Map();const smallC=new Set();
   const SH=!S.sel?D.shade:"off";
   svg.classed("natland",MLNAT()&&SH==="off");
@@ -2251,10 +2264,10 @@ function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
     const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const a=agg(v),x=mval(a,m);if(x!=null&&x>0){metric.set(k,x);if(m==="ppt"&&small(a.t))smallC.add(k)}}
     const vals=[...metric.values()].sort(d3.ascending);
     if(m==="ppt"){ramp=d3.scaleSequential(t=>d3.interpolateRgb(mcss("--land"),c)(.15+.85*t)).domain([d3.quantile(vals,.05),d3.quantile(vals,.95)]).clamp(true)}
-    else{const mx=d3.max(vals)||1;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(mcss("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
+    else{const mx=d3.max(d3.rollups(R.filter(r=>r.v===S.view),v=>d3.sum(v,r=>r[w]),r=>r.ex),d=>d[1])||1;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(mcss("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
   }
   countries.classed("sel",f=>S.sel&&mapToCode[f.id]===S.sel).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id])!==S.region).style("fill",f=>{const code=mapToCode[f.id];
-    if(S.sel){if(code===S.sel)return SELFILL();const p=partnerVals.get(code);if(p)return d3.interpolateRgb(mcss("--land"),p.dir==="out"?css("--mx"):css("--mi"))(SHADE(Math.sqrt(p.v/partnerMax)));return null}
+    if(S.sel){if(code===S.sel)return SELFILL();const p=partnerVals.get(code);if(p)return d3.interpolateRgb(mcss("--land"),p.dir==="out"?css("--mx"):css("--mi"))(MS.shade(p.v));return null}
     if(SH==="inc"){const g=code&&inc(code);return g&&INC[g]&&g!=="NS"?d3.interpolateRgb(mcss("--land"),mgcol(g))(.4):null}
     if(SH==="reg"){const r=code&&regOf(code);return r?d3.interpolateRgb(mcss("--land"),rcol(r))(.42):null}
     if(SH==="oecd")return code&&isOECD(code)?d3.interpolateRgb(mcss("--land"),mcss("--ink"))(.2):null;
@@ -2263,7 +2276,7 @@ function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
   let list=S.sel?rs.filter(r=>(S.fdir!=="in"&&r.ex===S.sel)||(S.fdir!=="out"&&r.rc===S.sel)):rs.slice();
   list=list.sort((a,b)=>b[w]-a[w]).slice(0,S.sel?Math.max(40,D.maxr):D.maxr).filter(r=>pos[r.ex]&&pos[r.rc]&&r.ex!==r.rc);
   mapRows=list;
-  const mx=(S.sel?d3.max(rs,r=>(r.ex===S.sel||r.rc===S.sel)&&r.ex!==r.rc&&pos[r.ex]&&pos[r.rc]?r[w]:0):d3.max(list,r=>r[w]))||1,sw=d3.scaleSqrt().domain([0,mx]).range([.6*D.line*thin(),(S.sel?9:8)*D.line*thin()]);
+  const sw=MS.width;
   const PPT=m==="ppt"&&!S.sel,PR=PPT?priceRamp(list):null;
   const GRAD=!PPT&&(!!ML().both||!S.sel&&!(!S.region&&(S.rdir==="out"||S.rdir==="in")));
   const head=list.slice(0,HEADN),tail=list.slice(HEADN);
@@ -2287,10 +2300,10 @@ function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
   const gross=k=>(inM.get(k)||0)+(outM.get(k)||0),net=k=>(inM.get(k)||0)-(outM.get(k)||0);
   const ends=new Set();for(const r of list){ends.add(r.ex);ends.add(r.rc)}
   const pv=new Map();if(S.sel)for(const r of list){const p=r.ex===S.sel?r.rc:r.ex,dir=r.ex===S.sel?"out":"in";const o=pv.get(p)||{v:0,out:0,in:0,u:0};o.v+=r[w];o[dir]+=r[w];o.u+=r.usd;pv.set(p,o)}
-  const pvTot=d3.sum([...pv.values()],d=>d.v)||1,gmax=S.sel?(d3.max([...pv.values()],d=>d.v)||1):(d3.max([...ends],gross)||1);
+  const pvTot=d3.sum([...pv.values()],d=>d.v)||1;
   const nodeR=new Map();
   gN.selectAll("circle").data([...ends].filter(k=>pos[k]),d=>d).join("circle").attr("class","node")
-    .each(function(d){const v=S.sel?(d===S.sel?gmax*1.4:(pv.get(d)||{v:0}).v):LV()==="out"?(outM.get(d)||0)*2:LV()==="in"?(inM.get(d)||0)*2:gross(d);this.__r=(2+Math.sqrt(v/gmax)*(S.sel?5:6))*Math.sqrt(D.line);nodeR.set(d,this.__r)})
+    .each(function(d){const v=S.sel&&d!==S.sel?(pv.get(d)||{v:0}).v:(S.sel?S.fdir:LV())==="out"?outM.get(d)||0:(S.sel?S.fdir:LV())==="in"?inM.get(d)||0:gross(d);this.__r=MS.dot(v);nodeR.set(d,this.__r)})
     .datum(function(d){return Object.assign(new String(d),{r:this.__r,k:d})}).attr("cx",d=>pos[d.k][0]).attr("cy",d=>pos[d.k][1])
     .attr("fill",d=>{const k=d.k;if(S.sel){if(k===S.sel)return S.fdir==="in"?css("--mi"):css("--mx");const o=pv.get(k);return o&&o.out>=o.in?css("--mx"):css("--mi")}return LV()==="in"?css("--mi"):LV()==="out"?css("--mx"):LV()==="both"?mcss("--g-ns"):css("--mn")})
     .classed("ring",d=>!S.sel&&LV()==="net"&&D.lab!=="none"&&net(d.k)>0)
@@ -2359,26 +2372,23 @@ function pptTitle(p){const P=PW()[0].toUpperCase()+PW().slice(1),sch=SCHEMES[S.s
   if(WRW())return `${P} traded ${WRW()} ${sch} sold for ${p} on average in ${YLT}`;
   return `${P} sold for ${p} on average in ${YLT}`}
 function drawFocusRegions(rs,w){
-  const c0=S.sel,P=pos[c0],sch=S.scheme,g=new Map();
+  const c0=S.sel,P=pos[c0],sch=S.scheme,g=new Map(),MS=mapScale(w);
   for(const r of rs){if(!(r.ex===c0||r.rc===c0)||r.ex===r.rc)continue;const dir=r.ex===c0?"out":"in",p=dir==="out"?r.rc:r.ex,reg=regOf(p,sch)||"Unallocated",k=dir+"|"+reg;
     if(!g.has(k))g.set(k,{dir,reg,t:0,usd:0,sx:0,sy:0,sw:0,n:0});const o=g.get(k);o.t+=r.t;o.usd+=r.usd;o.n++;if(pos[p]){const v=Math.max(r[w],1e-9);o.sx+=pos[p][0]*v;o.sy+=pos[p][1]*v;o.sw+=v}}
-  const mxAll=d3.max([...g.values()].filter(f=>f.sw>0),f=>f[w])||1;
   let flows=[...g.values()].filter(f=>f.sw>0&&f[w]>0&&(S.fdir==="both"||f.dir===S.fdir)).map(f=>{let a=[f.sx/f.sw,f.sy/f.sw];const dx=a[0]-P[0],dy=a[1]-P[1],d=Math.hypot(dx,dy);if(d<40){const u=d>0.1?[dx/d,dy/d]:[0,-1];a=[P[0]+u[0]*40,P[1]+u[1]*40]}return{...f,a}});
   flows.sort((x,y)=>y[w]-x[w]);mapRows=flows;
   const tot={in:d3.sum(flows.filter(f=>f.dir==="in"),f=>f[w])||1,out:d3.sum(flows.filter(f=>f.dir==="out"),f=>f[w])||1};
-  const pr=new Map(),prA=new Map();for(const r of rs){if(r.rc===c0){prA.set(r.ex,(prA.get(r.ex)||0)+r[w]);if(S.fdir!=="out")pr.set(r.ex,(pr.get(r.ex)||0)+r[w])}if(r.ex===c0){prA.set(r.rc,(prA.get(r.rc)||0)+r[w]);if(S.fdir!=="in")pr.set(r.rc,(pr.get(r.rc)||0)+r[w])}}
-  const prMax=d3.max(prA.values())||1;
-  countries.classed("sel",f=>mapToCode[f.id]===c0).classed("dim",false).style("fill",f=>{const k=mapToCode[f.id];if(k===c0)return SELFILL();const v=pr.get(k);if(!v)return null;return d3.interpolateRgb(mcss("--land"),rcol(regOf(k,sch),sch))(SHADE(Math.sqrt(v/prMax)))});
-  const mx=mxAll,sw=d3.scaleSqrt().domain([0,mx]).range([1*D.line*thin(),18*D.line*thin()]);
-  gA.selectAll("path").data(flows,f=>f.dir+f.reg).join(en=>en.append("path")).attr("class","arc"+(ML().solid?" solid":D.anim?" flow":"")).each(f=>f.sw=sw(f[w])).attr("vector-effect","non-scaling-stroke")
+  const pr=new Map();for(const r of rs){if(r.rc===c0&&S.fdir!=="out")pr.set(r.ex,(pr.get(r.ex)||0)+r[w]);if(r.ex===c0&&S.fdir!=="in")pr.set(r.rc,(pr.get(r.rc)||0)+r[w])}
+  countries.classed("sel",f=>mapToCode[f.id]===c0).classed("dim",false).style("fill",f=>{const k=mapToCode[f.id];if(k===c0)return SELFILL();const v=pr.get(k);if(!v)return null;return d3.interpolateRgb(mcss("--land"),rcol(regOf(k,sch),sch))(MS.shade(v))});
+  gA.selectAll("path").data(flows,f=>f.dir+f.reg).join(en=>en.append("path")).attr("class","arc"+(ML().solid?" solid":D.anim?" flow":"")).each(f=>f.sw=MS.width(f[w])).attr("vector-effect","non-scaling-stroke")
     .attr("d",f=>f.dir==="in"?arcD(f,f.a,P):arcD(f,P,f.a)).attr("stroke",f=>rcol(f.reg,sch)).attr("stroke-width",f=>f.sw*Math.pow(K,.25))
     .on("mousemove",(e,f)=>showTip(e,`<b>${f.dir==="in"?esc(f.reg)+" → "+esc(name(c0)):esc(name(c0))+" → "+esc(f.reg)}</b><br>${fT(f.t)} · ${fU(f.usd)} · ${fP(priceOf(f))} · ${f.n} partner countr${f.n>1?"ies":"y"}<br>${d3.format(".1%")(f[w]/tot[f.dir])} of ${f.dir==="in"?"imports":"exports"}`)).on("mouseleave",hideTip);
   flowExtras();
-  const nd=[...flows.map(f=>({k:f.dir+f.reg,x:f.a[0],y:f.a[1],r:3+Math.sqrt(f[w]/mx)*7,col:rcol(f.reg,sch)})),{k:"sel",x:P[0],y:P[1],r:9,col:mcss("--ink")}];
+  const rSel=MS.dot(d3.sum(flows,f=>f[w])),nd=[...flows.map(f=>({k:f.dir+f.reg,x:f.a[0],y:f.a[1],r:MS.dot(f[w]),col:rcol(f.reg,sch)})),{k:"sel",x:P[0],y:P[1],r:rSel,col:mcss("--ink")}];
   gN.selectAll("circle").data(nd,d=>d.k).join("circle").attr("class","node").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("fill",d=>d.col);
   const both=S.fdir==="both",pp=S.measure==="ppt";
   const pd=d=>priceOf({t:d3.sum(flows.filter(f=>f.dir===d),f=>f.t),usd:d3.sum(flows.filter(f=>f.dir===d),f=>f.usd)}),tv=d=>pp?fP(pd(d)):fmt(tot[d],w);
-  setLabels([{id:"sel",force:true,x:P[0],y:P[1],r:9,pri:1e18,l1:name(c0),l2:S.fdir==="in"?`receives ${tv("in")}`:S.fdir==="out"?`sends ${tv("out")}`:`in ${tv("in")} · out ${tv("out")}`,c2:S.fdir==="out"?mlab("--mx"):mlab("--mi")},
+  setLabels([{id:"sel",force:true,x:P[0],y:P[1],r:rSel,pri:1e18,l1:name(c0),l2:S.fdir==="in"?`receives ${tv("in")}`:S.fdir==="out"?`sends ${tv("out")}`:`in ${tv("in")} · out ${tv("out")}`,c2:S.fdir==="out"?mlab("--mx"):mlab("--mi")},
     ...flows.map(f=>{const m=f.dir==="in"?arcMid(f.a,P):arcMid(P,f.a);return{id:f.dir+f.reg,kind:"mid",x:m[0],y:m[1],pri:f[w],l1:(both?(f.dir==="in"?"from ":"to "):"")+f.reg,l2:pp?`${fP(priceOf(f))} · ${fT(f.t)}`:`${fmt(f[w],w)} · ${d3.format(".0%")(f[w]/tot[f.dir])}`,c2:rcol(f.reg,sch)}})]);
   rescale();
   MAPIMP=impNoteOf(rs.filter(r=>r.ex!==r.rc&&((S.fdir!=="in"&&r.ex===c0)||(S.fdir!=="out"&&r.rc===c0))));
@@ -2423,7 +2433,6 @@ function side(){if(TAB!=="map")return;
     partnerVals=new Map();const pw=m==="usd"?"usd":"t";
     if(S.fdir!=="in")for(const [k,a] of d3.rollups(rs.filter(r=>r.ex===c),v=>d3.sum(v,r=>r[pw]),r=>r.rc))partnerVals.set(k,{v:a,dir:"out"});
     if(S.fdir!=="out")for(const [k,a] of d3.rollups(rs.filter(r=>r.rc===c),v=>d3.sum(v,r=>r[pw]),r=>r.ex))if(!partnerVals.has(k)||partnerVals.get(k).v<a)partnerVals.set(k,{v:a,dir:"in"});
-    partnerMax=Math.max(d3.max(d3.rollups(rs.filter(r=>r.ex===c),v=>d3.sum(v,r=>r[pw]),r=>r.rc),d=>d[1])||0,d3.max(d3.rollups(rs.filter(r=>r.rc===c),v=>d3.sum(v,r=>r[pw]),r=>r.ex),d=>d[1])||0)||1;
     const mm=m==="ppt"?"t":m,ag=v=>aggS(R.filter(r=>r.v===v&&r.ex===c&&pass(r)));
     const self=ag(0),mir=ag(1),res=ag(2),sv=mval(self,mm),mv=mval(mir,mm),rv=mval(res,mm),ratio=sv>0?mv/sv:null;
     const flag=ratio==null?`<span class="flag warn">No export report from ${esc(me[1])}</span>`:(ratio>0.67&&ratio<1.5)?`<span class="flag ok">Reports broadly agree</span>`:`<span class="flag warn">Reports disagree, check before use</span>`;
