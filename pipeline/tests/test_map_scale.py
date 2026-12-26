@@ -1,22 +1,28 @@
-"""The Explorer map draws a quantity at the same size whichever country, group or routes are picked (Ed, 2026-12-26)."""
+"""The Explorer map draws a quantity at the same size whichever year, country, group or routes are picked (Ed, 2026-12-26)."""
 import json
 import re
 import shutil
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
-HTML = (Path(__file__).resolve().parents[2] / "site" / "explorer.html").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+import build_map_scale  # noqa: E402
+
+DATA = ROOT / "site" / "data"
+HTML = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
 SCALE = HTML[HTML.index("let MSC=null;"):]
-SCALE = SCALE[:SCALE.index("\n//")]
+SCALE = SCALE[:SCALE.index("\n//", SCALE.index("function mapScale("))]
 DRAW = HTML[HTML.index("function drawMap(){"):HTML.index("// ---------- SIDE PANEL")]
 
 
 class MapScale(unittest.TestCase):
     def test_scale_does_not_read_the_selection(self):
-        self.assertIn("function mapScale(w)", SCALE)
-        for bad in ("S.sel", "S.region", "S.fdir", "S.rdir", "D.maxr", "routes(", "pass("):
-            self.assertNotIn(bad, SCALE)
+        ref = SCALE[:SCALE.index("function scaleNow(")]
+        for bad in ("S.sel", "S.region", "S.fdir", "S.rdir", "S.view", "D.maxr", "YEAR", "routes(", "pass(", "of R)"):
+            self.assertNotIn(bad, ref)
 
     def test_map_sizes_come_from_it(self):
         for bad in ("scaleSqrt", "gmax", "partnerMax", "prMax"):
@@ -27,19 +33,35 @@ class MapScale(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             raise unittest.SkipTest("node not installed")
-        js = """const pos={a:1,b:1,c:1},thin=()=>1,D={line:1},SHADE=q=>q,S={view:2,sel:null};
-        let R=[{v:2,ex:"a",rc:"b",t:900},{v:2,ex:"b",rc:"a",t:700},{v:2,ex:"c",rc:"b",t:4},{v:0,ex:"a",rc:"b",t:5000},{v:2,ex:"a",rc:"x",t:9000}];
+        js = """const med=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:undefined};
+        const d3={median:med},pos={a:1,b:1,c:1},thin=()=>1,D={line:1},SHADE=q=>q,S={view:2,scrap:false},CONTENT=false;
+        const HS={fe:{sk:"fe"},al:{sk:"al"}},HON={fe:{on:true},al:{on:false}},CNT={fe:{f:100},al:{f:100}},polyAll=()=>true;
+        let MSREF={years:[1,2,3],streams:{fe:{routes:[["a","b",[100,400,90000],[1,1,1]],["b","a",[50,100,0],[1,1,1]]],totals:[["a",[150,500,90000],[2,2,1]]]},
+          al:{routes:[["a","b",[0,1200,0],[1,1,1]]],totals:[["a",[0,1200,0],[1,1,1]]]}}};
+        let R=[{v:2,ex:"a",rc:"b",t:900}];
         """ + SCALE + """
-        const at=()=>{MSC=null;const m=mapScale("t");return [m.width(900),m.width(4),m.dot(1600),m.shade(1600)]};
-        const all=at();S.sel="c";const one=at();const kept=mapScale("t")===mapScale("t");R=[{v:2,ex:"a",rc:"b",t:3600}];
-        process.stdout.write(JSON.stringify({all,one,kept,next:mapScale("t").width(900)}))"""
+        const at=()=>{const m=mapScale("t");return [m.width(400),m.width(4),m.dot(500),m.shade(1000)]};
+        const one=at();R=[{v:2,ex:"c",rc:"b",t:7}];S.view=0;const other=at(),odd=mapScale("t").width(9e9);
+        HON.al.on=true;R=R.slice();const both=mapScale("t").width(1600);
+        MSREF={};S.view=2;R=R.slice();const now=mapScale("t").width(7);
+        process.stdout.write(JSON.stringify({one,other,odd,both,now}))"""
         o = json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(o["all"], o["one"])
-        self.assertAlmostEqual(o["all"][0], 8)
-        self.assertLess(o["all"][1], 1.2)
-        self.assertEqual(o["all"][3], 1)
-        self.assertTrue(o["kept"])
-        self.assertAlmostEqual(o["next"], .6 + 7.4 / 2)  # other data, other scale
+        self.assertEqual(o["one"], o["other"])     # another year's data, another reporter type
+        self.assertAlmostEqual(o["one"][0], 8)     # the median year's largest route, not the odd year's
+        self.assertAlmostEqual(o["one"][2], 8)
+        self.assertEqual(o["one"][3], 1)
+        self.assertEqual(o["odd"], 18)             # an odd year is capped
+        self.assertAlmostEqual(o["both"], 8)       # streams ticked are added up: 400 + 1200
+        self.assertAlmostEqual(o["now"], 8)        # without the file, the year shown sets it
+
+    def test_data_file_is_up_to_date(self):
+        o = json.loads((DATA / "map_scale.json").read_text(encoding="utf-8"))
+        names = {p.stem.removeprefix("flows").lstrip("_") or "scrap" for p in DATA.glob("flows*.json")}
+        self.assertEqual(set(o["streams"]), names)
+        for f, n in (("flows_vship.json", "vship"), ("flows_rdf.json", "rdf")):
+            _, years, got = build_map_scale.stream(DATA / f)
+            self.assertEqual(o["years"], years)
+            self.assertEqual(o["streams"][n], got, "run python pipeline/build_map_scale.py")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ Free, open data on the international trade in waste, by country, waste stream an
 | `pipeline/build_site_data.py` | Applies the data rules, writes `site/data/` and a check report in `pipeline/reports/`. |
 | `pipeline/build_site_data.py --material <group>` | Builds the other material groups (paper, metals, textiles, ewaste, glass, wood, slag, hazardous, organic, ships) from `pipeline/raw/comtrade_<material>_<year>.json` (glass to ships share one download, `comtrade_others_<year>.json`, to save Comtrade calls) into `site/data/<material>_<year>.json` (same shape as the plastic file, every stream under `hidden`), with a check report `pipeline/reports/<material>_<year>.md`. The codes of each group are in `MATERIALS` in `build_site_data.py`. Each stream counts in full in its own group; other groups add a sourced share of it (set on the page). Run the plastic build for the year first, since some streams are taken from it. |
 | `pipeline/build_trends.py` | Summarises every year into the trend and flow files, for plastic waste and each mixed stream. |
+| `pipeline/build_map_scale.py` | Writes `site/data/map_scale.json`, which keeps the Explorer map's line widths, markers and shading on one scale for every year. |
 | `pipeline/build_flags.py` | Lists every record the cleaning changed or flagged, with the rule, review group and decision, in `site/data/flagged_records.csv`. |
 | `pipeline/build_validation.py` | Compares the site's figures with published studies and official statistics listed in `pipeline/reference/validation_sources.json`, and writes `site/data/validation.json` for the Validation page (`validation.html`). Uses reported routes only, never imputed routes or modelled years. |
 | `pipeline/check_hs_editions.py` | Checks every HS code the site uses against Comtrade's code list for each HS edition (HS 1992 to HS 2022) and writes `pipeline/reports/hs_editions.md`: codes in no edition, streams with no code in an edition reporters still use, and codes that overlap within one edition. The refresh workflow runs it first. |
@@ -71,6 +72,7 @@ for m in paper metals textiles ewaste; do
   python pipeline/build_site_data.py --year 2023 --material $m
 done
 python pipeline/build_trends.py
+python pipeline/build_map_scale.py
 python pipeline/build_flags.py
 python pipeline/build_validation.py
 python -m unittest discover -s pipeline/tests

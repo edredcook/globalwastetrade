@@ -172,6 +172,7 @@ jobs:
           python pipeline/build_packaging.py || echo "packaging: not built" >> failed.txt
           python pipeline/build_trends.py
           python pipeline/build_reliability.py
+          python pipeline/build_map_scale.py
           python pipeline/build_high_case.py
           python pipeline/build_flags.py
           python pipeline/build_validation.py

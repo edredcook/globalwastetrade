@@ -1375,6 +1375,9 @@ const ML=()=>MAPLOOKS[D.mlook],MLFIX=()=>!!(ML().dark||ML().light);
 
 let GREY=null;GWTData.fetch("grey_ewaste.json").then(r=>r.ok?r.json():null).then(d=>{GREY=d}).catch(()=>{});
 let data,world,TR=null,MAN=null,IMP=null,MYEARS=[],PD=null,TRCORE=null,getPD=Promise.resolve(null),getOE=Promise.resolve({}),DLMP=null,TRWAIT=null,loadTR=null;// loadTR: the trend files, not asked for yet (only the Map's summary draws them)
+// The map's scale over all years (mapScale): asked for with the year's data, and the map waits for it so it never draws twice
+let MSREF=null,MSWAIT=null,MSDUE=false;
+const getMS=()=>MSWAIT||(MSWAIT=GWTData.fetch("map_scale.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{MSREF=o}));
 const yearsOf=gs=>{let y=null;for(const g of gs){const a=g==="plastic"?MAN.years:(MAN.materials||{})[g]||[];y=y?y.filter(x=>a.includes(x)):a.slice()}return y||[]};
 // Year by year, the share of polymer p's scrap that the plastic total counts, and the share of part n (paper or metal)
 // that group g counts: for the trend line, which runs over every year.
@@ -1404,6 +1407,7 @@ try{const ok=r=>{if(!r.ok)throw new Error(r.status);return r.json()},getW=GWTDat
   MYEARS=yearsOf(GROUPS);
   const qy=+new URLSearchParams(location.search).get("year"),dy=MYEARS.filter(y=>!(MAN.modelled||[]).includes(y)).pop()||MYEARS[MYEARS.length-1];const yr=MYEARS.includes(qy)?qy:dy;
   getOE=GWTData.fetch("oecd.json").then(ok).then(d=>d.members||{}).catch(()=>({}));
+  if(TAB==="map"&&!DLW)getMS();
   if(TAB==="data"&&!DLW)DLMP=GWTDown.meanings().catch(()=>null);// the table's heading pop-outs, in with the data so the table is drawn once
   getPD=GROUPS.includes("plastic")||SCRN?GWTData.fetch(`polymers_${yr}.json`).then(ok).catch(()=>null):Promise.resolve(null);
   const cores=Object.keys(HS).filter(k=>HS[k].core),getTR=()=>COMBO?Promise.all((S.scrap?CONTENT?PKEYS.map(p=>[p,scrapW(p),""]):[["",1,""]]:[]).concat(Object.keys(HS).filter(k=>HON[k].on).flatMap(k=>HS[k].np?PKEYS.map(p=>[p,partW(p,HS[k].np,HS[k].own),k]):[[HS[k].sk,CNT[k].f/100,k]])).filter(x=>typeof x[1]==="function"||x[1]>0).map(([k,w,c])=>GWTData.fetch(k?`trends_${k}.json`:"trends.json").then(ok).then(T=>[T,w,c]).catch(()=>null))).then(a=>{a=a.filter(Boolean);const c=a.filter(x=>x[2]);TRCORE=c.length?mergeTR(c.map(x=>x[0]),c.map(x=>x[1])):null;return mergeTR(a.map(x=>x[0]),a.map(x=>x[1]))}):PLAS?GWTData.fetch("trends.json").then(ok):Promise.all(cores.map(k=>GWTData.fetch(`trends_${k}.json`).then(ok).catch(()=>null))).then(a=>mergeTR(a.filter(Boolean)));
@@ -2222,19 +2226,34 @@ function arcMid(a,b){const [x1,y1]=a,[x2,y2]=b,dx=x2-x1,dy=y2-y1,d=Math.hypot(dx
 function arcD(d,a,b){d.__ab=[a,b];return arcPath(a,b)}
 function arcPath(a,b){const [x1,y1]=a,[x2,y2]=b;const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);return `M${x1},${y1}Q${(x1+x2)/2-dy*.25},${(y1+y2)/2+dx*.25-d*.05} ${x2},${y2}`}
 let partnerVals=new Map(),mapRows=[];
-// One scale for everything the map sizes or shades by quantity. It is set by all the trade in the data shown (R: year,
-// materials, reporter type), never by the country, group or routes picked, so a quantity looks the same whichever is picked.
-// route: the largest route; pair: the most two countries trade, both ways; total: the most one country trades, in and out.
+// One scale for everything the map sizes or shades by quantity, the same for every year, country, group and reporter type,
+// so a quantity always looks the same (Ed, 2026-12-26). It is set by the streams ticked and the measure alone: the median
+// over the years of each year's largest route, two-way trade (pair) and country total (total), from map_scale.json
+// (pipeline/build_map_scale.py). A median, so one odd year does not shrink the others; the caps keep that year in bounds.
+// Without that file, or for a stream with nothing in it, the year shown sets the scale.
 let MSC=null;
-function mapScale(w){if(MSC&&MSC.R===R&&MSC.v===S.view&&MSC.w===w)return MSC;
-  const tot=new Map(),two=new Map();let route=0,pair=0,total=0;
+// [stream, weight]: weights that follow the year (material in plastic scrap) are those of the file's last year, whatever year is shown
+function scaleStreams(){const y=MSREF.years[MSREF.years.length-1],L=[];
+  if(S.scrap)L.push(...(CONTENT||!polyAll()?polyOn().map(p=>[p,CONTENT?scrapW(p)(y):1]):[["scrap",1]]));
+  for(const k in HS)if(HON[k].on)L.push(...(HS[k].np?PKEYS.map(p=>[p,partW(p,HS[k].np,HS[k].own)(y)]):[[HS[k].sk,CNT[k].f/100]]));
+  return L.filter(x=>x[1]>0)}
+function scaleRef(w){const T=MSREF&&MSREF.streams;if(!T)return null;const n=MSREF.years.length,j=w==="usd"?1:0,f=w==="usd"?1000:1,rt=new Map(),pr=new Map(),tt=new Map();
+  const add=(m,k,a,x)=>{let o=m.get(k);if(!o)m.set(k,o=new Float64Array(n));for(let i=0;i<n;i++)o[i]+=a[i]*x};
+  for(const [k,x] of scaleStreams()){const o=T[k];if(!o)continue;
+    for(const q of o.routes){add(rt,q[0]+">"+q[1],q[2+j],x*f);add(pr,[q[0],q[1]].sort().join(">"),q[2+j],x*f)}
+    for(const q of o.totals)add(tt,q[0],q[1+j],x*f)}
+  const med=m=>{const a=[];for(let i=0;i<n;i++){let t=0;for(const o of m.values())if(o[i]>t)t=o[i];if(t>0)a.push(t)}return d3.median(a)||0};
+  const o={route:med(rt),pair:med(pr),total:med(tt)};return o.route&&o.total?o:null}
+function scaleNow(w){const tot=new Map(),two=new Map();let route=0,pair=0,total=0;
   for(const r of R){if(r.v!==S.view)continue;const x=r[w]||0;
     for(const c of [r.ex,r.rc])if(pos[c]){const t=(tot.get(c)||0)+x;tot.set(c,t);if(t>total)total=t}
     if(r.ex===r.rc||!pos[r.ex]||!pos[r.rc])continue;if(x>route)route=x;
     const k=r.ex<r.rc?r.ex+">"+r.rc:r.rc+">"+r.ex,t=(two.get(k)||0)+x;two.set(k,t);if(t>pair)pair=t}
-  route=route||1;pair=pair||1;total=total||1;
-  return MSC={R,v:S.view,w,total,width:x=>Math.max(.5,(.6+7.4*Math.sqrt(Math.max(0,x)/route))*D.line*thin()),
-    dot:x=>(2+6*Math.sqrt(Math.max(0,x)/total))*Math.sqrt(D.line),shade:x=>SHADE(Math.sqrt(Math.min(1,Math.max(0,x)/pair)))}}
+  return {route:route||1,pair:pair||1,total:total||1}}
+function mapScale(w){if(MSC&&MSC.R===R&&MSC.v===S.view&&MSC.w===w)return MSC;
+  const {route,pair,total}=scaleRef(w)||scaleNow(w),q=(x,top)=>Math.sqrt(Math.max(0,x)/top);
+  return MSC={R,v:S.view,w,total,width:x=>Math.max(.5,Math.min(18,.6+7.4*q(x,route))*D.line*thin()),
+    dot:x=>Math.min(12,2+6*q(x,total))*Math.sqrt(D.line),shade:x=>SHADE(Math.min(1,q(x,2*pair)))}}
 // US$ per tonne on the map: lines coloured by price (log scale, 5th to 95th percentile of the lines shown, PMIN tonnes or more),
 // line width still by tonnes. Lines under PMIN tonnes have no price and are grey; lines under 500 t are small trades, faded.
 const priceOf=o=>pOK(o.t)?o.usd/o.t:null,dimOf=o=>priceOf(o)>0&&small(o.t);
@@ -2253,7 +2272,7 @@ const SELFILL=()=>d3.interpolateRgb(mcss("--land"),mcss("--ink"))(.18),SHADE=q=>
 const darkerTxt=()=>(ML().dark?"brighter":"darker")+": more "+(S.measure==="usd"?"US$":"tonnes");
 function selShade(...rows){return {h:"Country shading",items:[...rows.flat(),KI.sq(SELFILL(),name(S.sel)),KI.tx(darkerTxt())]}}
 
-function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
+function drawMap(){if(TAB!=="map")return;if(!MSREF){if(!MSDUE){MSDUE=true;getMS().then(()=>{MSC=null;drawMap()})}return}MCSS.clear();lineCols();
   gR.selectAll("*").remove();gP.selectAll("*").remove();gradDefs.selectAll("*").remove();hatch();
   $("#focusbox").hidden=$("#fgrpbox").hidden=!S.sel;
   const rs=routes(),c=vc(),m=S.measure,w=m==="ppt"?"t":m,MS=mapScale(w);
@@ -2264,7 +2283,7 @@ function drawMap(){if(TAB!=="map")return;MCSS.clear();lineCols();
     const by=d3.group(rs,r=>r.ex);for(const [k,v] of by){const a=agg(v),x=mval(a,m);if(x!=null&&x>0){metric.set(k,x);if(m==="ppt"&&small(a.t))smallC.add(k)}}
     const vals=[...metric.values()].sort(d3.ascending);
     if(m==="ppt"){ramp=d3.scaleSequential(t=>d3.interpolateRgb(mcss("--land"),c)(.15+.85*t)).domain([d3.quantile(vals,.05),d3.quantile(vals,.95)]).clamp(true)}
-    else{const mx=d3.max(d3.rollups(R.filter(r=>r.v===S.view),v=>d3.sum(v,r=>r[w]),r=>r.ex),d=>d[1])||1;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(mcss("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
+    else{const mx=MS.total;ramp=d3.scaleSequentialLog(t=>d3.interpolateRgb(mcss("--land"),c)(t)).domain([Math.max(1,mx/1e4),mx]).clamp(true)}
   }
   countries.classed("sel",f=>S.sel&&mapToCode[f.id]===S.sel).classed("dim",f=>!!S.region&&regOf(mapToCode[f.id])!==S.region).style("fill",f=>{const code=mapToCode[f.id];
     if(S.sel){if(code===S.sel)return SELFILL();const p=partnerVals.get(code);if(p)return d3.interpolateRgb(mcss("--land"),p.dir==="out"?css("--mx"):css("--mi"))(MS.shade(p.v));return null}
