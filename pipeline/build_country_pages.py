@@ -185,7 +185,7 @@ def country_page(i, E, names, years, year, part, glab, chrome, og):
 <main class="page dk ct-page">
   <section class="wrap ct-hero">
     <div class="ct-top"><div><h1>{esc(name)}: waste exports and imports</h1><p class="ct-sub">{sub}</p></div>
-    <a class="btn p" href="explorer.html?mat=all&amp;year={year}&amp;c={E['code']}#country-profile">{esc(name)} in the Data Explorer</a></div>
+    <a class="btn p" href="explorer.html?mat=all&amp;year={year}&amp;c={E['code']}&amp;xs=none#country-profile">{esc(name)} in the Data Explorer</a></div>
     {big("Exports", tot["x"], year)}
     {big("Imports", tot["m"], year)}
   </section>
@@ -230,7 +230,7 @@ def index_page(years, year, chrome, og):
         {"@type": "ListItem", "position": n + 1, "name": v[1], "url": f"{url}{v[0]}.html"} for n, v in enumerate(COUNTRIES.values())]}
     return HEAD.format(title=title, desc=esc(desc), url=url, og=og, ld=json.dumps(ld, separators=(",", ":"), ensure_ascii=False)) + f"""{head}
 <main class="page dk ct-page">
-  <section class="wrap ct-hero"><div class="ct-top"><h1>{title}</h1><a class="btn p" href="explorer.html?mat=all#country-profile">All countries in the Data Explorer</a></div></section>
+  <section class="wrap ct-hero"><div class="ct-top"><h1>{title}</h1><a class="btn p" href="explorer.html?mat=all&amp;xs=none#country-profile">All countries in the Data Explorer</a></div></section>
   <section class="wrap ct-secs">
     {table(f"Waste exports and imports, {year}", "Country", rows)}
   </section>

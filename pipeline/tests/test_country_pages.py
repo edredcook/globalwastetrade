@@ -53,6 +53,12 @@ class CountryPages(unittest.TestCase):
                 for k in range(3):
                     self.assertAlmostEqual(sum(v[k] for v in E["groups"][d].values()), sum(v[k] for v in E["partners"][d].values()), delta=1)
 
+    def test_explorer_links_ignore_the_readers_saved_ticks(self):
+        # without xs= the Data Explorer opens with whatever polymers the reader last unticked
+        for p in b.OUT.glob("*.html"):
+            for q in re.findall(r'href="explorer\.html\?([^"#]*)', p.read_text(encoding="utf-8")):
+                self.assertIn("&amp;xs=none", q, p.name)
+
 
 if __name__ == "__main__":
     unittest.main()
