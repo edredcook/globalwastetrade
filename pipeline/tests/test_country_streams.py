@@ -1,5 +1,8 @@
 """One country's trade, stream by stream (Ed, 12 Dec 2026: 'how much plastic scrap did the UK export?')."""
+import json
 import pathlib
+import shutil
+import subprocess
 import unittest
 
 PAGE = pathlib.Path(__file__).resolve().parents[2] / "site" / "explorer.html"
@@ -65,6 +68,25 @@ class CountryStreamsTest(unittest.TestCase):
         sc = self.html[self.html.index("function scatter"):][:900]
         self.assertIn("sel?R.filter(r=>r[k]===sel&&pass(r))", sc)
         self.assertIn("regOf(code)!==S.region", sc)
+
+    def test_agreement_compares_filed_reports_only(self):
+        # A report filled in from partners' reports always agrees with them (Bangladesh, plastics, 2023)
+        sc = self.html[self.html.index("function scatter"):][:1200]
+        self.assertIn("a=filedS(", sc)
+        self.assertIn("b=filedS(", sc)
+        self.assertIn("ag=v=>(v===2?aggS:filedS)(", self.html)
+        node = shutil.which("node")
+        if not node:
+            raise unittest.SkipTest("node not installed")
+        fn = self.html[self.html.index("const filedS="):]
+        js = "const S={basis:'split'},aggS=()=>'all';" + fn[:fn.index("\n")] + """
+        const imp={t:100,usd:5e4,ic:100,icu:5e4},own={t:30,usd:900,est:1},mix={t:50,usd:700,ic:20,icu:200,emb:5,eu:100},noweight={t:0,usd:40};
+        const o=[filedS([imp]),filedS([imp,own,mix]),filedS([noweight])];S.basis="imp";o.push(filedS([imp]));process.stdout.write(JSON.stringify(o))"""
+        o = json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(o[0], {"t": 0, "usd": 0, "est": 0, "n": 0})
+        self.assertEqual(o[1], {"t": 55, "usd": 1300, "est": 30, "n": 2})
+        self.assertEqual(o[2], {"t": 0, "usd": 40, "est": 0, "n": 1})
+        self.assertEqual(o[3], "all")
 
 
 if __name__ == "__main__":

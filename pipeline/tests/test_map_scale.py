@@ -54,6 +54,18 @@ class MapScale(unittest.TestCase):
         self.assertAlmostEqual(o["both"], 8)       # streams ticked are added up: 400 + 1200
         self.assertAlmostEqual(o["now"], 8)        # without the file, the year shown sets it
 
+    def test_two_way_trade_keeps_both_directions(self):
+        # Rubber, Canada and the US: the smaller direction led in no year, so the pair counted one direction only
+        per = [{("CA", "US"): (20, 20), ("US", "CA"): (9, 6), ("A", "B"): (25, 25)}]
+        got = {k for k, *_ in build_map_scale.largest(per, build_map_scale.two_way)}
+        self.assertEqual(got, {("A", "B"), ("CA", "US"), ("US", "CA")})
+        self.assertEqual({k for k, *_ in build_map_scale.largest(per)}, {("A", "B")})
+
+    def test_routes_shown_is_the_number_drawn(self):
+        # A country's map drew at least 40 routes, and counted routes with no place on the map (Areas, nes) before dropping them
+        self.assertIn("list=list.filter(r=>pos[r.ex]&&pos[r.rc]&&r.ex!==r.rc).sort((a,b)=>b[w]-a[w]).slice(0,D.maxr);", DRAW)
+        self.assertIn('$("#m-maxr").setAttribute("aria-valuetext",rLab(D.maxr))', HTML)
+
     def test_data_file_is_up_to_date(self):
         o = json.loads((DATA / "map_scale.json").read_text(encoding="utf-8"))
         names = {p.stem.removeprefix("flows").lstrip("_") or "scrap" for p in DATA.glob("flows*.json")}

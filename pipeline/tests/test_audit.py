@@ -57,7 +57,7 @@ class ResolveInExplorer(unittest.TestCase):
 class Explorer(unittest.TestCase):
     def test_full_links_carry_the_ticks(self):
         view = HTML[HTML.index("function viewURL("):][:700]
-        self.assertIn('if(xs||full)p.set("xs",xs||"none")', view)
+        self.assertIn('if(xs||full||XSQ!=null)p.set("xs",xs||"none")', view)   # an address that opened with xs keeps it
         self.assertRegex((SITE / "index.html").read_text(encoding="utf-8"), r"EX=/\^\([^)]*\|xs\)=/")
 
     def test_get_the_data_keeps_value_without_weight(self):

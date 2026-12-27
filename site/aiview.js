@@ -21,6 +21,7 @@
     else if(p.members){add(`Place: ${p.name}, a group of ${p.members.length} economies: ${p.members.join(", ")}. The Data Explorer shows trade between its members separately from its trade with other economies.`)}
     else add(`Place: ${p.name} (${p.iso})`);
     if(s.dir)add(`Direction: ${s.dir==="out"?"exports":"imports"} only`);
+    if(p&&s.mapdir)add(`Direction: ${p.name}'s ${s.mapdir==="out"?"exports":"imports"} only, on the map`);
     const all=s.groups.every(g=>!g.only&&!g.poly);
     add(`Material groups: ${s.groups.length===s.of?`all ${s.of}`:and(s.groups.map(g=>`${g.name} (group key: ${g.key})`))}${all?", every stream":""}`);
     for(const g of s.groups){
@@ -35,7 +36,8 @@
     }else add("Counting: whole shipments, without embedded material from other groups");
     add(years(s));
     add("Measure: "+(s.measure==="t"?"quantity, in tonnes":s.measure==="usd"?"value, in US$":`price, in US$ per tonne. It is the value divided by the quantity. The Data Explorer leaves out prices based on less than ${s.pmin||0} tonnes.`));
-    if(s.view===3)add("Reports: exporters' reports, importers' reports and resolved reports, side by side");
+    if(s.view===3){add("Reports: exporters' reports, importers' reports and resolved reports, side by side");
+      add(s.imp?"Missing reports: filled in for the exporters' and the importers' reports. These are in the imputed files, apart from the reported routes. The resolved reports use reported routes only.":"Missing reports: not filled in")}
     else if(s.view===2){const m=s.resolve;
       add(`Reports: resolved reports, by ${m.k==="rel"?"reliability-weighted mean, as in the files":`'${m.n}'. The resolved numbers in the files use the reliability-weighted mean. `+
         (HOW[m.k]?`This method can be repeated from the routes files: ${HOW[m.k]}. Where only one side reported a route, that report is used.`:"The files do not hold this method.")}`)}
@@ -71,7 +73,7 @@
       if(G.length*Y.length<=MAXCSV)G.forEach(k=>Y.forEach(y=>add(`${API}${dir}/${k}/${y}.csv`,`${t}, ${nm(k)}, ${y}`)));
       else add(`${API}${dir}/<group key>/<year>.csv`,`${t}, one file for each material group and year, for example ${API}${dir}/${G[0]}/${Y[Y.length-1]}.csv`)};
     csv("routes","every route, in tonnes and US$");
-    if((s.view<2)&&s.imp)csv("imputed","routes filled in for economies that did not report");
+    if(s.view!==2&&s.imp)csv("imputed","routes filled in for economies that did not report");
     if(s.incf!=="all"||s.wr!=="all"||(p&&p.members))add(API+"countries.csv","income group in each year and World Bank region of every economy");
     if(s.content)add(API+"shares.csv","percentages of embedded material, with sources");
     return L.join("\n");

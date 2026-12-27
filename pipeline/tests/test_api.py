@@ -268,7 +268,8 @@ class Addresses(unittest.TestCase):
         uk = {"name": "United Kingdom", "iso": "GBR", "traded": ["plastic"]}
         cases = [dict(base, place=uk), base, dict(base, years=list(range(2008, 2027)), view=0), dict(base, view=2, resolve={"k": "imp", "n": "importer report preferred"}),
                  dict(base, place=dict(uk, name="Abroad", iso="X1 ")), dict(base, content=True, pages=["plastic", "paper"]),
-                 dict(base, place={"name": "Two", "members": ["GBR", "FRA"], "names": ["United Kingdom", "France"]})]
+                 dict(base, place={"name": "Two", "members": ["GBR", "FRA"], "names": ["United Kingdom", "France"]}),
+                 dict(base, place=uk, view=3), dict(base, place=uk, view=3, imp=False), dict(base, place=uk, mapdir="in")]
         js = ("const V=require(%s),A=require(%s);console.log(JSON.stringify(%s.map(s=>V.text(A,s))))"
               % (json.dumps(str(ROOT / "site" / "aiview.js")), json.dumps(str(ROOT / "site" / "content" / "ai.json")), json.dumps(cases)))
         T = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
@@ -288,6 +289,14 @@ class Addresses(unittest.TestCase):
         self.assertIn("countries/X1/plastic.txt", T[4].replace("X1-", "X1"))
         self.assertIn("shares.csv", T[5])
         self.assertIn("countries/FRA/plastic.txt", T[6])
+        # the three kinds of report side by side: filled in or not, and where the filled-in routes are
+        self.assertIn("filled in for the exporters' and the importers' reports", T[7])
+        self.assertIn("imputed/plastic/2024.csv", T[7])
+        self.assertIn("Missing reports: not filled in", T[8])
+        self.assertNotIn("imputed/", T[8])
+        self.assertNotIn("imputed/", T[0])
+        self.assertIn("Direction: United Kingdom's imports only", T[9])
+        self.assertNotIn("Direction:", T[0])
 
     def test_the_data_explorer_has_the_prompt_button(self):
         h = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
