@@ -29,8 +29,9 @@ A report under 1% of what partners recorded with the economy, for the same strea
 kept out the 1.05 Mt that India, Pakistan and Turkey recorded from it. The economy's own routes stay as
 reported and only the routes it left out are filled in, by method 1. Where both sides report a route,
 a gap that wide is rare (about 1 case in 90; 1 in 22 at 10%), so ordinary disagreement seldom sets
-it off. Such a year is no source for methods 1 to 3 in other years either. A report with a value but
-no weight is a missing weight, not 0 t, so it is not held to be a token.
+it off. Such a year is no source for methods 1 to 3 in other years either. Own records with a
+value but no weight are missing weights, not 0 t: with any of those, the economy is held to a token only if their
+value is also under TOKEN of all its partners recorded.
 
 Routes are [view, exporter, recipient, tonnes, US$, method]. Only economies in that
 year's reporting universe (World Bank-classified, or any reporter) are filled.

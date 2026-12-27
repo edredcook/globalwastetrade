@@ -6,8 +6,9 @@ The map draws a quantity at the same size in every year and for every country (E
 site/explorer.html adds up the streams the reader has ticked and takes, across the years, the median of each year's
 largest route, largest two-way trade and largest country total. A median, so that one odd year does not shrink the rest.
 
-For each stream the file has the routes and countries that were its largest in any year (by tonnes or by value), each
-with its value in every year:
+For each stream the file has the routes, two-way trades (both directions) and countries that were its largest in any year
+(by tonnes or by value), each with its value in every year. With one stream ticked the medians are exact, but for the
+rounding. With several they are close: a route that leads only when streams are added together is not in the file.
 
     streams.<stream>.routes  [[exporter, importer, [tonnes by year], [thousand US$ by year]], ...]
     streams.<stream>.totals  [[country, [tonnes by year], [thousand US$ by year]], ...]   exports plus imports
@@ -42,9 +43,20 @@ def by_year(d):
     return out
 
 
-def largest(per):
-    """The keys with the largest tonnes or the largest value in any year, with every year's values."""
+def two_way(d):
+    """Both directions of the pair of countries with the largest trade between them, by tonnes and by value."""
+    pairs = defaultdict(lambda: [0, 0])
+    for k, q in d.items():
+        for j in (0, 1):
+            pairs[tuple(sorted(k))][j] += q[j]
+    top = {max(pairs, key=lambda k: (pairs[k][j], k)) for j in (0, 1)}
+    return {k for a, b in top for k in ((a, b), (b, a)) if k in d}
+
+
+def largest(per, more=lambda d: set()):
+    """The keys with the largest tonnes or the largest value in any year, and those of more, with every year's values."""
     keys = {max(d, key=lambda k: (d[k][j], k)) for d in per if d for j in (0, 1)}
+    keys |= {k for d in per if d for k in more(d)}
     keys = [k for k in sorted(keys) if any(any(d.get(k, (0, 0))) for d in per)]
     return [(k, *([short(d.get(k, (0, 0))[j]) for d in per] for j in (0, 1))) for k in keys]
 
@@ -67,7 +79,7 @@ def stream(path):
         totals.append(t)
     name = path.stem.removeprefix("flows").lstrip("_") or "scrap"
     years = [y for y in d["years"] if y not in d.get("modelled", [])]
-    return name, years, {"routes": [[*k, t, u] for k, t, u in largest(routes)],
+    return name, years, {"routes": [[*k, t, u] for k, t, u in largest(routes, two_way)],
                          "totals": [[k, t, u] for k, t, u in largest(totals)]}
 
 
