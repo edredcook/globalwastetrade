@@ -152,6 +152,20 @@ class Pages(unittest.TestCase):
         js = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
         self.assertIn('[["rep",val*(1-mfr)],["imp",val*mfr]]', js)
 
+    def test_nothing_scaled_is_not_all_imputed(self):
+        # ChatGPT's audit of 27 Dec 2026 (G59): ships and RDF 2025, all filed, were labelled 'all of the data shown'
+        # imputed, because a file with nothing scaled has no reported part. Its annual part says that the split is known.
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn("data.meta.hidden_annual_part!==undefined||Object.keys(HPART)", html)
+        self.assertIn("MOD=!!data.meta.modelled&&(SCALED||!HASPART)", html)
+        data = ROOT / "site" / "data"
+        for y in json.loads((data / "manifest.json").read_text(encoding="utf-8"))["part_modelled"]:
+            for f in data.glob(f"*_{y}.json"):
+                meta = json.loads(f.read_text(encoding="utf-8"))
+                meta = meta.get("meta", {}) if isinstance(meta, dict) else {}
+                if meta.get("modelled"):
+                    self.assertTrue({"reported_part", "hidden_reported_part", "hidden_annual_part"} & set(meta), f.name)
+
     def test_explorer_defaults(self):
         # Ed 14 Dec 2026: Show imputed data on, the latest fully filed year, relief at 30% with lakes and rivers,
         # a map that fills its frame and the key in a bar under the map, above the sources.
