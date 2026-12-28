@@ -1447,9 +1447,11 @@ PD=await getPD;OECD=await getOE;const DLM0=await DLMP;
 if(window.GWTWait)for(const f of GWTWait.undo.splice(0))f();
 // Reported and modelled. In a year modelled from monthly returns, a reporter flow's routes are its months filed scaled
 // up to a year; meta reported_part gives the part filed ({"392X": 0.76}). Each such route gets its modelled tonnes and
-// US$ as r[6] and r[7]. A year built before these parts were kept has none (HASPART false).
+// US$ as r[6] and r[7]. A year built before these parts were kept has none (HASPART false). A file with nothing scaled
+// (ships and RDF, 2025) has hidden_annual_part and no reported part. SCALED: some routes were scaled up to a year.
 const HPART=data.hpart||data.meta.hidden_reported_part||{};
-const HASPART=data.meta.reported_part!==undefined||data.scrapPart!==undefined||Object.keys(HPART).length>0;
+const HASPART=data.meta.reported_part!==undefined||data.scrapPart!==undefined||data.meta.hidden_annual_part!==undefined||Object.keys(HPART).length>0;
+const SCALED=[data.meta.reported_part,data.scrapPart,...Object.values(HPART)].some(p=>p&&Object.keys(p).length>0);
 {const ann=(rows,P)=>{if(!P||!Array.isArray(rows))return;for(const r of rows){const p=P[r[0]===0?r[1]+"X":r[2]+"M"];if(p==null)continue;while(r.length<6)r.push(0);r[6]=r[3]*(1-p);r[7]=r[4]*(1-p)}};
   ann(data.routes,data.meta.reported_part);ann(data.scrap,data.scrapPart);for(const k in data.hidden)ann(data.hidden[k],HPART[k])}
 // Hong Kong as part of China: Hong Kong's routes become mainland China's (each side's own reports summed, never
@@ -1471,7 +1473,7 @@ if(HKCN){const H="344",CN=156,mg=(rows,n)=>{if(!Array.isArray(rows))return rows;
 const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y=>y+(MODY.has(y)?" (imputed)":PMODY.has(y)?" (partly imputed)":"");
 // The year list marks a year with imputed data with a star, which points to the Imputed column of the key (Ed, 21 Dec 2026)
 const ystar=y=>y+(MODY.has(y)||PMODY.has(y)?"*":"");
-const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,CODES=data.meta.codes||[[MC.n,CODE]],MOD=!!data.meta.modelled,YL0=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (imputed)"):String(YEAR);
+const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,CODES=data.meta.codes||[[MC.n,CODE]],MOD=!!data.meta.modelled&&(SCALED||!HASPART),YL0=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (imputed)"):String(YEAR);
 // The year in titles: with the part of the tonnes modelled, or the part the Reported and modelled setting keeps.
 // YL for the world in the reporter type shown; YLS(rows) for the rows a chart or the map shows.
 let YL=YL0;
