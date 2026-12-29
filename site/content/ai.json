@@ -33,9 +33,5 @@
     "text": "A plain-text page written for AI assistants. It explains what the data mean, which file answers which question and how to cite, with worked examples.",
     "steps": "Give the address to an AI assistant and ask it to read the page before it answers. The prompt above already includes it."
   },
-  "how": "How to use it",
-  "limits_title": "What an AI assistant can open",
-  "limits": "AI assistants differ. Whether one can open the data depends on the assistant, the subscription, its settings and whether it has internet access. The prompt asks the assistant to say when it cannot open a file, and to list the files to download and upload to the conversation.",
-  "check_title": "Check the answer",
-  "check": "AI assistants make mistakes, and some answer from memory or search results without opening the data. Ask which file each number came from, and compare it with the [Data Explorer](explorer.html). [Methods](methods.html) explains how the data were created, and [About](about.html#cite) shows how to cite them."
+  "how": "How to use it"
 }

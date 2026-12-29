@@ -656,20 +656,6 @@ content:
   - name: how
     label: Label that opens the steps
     type: string
-  - name: limits_title
-    label: Limits heading
-    type: string
-  - name: limits
-    label: Limits text
-    type: text
-    description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
-  - name: check_title
-    label: Check heading
-    type: string
-  - name: check
-    label: Check text
-    type: text
-    description: 'Blank line = new paragraph. *italic*, **bold**, [link text](https://…).'
 - name: about
   label: About
   type: file
