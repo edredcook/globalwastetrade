@@ -56,9 +56,15 @@ class ResolveInExplorer(unittest.TestCase):
 
 class Explorer(unittest.TestCase):
     def test_full_links_carry_the_ticks(self):
-        view = HTML[HTML.index("function viewURL("):][:700]
+        view = HTML[HTML.index("function viewURL("):][:1000]
         self.assertIn('if(xs||full||XSQ!=null)p.set("xs",xs||"none")', view)   # an address that opened with xs keeps it
         self.assertRegex((SITE / "index.html").read_text(encoding="utf-8"), r"EX=/\^\([^)]*\|xs\)=/")
+
+    def test_links_keep_the_charts_own_choices(self):
+        # The bar's Reporter type and Measure reset the chart's own when a link opens, so a chart that differs is written
+        view = HTML[HTML.index("function viewURL("):][:1000]
+        self.assertIn('own=k=>k==="bv"&&V.bv!==V.v||k==="bm"&&V.bm!==V.m', view)
+        self.assertIn("if(V[k]!==VDEF[k]||own(k))p.set(k,V[k])", view)
 
     def test_get_the_data_keeps_value_without_weight(self):
         self.assertIn("if(t>0||u>0)put(r,item(k,false)", HTML[HTML.index("function dlSet("):][:1800])

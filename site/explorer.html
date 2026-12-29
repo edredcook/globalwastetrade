@@ -1475,7 +1475,7 @@ const MODY=new Set(MAN.modelled||[]),PMODY=new Set(MAN.part_modelled||[]),ylab=y
 const ystar=y=>y+(MODY.has(y)||PMODY.has(y)?"*":"");
 const C=data.countries,SCH=data.schemes,YEAR=data.meta.year,CODE=data.meta.code,CODES=data.meta.codes||[[MC.n,CODE]],MOD=!!data.meta.modelled&&(SCALED||!HASPART),YL0=MOD?ylab(YEAR).replace(/^\d+$/,YEAR+" (imputed)"):String(YEAR);
 // The year in titles: with the part of the tonnes modelled, or the part the Reported and modelled setting keeps.
-// YL for the world in the reporter type shown; YLS(rows) for the rows a chart or the map shows.
+// YL for the world in the reporter type shown; ylAgg(total) for the rows a chart or file holds.
 let YL=YL0;
 const pcR=f=>{const x=f*100;return x<0.05?"under 0.1%":(x<9.95?x.toFixed(1):d3.format(",.0f")(x))+"%"};
 const ylShare=(t,mt)=>!HASPART?YL0:t>0&&mt>0?`${YEAR} (${pcR(mt/t)} imputed)`:String(YEAR);
@@ -1486,10 +1486,18 @@ const impPart=rs=>{let t=0,mt=0;for(const r of rs){if(r.ex===r.rc)continue;t+=r.
 // The note: "0.2% of the data shown" (a part of the tonnes, also when the map or chart shows US$), or "" when nothing shown is imputed or a Reported and imputed choice keeps one part only
 const impNote=(t,mt)=>S.basis in {rep:1,mod:1,imp:1}?"":!HASPART?(MOD?"all of the data shown":""):t>0&&mt>0?`${pcR(mt/t)} of the data shown`:"";
 const impNoteOf=rs=>impNote(...impPart(rs));
-const impSentence=n=>n?` ${n[0].toUpperCase()+n.slice(1)} was imputed.`:"";
-const impKey=n=>n?{h:"Imputed",star:true,def:"imp",items:[KI.tx(n)],nosave:true}:null;
-const YLS=rs=>ylOf(...impPart(rs));
-let YLT=String(YEAR),MAPIMP="",CIMP="";
+// n: a note, or one for each reporter type side by side (["Exporters' reports: 94%", ...])
+const impList=L=>L.map(x=>x[0].toLowerCase()+x.slice(1).replace(":","")).join(", ");
+const impSentence=n=>Array.isArray(n)?(n.length?` Imputed: ${impList(n)}.`:""):n?` ${n[0].toUpperCase()+n.slice(1)} was imputed.`:"";
+const impKey=n=>n&&n.length?{h:"Imputed",star:true,def:"imp",items:[].concat(n).map(x=>KI.tx(x)),nosave:true}:null;
+// The Years line of a file: the part of its own rows that is imputed. a: a total (agg) of the rows; or one for each reporter type side by side
+const ylAgg=a=>ylOf(a.t,(a.mt||0)+(a.it||0));
+const impEach=(A,N)=>S.basis in {rep:1,mod:1,imp:1}||!HASPART?[]:A.map((a,i)=>{const mt=(a.mt||0)+(a.it||0);return a.t>0&&mt>0?`${N[i]}: ${pcR(mt/a.t)}`:""}).filter(Boolean);
+const ylEach=(A,N)=>{if(S.basis in {rep:1,mod:1,imp:1}||!HASPART)return ylOf(0,0);const L=impEach(A,N);return L.length?`${YEAR} (imputed: ${impList(L)})`:String(YEAR)};
+let YLT=String(YEAR),MAPIMP="",CIMP="",CYRS="";
+// The chart's Imputed note and the Years line of its files count the rows the chart shows (its largest routes, say), not every row behind it
+const cImp=(A,N)=>{A=A.map(L=>Array.isArray(L)?sumA(L):L);CIMP=N?impEach(A,N):impNote(A[0].t,(A[0].mt||0)+(A[0].it||0));CYRS=N?ylEach(A,N):ylAgg(A[0])};
+const sumA=L=>{const o={t:0,mt:0,it:0};for(const a of L){o.t+=a.t;o.mt+=a.mt||0;o.it+=a.it||0}return o};
 function yearLabel(){const w=BWORLD[S.view>2?2:S.view];YL=ylOf(w[0],w[1]);YLT=ylT();const o=[...$("#year").options].find(o=>+o.value===YEAR);if(o)o.textContent=ylShare(w[0],w[1])!==String(YEAR)?YEAR+"*":ystar(YEAR)}
 $("#year").innerHTML=MYEARS.slice().reverse().map(y=>`<option value="${y}" ${y===YEAR?"selected":""}>${ystar(y)}</option>`).join("");
 const goYear=(y,hash)=>{const u=new URL(location.href);
@@ -1675,7 +1683,7 @@ function resolve(){if(HOLD){DUE|=2;return}
   const RAW=S.scrap?nz(BASE):[],out=pairUp(RAW);BWORLD=[[0,0],[0,0],[0,0]];
   const keep=r=>{const k=bKeep(r);BWORLD[r.v][0]+=r.t;BWORLD[r.v][1]+=r.imp?r.t:r.t*(r.mf||0);if(!k)return null;
     const o={...r,hid:0,hu:0,hs:null,hsu:null};if(k!==1){o.t=r.t*k;o.usd=r.usd*k;if(r.pt){o.pt=r.pt.map(x=>x*k);o.pu=r.pu.map(x=>x*k)}}
-    o.mt=bMod(r,o.t);o.it=r.imp?o.t:0;o.ic=o.it;o.icu=r.imp?o.usd:0;o.by=null;if(r.v===2)byAdd(o,r,o.t);
+    o.mt=bMod(r,o.t);o.it=r.imp?o.t:0;o.ic=o.it;o.icu=r.imp?o.usd:0;o.mc=o.mt;o.by=null;if(r.v===2)byAdd(o,r,o.t);
     // the plastic scrap part on its own, for Get the data: imputed tonnes, how (bits, see IMPBIT) and weight estimated
     o.si=o.it+o.mt;o.sh=(r.imp?1<<r.imp:0)|(o.mt>0?1:0);o.sest=r.est;return o};
   const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[],out).map(keep).filter(Boolean);
@@ -1686,7 +1694,7 @@ function resolve(){if(HOLD){DUE|=2;return}
       for(const h of hViews(k)){const {v,ex,rc}=h,f=shareOf(k,ex),key=v*16777216+rkOf(h),kb=bKeep(h);
         BWORLD[v][0]+=h.t*f;BWORLD[v][1]+=h.imp?h.t*f:h.t*f*(h.mf||0);if(!kb)continue;let r=idx.get(key);
         if(!r){r={v,ex,rc,rk:h.rk,t:0,usd:0,est:false,basis:"embedded plastic only",hid:0,hu:0,hs:null,hsu:null,mt:0,it:0};rows.push(r);idx.set(key,r)}
-        const tt=h.t*f*kb,uu=h.usd*f*kb,md=bMod(h,tt);r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=md;if(h.imp){r.it+=tt;if(core){r.ic=(r.ic||0)+tt;r.icu=(r.icu||0)+uu}}if(v===2)byAdd(r,h,tt);
+        const tt=h.t*f*kb,uu=h.usd*f*kb,md=bMod(h,tt);r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=md;if(core&&!h.imp)r.mc=(r.mc||0)+md;if(h.imp){r.it+=tt;if(core){r.ic=(r.ic||0)+tt;r.icu=(r.icu||0)+uu}}if(v===2)byAdd(r,h,tt);
         // stream by stream, for Get the data: imputed tonnes, how (bits, see IMPBIT), weight estimated and resolved basis
         if(h.imp||md>0){(r.hsi||(r.hsi={}))[k]=(r.hsi[k]||0)+(h.imp?tt:md);(r.hsh||(r.hsh={}))[k]=(r.hsh[k]||0)|(h.imp?1<<h.imp:1)}
         if(h.est)(r.hse||(r.hse={}))[k]=Math.max(r.hse[k]||0,h.est===2?2:1);if(v===2&&h.basis)(r.hsb||(r.hsb={}))[k]=h.basis;if(!core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt;(r.hsu||(r.hsu={}))[k]=(r.hsu[k]||0)+uu}}
@@ -1702,7 +1710,7 @@ const PWS=(one,many)=>PWO().many?many:one;
 const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
 // The same without the imputed routes (ic, icu) of a country that filed no report, or a tiny one: most are worked out from its partners' reports,
 // so comparing them with those reports would always show agreement. n: the routes filed. "Imputed only" (old links) keeps them.
-const filedS=rs=>{if(S.basis==="imp")return aggS(rs);let t=0,usd=0,est=0,n=0;for(const r of rs){let x=r.t-(r.emb||0)-(r.ic||0),u=r.usd-(r.eu||0)-(r.icu||0);if(x<.005)x=0;if(u<.5)u=0;if(!x&&!u)continue;n++;t+=x;usd+=u;if(r.est)est+=x}return{t,usd,est,n}};
+const filedS=rs=>{if(S.basis==="imp")return aggS(rs);let t=0,usd=0,est=0,n=0,mt=0;for(const r of rs){let x=r.t-(r.emb||0)-(r.ic||0),u=r.usd-(r.eu||0)-(r.icu||0);if(x<.005)x=0;if(u<.5)u=0;if(!x&&!u)continue;n++;t+=x;usd+=u;mt+=Math.min(x,r.mc||0);if(r.est)est+=x}return{t,usd,est,n,mt}};
 const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
 // The HS codes a set of routes carries, by material: [[material, "HS ..."], ...]. Plastic scrap counts where a route has
@@ -2398,7 +2406,7 @@ function pptTitle(p){const P=PW()[0].toUpperCase()+PW().slice(1),sch=SCHEMES[S.s
 function drawFocusRegions(rs,w){
   const c0=S.sel,P=pos[c0],sch=S.scheme,g=new Map(),MS=mapScale(w);
   for(const r of rs){if(!(r.ex===c0||r.rc===c0)||r.ex===r.rc)continue;const dir=r.ex===c0?"out":"in",p=dir==="out"?r.rc:r.ex,reg=regOf(p,sch)||"Unallocated",k=dir+"|"+reg;
-    if(!g.has(k))g.set(k,{dir,reg,t:0,usd:0,sx:0,sy:0,sw:0,n:0});const o=g.get(k);o.t+=r.t;o.usd+=r.usd;o.n++;if(pos[p]){const v=Math.max(r[w],1e-9);o.sx+=pos[p][0]*v;o.sy+=pos[p][1]*v;o.sw+=v}}
+    if(!g.has(k))g.set(k,{dir,reg,t:0,usd:0,mt:0,it:0,sx:0,sy:0,sw:0,n:0});const o=g.get(k);o.t+=r.t;o.usd+=r.usd;o.mt+=r.mt||0;o.it+=r.it||0;o.n++;if(pos[p]){const v=Math.max(r[w],1e-9);o.sx+=pos[p][0]*v;o.sy+=pos[p][1]*v;o.sw+=v}}
   let flows=[...g.values()].filter(f=>f.sw>0&&f[w]>0&&(S.fdir==="both"||f.dir===S.fdir)).map(f=>{let a=[f.sx/f.sw,f.sy/f.sw];const dx=a[0]-P[0],dy=a[1]-P[1],d=Math.hypot(dx,dy);if(d<40){const u=d>0.1?[dx/d,dy/d]:[0,-1];a=[P[0]+u[0]*40,P[1]+u[1]*40]}return{...f,a}});
   flows.sort((x,y)=>y[w]-x[w]);mapRows=flows;
   const tot={in:d3.sum(flows.filter(f=>f.dir==="in"),f=>f[w])||1,out:d3.sum(flows.filter(f=>f.dir==="out"),f=>f[w])||1};
@@ -2684,12 +2692,13 @@ function keyFor(kind,ks,pre){const on=new Set(ks);
   return []}
 let CYL=YLT;
 function drawChart(){if(HOLD||TAB!=="single")return;
-  CYL=ylT();CIMP=impNoteOf(bRoutes(B.view===3?2:B.view));
+  CYL=ylT();CIMP="";CYRS=CYL;
   chart.selectAll("*").remove();chart.style("min-width",null);setCKey([]);CSMALL=false;
   mdirUI();schemeUI();dirUI();
   const m=B.measure,who=B.view===3?"exporters' reports, importers' reports and resolved reports, side by side":VIEWS[B.view],scope=(S.sel?` involving ${name(S.sel)}`:"")+(S.region?` · ${S.region}`:"");
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
   if(CSMALL){if(B.type==="value")$("#cleg").insertAdjacentHTML("beforeend",keyItem(KI.fade("var(--muted)","faded: "+SMALLT)));else setCKey([...CKEY,{h:"Prices",items:[KI.fade("var(--muted)","faded: "+SMALLT)]}])}
+  else if(B.type!=="value")setCKey(CKEY);
 }
 // a chart drew a price from a small trade (under 500 t), so its key says what faded means
 let CSMALL=false;
@@ -2713,6 +2722,7 @@ function sankey(m,who,scope){
   if(m==="ppt")m="t";
   const LV=B.lv,NL=LV.length,N=B.top;
   let rs=dropNS(bRoutes(),LV.filter(l=>lvGrp(l)==="g").map(lvSide));
+  cImp([rs]);
   if(LV.includes("b"))rs=rs.map(r=>({...r,fm:r.t>0?(r.mt||0)/r.t:0,fi:r.t>0?(r.it||0)/r.t:0}));
   if(LV.some(l=>LVMAT.has(l))){const x=[];for(const r of rs){for(const [k,t,u] of scrapParts(r))x.push({...r,s:k,t,usd:u});if(r.hs)for(const [k,v] of Object.entries(r.hs))x.push({...r,s:k,t:v,usd:r.hsu?r.hsu[k]||0:r.t>0?r.usd*v/r.t:0})}rs=x}
   // reported, modelled and imputed: each row in its three parts
@@ -2802,6 +2812,7 @@ function barChart(m,who,scope){
   items.forEach(d=>d.v=mval(d.a,m));items=items.filter(d=>d.v!=null);
   if(m==="ppt"){items.sort((a,b)=>b.a.t-a.a.t);items=items.slice(0,N).sort((a,b)=>b.v-a.v)}else items=items.sort((a,b)=>b.v-a.v).slice(0,N);
   if(B.side!=="rt"&&B.group==="g")items.sort(byInc);
+  cImp([items.map(d=>d.a)]);
   const W=960,rowH=Math.round((FS()+12)*D.h),H=items.length*rowH+40,lw=Math.min(380,(B.side==="rt"?24:16)*FS()*.62+20);
   chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,300);return}
   const x=d3.scaleLinear().domain([0,d3.max(items,d=>d.v)]).nice().range([lw,W-110]);
@@ -2835,6 +2846,7 @@ function multiBars(m,items,ser,pri,o={}){
   items=items.filter(d=>o.keep?d.a.some(hasT):d.vs.some(v=>v!=null)).sort((a,b)=>size(b)-size(a)).slice(0,N);
   if(m==="ppt")items.sort((a,b)=>((b.lead!=null)-(a.lead!=null))||b.top-a.top);
   if(B.side!=="rt"&&B.side!=="mt"&&B.group==="g")items.sort(byInc);
+  cImp(n===3?ser.map((_,i)=>items.map(d=>d.a[i])):[items.flatMap(d=>d.a)],n===3&&ser.map(x=>x.t));
   const W=960,BG=2,rowH=one?Math.round((FS()+12)*D.h):0,bh=one?Math.max(4,rowH-9):Math.max(6,Math.round((FS()-1)*D.h)),
     RH=one?rowH:n*bh+(n-1)*BG+Math.round(FS()*.9),y0=one?3:0,KH=one?0:30,H=KH+items.length*RH+(one?40:36),
     lw=Math.min(380,(B.side==="rt"||B.side==="mt"?24:16)*FS()*.62+20),sw=items.some(d=>d.swatch)?16:0;
@@ -2886,10 +2898,11 @@ function barCompare(m,who,scope){
 // are kept apart (side by side, or one of them); never added together for the bars.
 const matDir=()=>FOC()?(B.view===3&&B.mdir==="both"?"ex":B.mdir):"all";
 function matAgg(rs,dir){const A=new Map(),G=B.msplit==="g",F=FOC(),
-  add=(k,t,u)=>{if(!(t>0||u>0))return;const kk=G?"m:"+streamGroup(k):"s:"+(B.msplit==="sp"&&POLY[k]?"scrap":k),a=A.get(kk)||{t:0,usd:0,est:0,n:0};a.t+=t;a.usd+=u;a.n++;A.set(kk,a)};
+  add=(k,t,u,it)=>{if(!(t>0||u>0))return;const kk=G?"m:"+streamGroup(k):"s:"+(B.msplit==="sp"&&POLY[k]?"scrap":k),a=A.get(kk)||{t:0,usd:0,est:0,n:0,it:0};a.t+=t;a.usd+=u;a.it+=it;a.n++;A.set(kk,a)};
   for(const r of rs){if(dir==="ex"&&!F.has(r.ex)||dir==="im"&&!F.has(r.rc))continue;
-    if(S.scrap)for(const [k,t,u] of scrapParts(r))add(k,t,u);
-    if(r.hs)for(const k in r.hs){const v=r.hs[k];add(k,v,r.hsu?r.hsu[k]||0:r.t>0?r.usd*v/r.t:0)}}
+    const sc=r.t-(r.hid||0);
+    if(S.scrap)for(const [k,t,u] of scrapParts(r))add(k,t,u,sc>0?(r.si||0)*t/sc:0);
+    if(r.hs)for(const k in r.hs){const v=r.hs[k];add(k,v,r.hsu?r.hsu[k]||0:r.t>0?r.usd*v/r.t:0,r.hsi&&r.hsi[k]||0)}}
   return A}
 const mLabel=k=>k.startsWith("m:")?GWTC.GLAB[k.slice(2)].replace(/&amp;/g,"&"):klabel(k);
 const mColor=k=>k.startsWith("m:")?GWTC.gcol(k.slice(2)):HSCOL[k.slice(2)]||css("--g-ns");
@@ -2909,6 +2922,7 @@ function matChart(m,who){
 // Each stream's share of the weight and of the value, with its average value a tonne (site/valuebars.js)
 function valueChart(who,scope){
   const A=new Map(),add=(k,t,u)=>{const a=A.get(k)||{t:0,usd:0};a.t+=t;a.usd+=u;A.set(k,a)};
+  cImp([bRoutes()]);
   for(const r of bRoutes()){if(S.scrap)for(const [k,t,u] of scrapParts(r))add(k,t,u);if(r.hs)for(const k in r.hs)add(k,r.hs[k],r.hsu?r.hsu[k]||0:0)}
   const code=k=>k==="scrap"?CODE:POLY[k]&&HASP?POLY[k].codes:HS[k]?HS[k].codes:"";
   const all=[...A].filter(([,a])=>a.t>0||a.usd>0).sort((a,b)=>b[1].t-a[1].t),rest=all.slice(B.top);
@@ -2926,7 +2940,7 @@ function valueChart(who,scope){
 function treemap(m,who,scope){
   if(m==="ppt")m="t";
   const rs=dropNS(S.sel?rankRoutes():bRoutes(),[B.group==="g"&&(B.side==="rt"?"ex":B.side)]);let items=d3.rollups(rs,v=>d3.sum(v,r=>r[m]),r=>key(r,B.side==="rt"?"ex":B.side,B.group)).sort((a,b)=>b[1]-a[1]);
-  const BS=BSPLIT(),TA=BS?d3.rollup(rs,agg,r=>key(r,B.side==="rt"?"ex":B.side,B.group)):null;if(BS)bStripeDefs();
+  cImp([rs]);const BS=BSPLIT(),TA=BS?d3.rollup(rs,agg,r=>key(r,B.side==="rt"?"ex":B.side,B.group)):null;if(BS)bStripeDefs();
   const top=items.slice(0,B.top),rest=d3.sum(items.slice(B.top),d=>d[1]);if(rest>0)top.push(["other",rest]);
   const W=960,H=Math.round(520*D.h);chart.attr("viewBox",`0 0 ${W} ${H}`);if(!top.length){emptyChart(W,H);return}
   const total=d3.sum(top,d=>d[1]);
@@ -2977,7 +2991,7 @@ function stacked(m,who,scope){
       if(r.hs)for(const s in r.hs){const v=r.hs[s];add(s,v,r.hsu?r.hsu[s]||0:r.t>0?r.usd*v/r.t:0)}}
     tot=[...cell].map(([k,c])=>[k,d3.sum([...c.values()])]).sort((a,b)=>b[1]-a[1]).slice(0,B.top)}
   else{tot=d3.rollups(rs,v=>d3.sum(v,r=>r[m]),bk).sort((a,b)=>b[1]-a[1]).slice(0,B.top)}
-  const keep=new Set(tot.map(d=>d[0]));
+  const keep=new Set(tot.map(d=>d[0]));cImp([rs.filter(r=>keep.has(bk(r)))]);
   if(!MS)cell=d3.rollup(rs.filter(r=>keep.has(bk(r))),v=>d3.sum(v,r=>r[m]),bk,sk);
   const BS=BSPLIT()&&!MS,cellA=BS?d3.rollup(rs.filter(r=>keep.has(bk(r))),agg,bk,sk):null;if(BS)bStripeDefs();
   const all=MS?Object.keys(GWTC.GLAB).map(g=>"m:"+g):B.split==="g"?["HIC","UMC","LMC","LIC"].map(g=>"g:"+g):[...regionNames(B.scheme),"Unallocated"].map(r=>"r:"+r);
@@ -3012,7 +3026,8 @@ function scatter(m){
   // A region or group picked: only the countries in it.
   const sel=S.sel,pk=k==="ex"?"rc":"ex",RS=sel?R.filter(r=>r[k]===sel&&pass(r)):R.filter(pass);
   const by=d3.group(RS,r=>sel?r[pk]:r[k]),items=[];
-  for(const [code,rs] of by){if(!C[code]||inc(code)==="NS"||!sel&&S.region&&regOf(code)!==S.region)continue;const a=filedS(rs.filter(r=>r.v===own)),b=filedS(rs.filter(r=>r.v===1-own));const x=a[m],y=b[m];if(x>=1&&y>=1)items.push({code,x,y,ratio:y/x})}
+  for(const [code,rs] of by){if(!C[code]||inc(code)==="NS"||!sel&&S.region&&regOf(code)!==S.region)continue;const a=filedS(rs.filter(r=>r.v===own)),b=filedS(rs.filter(r=>r.v===1-own));const x=a[m],y=b[m];if(x>=1&&y>=1)items.push({code,x,y,ratio:y/x,a,b})}
+  cImp([0,1].map(v=>items.map(d=>v===own?d.a:d.b)),VSHORT);
   const W=960,H=Math.round(560*D.h),ml=70,mb=50;chart.attr("viewBox",`0 0 ${W} ${H}`);if(!items.length){emptyChart(W,H);return}
   const lo=Math.max(1,d3.min(items,d=>Math.min(d.x,d.y))),hi=d3.max(items,d=>Math.max(d.x,d.y));
   const x=d3.scaleLog().domain([lo,hi]).range([ml,W-20]).nice(),y=d3.scaleLog().domain([lo,hi]).range([H-mb,14]).nice();
@@ -3120,10 +3135,10 @@ const dlMaterials=(code=CODE)=>`${MC.n}, ${CONTENT?"material content":"whole shi
 const dlSource=()=>`UN Comtrade${NATL}${data.meta.built?", data built "+data.meta.built:""}. Importers' values converted from CIF to free on board.`;
 // spec for GWTDown.make: v = the reporter type shown (0, 1, 2) or "all"
 function dlSpec(o){const v=o.v;
-  return {name:[MATN(),o.what,o.place||placeN(),String(YEAR)+(MOD?" imputed":""),v==="all"?"all reporter types":GWTDown.VIEW[v]],
+  return {name:[MATN(),o.what,o.place||placeN(),String(YEAR)+(MOD?" imputed":""),v==="all"?"all reporter types":v==="both"?"exporters and importers reports":GWTDown.VIEW[v]],
     title:o.title,eachRow:o.eachRow,materials:dlMaterials(o.code),
-    reporter:v==="all"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
-    filters:dlFilters(o.filters,o.noMap),years:YL,
+    reporter:v==="all"||v==="both"?o.reporter:GWTDown.reporter(v,RMETH[S.resolve])+(S.imp?"; gaps imputed":""),
+    filters:v==="both"?dlFilters(o.filters,o.noMap).replace("Gaps imputed","Imputed routes excluded"):dlFilters(o.filters,o.noMap),years:o.years||YL,
     notes:!o.raw&&(o.cols||[]).some(c=>/(^|_)ppt$|usd_per/.test(c[0]+" "+(c[3]||"")))?[["Price minimum",GWTC.pminNote(PMIN)]]:undefined,source:dlSource(),link:()=>viewURL(o.hash||"",true),cols:o.cols,rows:o.rows}}
 // a column of the chart builder's rows, in words, with its format and code name
 const CHARTCOL={stream:["Stream","text"],codes:["Commodity codes","text","hs_codes"],weight_share:["Share of the weight (%)","pct","weight_share_pct"],value_share:["Share of the value (%)","pct","value_share_pct"],from_level:["From level","text"],from:["From","text"],to_level:["To level","text"],to:["To","text"],tonnes:["Net weight (tonnes)","t","net_weight_t"],usd:["Value (US$)","usd","value_usd"],"US$":["Value (US$)","usd","value_usd"],"US$ per tonne":["Price (US$ per tonne)","usd","usd_per_t"],usd_per_tonne:["Price (US$ per tonne)","usd","usd_per_t"],share:["Share of total (%)","share","share_pct"],total_tonnes:["Total net weight (tonnes)","t","total_net_weight_t"],total_usd:["Total value (US$)","usd","total_value_usd"],country:["Country","text"],partner:["Trading partner","text"],iso3:["ISO3 code","text","iso3"],income:["Income group","text","income_group"],own_report:["Own report (tonnes)","t","own_report_t"],partners_report:["Partners' reports (tonnes)","t","partners_reports_t"],mirror_ratio:["Mirror ratio","ratio"],...Object.fromEntries([["ex","Exporters' reports","exporters_report"],["im","Importers' reports","importers_report"],["res","Resolved reports","resolved"],["exports","Exports","exports"],["imports","Imports","imports"]].flatMap(([k,l,c])=>[[k+"_t",[`${l}: net weight (tonnes)`,"t",c+"_net_weight_t"]],[k+"_usd",[`${l}: value (US$)`,"usd",c+"_value_usd"]],[k+"_ppt",[`${l}: price (US$ per tonne)`,"usd",c+"_usd_per_t"]]]))};
@@ -3133,7 +3148,7 @@ function chartColSpec(k){if(k==="name"){const l=B.side==="mt"&&B.type==="bars"?(
 const dlCut=rows=>DLD.rows==="all"?rows:rows.slice(0,+DLD.rows);
 // Years in the file: from the year shown to the year picked beside it in the top bar.
 const dlYears=()=>{const to=Math.max(YEAR,+$("#dlto").value||YEAR);return MYEARS.filter(y=>y>=YEAR&&y<=to)};
-function dlSpecData(rows,ys){const many=ys.length>1,yl=many?`${ys[0]} to ${ys[ys.length-1]}`:YL,
+function dlSpecData(rows,ys){const many=ys.length>1,yl=many?`${ys[0]} to ${ys[ys.length-1]}`:ylT(),
     cut=DLD.rows==="all"?[]:[`Only the largest ${d3.format(",")(+DLD.rows)} rows${many?" of each year":""}, by resolved tonnes`];
   const s=dlSpec({v:"all",reporter:`Exporters' reports, importers' reports and resolved reports (${RMETH[S.resolve]}), side by side in each row. Never add them together`,
     what:DLD.det==="hs"?"routes by commodity code":"routes by material",hash:"#get-the-data",raw:true,
@@ -3141,7 +3156,7 @@ function dlSpecData(rows,ys){const many=ys.length>1,yl=many?`${ys[0]} to ${ys[ys
     title:`${cap1(PW())} traded between countries, ${yl}`+(S.sel?`: ${name(S.sel)} and its partners`:""),
     eachRow:`One route and ${DLD.det==="hs"?"commodity code":"material"} in one year: what one country exported to another, as the exporter reported it, as the importer reported it and resolved`,
     filters:(S.sel?[`Only trade to or from ${name(S.sel)}`]:[]).concat(cut),cols:DLCOLS(),rows});
-  if(many)s.name[3]=`${ys[0]}-${ys[ys.length-1]}`;s.years=yl;return s}
+  if(many)s.name[3]=`${ys[0]}-${ys[ys.length-1]}`;s.years=many?yl:ylEach(["ex","im","res"].map(k=>({t:d3.sum(rows,r=>+r[k+"_t"]||0),it:d3.sum(rows,r=>+r[k+"_imp"]||0)})),VSHORT);return s}
 // Each other year comes from a hidden copy of this page opened on that year with the same settings (dlw=1), so every
 // year is built by the same code as the one on screen. The copy hands its rows back through GWTDLJOB.
 // The settings a hidden copy needs, taken when its year is asked for: the same settings give the same rows.
@@ -3338,7 +3353,7 @@ async function makeFile(what,f){
         else o={what:`top ${mapRows.length} routes`,title:`${cap1(PW())} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YLT}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
           rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:r.imp?IMPHOW[r.imp]:""}))};
-        return GWTDown.make(dlSpec({v:S.view,title,code:mapCodeS(),...o}),f)}
+        return GWTDown.make(dlSpec({v:S.view,title,code:mapCodeS(),years:ylAgg(sumA(mapRows)),...o}),f)}
       const s=standaloneSVG($("#map"),title,mapCaption(),MAPKEY.filter(g=>!g.nosave));
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
     }
@@ -3349,7 +3364,7 @@ async function makeFile(what,f){
     if(what==="chart"){
       const base="gwt-"+B.type+"-"+slug($("#ctitle").textContent);
       if(f==="csv"||f==="json"||f==="xlsx"){const t=$("#ctitle").textContent,n=$("#cnote").textContent.trim();
-        return GWTDown.make(dlSpec({v:B.view===3?"all":B.view,code:chartCodeS(),reporter:`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}. ${GWTDown.reporter(2,RMETH[S.resolve])}. Each reporter type is its own set of columns: never add them together`,title:t,what:({sankey:"flows",bars:B.side==="mt"?(B.msplit==="g"?"ranked by material group":"ranked by stream"):"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
+        return GWTDown.make(dlSpec({v:B.type==="scatter"?"both":B.view===3?"all":B.view,years:CYRS,code:chartCodeS(),reporter:B.type==="scatter"?`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}.`:`${GWTDown.reporter(0)}. ${GWTDown.reporter(1)}. ${GWTDown.reporter(2,RMETH[S.resolve])}. Each reporter type is its own set of columns: never add them together`,title:t,what:({sankey:"flows",bars:B.side==="mt"?(B.msplit==="g"?"ranked by material group":"ranked by stream"):"ranked",treemap:"shares",stack:"by partner group",scatter:"exporter and importer reports compared"})[B.type]||B.type,hash:"#single-year",eachRow:B.type==="sankey"?"One flow between two columns of the chart":"One item of the chart",
           filters:[n.split(" · ")[0].replace(/ ?Based on [^.]*\./,"").replace(/\.$/,"")].filter(Boolean),cols:chartCols.map(chartColSpec),rows:chartRows}),f)}
       const cn=$("#cnote").textContent.trim(),s=standaloneSVG($("#chart"),$("#ctitle").textContent,(cn?cn.replace(/\.?$/,". "):"")+impSentence(CIMP).trim()+(CIMP?" ":"")+`Source: ${verOf(chartCodeS())}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY\u00a04.0.`,CKEY);
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];
@@ -3754,7 +3769,9 @@ const VDEF=viewState();
 const xsNow=()=>[...Object.keys(HS).filter(k=>HROWS[k].length&&HON[k].on===!!HS[k].off),...(GROUPS.includes("plastic")&&BASE.length&&!S.scrap?["scrap"]:[]),...(HASP?PKEYS.filter(k=>!PON[k]).map(k=>"poly-"+k):[]),
   ...(CONTENT?[...INOFF].filter(x=>!INOFF0.includes(x)).concat(INOFF0.filter(x=>!INOFF.has(x))).map(x=>x.replace("|",".")):[])].join(",");
 function viewURL(hash,full){const u=new URL(location.href),p=u.searchParams,V=viewState();
-  for(const k in V){if(V[k]!==VDEF[k])p.set(k,V[k]);else p.delete(k)}
+  // the bar's Reporter type and Measure set the chart's own as well, so the chart's are written when they differ from the bar's
+  const own=k=>k==="bv"&&V.bv!==V.v||k==="bm"&&V.bm!==V.m;
+  for(const k in V){if(V[k]!==VDEF[k]||own(k))p.set(k,V[k]);else p.delete(k)}
   if(S.sel)p.set("c",S.sel);else p.delete("c");
   if(GRP)p.set("grp",GRP.name+"~"+GRP.members.map(iso).join(","));else p.delete("grp");
   p.delete("bf");
