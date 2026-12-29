@@ -75,7 +75,6 @@ main h1{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.25}
 main h2{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.25}
 .lead{max-width:26em;padding-bottom:36px;font-size:28px;line-height:1.32;text-wrap:pretty}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 44px;padding:28px 0 32px;border-top:1px solid color-mix(in srgb,var(--muted) 45%,var(--sea));scroll-margin-top:80px}
-.row.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
 .row>*{min-width:0}
 .row h2{margin-bottom:2px}
 .tag{font-size:15px;color:var(--muted)}
@@ -91,7 +90,6 @@ main h2{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.25}
 .cp.ok::before{content:"\2713"}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:16px;font-size:15px;font-weight:600;color:var(--ok)}
 .go+.md{margin-top:12px}
-.row.two h2{margin-bottom:8px}
 .addr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
 .addr a,.addr code{font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--in);overflow-wrap:anywhere}
 details{margin-top:14px}
@@ -101,7 +99,7 @@ summary::after{content:"";flex:none;width:18px;height:18px;border-radius:50%;bac
 details[open] summary::after{transform:rotate(180deg)}
 details .md{margin-top:8px}
 pre{margin:8px 0 0;padding:16px 18px;border:1px solid var(--border);border-radius:var(--box-r);background:var(--panel);font:400 15px/1.55 var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
-@media (max-width:899px){.lead{font-size:24px;padding-bottom:28px}.row,.row.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:899px){.lead{font-size:24px;padding-bottom:28px}.row{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:599px){main.wrap{padding-block:28px 40px}.lead{font-size:21px}}
 </style>
 <link rel="stylesheet" href="share.css?v=3740db1ac4">
@@ -152,10 +150,6 @@ pre{margin:8px 0 0;padding:16px 18px;border:1px solid var(--border);border-radiu
       <details><summary data-t="how">How to use it</summary><div class="md" data-md="llms.steps"></div></details>
     </div>
   </section>
-  <div class="row two">
-    <section><h2 data-t="limits_title">What an AI assistant can open</h2><div class="md" data-md="limits"></div></section>
-    <section><h2 data-t="check_title">Check the answer</h2><div class="md" data-md="check"></div></section>
-  </div>
 </main>
 <footer class="gf" data-name="AI data access" data-updated="2026-12-26"><div class="gf-in">
   <section class="gf-share gwt-pageshare" aria-label="Share this page"></section>
