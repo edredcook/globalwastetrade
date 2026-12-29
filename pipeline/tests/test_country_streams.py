@@ -80,12 +80,12 @@ class CountryStreamsTest(unittest.TestCase):
             raise unittest.SkipTest("node not installed")
         fn = self.html[self.html.index("const filedS="):]
         js = "const S={basis:'split'},aggS=()=>'all';" + fn[:fn.index("\n")] + """
-        const imp={t:100,usd:5e4,ic:100,icu:5e4},own={t:30,usd:900,est:1},mix={t:50,usd:700,ic:20,icu:200,emb:5,eu:100},noweight={t:0,usd:40};
+        const imp={t:100,usd:5e4,ic:100,icu:5e4},own={t:30,usd:900,est:1,mc:6},mix={t:50,usd:700,ic:20,icu:200,emb:5,eu:100},noweight={t:0,usd:40};
         const o=[filedS([imp]),filedS([imp,own,mix]),filedS([noweight])];S.basis="imp";o.push(filedS([imp]));process.stdout.write(JSON.stringify(o))"""
         o = json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(o[0], {"t": 0, "usd": 0, "est": 0, "n": 0})
-        self.assertEqual(o[1], {"t": 55, "usd": 1300, "est": 30, "n": 2})
-        self.assertEqual(o[2], {"t": 0, "usd": 40, "est": 0, "n": 1})
+        self.assertEqual(o[0], {"t": 0, "usd": 0, "est": 0, "n": 0, "mt": 0})
+        self.assertEqual(o[1], {"t": 55, "usd": 1300, "est": 30, "n": 2, "mt": 6})
+        self.assertEqual(o[2], {"t": 0, "usd": 40, "est": 0, "n": 1, "mt": 0})
         self.assertEqual(o[3], "all")
 
 

@@ -55,18 +55,44 @@ class ImputedNote(unittest.TestCase):
     def test_titles_carry_year_only(self):
         h = self.html
         self.assertIn("MYL=ylT();MAPIMP=impNoteOf(sr);", h)
-        self.assertIn("CYL=ylT();CIMP=impNoteOf(", h)
+        self.assertIn('CYL=ylT();CIMP="";CYRS=CYL;', h)
         self.assertNotIn("of it imputed", h)
         # titles use the plain year; YL (with the imputed part) is left for the year list and download notes
         import re
         self.assertEqual(re.findall(r"\$\{YL\}", h), [])
-        self.assertIn("years:YL", h)
+        self.assertIn("years:o.years||YL", h)
 
     def test_note_under_map_and_chart(self):
         h = self.html
-        self.assertIn('impKey=n=>n?{h:"Imputed",star:true,def:"imp",items:[KI.tx(n)],nosave:true}:null', h)
+        self.assertIn('impKey=n=>n&&n.length?{h:"Imputed",star:true,def:"imp",items:[].concat(n).map(x=>KI.tx(x)),nosave:true}:null', h)
         self.assertIn("KEY.push(impKey(MAPIMP));", h)
         self.assertIn("impKey(CIMP)]", h)
+
+    def test_note_counts_the_rows_shown(self):
+        # Ships 2025, exporters' reports: 94% of every route, 97% of the 15 largest, all of the largest one
+        h = self.html
+        for f in ("function sankey", "function barChart", "function multiBars", "function valueChart", "function treemap",
+                  "function stacked", "function scatter"):
+            body = h[h.index(f):]
+            self.assertIn("cImp(", body[:body.index("\nfunction ", 1)], f)
+        self.assertIn("years:CYRS", h)
+        self.assertIn("years:ylAgg(sumA(mapRows))", h)
+        node = shutil.which("node")
+        if not node:
+            raise unittest.SkipTest("node not installed")
+        cut = lambda a, b: h[h.index(a):h.index(b)]
+        js = ("const d3={format:()=>x=>String(Math.round(x))},YEAR=2025,YL0='2025',HASPART=true,MOD=true,S={basis:'split'};"
+              + cut("const pcR=", "// Titles carry") + cut("const impNote=", "const impNoteOf") + cut("const impList=", "const impKey")
+              + cut("const ylAgg=", "let YLT=") + "let CIMP,CYRS;" + cut("const cImp=", "function yearLabel") + """
+            const a={t:90,it:90},b={t:10,mt:1,it:0},N=["Exporters' reports","Importers' reports"],o=[];
+            for(const x of [[[[a]]],[[[a,b]]],[[[b],[{t:5}]],N],[[[{t:5}],[{t:5}]],N]]){cImp(...x);o.push([CIMP,CYRS,impSentence(CIMP)])}
+            S.basis="rep";cImp([[a,b]]);o.push([CIMP,CYRS,impSentence(CIMP)]);process.stdout.write(JSON.stringify(o))""")
+        o = json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+        self.assertEqual(o[0][:2], ["100% of the data shown", "2025 (100% imputed)"])
+        self.assertEqual(o[1][:2], ["91% of the data shown", "2025 (91% imputed)"])
+        self.assertEqual(o[2], [["Exporters' reports: 10%"], "2025 (imputed: exporters' reports 10%)", " Imputed: exporters' reports 10%."])
+        self.assertEqual(o[3], [[], "2025", ""])
+        self.assertEqual(o[4], ["", "2025 (reported only)", ""])
 
     def test_saved_caption(self):
         h = self.html
