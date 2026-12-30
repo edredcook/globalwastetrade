@@ -3,27 +3,27 @@
     {
       "key": "both",
       "name": "Reported both exports and imports",
-      "what": "The economy sent UN Comtrade a return for its plastic scrap exports and another for its imports that year."
+      "what": "The economy sent UN Comtrade a return for its exports of at least one of the selected materials that year, and another for its imports of at least one of them. For example, with plastics and metals selected, an economy that reported only exports of metals and imports of plastics is counted here."
     },
     {
       "key": "one",
       "name": "Reported exports or imports only",
-      "what": "The economy reported one direction of its plastic scrap trade that year, its exports or its imports, but not the other. For the direction it did not report, its trade is known only from its partners' reports."
+      "what": "The economy reported one direction of its trade in the selected materials that year, its exports or its imports, but not the other. For the direction it did not report, its trade is known only from its partners' reports."
     },
     {
       "key": "none",
       "name": "Reported neither",
-      "what": "The economy filed no plastic scrap return that year. All of its trade is known only from its partners' reports."
+      "what": "The economy filed no return for its exports or its imports of any of the selected materials that year. All of its trade in them is known only from its partners' reports."
     },
     {
       "key": "importer_only",
       "name": "Trade reported by the importer only",
-      "what": "Tonnes that importers reported receiving from economies that filed no export return that year, as a share of all tonnes importers reported. This is the trade missing from exporters' reports."
+      "what": "Tonnes that importers reported receiving from economies that filed no export return for the same material that year, as a percentage of all tonnes importers reported for the selected materials. This is the trade missing from exporters' reports."
     },
     {
       "key": "exporter_only",
       "name": "Trade reported by the exporter only",
-      "what": "Tonnes that exporters reported sending to economies that filed no import return that year, as a share of all tonnes exporters reported. This is the trade missing from importers' reports."
+      "what": "Tonnes that exporters reported sending to economies that filed no import return for the same material that year, as a percentage of all tonnes exporters reported for the selected materials. This is the trade missing from importers' reports."
     }
   ],
   "sizes_title": "Measured by",
@@ -36,12 +36,12 @@
     {
       "key": "t",
       "name": "Quantity traded",
-      "what": "The size of each economy was calculated as the quantity it exported plus the quantity it imported that year, in tonnes. The chart shows the size of each category as a percentage of the total for all economies.\n\nQuantities were taken from each economy's own returns. Where an economy filed no return for its exports, its imports or both, the missing quantity was imputed from its partners' reports or from its own returns in other years. An economy with nothing to impute from has a size of zero.\n\nA shipment counts twice in the total, once as an export and once as an import, so the total is larger than the quantity traded worldwide."
+      "what": "The size of each economy was calculated as the quantity of the selected materials it exported plus the quantity it imported that year, in tonnes. The chart shows the size of each category as a percentage of the total for all economies.\n\nQuantities were taken from each economy's own returns. Where an economy filed no return for its exports or its imports of a selected material, the missing quantity was imputed from its partners' reports or from its own returns in other years. An economy with nothing to impute from has a size of zero.\n\nA shipment counts twice in the total, once as an export and once as an import, so the total is larger than the quantity traded worldwide."
     },
     {
       "key": "usd",
       "name": "Value",
-      "what": "The size of each economy was calculated as the value of its exports plus the value of its imports that year, in US dollars. The chart shows the size of each category as a percentage of the total for all economies.\n\nValues were taken from each economy's own returns. Where an economy filed no return for its exports, its imports or both, the missing value was imputed from its partners' reports or from its own returns in other years. An economy with nothing to impute from has a size of zero.\n\nA shipment counts twice in the total, once as an export and once as an import, so the total is larger than the value traded worldwide."
+      "what": "The size of each economy was calculated as the value of its exports of the selected materials plus the value of its imports of them that year, in US dollars. The chart shows the size of each category as a percentage of the total for all economies.\n\nValues were taken from each economy's own returns. Where an economy filed no return for its exports or its imports of a selected material, the missing value was imputed from its partners' reports or from its own returns in other years. An economy with nothing to impute from has a size of zero.\n\nA shipment counts twice in the total, once as an export and once as an import, so the total is larger than the value traded worldwide."
     },
     {
       "key": "pop",
