@@ -604,6 +604,7 @@ section.block{margin-top:36px;scroll-margin-top:104px}
 .cleg>span{display:flex;gap:6px;align-items:center;margin-right:18px}
 .cleg .lgg{display:flex;flex-direction:column;gap:5px;position:relative;margin-right:48px}
 .cleg .lgg:last-child{margin-right:0}
+.cleg>span+.lgg{margin-left:30px}
 .cleg .lgg:not(.rs)::before{content:"";position:absolute;left:-24px;top:2px;bottom:2px;border-left:1px solid var(--border)}
 .cleg .lgh{font-size:12px;font-weight:700;color:var(--muted);opacity:.85;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .lgstar{margin-right:3px}.cleg .lgstar{margin-right:-3px}
@@ -1447,10 +1448,11 @@ PD=await getPD;OECD=await getOE;const DLM0=await DLMP;
 if(window.GWTWait)for(const f of GWTWait.undo.splice(0))f();
 // Reported and modelled. In a year modelled from monthly returns, a reporter flow's routes are its months filed scaled
 // up to a year; meta reported_part gives the part filed ({"392X": 0.76}). Each such route gets its modelled tonnes and
-// US$ as r[6] and r[7]. A year built before these parts were kept has none (HASPART false). A file with nothing scaled
-// (ships and RDF, 2025) has hidden_annual_part and no reported part. SCALED: some routes were scaled up to a year.
+// US$ as r[6] and r[7]. HASPART: the imputed part is known. It is in a year of annual returns (no meta modelled), where
+// only the filled gaps are imputed, and in a file with nothing scaled (ships and RDF, 2025: hidden_annual_part and no
+// reported part), but not in a modelled year built before these parts were kept. SCALED: some routes were scaled up to a year.
 const HPART=data.hpart||data.meta.hidden_reported_part||{};
-const HASPART=data.meta.reported_part!==undefined||data.scrapPart!==undefined||data.meta.hidden_annual_part!==undefined||Object.keys(HPART).length>0;
+const HASPART=!data.meta.modelled||data.meta.reported_part!==undefined||data.scrapPart!==undefined||data.meta.hidden_annual_part!==undefined||Object.keys(HPART).length>0;
 const SCALED=[data.meta.reported_part,data.scrapPart,...Object.values(HPART)].some(p=>p&&Object.keys(p).length>0);
 {const ann=(rows,P)=>{if(!P||!Array.isArray(rows))return;for(const r of rows){const p=P[r[0]===0?r[1]+"X":r[2]+"M"];if(p==null)continue;while(r.length<6)r.push(0);r[6]=r[3]*(1-p);r[7]=r[4]*(1-p)}};
   ann(data.routes,data.meta.reported_part);ann(data.scrap,data.scrapPart);for(const k in data.hidden)ann(data.hidden[k],HPART[k])}
@@ -2699,6 +2701,8 @@ function drawChart(){if(HOLD||TAB!=="single")return;
   if(B.type==="sankey")sankey(m,who,scope);else if(B.type==="bars")barChart(m,who,scope);else if(B.type==="treemap")treemap(m,who,scope);else if(B.type==="stack")stacked(m,who,scope);else if(B.type==="value")valueChart(who,scope);else scatter(m);
   if(CSMALL){if(B.type==="value")$("#cleg").insertAdjacentHTML("beforeend",keyItem(KI.fade("var(--muted)","faded: "+SMALLT)));else setCKey([...CKEY,{h:"Prices",items:[KI.fade("var(--muted)","faded: "+SMALLT)]}])}
   else if(B.type!=="value")setCKey(CKEY);
+  // Weight and value has a key of its own, so the Imputed column goes after it
+  if(B.type==="value"&&CIMP)$("#cleg").insertAdjacentHTML("beforeend",keyHTML([impKey(CIMP)]));
 }
 // a chart drew a price from a small trade (under 500 t), so its key says what faded means
 let CSMALL=false;
@@ -2860,7 +2864,7 @@ function multiBars(m,items,ser,pri,o={}){
   if(items.some(d=>d.vs.some(v=>v!=null))){GWTChart.grid(chart,x,"x",H-24,6,{from:one?4:KH});
     GWTChart.x(chart,x,H-24,{ticks:6,fmt:v=>fAx(v,m)}).attr("font-size",11)}
   chart.append("line").attr("class","gc-axisline").attr("x1",lw).attr("x2",lw).attr("y1",one?4:KH).attr("y2",H-24);
-  const line=a=>`${fT(a.t)} · ${fU(a.usd)} · ${fPa(a)}`,
+  const line=a=>{const mt=(a.mt||0)+(a.it||0);return `${fT(a.t)} · ${fU(a.usd)} · ${fPa(a)}${BSPLIT()&&HASPART&&a.t>0&&mt>0?` · ${pcR(mt/a.t)} imputed`:""}`},
     tip=d=>`<b>${esc(d.label)}</b>`+(one?"<br>"+line(d.a[0]):d.a.map((a,i)=>`<br><span style="color:${col(i,d)}">■</span> ${ser[i].t}: ${hasT(a)?line(a):ser[i].none||"no report"}`).join(""));
   const row=chart.append("g").selectAll("g").data(items).join("g").attr("transform",(d,i)=>`translate(0,${KH+(one?8:4)+i*RH})`).style("cursor","pointer")
     .on("mousemove",(e,d)=>showTip(e,tip(d))).on("mouseleave",hideTip).on("click",(e,d)=>{if(d.link&&C[d.link])select(d.link)});
