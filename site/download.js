@@ -152,16 +152,26 @@ window.GWTDown=(function(){
     e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
     return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 
-  // Reporting coverage of plastic scrap trade, by country and year (data/completeness.csv), for the Explorer
-  // o: {file, noun, materials} for a material group other than plastic scrap; size: {key t|usd|pop, by, name, total by
-  // year} adds each economy's size and its percentage of the total, as the chart measures it
-  async function whoSpec(link,o){o=o||{};const noun=o.noun||"plastic scrap",r=await GWTData.fetch(o.file||"completeness.csv");if(!r.ok)throw new Error(r.status);
+  // Reporting coverage by country and year, for the Explorer: the ticked streams' files (data/completeness*.csv) added up.
+  // o: {files, base (completeness_hs.json: the economies counted each year), noun, materials}; size: {key t|usd|pop, by,
+  // name, total by year} adds each economy's size and its percentage of the total, as the chart measures it.
+  // A country reported its exports when it filed them for at least one of the streams; the same for its imports.
+  function whoRows(texts,base){const M=new Map(),INC={H:"HIC",U:"UMC",M:"LMC",L:"LIC",N:"NS"},E=base.economies,ADD=/_(t|usd)$/,ys=new Set(),head=d3.csvParse(texts[0]).columns.filter(k=>ADD.test(k));
+    const row=(y,c)=>{const k=y+" "+c;let o=M.get(k);if(!o){const e=E[c],i=base.years.indexOf(+y);M.set(k,o={year:+y,comtrade_code:c,iso3:e[0],country:e[1],income_group:INC[e[3][i]]||"NS",reported_exports:"no",reported_imports:"no"});for(const h of head)o[h]=0;o.population=0}return o};
+    const L=texts.map(t=>d3.csvParse(t));for(const rs of L)for(const r of rs)ys.add(+r.year);
+    base.years.forEach((y,i)=>{if(ys.has(y))for(const c of base.universe[i])row(y,String(c))});
+    for(const rs of L)for(const r of rs){const o=row(r.year,r.comtrade_code);for(const k of ["reported_exports","reported_imports"])if(r[k]==="yes")o[k]="yes";for(const h of head)o[h]+=+r[h]||0}
+    // one economy under two codes (Sudan to 2011) has its people once, with the code listed last
+    const hold=new Map();for(const o of M.values())hold.set(o.year+o.iso3,o);
+    for(const o of hold.values())o.population=E[o.comtrade_code][4][base.years.indexOf(o.year)];
+    return [...M.values()].sort((a,b)=>a.year-b.year||a.country.localeCompare(b.country))}
+  async function whoSpec(link,o){const noun=o.noun,texts=await Promise.all(o.files.map(async f=>{const r=await GWTData.fetch(f);if(!r.ok)throw new Error(r.status);return r.text()}));
   const z=o.size,V=(r,...ks)=>ks.reduce((a,k)=>a+(+r[k]||0),0),SZ={t:r=>V(r,"own_reported_exports_t","imputed_exports_t","own_reported_imports_t","imputed_imports_t"),usd:r=>V(r,"own_reported_exports_usd","imputed_exports_usd","own_reported_imports_usd","imputed_imports_usd"),pop:r=>V(r,"population")};
   const zcols=!z?[]:[...(z.key==="pop"?[]:[["size","Exports plus imports ("+(z.key==="t"?"tonnes":"US$")+")",z.key,"exports_plus_imports_"+z.key]]),["size_share",`Percentage of ${z.name} (%)`,"share",`percentage_of_${z.name.replace(/ /g,"_")}`]];
-  const rows=d3.csvParse(await r.text()),INCW={HIC:"High income",UMC:"Upper-middle income",LMC:"Lower-middle income",LIC:"Low income",NS:"Not classified"};
-  return {name:[noun,"reporting coverage"+(z?" "+z.by:""),"world",`${rows[0].year}-${rows[rows.length-1].year}`],title:`Reporting coverage of ${noun} trade${z?" "+z.by:""}, by country and year`,
-    eachRow:`One country and year: whether it reported its ${noun} exports and imports, and how much it and its partners reported`,
-    materials:o.materials||"Plastic scrap (HS 3915).",reporter:"Each country's own reports beside its partners' reports for the same trade",filters:o.file&&o.file!=="completeness.csv"?"Countries with no trade of these codes in a year are not listed for that year":"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
+  const rows=whoRows(texts,o.base),INCW={HIC:"High income",UMC:"Upper-middle income",LMC:"Lower-middle income",LIC:"Low income",NS:"Not classified"};
+  return {name:[noun,"reporting coverage"+(z?" "+z.by:""),"world",`${rows[0].year}-${rows[rows.length-1].year}`],title:`Reporting coverage${z?" "+z.by:""}: ${noun}, by country and year`,
+    eachRow:`One country and year: whether it reported exports and imports of ${o.files.length>1?"at least one of the streams listed under Materials":noun}, and how much it and its partners reported`,
+    materials:o.materials,reporter:"Each country's own reports beside its partners' reports for the same trade",filters:"None",years:`${rows[0].year} to ${rows[rows.length-1].year}`,
     source:"UN Comtrade. Population: United Nations, World Population Prospects 2024 (CC BY 3.0 IGO)",link,
     cols:[["year","Year","year"],["comtrade_code","UN Comtrade country code","text","comtrade_code"],["iso3","ISO3 code","text","iso3"],["country","Country","text"],["income_group","Income group","text","income_group"],
       ["reported_exports","Reported its exports","text"],["reported_imports","Reported its imports","text"],["own_reported_exports_t","Exports, own report (tonnes)","t","own_reported_exports_t"],["own_reported_imports_t","Imports, own report (tonnes)","t","own_reported_imports_t"],
@@ -176,5 +186,5 @@ window.GWTDown=(function(){
     if(fmt==="json")return [name,json(s,M)];
     if(fmt==="xlsx")return [name,zip(xlsxParts(s,M))];
     return [name,csv(s,M)]}
-  return {make,whoSpec,fileName,reporter,RT,VIEW,whole,shown,cite,part,code,meanings:loadMeanings,meaning:meaningOf}
+  return {make,whoSpec,whoRows,fileName,reporter,RT,VIEW,whole,shown,cite,part,code,meanings:loadMeanings,meaning:meaningOf}
 })();

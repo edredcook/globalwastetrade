@@ -84,13 +84,6 @@ class ReportedPart(unittest.TestCase):
         routes, _ = bsd.mixed_streams(rows, streams=streams, used=used)
         parts = bsd.reported_fractions(rows, scale, streams, used)
         self.assertEqual(parts, {"pm": {"1X": 0.8}, "epcb": {"1X": 0.5}})
-        # Shown together in Reporting coverage: 130 t filed of 200 t.
-        meta = lambda k: {"modelled": True, "modelled_share": 1.0, "hidden_reported_part": {k: parts[k]},
-                          "hidden_monthly_flows": {k: ["9X"]}}
-        d = bt.joined("prec", {k: {"meta": meta(k), "countries": {}} for k in parts}, routes)
-        self.assertEqual(d["meta"]["hidden_monthly_flows"], {"prec": ["9X"]})
-        self.assertAlmostEqual(d["meta"]["hidden_reported_part"]["prec"]["1X"], 0.65)
-        self.assertIsNone(bt.joined("prec", {"pm": None, "epcb": None}, {"pm": [], "epcb": []}))
 
     def test_annual_and_monthly_codes_in_one_stream(self):
         # ChatGPT's audit of 25 Dec 2026 (G2): 100 t filed for the year under one code, and 50 t filed of
@@ -107,19 +100,6 @@ class ReportedPart(unittest.TestCase):
         routes = [[0, 1, 2, 200, 0, 0], [0, 3, 2, 70, 0, 0], [0, 4, 2, 30, 0, 0]]
         b = bt.built([2026], [{"meta": meta, "routes": routes}], [[]])[0]["0"]
         self.assertEqual((b["annual"][0], b["monthly"][0], b["scaled"][0]), (130, 120, 50))
-
-    def test_streams_shown_together_keep_their_annual_part(self):
-        # Precious metals filed for the year, circuit boards by month: only the boards are monthly returns.
-        meta = {"modelled": True, "modelled_share": .5}
-        files = {"pm": {"meta": {**meta, "hidden_reported_part": {}, "hidden_monthly_flows": {"pm": []}}, "countries": {}},
-                 "epcb": {"meta": {**meta, "hidden_reported_part": {}, "hidden_monthly_flows": {"epcb": ["1X"]}}, "countries": {}}}
-        d = bt.joined("prec", files, {"pm": [[0, 1, 2, 60, 0, 0]], "epcb": [[0, 1, 2, 40, 0, 0]]})
-        self.assertEqual(d["meta"]["hidden_annual_part"], {"prec": {"1X": 0.6}})
-        # Site files leave the reported part out in a year with nothing scaled (ships and RDF, 2025).
-        for k, m in (("pm", {}), ("epcb", {"epcb": ["1X"]})):
-            files[k]["meta"] = {**meta, "hidden_monthly_flows": m, "hidden_annual_part": {}}
-        d = bt.joined("prec", files, {"pm": [[0, 1, 2, 60, 0, 0]], "epcb": [[0, 1, 2, 40, 0, 0]]})
-        self.assertEqual(d["meta"]["hidden_annual_part"], {"prec": {"1X": 0.6}})
 
     def test_flows_carry_each_reporters_part(self):
         per = [([[0, 1, 2, 100, 1000, 0], [1, 1, 2, 90, 900, 0]], {"1": ["A", "A", "HIC"], "2": ["B", "B", "LIC"]})]

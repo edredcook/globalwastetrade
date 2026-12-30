@@ -89,12 +89,20 @@
       "meaning": "The country's imports as it reported them itself."
     },
     {
+      "name": "Reported its exports",
+      "meaning": "'yes' where the country filed a return that year for its exports of at least one of the streams listed under Materials, 'no' where it filed none."
+    },
+    {
+      "name": "Reported its imports",
+      "meaning": "'yes' where the country filed a return that year for its imports of at least one of the streams listed under Materials, 'no' where it filed none."
+    },
+    {
       "name": "Exports, imputed (tonnes)",
-      "meaning": "The quantity of the country's exports for a year in which it filed no export return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The quantity of the country's exports of each material for which it filed no export return that year, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Imports, imputed (tonnes)",
-      "meaning": "The quantity of the country's imports for a year in which it filed no import return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The quantity of the country's imports of each material for which it filed no import return that year, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Exports, of which imputed (tonnes)",
@@ -122,11 +130,11 @@
     },
     {
       "name": "Exports, imputed (US$)",
-      "meaning": "The value of the country's exports for a year in which it filed no export return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The value of the country's exports of each material for which it filed no export return that year, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Imports, imputed (US$)",
-      "meaning": "The value of the country's imports for a year in which it filed no import return, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
+      "meaning": "The value of the country's imports of each material for which it filed no import return that year, or reported under 1% of the quantity its partners reported. Imputed from its partners' reports or from its own returns in other years."
     },
     {
       "name": "Exports plus imports (tonnes)",
