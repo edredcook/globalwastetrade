@@ -166,6 +166,24 @@ class Pages(unittest.TestCase):
                 if meta.get("modelled"):
                     self.assertTrue({"reported_part", "hidden_reported_part", "hidden_annual_part"} & set(meta), f.name)
 
+    def test_filled_gaps_of_past_years_are_labelled(self):
+        # ChatGPT's audit of 29 Dec 2026 (G63): in years of annual returns, which carry no reported part, the filled
+        # gaps had no Imputed note, and the three-way bars showed Japan's 2023 ship exports as if Japan had filed them.
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn("const HASPART=!data.meta.modelled||data.meta.reported_part!==undefined||", html)
+        bars = html[html.index("function multiBars"):html.index("function barCompare")]
+        self.assertIn("${pcR(mt/a.t)} imputed", bars)
+        man = json.loads((ROOT / "site" / "data" / "manifest.json").read_text(encoding="utf-8"))
+        part = set(man["modelled"]) | set(man["part_modelled"])
+        for f in (ROOT / "site" / "data").glob("ships_*.json"):
+            if int(f.stem[-4:]) not in part:
+                self.assertFalse(json.loads(f.read_text(encoding="utf-8"))["meta"].get("modelled"), f.name)
+
+    def test_weight_and_value_has_the_imputed_note(self):
+        # G65: this chart writes its own key, which left the Imputed column out
+        html = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        self.assertIn('if(B.type==="value"&&CIMP)$("#cleg").insertAdjacentHTML("beforeend",keyHTML([impKey(CIMP)]));', html)
+
     def test_explorer_defaults(self):
         # Ed 14 Dec 2026: Show imputed data on, the latest fully filed year, relief at 30% with lakes and rivers,
         # a map that fills its frame and the key in a bar under the map, above the sources.
