@@ -514,10 +514,12 @@ const wMat=()=>{const n=S.groups.map(g=>MCFG[g].n).join(" + "),L=wList().map(([a
 // Statuses: 0 neither, 1 exports only, 2 imports only, 3 both.
 function covJoin(base,files){const Z=()=>[],NY=base.years.length,add=(a,b)=>a==null?b:b==null?a:a+b,E=base.economies;
   const out={years:base.years,universe:Z(),both:Z(),x_only:Z(),m_only:Z(),none:Z(),unsized:Z(),partial:Z(),sources:Z(),nonrep:{0:Z(),1:Z()},names:{},groups:{},
-    size:{},size_imputed:{},partner_only_t:{},total_t:{},built_t:{0:{},1:{}},source_names:Object.assign({},...files.map(f=>f.source_names))};
+    size:{},size_imputed:{},partner_only_t:{},named_only_t:{},total_t:{},built_t:{0:{},1:{}},source_names:Object.assign({},...files.map(f=>f.source_names))};
   for(const c in E){out.names[c]=E[c].slice(0,3);out.groups[c]=E[c][3]}
   const sum=g=>base.years.map((y,i)=>files.reduce((a,f)=>add(a,(g(f)||[])[i]),null));
   for(const v of [0,1]){out.partner_only_t[v]=sum(f=>f.partner_only_t[v]);out.total_t[v]=sum(f=>f.total_t[v]);
+    // the part of partner_only_t with an economy counted here; the rest is with a partner not named, such as 'Areas, nes'
+    out.named_only_t[v]=base.years.map((y,i)=>files.reduce((a,f)=>{if(f.universe[i]==null)return a;const R=f.rows[i];let t=0;for(let p=4+v;p<R.length;p+=6)t+=R[p];return add(a,t)},null));
     for(const k in files[0].built_t[v])out.built_t[v][k]=sum(f=>f.built_t[v][k])}
   for(const m of ["t","usd"])out.size_imputed[m]=sum(f=>f.size_imputed[m]);
   for(const m of ["t","usd","pop"])out.size[m]={both:Z(),one:Z(),none:Z()};
@@ -555,7 +557,7 @@ async function loadREC(){if(REC)return REC;let j={};try{const r=await fetch("con
   REC={j,term:{},method:{}};for(const t of j.terms||[])REC.term[t.key]=t;for(const t of j.methods||[])REC.method[t.key]=t;
   if(window.GWTDef)for(const [g,o] of [["t",REC.term],["m",REC.method]])for(const k in o)GWTDef.add(`rec-${g}-${k}`,()=>`<b>${esc(o[k].name)}</b><p>${esc(o[k].what||"")}</p>`);
   return REC}
-const WTERM={both:"Reported both exports and imports",one:"Reported exports or imports only",none:"Reported neither",importer_only:"Trade reported by the importer only",exporter_only:"Trade reported by the exporter only"};
+const WTERM={both:"Reported both exports and imports",one:"Reported exports or imports only",none:"Reported neither",importer_only:"Trade reported by the importer only",exporter_only:"Trade reported by the exporter only",unnamed:"Partner not named"};
 const tName=k=>(REC&&REC.term[k]&&REC.term[k].name)||WTERM[k];
 const tChip=(k,sw)=>`<span><i style="${sw}"></i><span${REC&&REC.term[k]?` data-def="rec-t-${k}" tabindex="0"`:""}>${esc(tName(k))}</span></span>`;
 const oneSide=()=>WV()?"exporter_only":"importer_only";
@@ -619,33 +621,38 @@ function chartW(){const el=$("#cW"),key=wKey();$("#p-oneside").hidden=!key;
   nrList();chartS();chartV();recTable()}
 
 function wTip(W0,by,y,share,part){const i=W0.years.indexOf(y),[b,one,n]=wParts(W0,by,i),head=`<b>${y}</b> · ${W0.universe[i]} economies${part?`<br>Part year: ${part}`:""}`;
-  if(by==="n")return head+`<br>${esc(tName("both"))}: ${b}<br>Reported exports only: ${W0.x_only[i]}<br>Reported imports only: ${W0.m_only[i]}<br>${esc(tName("none"))}: ${n}<br>${esc(tName(oneSide()))}: ${d3.format(".1%")(share)}`;
+  if(by==="n")return head+`<br>${esc(tName("both"))}: ${b}<br>Reported exports only: ${W0.x_only[i]}<br>Reported imports only: ${W0.m_only[i]}<br>${esc(tName("none"))}: ${n}<br>${esc(tName(oneSide()))}: ${d3.format(".1%")(share)}<br>${esc(tName("unnamed"))}: ${pcS(unShare(W0,i))}`;
   const ec=k=>` (${k} ${k===1?"economy":"economies"})`,im=W0.size_imputed[by];
   return head+`<br><b>Percentage of ${WSIZE[by][3]}</b><br>${esc(tName("both"))}: ${pcS(b)}${ec(W0.both[i])}<br>${esc(tName("one"))}: ${pcS(one)}${ec(W0.x_only[i]+W0.m_only[i])}<br>${esc(tName("none"))}: ${pcS(n)}${ec(W0.none[i])}`+
     (im?`<br>Imputed where no return was filed: ${pcS(im[i]/wSum(W0,by,i))}`+(W0.unsized[i]?`<br>Reported neither, with nothing to impute from:${ec(W0.unsized[i]).replace(/[()]/g,"")}`:""):"")}
 
 // ---------- trade only one side reported ----------
 // The share of all tonnes known only from the partner's report: importers' reports with no matching export report (or
-// the other way round when exporters' reports are showing).
-const oneShare=(W0,i)=>{const v=String(WV()),o=WV()?"0":"1",t=W0.total_t[o][i];return t?W0.partner_only_t[v][i]/t:null};
+// the other way round when exporters' reports are showing). Only economies counted here can be said to have filed no
+// return, so trade with a partner not named ('Areas, nes', 'Free Zones') is kept apart (ChatGPT's audit, G67, 30 Dec 2026).
+const oneShare=(W0,i)=>{const v=String(WV()),o=WV()?"0":"1",t=W0.total_t[o][i];return t?W0.named_only_t[v][i]/t:null};
+const unShare=(W0,i)=>{const v=String(WV()),o=WV()?"0":"1",t=W0.total_t[o][i];return t?Math.max(0,W0.partner_only_t[v][i]-W0.named_only_t[v][i])/t:null};
 const sTitle=()=>`${tName(oneSide())}, as a share of all trade: ${wName()}`;
 function chartS(){const el=$("#cS");if(!el)return;$("#hS").textContent=sTitle();
-  const W0=WR,pts=W0.years.map((y,i)=>[y,W0.universe[i]!=null&&inYrs(y)?oneShare(W0,i):null]).filter(d=>d[1]!=null);el.innerHTML="";
+  const W0=WR,pts=W0.years.map((y,i)=>[y,W0.universe[i]!=null&&inYrs(y)?oneShare(W0,i):null]).filter(d=>d[1]!=null);el.innerHTML="";$("#lS").innerHTML="";
   if(!pts.length)return empty(el);
+  const un=pts.map(d=>[d[0],unShare(W0,W0.years.indexOf(d[0]))]);
   const Wd=Math.max(300,el.clientWidth||600),H=Wd<600?210:250,m={l:54,r:16,t:14,b:30};
   const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${Wd} ${H}`),g=svg.append("g");
   const ys=pts.map(d=>d[0]),x=d3.scaleLinear().domain(d3.extent(ys)).range([m.l+12,Wd-m.r-8]);
-  const y=d3.scaleLinear().domain([0,Math.max(.02,d3.max(pts,d=>d[1]))]).nice().range([H-m.b,m.t]),pf=d3.format(".0%"),p1=d3.format(".1%");
+  const y=d3.scaleLinear().domain([0,Math.max(.02,d3.max(pts.concat(un),d=>d[1]))]).nice().range([H-m.b,m.t]),pf=d3.format(".0%"),p1=d3.format(".1%");
   GWTChart.y(g,y,Wd-m.r,{at:m.l,gridFrom:m.l,ticks:4,fmt:d=>y.domain()[1]<=.05?p1(d):pf(d)});
   const step=ys.length>12?(Wd<600?4:2):1;
   GWTChart.x(g,x,H-m.b,{values:ys.filter(v=>(v-ys[0])%step===0),fmt:d3.format("d"),minor:ys,span:[m.l,Wd-m.r]});
   svg.append("text").attr("class","axl").attr("transform",`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").text("Percentage of the quantity (%)");
-  const c="var(--in)";
+  const c="var(--in)",c2="var(--muted)";
+  g.append("path").attr("fill","none").attr("stroke",c2).attr("stroke-width",1.6).attr("stroke-dasharray","5 4").attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve)(un));
   g.append("path").attr("fill","none").attr("stroke",c).attr("stroke-width",2).attr("d",d3.line().x(d=>x(d[0])).y(d=>y(d[1])).curve(GWTChart.curve)(pts));
   GWTChart.dots(g,pts,x,y,c,{r:3});
   g.append("g").selectAll("rect").data(pts).join("rect").attr("x",(d,i)=>i?(x(pts[i-1][0])+x(d[0]))/2:m.l).attr("width",(d,i)=>((i<pts.length-1?(x(d[0])+x(pts[i+1][0]))/2:Wd-m.r)-(i?(x(pts[i-1][0])+x(d[0]))/2:m.l)))
     .attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent")
-    .on("mousemove",(e,d)=>showTip(e,`<b>${d[0]}</b><br>${esc(tName(oneSide()))}: ${pc10(d[1])} of all tonnes`)).on("mouseleave",hideTip)}
+    .on("mousemove",(e,d)=>showTip(e,`<b>${d[0]}</b><br>${esc(tName(oneSide()))}: ${pc10(d[1])} of all tonnes<br>${esc(tName("unnamed"))}: ${pcS(unShare(W0,W0.years.indexOf(d[0])))} of all tonnes`)).on("mouseleave",hideTip);
+  $("#lS").innerHTML=tChip(oneSide(),"background:var(--in);height:3px")+tChip("unnamed","background:var(--muted);height:3px")}
 
 // ---------- reported, modelled and imputed ----------
 // Each year's tonnes in one reporter type, by how they were put together (the coverage files' "built_t").
@@ -852,7 +859,7 @@ function caption(c){const p=[];
     if(c==="T"&&S.incn==="on"){const sh=incShade();if(sh)p.push(sh.note)}}
   p.push(`Source: UN Comtrade${c==="W"&&wBy()==="pop"?"; United Nations, World Population Prospects 2024 (CC BY 3.0 IGO)":c==="V"?" and national statistics offices":c==="W"||c==="S"?"":`, ${Y[0]}–${LAST}`}. Global Waste Trade Data Observatory, globalwastetrade.org, CC BY 4.0.`);return p.join(" ")}
 const TITLE={T:()=>totTitle(),E:()=>$("#hE").textContent,W:()=>`Reporting coverage${wBy()==="n"?"":" "+WSIZE[wBy()][2]}: ${wName()}`,S:()=>sTitle(),V:()=>vTitle(),F:()=>$("#hF").textContent,G:()=>$("#hG").textContent};
-const LEG={T:"#lT",E:"#lE",W:"#lW",S:null,V:"#lV",F:null,G:"#lG"};
+const LEG={T:"#lT",E:"#lE",W:"#lW",S:"#lS",V:"#lV",F:null,G:"#lG"};
 const mctx=document.createElement("canvas").getContext("2d");
 const tw=(t,px,w)=>{mctx.font=`${w||400} ${px}px "IBM Plex Sans", Arial, sans-serif`;return mctx.measureText(t).width};
 function wrapTxt(t,max,px,w){const out=[];let line="";for(const wd of t.split(" ")){const nx=line?line+" "+wd:wd;if(line&&tw(nx,px,w)>max){out.push(line);line=wd}else line=nx}if(line)out.push(line);return out}

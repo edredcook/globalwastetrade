@@ -86,9 +86,22 @@ class Sizes(unittest.TestCase):
         self.assertEqual([c["size"]["pop"][k][0] for k in ("both", "one", "none")], [50, 20, 30])
         self.assertEqual(c["size_imputed"]["t"][0], 14)
         self.assertEqual(c["total_t"]["0"], [200, None])
+        # partners' records with economies that filed no return, apart from those with a partner not named
+        self.assertEqual(c["named_only_t"], {"0": [41, None], "1": [8, None]})
         self.assertEqual(c["nonrep"]["0"][0], [["2", 28, "H"], ["3", 4, "H"]])
         self.assertEqual([p[:2] for p in c["partial"][0]], [["2", 2], ["3", 0]])
         self.assertIsNone(c["both"][1])
+
+    def test_partner_not_named_is_kept_apart(self):
+        """RDF 2026: 17.2% of exporters' tonnes had no import report, but 15.3 points of it went to 'Areas, nes', which
+        may or may not have filed (ChatGPT's audit, G67, 30 Dec 2026)."""
+        c = join(site("completeness_hs"), site("completeness_hs_rdf"))
+        i, share = c["years"].index(2025), lambda k: c[k]["1"][i] / c["total_t"]["0"][i]
+        self.assertGreater(share("partner_only_t"), .1)
+        self.assertLess(share("named_only_t"), .01)
+        for v in ("0", "1"):
+            for a, b in zip(c["named_only_t"][v], c["partner_only_t"][v]):
+                self.assertLessEqual(a or 0, (b or 0) + 100)   # rounding of each economy
 
     def test_one_stream_and_all_of_them(self):
         base = site("completeness_hs")
