@@ -24,6 +24,11 @@
       "key": "exporter_only",
       "name": "Trade reported by the exporter only",
       "what": "Tonnes that exporters reported sending to economies that filed no import return for the same material that year, as a percentage of all tonnes exporters reported for the selected materials. This is the trade missing from importers' reports."
+    },
+    {
+      "key": "unnamed",
+      "name": "Partner not named",
+      "what": "Tonnes reported with a partner that customs recorded under a general heading, such as ‘Areas, nes’ (not elsewhere specified), ‘Free Zones’ or ‘Bunkers’, as a percentage of all tonnes reported for the selected materials. It is not known whether the partner filed a return. Trade with a few small territories that are not counted as economies in this chart is included."
     }
   ],
   "sizes_title": "Measured by",
