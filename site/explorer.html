@@ -1643,6 +1643,9 @@ function pairOne(x,i,fk){
     else if(x){t=x.t;usd=x.usd;est=x.est;basis="exporter only";pt=x.pt;pu=x.pu;mt=md(x)}
     else{t=i.t;usd=i.usd;est=i.est;basis="importer only";pt=i.pt;pu=i.pu;mt=md(i)}
     return {t,usd,est,basis,pt,pu,mt}}
+// Tonnes of a report whose weight the reporter, UN Comtrade or our cleaning estimated. For China incl. Hong Kong, only the
+// part of the two that was. A resolved quantity based on both reports counts as estimated where both of them were.
+const estT=r=>{if(r.et!=null)return r.et;if(!r.est||r.imp)return 0;if(!r.pa)return r.t;const T=d3.sum(r.pa,p=>p.t);return T>0?r.t*d3.sum(r.pa,p=>p.est?p.t:0)/T:0};
 // Where a resolved quantity's weight comes from: tonnes with a weight from both sides, the exporter only and the importer only.
 const byOf=o=>{const b=o.basis;return b==="both reported"?[o.t,0,0]:/exporter only$/.test(b)?[0,o.t,0]:/importer only$/.test(b)?[0,0,o.t]:[0,0,0]};
 const byAdd=(r,h,t)=>{if(h.t>0){const b=h.by||byOf(h),a=r.by||(r.by=[0,0,0]);for(let j=0;j<3;j++)a[j]+=b[j]*t/h.t}};
@@ -1656,14 +1659,14 @@ const partsOf=r=>{const T=d3.sum(r.pa,p=>p.t),U=d3.sum(r.pa,p=>p.usd),ft=T>0?r.t
 function pairParts(x,i,fk){const m=new Map();
   [x,i].forEach((r,v)=>{if(r)for(const p of partsOf(r)){const k=p.ex+">"+p.rc;let q=m.get(k);if(!q)m.set(k,q=[null,null]);q[v]=p}});
   const L=[...m.values()].map(q=>({...pairOne(q[0],q[1],fk),hk:[q[0]||q[1]].some(p=>p.ex==="344"||p.rc==="344")})),s=k=>d3.sum(L,o=>o[k]),v4=k=>L.every(o=>o[k])?L[0][k].map((_,j)=>d3.sum(L,o=>o[k][j])):null;
-  return {t:s("t"),usd:s("usd"),mt:s("mt"),est:d3.max(L,o=>+o.est||0),basis:L.every(o=>o.basis===L[0].basis)?L[0].basis:L.map(o=>`${o.hk?"Hong Kong":"mainland China"}: ${o.basis}`).join("; "),
+  return {t:s("t"),usd:s("usd"),mt:s("mt"),et:d3.sum(L,o=>o.est?o.t:0),est:d3.max(L,o=>+o.est||0),basis:L.every(o=>o.basis===L[0].basis)?L[0].basis:L.map(o=>`${o.hk?"Hong Kong":"mainland China"}: ${o.basis}`).join("; "),
     by:L.map(byOf).reduce((a,b)=>a.map((v,j)=>v+b[j]),[0,0,0]),pt:v4("pt"),pu:v4("pu")}}
 function pairUp(RAW,fk=HFR){
   const m=new Map();for(const r of RAW){const k=rkOf(r);let p=m.get(k);if(!p)m.set(k,p=[null,null]);p[r.v]=r}
   const out=[],hf=S.resolve==="high"&&fk||null;
   for(const [x,i] of m.values()){
-    const s=x||i,{t,usd,est,basis,by,pt,pu,mt}=(s.pa?pairParts:pairOne)(x,i,hf);
-    const o={v:2,ex:s.ex,rc:s.rc,rk:s.rk,t:Math.round(t*100)/100,usd:Math.round(usd),est,basis,mf:t>0?Math.min(1,mt/t):0};if(by)o.by=by;if(pt){o.pt=pt;o.pu=pu}out.push(o);
+    const s=x||i,{t,usd,est,et,basis,by,pt,pu,mt}=(s.pa?pairParts:pairOne)(x,i,hf);
+    const o={v:2,ex:s.ex,rc:s.rc,rk:s.rk,t:Math.round(t*100)/100,usd:Math.round(usd),est,basis,mf:t>0?Math.min(1,mt/t):0};if(et!=null)o.et=et;if(by)o.by=by;if(pt){o.pt=pt;o.pu=pu}out.push(o);
   }
   return out;
 }
@@ -1687,7 +1690,9 @@ function resolve(){if(HOLD){DUE|=2;return}
     const o={...r,hid:0,hu:0,hs:null,hsu:null};if(k!==1){o.t=r.t*k;o.usd=r.usd*k;if(r.pt){o.pt=r.pt.map(x=>x*k);o.pu=r.pu.map(x=>x*k)}}
     o.mt=bMod(r,o.t);o.it=r.imp?o.t:0;o.ic=o.it;o.icu=r.imp?o.usd:0;o.mc=o.mt;o.by=null;if(r.v===2)byAdd(o,r,o.t);
     // the plastic scrap part on its own, for Get the data: imputed tonnes, how (bits, see IMPBIT) and weight estimated
-    o.si=o.it+o.mt;o.sh=(r.imp?1<<r.imp:0)|(o.mt>0?1:0);o.sest=r.est;return o};
+    o.si=o.it+o.mt;o.sh=(r.imp?1<<r.imp:0)|(o.mt>0?1:0);o.sest=r.est;
+    // et: tonnes with an estimated weight, every stream; ec: the same without embedded material
+    o.et=o.ec=estT(r)*k;return o};
   const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[],out).map(keep).filter(Boolean);
   const on=hidOn();
   if(on.length){
@@ -1695,8 +1700,8 @@ function resolve(){if(HOLD){DUE|=2;return}
     for(const k of on){const core=HS[k].core;
       for(const h of hViews(k)){const {v,ex,rc}=h,f=shareOf(k,ex),key=v*16777216+rkOf(h),kb=bKeep(h);
         BWORLD[v][0]+=h.t*f;BWORLD[v][1]+=h.imp?h.t*f:h.t*f*(h.mf||0);if(!kb)continue;let r=idx.get(key);
-        if(!r){r={v,ex,rc,rk:h.rk,t:0,usd:0,est:false,basis:"embedded plastic only",hid:0,hu:0,hs:null,hsu:null,mt:0,it:0};rows.push(r);idx.set(key,r)}
-        const tt=h.t*f*kb,uu=h.usd*f*kb,md=bMod(h,tt);r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=md;if(core&&!h.imp)r.mc=(r.mc||0)+md;if(h.imp){r.it+=tt;if(core){r.ic=(r.ic||0)+tt;r.icu=(r.icu||0)+uu}}if(v===2)byAdd(r,h,tt);
+        if(!r){r={v,ex,rc,rk:h.rk,t:0,usd:0,est:false,basis:"embedded plastic only",hid:0,hu:0,hs:null,hsu:null,mt:0,it:0,et:0,ec:0};rows.push(r);idx.set(key,r)}
+        const tt=h.t*f*kb,uu=h.usd*f*kb,md=bMod(h,tt);const ew=estT(h)*f*kb;r.t+=tt;r.usd+=uu;r.hid+=tt;r.hu+=uu;r.mt+=md;if(ew){r.et+=ew;if(core)r.ec+=ew;r.est=Math.max(+r.est||0,+h.est)}if(core&&!h.imp)r.mc=(r.mc||0)+md;if(h.imp){r.it+=tt;if(core){r.ic=(r.ic||0)+tt;r.icu=(r.icu||0)+uu}}if(v===2)byAdd(r,h,tt);
         // stream by stream, for Get the data: imputed tonnes, how (bits, see IMPBIT), weight estimated and resolved basis
         if(h.imp||md>0){(r.hsi||(r.hsi={}))[k]=(r.hsi[k]||0)+(h.imp?tt:md);(r.hsh||(r.hsh={}))[k]=(r.hsh[k]||0)|(h.imp?1<<h.imp:1)}
         if(h.est)(r.hse||(r.hse={}))[k]=Math.max(r.hse[k]||0,h.est===2?2:1);if(v===2&&h.basis)(r.hsb||(r.hsb={}))[k]=h.basis;if(!core){r.emb=(r.emb||0)+tt;r.eu=(r.eu||0)+uu}(r.hs||(r.hs={}))[k]=(r.hs[k]||0)+tt;(r.hsu||(r.hsu={}))[k]=(r.hsu[k]||0)+uu}}
@@ -1709,10 +1714,10 @@ const PWO=()=>GWTC.matPhrase({groups:GROUPS,full:g=>CONTENT?MCFG[g].noun:MCFG[g]
 const PW=()=>PWO().t+(CONTENT?" (material content)":" (whole shipments)");
 // the verb that follows PW(): plural for several streams or groups or a plural noun ("plastics flow", "used tyres flow", "glass flows")
 const PWS=(one,many)=>PWO().many?many:one;
-const aggS=rs=>{let t=0,usd=0,est=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0);if(r.est)est+=r.t-h}return{t,usd,est,n:rs.length}};
+const aggS=rs=>{let t=0,usd=0;for(const r of rs){const h=PLAS?r.hid||0:r.emb||0;t+=r.t-h;usd+=r.usd-(PLAS?r.hu||0:r.eu||0)}return{t,usd,est:0,n:rs.length}};
 // The same without the imputed routes (ic, icu) of a country that filed no report, or a tiny one: most are worked out from its partners' reports,
 // so comparing them with those reports would always show agreement. n: the routes filed. "Imputed only" (old links) keeps them.
-const filedS=rs=>{if(S.basis==="imp")return aggS(rs);let t=0,usd=0,est=0,n=0,mt=0;for(const r of rs){let x=r.t-(r.emb||0)-(r.ic||0),u=r.usd-(r.eu||0)-(r.icu||0);if(x<.005)x=0;if(u<.5)u=0;if(!x&&!u)continue;n++;t+=x;usd+=u;mt+=Math.min(x,r.mc||0);if(r.est)est+=x}return{t,usd,est,n,mt}};
+const filedS=rs=>{if(S.basis==="imp")return aggS(rs);let t=0,usd=0,est=0,n=0,mt=0;for(const r of rs){let x=r.t-(r.emb||0)-(r.ic||0),u=r.usd-(r.eu||0)-(r.icu||0);if(x<.005)x=0;if(u<.5)u=0;if(!x&&!u)continue;n++;t+=x;usd+=u;mt+=Math.min(x,r.mc||0);est+=Math.min(x,r.ec||0)}return{t,usd,est,n,mt}};
 const hDesc=k=>{const h=HON[k],s=HS[k],nn=MCFG[s.own].noun;if(s.core)return s.n;if(s.np)return s.n+" (shares by polymer and year)";return s.n+" "+(h.byInc?"HIC "+h.inc.HIC+"/UMC "+h.inc.UMC+"/LMC "+h.inc.LMC+"/LIC "+h.inc.LIC+"% "+nn:h.f+"% "+nn)+(isDef(k)?"":" (user value"+(h.usrc.trim()?"; source: "+h.usrc.trim():", no source given")+")")};
 const coreAll=()=>Object.keys(HS).filter(k=>HS[k].core&&HROWS[k].length);
 // The HS codes a set of routes carries, by material: [[material, "HS ..."], ...]. Plastic scrap counts where a route has
@@ -1767,7 +1772,7 @@ const REGPAL=["#4e79a7","#f28e2b","#59a14f","#e15759","#76b7b2","#edc948","#b07a
 const rcol=(r,sch=S.scheme)=>{if(GRP&&r===GRP.name)return GRPCOL;const L=[...new Set(Object.values(SCH0[sch]))].sort();const i=L.indexOf(RBASE[r]||r);return i<0?css("--g-ns"):REGPAL[i%REGPAL.length]};
 
 // ---------- measures ----------
-const agg=rs=>{let t=0,usd=0,est=0,mt=0,it=0,mu=0,iu=0;for(const r of rs){t+=r.t;usd+=r.usd;if(r.est)est+=r.t;if(r.mt||r.it){mt+=r.mt||0;it+=r.it||0;if(r.t>0){mu+=r.usd*(r.mt||0)/r.t;iu+=r.usd*(r.it||0)/r.t}}}return{t,usd,est,n:rs.length,mt,it,mu,iu}};
+const agg=rs=>{let t=0,usd=0,est=0,mt=0,it=0,mu=0,iu=0;for(const r of rs){t+=r.t;usd+=r.usd;est+=r.et||0;if(r.mt||r.it){mt+=r.mt||0;it+=r.it||0;if(r.t>0){mu+=r.usd*(r.mt||0)/r.t;iu+=r.usd*(r.it||0)/r.t}}}return{t,usd,est,n:rs.length,mt,it,mu,iu}};
 // Split into reported, modelled and imputed: an agg's parts in measure m, as fractions [reported, modelled, imputed]
 const BPN=["Reported","Modelled","Imputed"];
 // Shown as two parts, Reported and Imputed: the modelled rest of a year in progress counts as imputed (Ed 2026-12-14)
@@ -2322,7 +2327,7 @@ function drawMap(){if(TAB!=="map")return;if(!MSREF){if(!MSDUE){MSDUE=true;getMS(
     .each(r=>r.sw=sw(r[w])).attr("vector-effect","non-scaling-stroke").attr("d",r=>arcD(r,pos[r.ex],pos[r.rc]))
     .attr("stroke",(r,i)=>PPT?PR.col(r):GRAD?`url(#lg${i})`:S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):S.rdir==="in"?css("--mi"):css("--mx"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
-    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(byTxt(r))}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${r.est===2?"<br><em>Weight re-estimated in cleaning</em>":r.est?"<br><em>Weight estimated by reporter</em>":""}`))
+    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(byTxt(r))}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${estTxt(r)}`))
     .on("mouseleave",hideTip).on("click",(e,r)=>{if(!stray(e))select(S.sel===r.ex?r.rc:r.ex)});
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
     const tmid=routeMix()(.5),tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):GRAD?MLFIX()?tmid:c:S.rdir==="in"?css("--mi"):css("--mx");
@@ -2448,6 +2453,8 @@ function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(
 // The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
 // in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
 function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn act exp">HS codes included</summary><dl>${mapCodes().slice().sort((a,b)=>a[0].localeCompare(b[0],"en")).map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
+// a route's weight note: who estimated it, or the percentage of the quantity where only part of it was
+const estTxt=r=>{const f=r.t>0?(r.et||0)/r.t:0;return f<.0005?"":`<br><em>${f<.9995?`Weight estimated: ${pcR(f)}`:r.est===2?"Weight re-estimated in cleaning":"Weight estimated by reporter"}</em>`};
 function side(){if(TAB!=="map")return;
   const el=$("#side"),m=S.measure;
   if(!S.sel){
@@ -2455,7 +2462,7 @@ function side(){if(TAB!=="map")return;
     el.innerHTML=`<div class="col lead"><div><span class="pill">${esc(S.region||"World")} · ${YLT} · ${viewHTML(S.view)}</span><h3 style="margin-top:8px">${fmt(mval(tot,m),m)}</h3><div class="sub">${S.incf==="hl"?"high-income to middle- and low-income routes":S.incf==="oe"?"OECD to non-OECD routes":PW()+" traded"}, ${d3.format(",")(rs.length)} country-to-country records</div>${codesBox()}</div>
     <div class="kpis"><div class="kpi"><span>Quantity</span><b>${fT(tot.t)}</b></div><div class="kpi"><span>Value</span><b>${fU(tot.usd)}</b><em>${fP(mval(tot,"ppt"))} average</em></div>${greyKpi()}</div>
     <div class="trend" id="trend"></div>
-    <div class="mirror">${ledger()} ${tot.t?d3.format(".0%")(tot.est/tot.t)+" of the amount here is estimated.":""}</div></div>${(()=>{const h=hidBars(rs);return h?`<div class="brk">${h}</div>`:""})()}
+    <div class="mirror">${ledger()} ${tot.t?`The weight of ${tot.est>0?pcR(tot.est/tot.t):"0%"} of the quantity here was estimated.`:""}</div></div>${(()=>{const h=hidBars(rs);return h?`<div class="brk">${h}</div>`:""})()}
     <div><h4>Biggest exporters ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"ex",m,10),css("--out"),m)}</div></div>
     <div><h4>Biggest importers ${m==="ppt"?"(price, largest by weight)":""}</h4><div class="bars">${bars(topBy(rs,"rc",m,10),css("--in"),m)}</div></div>`;
   }else{
