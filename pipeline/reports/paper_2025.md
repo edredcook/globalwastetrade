@@ -1,13 +1,13 @@
 # Paper and card, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (36,194 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (36,194 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 41,252,954 | +0.0% |
-| Importers' reports | 39,240,859 | +0.0% |
+| Importers' reports | 39,240,859 | +0.4% |
 
 ## How reporters filed
 

@@ -1,13 +1,13 @@
 # Textiles, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (17,796 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (17,796 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 614,282 | +0.0% |
-| Importers' reports | 622,596 | +0.0% |
+| Importers' reports | 622,596 | +0.3% |
 
 ## How reporters filed
 

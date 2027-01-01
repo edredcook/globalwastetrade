@@ -1,13 +1,13 @@
 # Batteries, 2026: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (1,458 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (1,454 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,624,557 | +0.0% |
-| Importers' reports | 2,450,090 | +0.0% |
+| Exporters' reports | 1,624,641 | +0.0% |
+| Importers' reports | 2,449,855 | -0.0% |
 
 Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 
@@ -36,20 +36,20 @@ Imports valued FOB, not CIF: Canada, Mexico, South Africa.
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | bpba | United States | Mexico | 514,476 | 411,733,838 |
-| bpba | United States | South Korea | 492,358 | 447,593,691 |
-| bpba | United States | India | 138,207 | 145,790,172 |
-| bpba | Yemen | India | 60,198 | 66,142,660 |
-| bpba | United States | Pakistan | 43,775 | 53,108,502 |
-| bpba | Germany | Poland | 39,617 | 29,090,515 |
-| bpba | Dominican Republic | India | 38,750 | 34,093,752 |
-| bpba | France | Spain | 38,399 | 28,242,442 |
+| bpba | United States | South Korea | 492,358 | 453,341,457 |
+| bpba | United States | India | 138,207 | 147,662,334 |
+| bpba | Yemen | India | 60,198 | 66,992,030 |
+| bpba | United States | Pakistan | 43,775 | 53,790,494 |
+| bpba | Germany | Poland | 39,617 | 29,464,081 |
+| bpba | Dominican Republic | India | 38,750 | 34,531,567 |
+| bpba | France | Spain | 38,399 | 28,591,200 |
 | both | United States | Canada | 37,770 | 52,343,765 |
-| bpba | Canada | South Korea | 37,544 | 34,398,208 |
-| bpbo | France | Spain | 31,239 | 19,241,259 |
-| bpba | Netherlands | Belgium | 30,175 | 20,775,874 |
-| bpba | Germany | Czechia | 28,131 | 19,101,394 |
-| bpba | Netherlands | Germany | 27,509 | 17,758,963 |
-| bpba | Netherlands | Poland | 27,238 | 20,891,110 |
+| bpba | Canada | South Korea | 37,544 | 34,839,931 |
+| bpbo | France | Spain | 31,239 | 19,625,676 |
+| bpba | Netherlands | Belgium | 30,175 | 21,042,667 |
+| bpba | Germany | Czechia | 28,131 | 20,131,947 |
+| bpba | Netherlands | Germany | 27,509 | 17,987,014 |
+| bpba | Netherlands | Poland | 27,238 | 21,159,382 |
 
 ## Batteries: streams
 
@@ -57,11 +57,11 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| bpba | 854911 | 1,341,782 | 2,277,344 | 6 / 6 / 37 / 53 |
+| bpba | 854911 | 1,342,049 | 2,277,117 | 6 / 6 / 37 / 51 |
 | bpbo | 854912 | 102,087 | 74,072 | 7 / 11 / 32 / 45 |
-| bsort | 854913 | 35,533 | 19,873 | 3 / 10 / 23 / 28 |
-| bunsort | 854914 | 25,044 | 19,920 | 1 / 5 / 4 / 17 |
-| both | 854919 | 119,357 | 58,881 | 17 / 13 / 21 / 75 |
+| bsort | 854913 | 35,350 | 19,867 | 3 / 9 / 22 / 28 |
+| bunsort | 854914 | 25,044 | 19,917 | 1 / 5 / 4 / 16 |
+| both | 854919 | 119,357 | 58,881 | 17 / 13 / 21 / 76 |
 | ball | 854810 | 753 | 0 | 2 / 0 / 0 / 2 |
 
-Importers' values, records: 83 own FOB value, 770 CIF divided by each code's median CIF/FOB ratio, 16 already FOB, 0 left CIF.
+Importers' values, records: 89 own FOB value, 759 CIF divided by each code's median CIF/FOB ratio, 16 already FOB, 0 left CIF.

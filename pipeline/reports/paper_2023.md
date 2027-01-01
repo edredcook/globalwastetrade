@@ -1,13 +1,13 @@
 # Paper and card, 2023: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (35,533 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (35,533 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 43,371,687 | +0.0% |
-| Importers' reports | 46,069,471 | +0.0% |
+| Exporters' reports | 43,372,817 | +0.0% |
+| Importers' reports | 46,069,471 | -0.0% |
 
 ## How reporters filed
 
@@ -69,9 +69,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 25,945,310 | 25,672,984 | 3 / 78 / 83 / 211 |
+| pkraft | 470710 | 25,945,415 | 25,672,984 | 3 / 78 / 83 / 211 |
 | pbleach | 470720 | 3,360,693 | 3,140,599 | 1 / 21 / 29 / 103 |
 | pmech | 470730 | 4,233,296 | 4,588,731 | 2 / 72 / 101 / 241 |
-| pmixed | 470790 | 9,832,388 | 12,667,157 | 4 / 50 / 58 / 151 |
+| pmixed | 470790 | 9,833,413 | 12,667,157 | 4 / 50 / 58 / 151 |
 
 Importers' values, records: 615 own FOB value, 3,166 CIF divided by each code's median CIF/FOB ratio, 93 already FOB, 0 left CIF.

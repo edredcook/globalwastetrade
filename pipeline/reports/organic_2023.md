@@ -1,6 +1,6 @@
 # Animal and organic, 2023: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (166,633 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (166,633 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
