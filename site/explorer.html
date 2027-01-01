@@ -1682,6 +1682,14 @@ const BSPLIT=()=>S.basis==="split";
 const bKeep=r=>{const b=S.basis;if(b==="all"||b==="split")return 1;if(r.imp)return b==="imp"?1:0;const f=r.mf||0;return b==="rep"?1-f:b==="mod"?f:0};
 // modelled part of a kept row's tonnes
 const bMod=(r,t)=>r.imp||S.basis==="rep"||S.basis==="imp"?0:S.basis==="mod"?t:t*(r.mf||0);
+// One row for each route and reporter type: where Hong Kong is counted with mainland China, one of the two may have filed
+// its report of a route and the other have had its own filled in (Japan to China, 2023). imp stays only where all was filled in.
+function oneRow(rows){const m=new Map(),add=(a,b)=>a&&b?a.map((x,j)=>x+b[j]):a||b;
+  for(const r of rows){const k=r.v*16777216+rkOf(r),o=m.get(k);if(!o){m.set(k,r);continue}
+    for(const f of ["t","usd","mt","it","ic","icu","mc","si","et","ec"])o[f]=(o[f]||0)+(r[f]||0);
+    o.pt=add(o.pt,r.pt);o.pu=add(o.pu,r.pu);o.sh|=r.sh;o.est=Math.max(+o.est||0,+r.est||0);o.sest=Math.max(+o.sest||0,+r.sest||0);
+    if(o.imp!==r.imp)o.imp=0;if(o.basis!==r.basis)o.basis=[o.basis,r.basis].join("; ")}
+  return m.size<rows.length?[...m.values()]:rows}
 let BWORLD=[[0,0],[0,0],[0,0]];   // per reporter type: [tonnes, imputed tonnes (rest of year + filled gaps)], every route, before the basis is applied
 function resolve(){if(HOLD){DUE|=2;return}
   const nz=a=>polyAll()?a:a.filter(r=>r.t>0||r.usd>0);
@@ -1693,7 +1701,7 @@ function resolve(){if(HOLD){DUE|=2;return}
     o.si=o.it+o.mt;o.sh=(r.imp?1<<r.imp:0)|(o.mt>0?1:0);o.sest=r.est;
     // et: tonnes with an estimated weight, every stream; ec: the same without embedded material
     o.et=o.ec=estT(r)*k;return o};
-  const rows=RAW.concat(S.scrap&&S.imp?nz(BASEI):[],out).map(keep).filter(Boolean);
+  const rows=oneRow(RAW.concat(S.scrap&&S.imp?nz(BASEI):[],out).map(keep).filter(Boolean));
   const on=hidOn();
   if(on.length){
     const idx=new Map();for(const r of rows)idx.set(r.v*16777216+rkOf(r),r);
@@ -2327,7 +2335,7 @@ function drawMap(){if(TAB!=="map")return;if(!MSREF){if(!MSDUE){MSDUE=true;getMS(
     .each(r=>r.sw=sw(r[w])).attr("vector-effect","non-scaling-stroke").attr("d",r=>arcD(r,pos[r.ex],pos[r.rc]))
     .attr("stroke",(r,i)=>PPT?PR.col(r):GRAD?`url(#lg${i})`:S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):S.rdir==="in"?css("--mi"):css("--mx"))
     .attr("stroke-width",r=>r.sw*Math.pow(K,.25))
-    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(byTxt(r))}</em>`:""}${r.imp?`<br><em>Imputed: ${IMPHOW[r.imp]}</em>`:""}${estTxt(r)}`))
+    .on("mousemove",(e,r)=>showTip(e,`<b>${esc(name(r.ex))} → ${esc(name(r.rc))}</b><br>${fT(r.t)} · ${fU(r.usd)} · ${fPa(r)}${r.v===2?`<br><em>Resolved: ${esc(byTxt(r))}</em>`:""}${impTxt(r)?`<br><em>Imputed: ${impTxt(r)}</em>`:""}${estTxt(r)}`))
     .on("mouseleave",hideTip).on("click",(e,r)=>{if(!stray(e))select(S.sel===r.ex?r.rc:r.ex)});
   if(tail.length){// the long tail as a few merged paths, so thousands of routes stay quick
     const tmid=routeMix()(.5),tcol=r=>PPT?PR.col(r):S.sel?(r.ex===S.sel?css("--mx"):css("--mi")):GRAD?MLFIX()?tmid:c:S.rdir==="in"?css("--mi"):css("--mx");
@@ -2453,6 +2461,9 @@ function hidBars(rs,lab="By stream",mlab="By material",one=false){let out="";if(
 // The commodity codes behind the summary: a closed pill, one line per material when open. Downloads carry the codes
 // in the source line of the caption, so the pill and the save bar drop out of the layout while the panel is drawn.
 function codesBox(){return `<details class="codes"${window.gwtCodesOpen?" open":""} ontoggle="window.gwtCodesOpen=this.open"><summary class="ctlbtn act exp">HS codes included</summary><dl>${mapCodes().slice().sort((a,b)=>a[0].localeCompare(b[0],"en")).map(([n,c])=>`<dt>${esc(n)}</dt><dd>${esc(c)}</dd>`).join("")}</dl></details>`}
+// a route's imputed part: how it was worked out, after its percentage of the quantity where the rest was reported
+const impTxt=r=>{const f=r.t>0?((r.it||0)+(r.mt||0))/r.t:0;if(f<.0005)return r.imp?IMPHOW[r.imp]:"";
+  let m=S.scrap?r.sh||0:0;for(const k in r.hsh||{})m|=r.hsh[k];return (f<.995?pcR(f)+", ":f<.9995?"over 99%, ":"")+howTxt(m)};
 // a route's weight note: who estimated it, or the percentage of the quantity where only part of it was
 const estTxt=r=>{const f=r.t>0?(r.et||0)/r.t:0;return f<.0005?"":`<br><em>${f<.9995?`Weight estimated: ${pcR(f)}`:r.est===2?"Weight re-estimated in cleaning":"Weight estimated by reporter"}</em>`};
 function side(){if(TAB!=="map")return;
@@ -3363,7 +3374,7 @@ async function makeFile(what,f){
           rows:mapRows.map(r=>({country:name(S.sel),direction:r.dir==="in"?"imports from":"exports to",partner_region:r.reg,partner_countries:r.n,t:r.t,usd:r.usd}))};
         else o={what:`top ${mapRows.length} routes`,title:`${cap1(PW())} traded between countries: the ${mapRows.length} largest routes${S.sel?" of "+name(S.sel):S.region?" of "+S.region:""}, ${YLT}`,eachRow:"One route: what one country exported to another in the year",filters:[`The ${mapRows.length} largest routes shown on the map`],
           cols:[["ex","Exporter","text","exporter"],["exi","Exporter ISO3 code","text","exporter_iso3"],["rc","Importer","text","importer"],["rci","Importer ISO3 code","text","importer_iso3"],["t",...T],["usd",...U],["imp","Imputed","text","imputed"]],
-          rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:r.imp?IMPHOW[r.imp]:""}))};
+          rows:mapRows.map(r=>({ex:name(r.ex),exi:iso(r.ex),rc:name(r.rc),rci:iso(r.rc),t:r.t,usd:r.usd,imp:impTxt(r)}))};
         return GWTDown.make(dlSpec({v:S.view,title,code:mapCodeS(),years:ylAgg(sumA(mapRows)),...o}),f)}
       const s=standaloneSVG($("#map"),title,mapCaption(),MAPKEY.filter(g=>!g.nosave));
       return f==="svg"?[base+".svg",s]:[base+".png",await svgToPNG(s)];

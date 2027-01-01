@@ -182,7 +182,7 @@
     },
     {
       "name": "Imputed",
-      "meaning": "Blank: reported. Otherwise how the gap was filled: 'from partner reports' (the partner's report scaled by the usual gap between the two), 'straight line between reported years' (gaps of one or two years) or 'trend from nearest reported year'. 'modelled year': the year is built from monthly returns."
+      "meaning": "Blank: reported. Otherwise how the imputed tonnes were worked out, after their percentage of the row's tonnes where the rest was reported: 'from partner reports' (the partner's report scaled by the usual gap between the two), 'straight line between reported years' (gaps of one or two years), 'trend from nearest reported year' or 'rest of the year scaled up from the months filed'."
     },
     {
       "name": "Modelled",
