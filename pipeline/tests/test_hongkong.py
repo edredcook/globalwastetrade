@@ -66,6 +66,29 @@ class ResolvedBeforeTheyAreAdded(unittest.TestCase):
         self.assertEqual(got, [[[55494.23], [27747.12]], [[140], [70]], [180]])   # half: some polymers unticked
 
     @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_filed_and_filled_in_reports_make_one_route(self):
+        # Japan to China incl. Hong Kong, 2023, importers: Hong Kong filed its report, mainland China's was filled in. The
+        # map drew two lines on top of each other and its pop-up gave one of the two (ChatGPT's audit, G68, 31 Dec 2026).
+        s = (ROOT / "site" / "explorer.html").read_text(encoding="utf-8")
+        cut = lambda a, b: s[s.index(a):s.index(b, s.index(a))]
+        js = """const rkOf=r=>+r.ex*4096+ +r.rc,S={scrap:true};
+        %s
+        const row=o=>({v:1,ex:"392",rc:"156",mt:0,it:0,ic:0,icu:0,mc:0,si:0,sh:0,et:0,ec:0,est:0,sest:0,...o});
+        const filed=()=>row({t:2371.22,usd:765304,pt:[1,2],pu:[3,4],basis:"importer report"}),
+          filled=()=>row({t:2329.47,usd:2173650,it:2329.47,ic:2329.47,icu:2173650,si:2329.47,sh:2,imp:1,pt:[10,20],pu:[30,40],basis:"imputed, from partner reports"});
+        const a=oneRow([filed(),row({v:0,t:5,usd:1}),filled(),row({ex:"410",t:7,usd:1})]),b=oneRow([filled()])[0];
+        console.log(JSON.stringify([a.length,a[0].t,a[0].usd,a[0].it,a[0].pt,a[0].pu,a[0].imp,impTxt(a[0]),impTxt(a[1]),impTxt(b),impTxt({...b,t:b.t+5})]))""" % (
+            cut("const pcR=", "const ylShare") + cut("const IMPHOW=", "const impRows") + cut("const IMPBIT=", "const EST=") +
+            cut("function oneRow", "let BWORLD") + cut("const impTxt=", "// a route's weight note"))
+        js = js.replace("toFixed(1):d3.format(\",.0f\")(x)", "toFixed(1):x.toFixed(0)")
+        got = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(got[0], 3)
+        self.assertAlmostEqual(got[1], 4700.69)
+        self.assertEqual(got[2:6], [2938954, 2329.47, [11, 22], [33, 44]])
+        self.assertEqual(got[6:], [0, "50%, from partner reports", "", "from partner reports", "over 99%, from partner reports"])
+        self.assertIn("const rows=oneRow(", s)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
     def test_time_series(self):
         s = (ROOT / "site" / "timeseries.js").read_text(encoding="utf-8")
         cut = lambda a, b: s[s.index(a):s.index(b, s.index(a))]
