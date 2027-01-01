@@ -1237,7 +1237,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,124,CAN,Canada,HIC,no,yes,0,0,0,0,0,0,0,1323,0,0,40467728
 2026,140,CAF,Central African Republic,LIC,no,no,0,0,0,0,0,5,0,0,0,356,5698984
 2026,144,LKA,Sri Lanka,UMC,no,no,0,0,81,0,77,0,0,0,51521,3,23348315
-2026,156,CHN,China,UMC,no,no,0,0,13,4450,14,4450,0,0,37386,1877275,1412914089
+2026,156,CHN,China,UMC,no,no,0,0,13,4450,14,4450,0,0,37387,1877275,1412914089
 2026,178,COG,Congo,LMC,no,no,0,0,0,0,0,0,0,0,0,158,6637786
 2026,188,CRI,Costa Rica,HIC,no,no,0,0,0,0,0,0,0,0,0,26,5174789
 2026,203,CZE,Czechia,HIC,no,no,0,0,0,160,0,160,0,0,24,78073,10527780
@@ -1265,7 +1265,7 @@ year,comtrade_code,iso3,country,income_group,reported_exports,reported_imports,o
 2026,458,MYS,Malaysia,UMC,yes,yes,16,7,0,0,0,0,8193,13152,0,0,36385115
 2026,512,OMN,Oman,HIC,no,yes,0,40,0,0,0,0,0,9317,0,0,5671458
 2026,516,NAM,Namibia,LMC,no,no,0,0,0,0,0,0,0,0,0,23,3153246
-2026,528,NLD,Netherlands,HIC,no,yes,0,1,0,0,0,0,0,13533,0,0,18448775
+2026,528,NLD,Netherlands,HIC,no,yes,0,1,0,0,0,0,0,13534,0,0,18448775
 2026,562,NER,Niger,LIC,no,no,0,0,0,0,0,1,0,0,0,159,28814878
 2026,566,NGA,Nigeria,LMC,no,no,0,0,0,702,88,416,0,0,50306,182914,242431832
 2026,579,NOR,Norway,HIC,no,no,0,0,0,2,0,2,0,0,0,1734,5652989

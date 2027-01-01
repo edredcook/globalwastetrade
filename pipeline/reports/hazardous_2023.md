@@ -1,13 +1,13 @@
 # Hazardous, 2023: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (166,633 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (166,633 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
 | Exporters' reports | 1,724,674 | +0.0% |
-| Importers' reports | 1,820,536 | +0.0% |
+| Importers' reports | 1,820,534 | -0.0% |
 
 ## How reporters filed
 
@@ -68,7 +68,7 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 1,323,689 | 1,281,290 | 43 / 140 / 144 / 663 |
+| zoil | 271091, 271099 | 1,323,689 | 1,281,288 | 43 / 140 / 144 / 663 |
 | zsludge | 382520 | 78,887 | 67,872 | 14 / 26 / 39 / 95 |
 | zclin | 382530 | 3,119 | 383 | 5 / 19 / 20 / 41 |
 | zsolv | 382541, 382549 | 49,626 | 114,074 | 16 / 17 / 38 / 72 |

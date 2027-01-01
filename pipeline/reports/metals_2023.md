@@ -1,6 +1,6 @@
 # Metals, 2023: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (159,576 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (159,576 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
@@ -83,6 +83,6 @@ Whole stream tonnes, code by code.
 | sn | 8002 | 140,694 | 55,206 | 5 / 13 / 7 / 73 |
 | pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 130,284 | 149,987 | 95 / 333 / 398 / 379 |
 | om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 180,413 | 175,710 | 9 / 43 / 41 / 133 |
-| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 572,897 | 578,200 | 29 / 216 / 73 / 426 |
+| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 572,897 | 578,200 | 28 / 216 / 73 / 426 |
 
 Importers' values, records: 2,600 own FOB value, 14,590 CIF divided by each code's median CIF/FOB ratio, 504 already FOB, 0 left CIF.

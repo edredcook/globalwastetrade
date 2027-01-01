@@ -1,12 +1,12 @@
 # Metals, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (164,497 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (164,497 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 108,821,484 | +0.0% |
+| Exporters' reports | 108,821,484 | +0.4% |
 | Importers' reports | 103,764,587 | +0.0% |
 
 ## How reporters filed

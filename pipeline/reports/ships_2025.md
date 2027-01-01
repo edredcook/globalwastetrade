@@ -1,12 +1,12 @@
 # Ships for breaking, 2025: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (166,143 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (166,143 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
 | Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 144,413 | +0.0% |
+| Exporters' reports | 144,413 | +1.7% |
 | Importers' reports | 3,038,438 | +0.0% |
 
 ## How reporters filed

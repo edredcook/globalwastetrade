@@ -1,6 +1,6 @@
 # E-waste, 2024: data check
 
-Downloaded 2026-12-25 from the UN Comtrade API (13,006 raw records). Built 2026-12-25.
+Downloaded 2027-01-01 from the UN Comtrade API (13,006 raw records). Built 2027-01-01.
 
 ## Totals of this group's own streams
 
