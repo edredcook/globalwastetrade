@@ -59,7 +59,9 @@ jobs:
           # Downloads: one per group, or one shared by several (build_site_data.raw_names)
           codes() { python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(','.join(b.raw_codes('$1')))"; }
           RAWS=$(python -c "import sys; sys.path.insert(0, 'pipeline'); import build_site_data as b; print(' '.join(b.raw_names()))")
-          Y=$(date -u +%Y)
+          # The newest year. A new year joins in April, when its first months are out: until then
+          # the year before is still the one modelled from its months (on 1 January 2027, 2026).
+          Y=$(date -u -d '3 months ago' +%Y)
           # January back-runs: 2008-2013, 2014-2019, then 2020 up to the year before the last three
           case "$SCHEDULE" in
             "23 4 2 1 *") YEARS="$(seq -s ' ' 2008 2013)"; ANNUAL_ONLY=true ;;
@@ -163,7 +165,9 @@ jobs:
           fi
           # Electrical and electronic goods shipped as used goods: the year before the
           # refreshed years seeds the carry-forward for senders not yet reported.
-          for y in $(( $(echo $YEARS | tr ' ' '\n' | sort -n | head -1) - 1 )) $YEARS $Y; do
+          # The back-runs of earlier years leave the newest year alone; no year before 2008 is used.
+          for y in $(( $(echo $YEARS | tr ' ' '\n' | sort -n | head -1) - 1 )) $YEARS $([ "$ANNUAL_ONLY" = "true" ] || echo "$Y"); do
+            [ "$y" -ge 2008 ] || continue
             [ -f "pipeline/raw/comtrade_usedeee_${y}.json" ] || python pipeline/fetch_used_eee.py --year "$y" \
               || echo "$y: no download of used electrical goods" >> failed.txt
           done

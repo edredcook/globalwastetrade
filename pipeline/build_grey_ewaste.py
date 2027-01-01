@@ -93,6 +93,18 @@ def drop_spikes(per, every, k=SPIKE, floor=1000):
             for y, rs in per.items()}
 
 
+def newest_year(years):
+    """The newest year on the site or downloaded: reports are carried forward no further. Not the calendar
+    year, since a new year joins the site only when its first months are out."""
+    return max([int(p.stem.split("_")[1]) for p in b.SITE_DATA.glob("plastic_20[0-9][0-9].json")] + list(years))
+
+
+def only_carried(row):
+    """Whether an earlier build has nothing for a year but reports carried forward (or no row at all), so that
+    a refresh of earlier years never replaces a year's own reports with older ones."""
+    return row is None or abs(row["carried_t"] - row["scaled_t"]) <= 1
+
+
 def main():
     ref = b.load(REF)
     cal = ref["calibration"]
@@ -117,7 +129,7 @@ def main():
     # the year before it (the refresh downloads one year more than it rebuilds).
     seed = min(years) if min(years) - 1 in rows and min(years) in rows else None
     built, last = {}, {}  # year -> (records, carried tonnes); sender -> (year, its records)
-    for y in range(min(years), max(max(years), b.dt.date.today().year) + 1):
+    for y in range(min(years), newest_year(years) + 1):
         recs = list(per.get(y, []))
         sent = {ex for ex, _, _, _ in recs}
         carried = 0.0
@@ -127,7 +139,7 @@ def main():
                 carried += sum(t for _, _, t, _ in rs)
         for ex in sent:
             last[ex] = (y, [r for r in per[y] if r[0] == ex])
-        if y != seed and recs and (y in per or y > max(years) or y not in rows):
+        if y != seed and recs and (y in per or only_carried(rows.get(y))):
             built[y] = (recs, carried)
     if cal["year"] in built:
         factor = cal["total_t"] / sum(t for _, _, t, _ in built[cal["year"]][0])

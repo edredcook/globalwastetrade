@@ -673,11 +673,11 @@ def _sunat_fetch(year):
 
 def sunat(month, today=None):
     """SUNAT gives totals for the year so far, not months, so each total is shared evenly over
-    the complete months: those before today in the current year, all twelve in the year before.
+    the complete months: those before today in the current year, all twelve in earlier years.
     Only the sum over the year carries information; the part-year model uses nothing else."""
     today = today or dt.date.today()
     y, m = (int(x) for x in month.split("-"))
-    done = {today.year: today.month - 1, today.year - 1: 12}.get(y, 0)
+    done = 12 if y < today.year else today.month - 1 if y == today.year else 0
     if not 1 <= m <= done:
         return []
     acc = {}

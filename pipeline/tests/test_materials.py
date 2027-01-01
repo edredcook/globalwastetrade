@@ -215,6 +215,18 @@ class GreyEwaste(unittest.TestCase):
         self.assertLess(ref["threshold"][cat], 1)
         self.assertEqual([(ex, im) for ex, im, _, _ in out], [(276, 566)])
 
+    def test_earlier_years_do_not_replace_later_reports(self):
+        # January's back-run of 2008 to 2013 would have replaced 2014 and 2015 with 2013's reports
+        import build_grey_ewaste as g
+        self.assertTrue(g.only_carried(None))
+        self.assertTrue(g.only_carried({"scaled_t": 4392587, "carried_t": 4392587}))
+        self.assertFalse(g.only_carried({"scaled_t": 3177624, "carried_t": 903}))
+
+    def test_no_year_the_site_does_not_have(self):
+        import build_grey_ewaste as g
+        site = max(int(p.stem[-4:]) for p in (ROOT / "site" / "data").glob("plastic_20[0-9][0-9].json"))
+        self.assertEqual(g.newest_year([2019, 2020]), site)
+
     def test_built_file_brackets_calibration(self):
         import json
         path = ROOT / "site" / "data" / "grey_ewaste.json"

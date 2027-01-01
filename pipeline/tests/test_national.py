@@ -215,7 +215,8 @@ class PeruSunat(unittest.TestCase):
             self.assertAlmostEqual(r["value"], 300.0)
             self.assertEqual(n.sunat("2026-12", today), [])            # December is not complete
             self.assertAlmostEqual(n.sunat("2025-12", today)[0]["kg"], 100.0)   # last year in full
-            self.assertEqual(n.sunat("2024-05", today), [])
+            self.assertAlmostEqual(n.sunat("2025-05", dt.date(2027, 1, 1))[0]["kg"], 100.0)   # and the years before it
+            self.assertEqual(n.sunat("2027-01", dt.date(2027, 1, 1)), [])
         finally:
             n._SUNAT.clear()
             n._SUNAT.update(saved)
