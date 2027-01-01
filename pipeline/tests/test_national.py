@@ -3,6 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import fetch_national as n  # noqa: E402
@@ -231,6 +232,31 @@ class PeruSunat(unittest.TestCase):
         finally:
             n._SUNAT.clear()
             n._SUNAT.update(saved)
+
+
+class JapanEstat(unittest.TestCase):
+    def test_at_most_100_codes_a_call(self):
+        # Since 25 December 2026 the list is longer than e-Stat takes in one call, which gave nothing for Japan
+        goods = [f"3915{i:05d}" for i in range(130)]
+        meta = {"GET_META_INFO": {"METADATA_INF": {"CLASS_INF": {"CLASS_OBJ": [
+            {"@id": "cat01", "CLASS": [{"@code": g, "@name": g} for g in goods]},
+            {"@id": "cat02", "CLASS": [{"@code": "1", "@name": "Unit1"}, {"@code": "2", "@name": "Quantity1-Oct"},
+                                       {"@code": "3", "@name": "Value-Oct"}]},
+            {"@id": "area", "CLASS": [{"@code": "50103", "@name": "103_Republic of Korea"}]}]}}}}
+        asked = []
+
+        def get(url, *a, **k):
+            if "getMetaInfo" in url:
+                return meta
+            codes = parse_qs(url.split("?", 1)[1])["cdCat01"][0].split(",")
+            if len(codes) > 100:
+                return {"GET_STATS_DATA": {"RESULT": {"STATUS": 100, "ERROR_MSG": "too many codes"}}}
+            asked.extend(codes)
+            return {"GET_STATS_DATA": {"RESULT": {"STATUS": 1}}}
+        with mock.patch.multiple(n, get=get, estat_table_ids=lambda app, m: {"X": "t"}), \
+                mock.patch.dict(n.os.environ, {"ESTAT_APP_ID": "test"}):
+            self.assertEqual(n.estat("2026-10"), [])
+        self.assertEqual(asked, goods)
 
 
 class SouthAfricanRevenue(unittest.TestCase):
