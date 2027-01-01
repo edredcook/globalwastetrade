@@ -354,15 +354,22 @@ def estat(month):
             raise RuntimeError(f"e-Stat table {table} layout not recognised: {names[:12]}")
         areas = {c["@code"]: c["@name"] for c in classes["area"]}
         cells = defaultdict(dict)
-        start = 1
-        while start:
-            res = get(ESTAT + "/getStatsData?" + urllib.parse.urlencode(
-                {"appId": app, "statsDataId": table, "lang": "E", "cdCat01": ",".join(goods),
-                 "cdCat02": ",".join(cols.values()), "startPosition": start, "limit": 100000}))
-            data = res["GET_STATS_DATA"]["STATISTICAL_DATA"]
-            for v in _list(data.get("DATA_INF", {}).get("VALUE")):
-                cells[(v["@cat01"], v["@area"])][v["@cat02"]] = v.get("$")
-            start = (data.get("RESULT_INF") or {}).get("NEXT_KEY")
+        # e-Stat takes up to 100 codes in one call and answers a longer list with an error and no data
+        for i in range(0, len(goods), 100):
+            start = 1
+            while start:
+                res = get(ESTAT + "/getStatsData?" + urllib.parse.urlencode(
+                    {"appId": app, "statsDataId": table, "lang": "E", "cdCat01": ",".join(goods[i:i + 100]),
+                     "cdCat02": ",".join(cols.values()), "startPosition": start, "limit": 100000}))["GET_STATS_DATA"]
+                if "STATISTICAL_DATA" not in res:
+                    result = res.get("RESULT") or {}
+                    if str(result.get("STATUS")) == "1":   # answered: none of these codes has data
+                        break
+                    raise RuntimeError(f"e-Stat gave no data: {result.get('ERROR_MSG')}")
+                data = res["STATISTICAL_DATA"]
+                for v in _list(data.get("DATA_INF", {}).get("VALUE")):
+                    cells[(v["@cat01"], v["@area"])][v["@cat02"]] = v.get("$")
+                start = (data.get("RESULT_INF") or {}).get("NEXT_KEY")
         # Units are columns of their own (full-width text, e.g. "ＫＧ") and may sit only on
         # some cells of a commodity. Japan gives weight as quantity 1 or quantity 2.
         units = {}
