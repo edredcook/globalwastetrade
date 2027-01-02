@@ -1,13 +1,25 @@
 # Batteries, 2011: data check
 
-Downloaded 2026-11-27 from the UN Comtrade API (3,083 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (3,083 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,114,130 | +0.0% |
-| Importers' reports | 1,238,508 | +0.0% |
+| Exporters' reports | 1,113,952 | -0.0% |
+| Importers' reports | 1,238,461 | -0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 107 | 112 |
+| HS 2002 | 7 | 12 |
+| HS 1996 | 2 | 1 |
+
+On an older edition: Antigua and Barbuda, Barbados, Benin, Botswana, Burundi, Cameroon, Lesotho, Micronesia, Morocco, Mozambique, Oman, Palau, Philippines, Saint Lucia, Vanuatu, Venezuela.
+
+Imports valued FOB, not CIF: Australia, Canada, Mexico, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -34,20 +46,20 @@ Downloaded 2026-11-27 from the UN Comtrade API (3,083 raw records). Built 2026-1
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | ball | United States | Mexico | 403,518 | 110,516,685 |
-| ball | United States | South Korea | 111,218 | 114,261,343 |
+| ball | United States | South Korea | 111,218 | 107,009,098 |
 | ball | United States | Canada | 104,818 | 100,855,476 |
-| ball | Japan | South Korea | 45,829 | 47,647,562 |
-| ball | Germany | Czechia | 35,342 | 29,143,264 |
-| ball | Canada | United States | 30,343 | 20,884,976 |
-| ball | Belgium | France | 19,699 | 22,390,694 |
-| ball | Italy | Slovenia | 16,796 | 14,095,291 |
-| ball | Netherlands | Belgium | 15,894 | 18,928,657 |
-| ball | Denmark | Sweden | 14,257 | 12,326,382 |
-| ball | United Kingdom | Belgium | 13,414 | 16,791,311 |
-| ball | Germany | Netherlands | 13,174 | 19,644,355 |
-| ball | Switzerland | Germany | 12,786 | 1,961,952 |
-| ball | Sudan (...2011) | South Korea | 11,622 | 12,999,422 |
-| ball | France | Belgium | 10,865 | 17,149,891 |
+| ball | Japan | South Korea | 45,829 | 44,623,339 |
+| ball | Germany | Czechia | 35,342 | 27,293,521 |
+| ball | Canada | United States | 30,343 | 19,559,392 |
+| ball | Belgium | France | 19,699 | 20,969,541 |
+| ball | Italy | Slovenia | 16,796 | 13,200,653 |
+| ball | Netherlands | Belgium | 15,894 | 17,727,242 |
+| ball | Denmark | Sweden | 14,257 | 11,544,018 |
+| ball | United Kingdom | Belgium | 13,414 | 15,725,555 |
+| ball | Germany | Netherlands | 13,174 | 18,397,514 |
+| ball | Switzerland | Germany | 12,786 | 1,837,425 |
+| ball | Sudan (...2011) | South Korea | 11,622 | 12,174,340 |
+| ball | France | Belgium | 10,865 | 16,061,376 |
 
 ## Batteries: streams
 
@@ -60,4 +72,6 @@ Whole stream tonnes, code by code.
 | bsort | 854913 | 0 | 0 | 0 / 0 / 0 / 0 |
 | bunsort | 854914 | 0 | 0 | 0 / 0 / 0 / 0 |
 | both | 854919 | 0 | 0 | 0 / 0 / 0 / 0 |
-| ball | 854810 | 1,114,130 | 1,238,508 | 135 / 64 / 98 / 227 |
+| ball | 854810 | 1,113,952 | 1,238,461 | 116 / 68 / 113 / 225 |
+
+Importers' values, records: 27 own FOB value, 728 CIF divided by each code's median CIF/FOB ratio, 46 already FOB, 0 left CIF.

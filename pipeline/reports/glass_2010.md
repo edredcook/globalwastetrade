@@ -1,13 +1,25 @@
 # Glass, 2010: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (54,793 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (54,881 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 2,874,902 |  |
-| Importers' reports | 2,592,397 |  |
+| Exporters' reports | 2,874,902 | +0.0% |
+| Importers' reports | 2,592,397 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 91 | 114 |
+| HS 2002 | 8 | 13 |
+| HS 1996 | 3 | 3 |
+
+On an older edition: Barbados, Botswana, Cameroon, Comoros, Gambia, Iran, Lesotho, Mauritania, Micronesia, Morocco, Mozambique, Oman, Philippines, Qatar, Saint Lucia, Ukraine, Vanuatu, Venezuela.
+
+Imports valued FOB, not CIF: Australia, Canada, Dominican Republic, Mexico, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +45,21 @@ Downloaded 2026-11-28 from the UN Comtrade API (54,793 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| gcullet | Belgium | Netherlands | 339,790 | 24,650,022 |
-| gcullet | Switzerland | Germany | 145,217 | 5,448,862 |
-| gcullet | Netherlands | Portugal | 128,180 | 5,877,983 |
-| gcullet | Canada | United States | 115,553 | 14,622,721 |
-| gcullet | Germany | Italy | 115,177 | 10,409,548 |
-| gcullet | Spain | Portugal | 105,885 | 11,843,926 |
-| gcullet | Belgium | Portugal | 89,991 | 4,971,728 |
-| gcullet | Japan | Malaysia | 69,795 | 33,282,350 |
-| gcullet | Germany | France | 63,136 | 5,822,818 |
-| gcullet | Belgium | Germany | 48,513 | 3,073,570 |
-| gcullet | Japan | South Korea | 46,717 | 9,790,696 |
-| gcullet | France | Belgium | 45,066 | 4,788,058 |
-| gcullet | Germany | India | 43,074 | 9,928,729 |
-| gcullet | Austria | Italy | 36,601 | 3,355,523 |
-| gcullet | Belgium | United Kingdom | 35,745 | 946,305 |
+| gcullet | Belgium | Netherlands | 339,790 | 20,874,889 |
+| gcullet | Switzerland | Germany | 145,217 | 4,614,373 |
+| gcullet | Netherlands | Portugal | 128,180 | 4,977,774 |
+| gcullet | Canada | United States | 115,553 | 12,383,262 |
+| gcullet | Germany | Italy | 115,177 | 8,815,333 |
+| gcullet | Spain | Portugal | 105,885 | 10,030,037 |
+| gcullet | Belgium | Portugal | 89,991 | 4,210,312 |
+| gcullet | Japan | Malaysia | 69,795 | 28,185,183 |
+| gcullet | Germany | France | 63,136 | 4,931,058 |
+| gcullet | Belgium | Germany | 48,513 | 2,602,855 |
+| gcullet | Japan | South Korea | 46,717 | 8,291,258 |
+| gcullet | France | Belgium | 45,066 | 4,054,770 |
+| gcullet | Germany | India | 43,074 | 8,408,151 |
+| gcullet | Austria | Italy | 36,601 | 2,841,627 |
+| gcullet | Belgium | United Kingdom | 35,745 | 801,379 |
 
 ## Glass: streams
 
@@ -56,3 +68,5 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | gcullet | 700100 | 2,874,902 | 2,592,397 | 82 / 136 / 112 / 298 |
+
+Importers' values, records: 35 own FOB value, 729 CIF divided by each code's median CIF/FOB ratio, 26 already FOB, 0 left CIF.

@@ -1,13 +1,25 @@
 # Hazardous, 2008: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (54,681 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (54,905 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 896,199 |  |
-| Importers' reports | 578,843 |  |
+| Exporters' reports | 896,304 | +0.0% |
+| Importers' reports | 578,939 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 94 | 107 |
+| HS 2002 | 26 | 41 |
+| HS 1996 | 0 | 2 |
+
+On an older edition: Albania, Angola, Bahamas, Bahrain, Barbados, Belize, Benin, Botswana, Brunei, Burkina Faso, Burundi, Cameroon, Comoros, Congo, Dominica, French Polynesia, Gabon, Georgia, Ghana, Guinea, India, Indonesia, Kazakhstan, Kiribati, Kuwait, Libya, Malawi, Malaysia, Micronesia, Morocco, Mozambique, Netherlands Antilles (...2010), Niger, Nigeria, Oman, Palau, Philippines, Qatar, Rwanda, Seychelles, Taiwan, Ukraine, Venezuela, Yemen.
+
+Imports valued FOB, not CIF: Australia, Canada, Kiribati, Mexico, Slovakia, South Africa, Venezuela.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +45,21 @@ Downloaded 2026-11-28 from the UN Comtrade API (54,681 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| zoil | Areas, nes | South Korea | 54,979 | 1,796,902 |
-| zoil | Netherlands | Germany | 45,466 | 13,265,163 |
-| zchem | Belgium | Germany | 41,689 | 3,431,366 |
-| zoil | Belgium | Germany | 38,110 | 8,915,517 |
-| zoil | Italy | Greece | 33,530 | 27,271,487 |
+| zoil | Areas, nes | South Korea | 54,979 | 1,612,201 |
+| zoil | Netherlands | Germany | 45,466 | 11,901,636 |
+| zchem | Belgium | Germany | 41,689 | 3,180,779 |
+| zoil | Belgium | Germany | 38,110 | 7,999,090 |
+| zoil | Italy | Greece | 33,530 | 24,468,248 |
 | zoil | United States | Canada | 26,854 | 32,316,868 |
-| zoil | Sweden | Germany | 17,675 | 3,453,401 |
-| zoil | Canada | United States | 14,666 | 10,954,921 |
-| zchem | Mexico | United States | 12,639 | 949,705 |
-| zoil | Singapore | India | 11,206 | 275,884 |
-| zoil | Poland | Germany | 11,095 | 2,485,367 |
-| zoil | Switzerland | Germany | 10,924 | 584,869 |
-| zoil | Switzerland | Nigeria | 10,887 | 17,380,926 |
-| zoil | Denmark | Germany | 9,552 | 2,043,351 |
-| zoil | Barbados | Nigeria | 9,369 | 14,963,219 |
+| zoil | Sweden | Germany | 17,675 | 3,098,426 |
+| zoil | Canada | United States | 14,666 | 9,909,048 |
+| zchem | Mexico | United States | 12,639 | 880,349 |
+| zoil | Singapore | India | 11,206 | 247,526 |
+| zoil | Poland | Germany | 11,095 | 2,229,896 |
+| zoil | Switzerland | Germany | 10,924 | 524,750 |
+| zoil | Switzerland | Nigeria | 10,887 | 15,594,339 |
+| zoil | Denmark | Germany | 9,552 | 1,833,315 |
+| zoil | Barbados | Nigeria | 9,369 | 13,425,736 |
 
 ## Hazardous: streams
 
@@ -55,11 +67,13 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 713,895 | 457,267 | 43 / 71 / 87 / 287 |
+| zoil | 271091, 271099 | 713,895 | 457,267 | 42 / 71 / 88 / 287 |
 | zsludge | 382520 | 7,514 | 4,190 | 23 / 6 / 17 / 35 |
 | zclin | 382530 | 980 | 1,277 | 12 / 2 / 7 / 20 |
-| zsolv | 382541, 382549 | 15,020 | 5,426 | 48 / 18 / 32 / 53 |
-| zfluid | 382550 | 7,619 | 7,538 | 55 / 7 / 11 / 50 |
-| zchem | 382561, 382569 | 150,379 | 102,344 | 45 / 28 / 40 / 85 |
-| zpharm | 300692 | 589 | 338 | 36 / 9 / 17 / 67 |
+| zsolv | 382541, 382549 | 15,020 | 5,472 | 46 / 18 / 34 / 53 |
+| zfluid | 382550 | 7,619 | 7,538 | 54 / 7 / 12 / 50 |
+| zchem | 382561, 382569 | 150,379 | 102,344 | 43 / 28 / 42 / 85 |
+| zpharm | 300692, 300680 | 695 | 388 | 51 / 10 / 17 / 76 |
 | zrad | 284444, 284450 | 201 | 462 | 25 / 4 / 7 / 17 |
+
+Importers' values, records: 61 own FOB value, 2,000 CIF divided by each code's median CIF/FOB ratio, 145 already FOB, 0 left CIF.

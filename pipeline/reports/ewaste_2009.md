@@ -1,18 +1,30 @@
 # E-waste, 2009: data check
 
-Downloaded 2026-11-27 from the UN Comtrade API (3,806 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (3,806 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 38,772 |  |
-| Importers' reports | 58,977 |  |
+| Exporters' reports | 57,876 | +49.3% |
+| Importers' reports | 56,291 | -4.6% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 78 | 65 |
+| HS 2002 | 6 | 8 |
+
+On an older edition: Barbados, Botswana, Gabon, Ghana, Morocco, Mozambique, Oman, Palau, Philippines, Solomon Islands, Ukraine, Venezuela.
+
+Imports valued FOB, not CIF: Australia, Canada, Mexico, South Africa, Venezuela.
 
 ## Largest 15 routes, exporters' reports
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
+| epcb | United States | Canada | 19,012 | 287,133,446 |
 | epcb | Australia | China | 10,169 | 13,796,440 |
 | epcb | Netherlands | Germany | 7,237 | 58,206,998 |
 | epcb | South Africa | Belgium | 5,998 | 14,333,084 |
@@ -25,9 +37,8 @@ Downloaded 2026-11-27 from the UN Comtrade API (3,806 raw records). Built 2026-1
 | epcb | Australia | Hong Kong | 479 | 595,280 |
 | epcb | Singapore | Malaysia | 403 | 676,951 |
 | epcb | Singapore | India | 356 | 415,644 |
-| epcb | China | United States | 332 | 605,651 |
+| epcb | Netherlands | United Kingdom | 342 | 9,900,924 |
 | epcb | Germany | Canada | 287 | 1,702,964 |
-| epcb | Italy | Switzerland | 244 | 472,574 |
 
 ## Largest 15 routes, importers' reports
 
@@ -45,9 +56,9 @@ Downloaded 2026-11-27 from the UN Comtrade API (3,806 raw records). Built 2026-1
 | epcb | United States | Mexico | 1,700 | 9,236,725 |
 | epcb | Mexico | United States | 1,296 | 17,903,656 |
 | epcb | Czechia | Germany | 1,244 | 10,857,076 |
-| epcb | Germany | Netherlands | 1,154 | 2,941,788 |
 | epcb | Spain | Germany | 1,083 | 11,028,696 |
-| epcb | Japan | United States | 913 | 8,875,503 |
+| epcb | Ghana | South Africa | 390 | 839,815 |
+| epcb | Italy | Switzerland | 364 | 559,327 |
 
 ## E-waste: streams
 
@@ -56,4 +67,6 @@ Whole stream tonnes, code by code.
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
 | eprec | 854921, 854929 | 0 | 0 | 0 / 0 / 0 / 0 |
-| epcb | 711299@1-15 | 38,772 | 58,977 | 4 / 17 / 0 / 95 |
+| epcb | 711299@1-15 | 57,876 | 56,291 | 4 / 11 / 0 / 95 |
+
+Importers' values, records: 5 own FOB value, 0 CIF divided by each code's median CIF/FOB ratio, 19 already FOB, 91 left CIF.

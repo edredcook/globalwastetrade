@@ -1,13 +1,26 @@
 # Metals, 2012: data check
 
-Downloaded 2026-11-27 from the UN Comtrade API (74,464 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (87,033 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 121,800,158 | +0.0% |
-| Importers' reports | 127,963,266 | +0.0% |
+| Exporters' reports | 122,085,412 | -0.0% |
+| Importers' reports | 128,381,251 | -0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2012 | 100 | 97 |
+| HS 2007 | 52 | 48 |
+| HS 2002 | 13 | 16 |
+| HS 1996 | 1 | 0 |
+
+On an older edition: Angola, Antigua and Barbuda, Armenia, Aruba, Bahamas, Bahrain, Barbados, Belize, Benin, Botswana, Brunei, Burkina Faso, Burundi, Cabo Verde, Cameroon, Central African Republic, Comoros, Congo, Côte d'Ivoire, Dominica, Ecuador, Egypt, El Salvador, Ethiopia, Gabon, Gambia, Ghana, Grenada, Guyana, India, Jamaica, Kiribati, Kyrgyzstan, Lesotho, Malawi, Malaysia, Mali, Mauritania, Micronesia, Moldova, Montserrat, Morocco, Mozambique, Nepal, New Caledonia, Niger, Nigeria, Palau, Philippines, Rwanda, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Sao Tome and Principe, Senegal, Seychelles, Solomon Islands, Sri Lanka, State of Palestine, Suriname, Taiwan, Tanzania, Togo, Tonga, Trinidad and Tobago, Turks and Caicos Islands, Ukraine, Venezuela, Zimbabwe.
+
+Imports valued FOB, not CIF: Australia, Canada, Dominican Republic, Mexico, Palau, South Africa.
 
 ## Countries not in the reference list
 
@@ -37,21 +50,21 @@ Downloaded 2026-11-27 from the UN Comtrade API (74,464 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| fe | United States | Turkey | 6,296,737 | 2,684,922,778 |
-| fe | Japan | South Korea | 4,768,327 | 2,000,722,042 |
-| fe | Japan | China | 3,068,541 | 2,067,433,363 |
-| fe | United States | Taiwan | 3,065,867 | 1,289,443,997 |
-| fe | Canada | United States | 2,910,200 | 1,133,208,277 |
-| fe | United States | South Korea | 2,774,023 | 1,245,619,959 |
-| fe | United Kingdom | Turkey | 2,418,680 | 1,012,324,428 |
-| fe | Russia | Turkey | 2,325,142 | 966,364,999 |
+| fe | United States | Turkey | 6,296,737 | 2,485,184,910 |
+| fe | Japan | South Korea | 4,768,327 | 1,846,484,483 |
+| fe | Japan | China | 3,068,541 | 1,911,885,476 |
+| fe | United States | Taiwan | 3,065,867 | 1,192,982,723 |
+| fe | Canada | United States | 2,910,200 | 1,040,365,060 |
+| fe | United States | South Korea | 2,774,023 | 1,152,805,647 |
+| fe | United Kingdom | Turkey | 2,418,680 | 937,059,582 |
+| fe | Russia | Turkey | 2,325,142 | 895,112,361 |
 | fe | United States | Canada | 2,017,033 | 342,461,243 |
-| fe | Netherlands | Turkey | 1,897,303 | 809,021,420 |
-| fe | Romania | Turkey | 1,805,069 | 744,253,251 |
-| fe | Germany | Italy | 1,778,757 | 703,170,218 |
-| fe | France | Spain | 1,482,352 | 546,894,593 |
-| fe | France | Belgium | 1,472,327 | 542,511,824 |
-| fe | Russia | Belarus | 1,354,013 | 438,025,900 |
+| fe | Netherlands | Turkey | 1,897,303 | 748,894,159 |
+| fe | Romania | Turkey | 1,805,069 | 688,506,315 |
+| fe | Germany | Italy | 1,778,757 | 641,854,976 |
+| fe | France | Spain | 1,482,352 | 502,559,917 |
+| fe | France | Belgium | 1,472,327 | 505,072,266 |
+| fe | Russia | Belarus | 1,354,013 | 404,075,929 |
 
 ## Metals: streams
 
@@ -59,38 +72,16 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| fe | 720410, 720429, 720430, 720441, 720449, 720450 | 101,175,532 | 105,248,146 | 50 / 161 / 100 / 401 |
-| ss | 720421 | 5,195,892 | 5,005,929 | 5 / 32 / 15 / 81 |
+| fe | 720410, 720429, 720430, 720441, 720449, 720450 | 101,166,665 | 105,227,435 | 7 / 168 / 125 / 401 |
+| ss | 720421 | 5,195,417 | 5,005,830 | 3 / 32 / 15 / 81 |
 | al | 7602 | 8,150,428 | 8,554,738 | 34 / 43 / 15 / 71 |
 | cu | 7404 | 6,037,741 | 8,145,095 | 20 / 57 / 8 / 107 |
 | pb | 7802 | 303,422 | 301,833 | 7 / 7 / 4 / 28 |
 | zn | 7902 | 422,046 | 307,177 | 12 / 8 / 5 / 22 |
 | ni | 7503 | 157,849 | 94,216 | 5 / 10 / 1 / 34 |
 | sn | 8002 | 137,980 | 90,186 | 5 / 17 / 10 / 77 |
-| pm | 711291, 711292, 711299@!1-15 | 78,302 | 86,810 | 98 / 263 / 225 / 456 |
-| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 140,967 | 129,135 | 13 / 46 / 35 / 133 |
+| pm | 711291, 711292, 711299@!1-15, 711210, 711220, 711290 | 76,957 | 86,625 | 94 / 278 / 227 / 454 |
+| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 140,967 | 129,135 | 12 / 46 / 35 / 133 |
+| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300, 811291 | 295,941 | 438,981 | 83 / 166 / 68 / 295 |
 
-## Metals: streams added from addon
-
-Whole stream tonnes, code by code.
-
-| Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
-|---|---|---:|---:|---|
-| omix | 810600, 810610, 810690, 811100, 811231, 811241, 811292, 811300 | 295,941 | 438,982 | 87 / 166 / 65 / 295 |
-
-## Metals: streams added from metals
-
-Whole stream tonnes, code by code.
-
-| Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
-|---|---|---:|---:|---|
-| fe | 720410, 720429, 720430, 720441, 720449, 720450 | 101,175,532 | 105,248,146 | 50 / 161 / 100 / 401 |
-| ss | 720421 | 5,195,892 | 5,005,929 | 5 / 32 / 15 / 81 |
-| al | 7602 | 8,150,428 | 8,554,738 | 34 / 43 / 15 / 71 |
-| cu | 7404 | 6,037,741 | 8,145,095 | 20 / 57 / 8 / 107 |
-| pb | 7802 | 303,422 | 301,833 | 7 / 7 / 4 / 28 |
-| zn | 7902 | 422,046 | 307,177 | 12 / 8 / 5 / 22 |
-| ni | 7503 | 157,849 | 94,216 | 5 / 10 / 1 / 34 |
-| sn | 8002 | 137,980 | 90,186 | 5 / 17 / 10 / 77 |
-| pm | 711291, 711292, 711299@!1-15 | 78,302 | 86,810 | 98 / 263 / 225 / 456 |
-| om | 810197, 810297, 810330, 810420, 810530, 810730, 810830, 810930, 810931, 810939, 811020, 811213, 811222, 811252, 811261 | 140,967 | 129,135 | 13 / 46 / 35 / 133 |
+Importers' values, records: 436 own FOB value, 16,107 CIF divided by each code's median CIF/FOB ratio, 641 already FOB, 0 left CIF.

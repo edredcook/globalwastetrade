@@ -1,13 +1,26 @@
 # Textiles, 2012: data check
 
-Downloaded 2026-11-26 from the UN Comtrade API (9,695 raw records). Built 2026-11-26.
+Downloaded 2027-01-02 from the UN Comtrade API (9,695 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 712,653 |  |
-| Importers' reports | 668,212 |  |
+| Exporters' reports | 712,653 | +0.0% |
+| Importers' reports | 668,212 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2012 | 80 | 98 |
+| HS 2007 | 26 | 47 |
+| HS 2002 | 5 | 16 |
+| HS 1996 | 0 | 1 |
+
+On an older edition: Angola, Antigua and Barbuda, Armenia, Aruba, Bahamas, Bahrain, Barbados, Belize, Benin, Botswana, Brunei, Burkina Faso, Burundi, Cabo Verde, Cameroon, Comoros, Congo, Côte d'Ivoire, Ecuador, Egypt, El Salvador, Ethiopia, Gabon, Gambia, Ghana, Grenada, Guyana, India, Jamaica, Kiribati, Kyrgyzstan, Lesotho, Malawi, Malaysia, Mali, Mauritania, Micronesia, Moldova, Morocco, Mozambique, Nepal, New Caledonia, Niger, Nigeria, Palau, Philippines, Rwanda, Saint Vincent and the Grenadines, Sao Tome and Principe, Senegal, Seychelles, Solomon Islands, Sri Lanka, State of Palestine, Suriname, Taiwan, Tanzania, Togo, Tonga, Trinidad and Tobago, Turks and Caicos Islands, Ukraine, Venezuela, Zimbabwe.
+
+Imports valued FOB, not CIF: Australia, Canada, Dominican Republic, Mexico, Palau, South Africa.
 
 ## Countries not in the reference list
 
@@ -37,21 +50,21 @@ Downloaded 2026-11-26 from the UN Comtrade API (9,695 raw records). Built 2026-1
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| tsilk | France | Belgium | 46,915 | 17,152,894 |
-| tcotton | India | China | 30,375 | 32,720,788 |
-| tcotton | Malaysia | China | 17,206 | 16,273,982 |
-| tsilk | France | China | 13,667 | 19,589,197 |
-| tsilk | Canada | United States | 11,728 | 5,391,006 |
-| tcotton | India | Hong Kong | 10,911 | 13,270,758 |
-| tsilk | Belgium | France | 10,827 | 8,772,112 |
-| tcotton | Pakistan | China | 10,797 | 12,840,809 |
-| tcotton | India | Thailand | 10,740 | 12,481,760 |
-| tsilk | Belgium | Netherlands | 10,519 | 2,862,320 |
-| tcotton | Turkey | Italy | 10,295 | 14,631,417 |
-| tcotton | Bangladesh | China | 9,231 | 9,347,134 |
-| tcotton | Turkey | China | 9,209 | 9,177,598 |
-| tcotton | India | Germany | 8,951 | 14,121,935 |
-| tcotton | Pakistan | France | 8,947 | 14,200,746 |
+| tsilk | France | Belgium | 46,915 | 15,947,517 |
+| tcotton | India | China | 30,375 | 31,033,822 |
+| tcotton | Malaysia | China | 17,206 | 15,434,954 |
+| tsilk | France | China | 13,667 | 18,212,616 |
+| tsilk | Canada | United States | 11,728 | 5,012,167 |
+| tcotton | India | Hong Kong | 10,911 | 12,586,566 |
+| tsilk | Belgium | France | 10,827 | 8,155,675 |
+| tcotton | Pakistan | China | 10,797 | 12,178,783 |
+| tcotton | India | Thailand | 10,740 | 11,838,245 |
+| tsilk | Belgium | Netherlands | 10,519 | 2,661,178 |
+| tcotton | Turkey | Italy | 10,295 | 13,877,074 |
+| tcotton | Bangladesh | China | 9,231 | 8,865,229 |
+| tcotton | Turkey | China | 9,209 | 8,704,434 |
+| tcotton | India | Germany | 8,951 | 13,393,859 |
+| tcotton | Pakistan | France | 8,947 | 13,468,607 |
 
 ## Textiles: streams
 
@@ -62,12 +75,6 @@ Whole stream tonnes, code by code.
 | tartif | 550520 | 28,757 | 21,396 | 5 / 3 / 3 / 23 |
 | tcotton | 5202 | 481,502 | 461,269 | 15 / 33 / 17 / 134 |
 | twool | 5103, 5104 | 38,476 | 32,783 | 5 / 18 / 2 / 56 |
-| tsilk | 5003, 530130 | 163,919 | 152,764 | 15 / 10 / 6 / 56 |
+| tsilk | 5003, 530130 | 163,919 | 152,764 | 14 / 10 / 7 / 56 |
 
-## Textiles: streams added from addon
-
-Whole stream tonnes, code by code.
-
-| Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
-|---|---|---:|---:|---|
-| tplant | 530290, 530390, 530500 | 1,120,735 | 863,530 | 61 / 102 / 19 / 217 |
+Importers' values, records: 85 own FOB value, 1,855 CIF divided by each code's median CIF/FOB ratio, 88 already FOB, 0 left CIF.

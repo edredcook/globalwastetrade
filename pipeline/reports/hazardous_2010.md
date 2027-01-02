@@ -1,13 +1,25 @@
 # Hazardous, 2010: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (54,793 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (54,881 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 2,948,198 |  |
-| Importers' reports | 843,137 |  |
+| Exporters' reports | 2,948,198 | +0.0% |
+| Importers' reports | 843,140 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 112 | 137 |
+| HS 2002 | 9 | 19 |
+| HS 1996 | 0 | 1 |
+
+On an older edition: Barbados, Benin, Botswana, Burundi, Cameroon, Congo, Iran, Kiribati, Mauritania, Micronesia, Morocco, Mozambique, Oman, Palau, Philippines, Qatar, Seychelles, Ukraine, Vanuatu, Venezuela.
+
+Imports valued FOB, not CIF: Australia, Canada, Dominican Republic, Kiribati, Mexico, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -34,20 +46,20 @@ Downloaded 2026-11-28 from the UN Comtrade API (54,793 raw records). Built 2026-
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
 | zoil | United States | Canada | 97,503 | 24,607,430 |
-| zoil | Areas, nes | South Korea | 68,683 | 1,924,505 |
-| zoil | Netherlands Antilles (...2010) | Aruba | 42,303 | 32,955,298 |
-| zoil | Belgium | Germany | 36,099 | 10,427,097 |
-| zoil | United States | Aruba | 32,705 | 23,166,200 |
-| zoil | Nigeria | India | 32,557 | 637 |
-| zoil | Areas, nes | Italy | 28,440 | 33,237,178 |
-| zchem | Belgium | Germany | 27,451 | 1,022,164 |
-| zoil | Netherlands | Germany | 24,411 | 634,433 |
-| zoil | Sweden | Germany | 18,117 | 3,506,536 |
-| zoil | Austria | Germany | 17,088 | 4,942,549 |
-| zchem | Ukraine | Russia | 15,361 | 517,158 |
-| zoil | United Kingdom | Germany | 14,680 | 4,346,718 |
-| zoil | Areas, nes | India | 14,258 | 465,888 |
-| zoil | Poland | Germany | 12,177 | 2,934,040 |
+| zoil | Areas, nes | South Korea | 68,683 | 1,746,294 |
+| zoil | Netherlands Antilles (...2010) | Aruba | 42,303 | 29,903,530 |
+| zoil | Belgium | Germany | 36,099 | 9,461,514 |
+| zoil | United States | Aruba | 32,705 | 21,020,935 |
+| zoil | Nigeria | India | 32,557 | 578 |
+| zoil | Areas, nes | Italy | 28,440 | 30,159,307 |
+| zchem | Belgium | Germany | 27,451 | 939,476 |
+| zoil | Netherlands | Germany | 24,411 | 575,683 |
+| zoil | Sweden | Germany | 18,117 | 3,181,819 |
+| zoil | Austria | Germany | 17,088 | 4,484,853 |
+| zchem | Ukraine | Russia | 15,361 | 475,322 |
+| zoil | United Kingdom | Germany | 14,680 | 3,944,198 |
+| zoil | Areas, nes | India | 14,258 | 422,745 |
+| zoil | Poland | Germany | 12,177 | 2,662,339 |
 
 ## Hazardous: streams
 
@@ -58,8 +70,10 @@ Whole stream tonnes, code by code.
 | zoil | 271091, 271099 | 2,508,449 | 695,359 | 116 / 78 / 140 / 335 |
 | zsludge | 382520 | 20,570 | 16,210 | 26 / 5 / 17 / 37 |
 | zclin | 382530 | 210 | 232 | 13 / 4 / 7 / 15 |
-| zsolv | 382541, 382549 | 15,240 | 8,890 | 38 / 14 / 33 / 48 |
+| zsolv | 382541, 382549 | 15,240 | 8,890 | 37 / 14 / 34 / 48 |
 | zfluid | 382550 | 9,193 | 7,240 | 47 / 21 / 8 / 30 |
 | zchem | 382561, 382569 | 393,702 | 114,379 | 39 / 25 / 41 / 101 |
-| zpharm | 300692 | 718 | 559 | 64 / 29 / 21 / 72 |
+| zpharm | 300692, 300680 | 718 | 562 | 82 / 29 / 21 / 72 |
 | zrad | 284444, 284450 | 115 | 266 | 14 / 2 / 3 / 15 |
+
+Importers' values, records: 86 own FOB value, 1,979 CIF divided by each code's median CIF/FOB ratio, 149 already FOB, 0 left CIF.
