@@ -1,13 +1,26 @@
 # Animal and organic, 2011: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (57,401 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (57,445 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 2,546,471 |  |
-| Importers' reports | 2,171,073 |  |
+| Exporters' reports | 2,546,463 | -0.0% |
+| Importers' reports | 2,171,063 | -0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 126 | 146 |
+| HS 2002 | 14 | 17 |
+| HS 1996 | 2 | 2 |
+| HS 1992 | 0 | 1 |
+
+On an older edition: Antigua and Barbuda, Barbados, Botswana, Burundi, Cameroon, Comoros, Congo, Cook Islands, Kiribati, Lesotho, Micronesia, Morocco, Mozambique, Oman, Palau, Philippines, Saint Lucia, Seychelles, Solomon Islands, Vanuatu, Venezuela.
+
+Imports valued FOB, not CIF: Australia, Canada, Kiribati, Mexico, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +46,21 @@ Downloaded 2026-11-28 from the UN Comtrade API (57,401 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| oanim | Netherlands | Germany | 85,190 | 17,144,904 |
-| obone | Germany | Netherlands | 81,634 | 15,335,580 |
-| oanim | Spain | France | 57,581 | 31,420,573 |
-| oanim | Germany | Netherlands | 47,876 | 16,090,828 |
-| odegras | Netherlands | Belgium | 37,630 | 22,800,039 |
-| odegras | France | Belgium | 37,328 | 20,385,655 |
+| oanim | Netherlands | Germany | 85,190 | 16,187,692 |
+| obone | Germany | Netherlands | 81,634 | 13,860,359 |
+| oanim | Spain | France | 57,581 | 29,666,341 |
+| oanim | Germany | Netherlands | 47,876 | 15,192,466 |
+| odegras | Netherlands | Belgium | 37,630 | 17,038,457 |
+| odegras | France | Belgium | 37,328 | 15,234,189 |
 | oanim | United States | Canada | 35,199 | 29,144,936 |
-| oanim | Canada | United States | 34,832 | 24,130,215 |
-| oanim | Netherlands | Belgium | 31,148 | 15,817,284 |
-| obone | Germany | Belgium | 30,056 | 10,928,714 |
-| odegras | Indonesia | Pakistan | 29,285 | 5,981,210 |
-| ofeath | United States | Indonesia | 28,968 | 1,077,043 |
-| oanim | Germany | Denmark | 28,310 | 10,824,304 |
-| oanim | New Zealand | United States | 28,143 | 33,466,163 |
-| odegras | Côte d'Ivoire | Mali | 26,562 | 3,146,064 |
+| oanim | Canada | United States | 34,832 | 22,783,009 |
+| oanim | Netherlands | Belgium | 31,148 | 14,934,194 |
+| obone | Germany | Belgium | 30,056 | 9,877,417 |
+| odegras | Indonesia | Pakistan | 29,285 | 4,469,755 |
+| ofeath | United States | Indonesia | 28,968 | 1,076,488 |
+| oanim | Germany | Denmark | 28,310 | 10,219,976 |
+| oanim | New Zealand | United States | 28,143 | 31,597,725 |
+| odegras | Côte d'Ivoire | Mali | 26,562 | 2,351,052 |
 
 ## Animal and organic: streams
 
@@ -55,9 +68,11 @@ Whole stream tonnes, code by code. Counted share applied: ohair 80%, ofeath 80%,
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| ohair | 050100 | 1,917 | 560 | 38 / 19 / 21 / 98 |
+| ohair | 050100 | 1,917 | 560 | 36 / 19 / 23 / 97 |
 | ofeath | 050590 | 179,297 | 141,128 | 28 / 75 / 24 / 159 |
-| obone | 050690 | 467,060 | 448,104 | 18 / 50 / 32 / 161 |
-| oanim | 051199 | 1,266,227 | 1,162,591 | 125 / 299 / 138 / 472 |
-| odegras | 152200 | 504,687 | 334,662 | 13 / 23 / 13 / 68 |
-| oleather | 411520 | 127,283 | 84,029 | 22 / 37 / 22 / 157 |
+| obone | 050690 | 467,060 | 448,101 | 16 / 50 / 33 / 162 |
+| oanim | 051199 | 1,266,219 | 1,162,584 | 123 / 298 / 140 / 474 |
+| odegras | 152200 | 504,687 | 334,662 | 12 / 24 / 13 / 68 |
+| oleather | 411520, 411000 | 127,283 | 84,029 | 22 / 37 / 22 / 157 |
+
+Importers' values, records: 153 own FOB value, 2,995 CIF divided by each code's median CIF/FOB ratio, 235 already FOB, 0 left CIF.

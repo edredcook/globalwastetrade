@@ -1,13 +1,25 @@
 # Hazardous, 2012: data check
 
-Downloaded 2026-11-28 from the UN Comtrade API (67,251 raw records). Built 2026-11-28.
+Downloaded 2027-01-02 from the UN Comtrade API (67,306 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 1,493,308 |  |
-| Importers' reports | 932,327 |  |
+| Exporters' reports | 1,495,362 | +0.1% |
+| Importers' reports | 932,556 | +0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2012 | 85 | 96 |
+| HS 2007 | 39 | 50 |
+| HS 2002 | 10 | 14 |
+
+On an older edition: Angola, Armenia, Aruba, Bahamas, Bahrain, Barbados, Belize, Benin, Botswana, Brunei, Burkina Faso, Burundi, Cabo Verde, Cameroon, Comoros, Congo, Côte d'Ivoire, Dominica, Ecuador, El Salvador, Ethiopia, Gabon, Gambia, Ghana, Grenada, Guyana, India, Iraq, Jamaica, Kiribati, Kyrgyzstan, Lesotho, Malawi, Malaysia, Mali, Mauritania, Micronesia, Moldova, Montserrat, Morocco, Mozambique, Nepal, New Caledonia, Niger, Nigeria, Palau, Philippines, Rwanda, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Sao Tome and Principe, Senegal, Sri Lanka, State of Palestine, Suriname, Taiwan, Tanzania, Togo, Tonga, Trinidad and Tobago, Turks and Caicos Islands, Ukraine, Venezuela, Zimbabwe.
+
+Imports valued FOB, not CIF: Australia, Canada, Dominican Republic, Mexico, Palau, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +45,21 @@ Downloaded 2026-11-28 from the UN Comtrade API (67,251 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| zoil | Areas, nes | Aruba | 80,729 | 84,361,462 |
+| zoil | Areas, nes | Aruba | 80,729 | 77,203,324 |
 | zoil | United States | Canada | 68,687 | 45,305,575 |
-| zoil | Areas, nes | South Korea | 54,953 | 2,440,824 |
-| zchem | Canada | United States | 49,565 | 18,584,208 |
-| zoil | Canada | United States | 39,399 | 12,676,486 |
-| zoil | France | Germany | 38,521 | 10,722,094 |
-| zoil | Belgium | Germany | 33,118 | 13,814,707 |
-| zoil | Austria | Germany | 23,622 | 9,476,535 |
-| zoil | Sweden | Germany | 22,112 | 7,255,444 |
-| zoil | France | Italy | 21,848 | 19,429,007 |
-| zchem | Belgium | Germany | 17,647 | 372,730 |
-| zchem | Ukraine | Russia | 15,713 | 691,315 |
-| zoil | Russia | Kazakhstan | 15,615 | 8,611,090 |
-| zoil | United Kingdom | Germany | 15,510 | 7,324,543 |
-| zoil | Switzerland | Germany | 14,125 | 2,646,185 |
+| zoil | Areas, nes | South Korea | 54,953 | 2,233,718 |
+| zchem | Canada | United States | 49,565 | 16,995,748 |
+| zoil | Canada | United States | 39,399 | 11,600,607 |
+| zoil | France | Germany | 38,521 | 9,812,316 |
+| zoil | Belgium | Germany | 33,118 | 12,642,518 |
+| zoil | Austria | Germany | 23,622 | 8,672,443 |
+| zoil | Sweden | Germany | 22,112 | 6,639,813 |
+| zoil | France | Italy | 21,848 | 17,780,440 |
+| zchem | Belgium | Germany | 17,647 | 340,872 |
+| zchem | Ukraine | Russia | 15,713 | 632,226 |
+| zoil | Russia | Kazakhstan | 15,615 | 7,880,346 |
+| zoil | United Kingdom | Germany | 15,510 | 6,703,049 |
+| zoil | Switzerland | Germany | 14,125 | 2,421,654 |
 
 ## Hazardous: streams
 
@@ -55,11 +67,13 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| zoil | 271091, 271099 | 1,009,453 | 730,562 | 257 / 97 / 105 / 385 |
+| zoil | 271091, 271099 | 1,009,453 | 730,536 | 254 / 97 / 109 / 384 |
 | zsludge | 382520 | 19,343 | 20,577 | 20 / 15 / 24 / 34 |
-| zclin | 382530 | 169 | 297 | 20 / 7 / 7 / 40 |
-| zsolv | 382541, 382549 | 8,103 | 23,736 | 34 / 19 / 39 / 64 |
-| zfluid | 382550 | 4,386 | 5,457 | 57 / 24 / 13 / 52 |
-| zchem | 382561, 382569 | 450,886 | 150,881 | 50 / 32 / 39 / 105 |
-| zpharm | 300692 | 552 | 215 | 48 / 35 / 40 / 124 |
+| zclin | 382530 | 169 | 334 | 18 / 8 / 7 / 40 |
+| zsolv | 382541, 382549 | 8,265 | 23,809 | 29 / 19 / 42 / 66 |
+| zfluid | 382550 | 5,270 | 6,336 | 55 / 23 / 14 / 54 |
+| zchem | 382561, 382569 | 450,887 | 150,134 | 46 / 32 / 41 / 108 |
+| zpharm | 300692, 300680 | 1,559 | 228 | 55 / 36 / 40 / 125 |
 | zrad | 284444, 284450 | 416 | 602 | 7 / 6 / 0 / 15 |
+
+Importers' values, records: 92 own FOB value, 2,151 CIF divided by each code's median CIF/FOB ratio, 205 already FOB, 0 left CIF.

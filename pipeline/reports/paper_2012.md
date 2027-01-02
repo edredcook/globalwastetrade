@@ -1,13 +1,25 @@
 # Paper and card, 2012: data check
 
-Downloaded 2026-11-26 from the UN Comtrade API (17,711 raw records). Built 2026-11-26.
+Downloaded 2027-01-02 from the UN Comtrade API (17,711 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 58,827,377 |  |
-| Importers' reports | 58,212,556 |  |
+| Exporters' reports | 58,825,706 | -0.0% |
+| Importers' reports | 58,917,421 | +1.2% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2012 | 96 | 97 |
+| HS 2007 | 29 | 43 |
+| HS 2002 | 7 | 15 |
+
+On an older edition: Angola, Armenia, Aruba, Bahamas, Bahrain, Barbados, Belize, Benin, Botswana, Brunei, Burkina Faso, Burundi, Cabo Verde, Cameroon, Comoros, Congo, Côte d'Ivoire, Ecuador, Egypt, El Salvador, Ethiopia, Gabon, Gambia, Ghana, Grenada, Guyana, India, Jamaica, Kiribati, Kyrgyzstan, Lesotho, Malawi, Malaysia, Mali, Mauritania, Micronesia, Moldova, Morocco, Mozambique, Nepal, New Caledonia, Niger, Nigeria, Palau, Philippines, Rwanda, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Senegal, Seychelles, Sri Lanka, Suriname, Taiwan, Tanzania, Togo, Tonga, Trinidad and Tobago, Turks and Caicos Islands, Ukraine, Venezuela, Zimbabwe.
+
+Imports valued FOB, not CIF: Australia, Canada, Dominican Republic, Mexico, Palau, South Africa.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +45,21 @@ Downloaded 2026-11-26 from the UN Comtrade API (17,711 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| pkraft | United States | China | 7,544,697 | 1,694,814,707 |
-| pmech | United States | China | 3,755,072 | 740,874,759 |
-| pkraft | Japan | China | 1,922,149 | 414,488,570 |
-| pkraft | United Kingdom | China | 1,832,349 | 373,940,064 |
-| pmixed | United States | China | 1,445,719 | 256,481,123 |
-| pkraft | Netherlands | China | 1,162,642 | 235,644,359 |
-| pmixed | Japan | China | 1,162,518 | 246,143,711 |
-| pmixed | United States | India | 1,051,497 | 264,630,787 |
-| pmixed | Germany | Netherlands | 1,027,464 | 135,775,783 |
-| pmixed | United Kingdom | China | 800,259 | 142,122,413 |
+| pkraft | United States | China | 7,544,697 | 1,376,927,455 |
+| pmech | United States | China | 3,755,072 | 652,578,509 |
+| pkraft | Japan | China | 1,922,149 | 336,745,185 |
+| pkraft | United Kingdom | China | 1,832,349 | 303,802,143 |
+| pmixed | United States | China | 1,445,719 | 208,676,953 |
+| pkraft | Netherlands | China | 1,162,642 | 191,445,818 |
+| pmixed | Japan | China | 1,162,518 | 200,266,277 |
+| pmixed | United States | India | 1,051,497 | 215,307,644 |
+| pmixed | Germany | Netherlands | 1,027,464 | 110,469,247 |
+| pmixed | United Kingdom | China | 800,259 | 115,632,963 |
 | pkraft | United States | Canada | 753,776 | 35,575,104 |
-| pkraft | Italy | China | 690,428 | 139,771,577 |
-| pmech | Canada | China | 635,784 | 124,089,298 |
-| pmech | Japan | China | 614,589 | 140,308,536 |
-| pmech | United Kingdom | China | 552,162 | 106,721,964 |
+| pkraft | Italy | China | 690,428 | 113,555,376 |
+| pmech | Canada | China | 635,784 | 109,300,537 |
+| pmech | Japan | China | 614,589 | 123,586,793 |
+| pmech | United Kingdom | China | 552,162 | 94,003,014 |
 
 ## Paper and card: streams
 
@@ -55,7 +67,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 27,862,915 | 26,817,268 | 43 / 41 / 38 / 110 |
-| pbleach | 470720 | 4,054,030 | 3,356,079 | 23 / 34 / 38 / 69 |
-| pmech | 470730 | 13,203,271 | 13,048,232 | 64 / 97 / 80 / 286 |
-| pmixed | 470790 | 13,707,161 | 14,990,977 | 52 / 31 / 30 / 118 |
+| pkraft | 470710 | 27,862,915 | 26,782,932 | 34 / 43 / 42 / 111 |
+| pbleach | 470720 | 4,054,003 | 3,354,871 | 19 / 34 / 40 / 70 |
+| pmech | 470730 | 13,201,625 | 13,291,112 | 29 / 100 / 95 / 294 |
+| pmixed | 470790 | 13,707,163 | 15,488,506 | 46 / 32 / 31 / 118 |
+
+Importers' values, records: 145 own FOB value, 3,437 CIF divided by each code's median CIF/FOB ratio, 115 already FOB, 0 left CIF.

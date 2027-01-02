@@ -1,13 +1,25 @@
 # Paper and card, 2009: data check
 
-Downloaded 2026-11-26 from the UN Comtrade API (16,136 raw records). Built 2026-11-26.
+Downloaded 2027-01-02 from the UN Comtrade API (16,136 raw records). Built 2027-01-02.
 
 ## Totals of this group's own streams
 
-| Figures | Tonnes | Change vs previous file |
+| Reporter type | Tonnes | Change vs previous file |
 |---|---:|---:|
-| Exporters' reports | 55,295,071 |  |
-| Importers' reports | 51,429,968 |  |
+| Exporters' reports | 55,292,805 | -0.0% |
+| Importers' reports | 51,426,040 | -0.0% |
+
+## How reporters filed
+
+| HS edition | Exporters | Importers |
+|---|---:|---:|
+| HS 2007 | 116 | 125 |
+| HS 2002 | 12 | 19 |
+| HS 1996 | 3 | 4 |
+
+On an older edition: Barbados, Belize, Benin, Botswana, Burundi, Cameroon, Comoros, Congo, Ghana, Indonesia, Kuwait, Lesotho, Libya, Mauritania, Micronesia, Morocco, Mozambique, Oman, Palau, Philippines, Saint Lucia, Sao Tome and Principe, Seychelles, Ukraine, Vanuatu, Venezuela.
+
+Imports valued FOB, not CIF: Australia, Canada, Mexico, South Africa, Venezuela.
 
 ## Largest 15 routes, exporters' reports
 
@@ -33,21 +45,21 @@ Downloaded 2026-11-26 from the UN Comtrade API (16,136 raw records). Built 2026-
 
 | Stream | From | To | Tonnes | US$ |
 |---|---|---|---:|---:|
-| pkraft | United States | China | 6,089,157 | 917,221,109 |
-| pmech | United States | China | 3,753,393 | 534,769,552 |
-| pkraft | Japan | China | 2,193,377 | 296,164,326 |
-| pkraft | United Kingdom | China | 1,765,665 | 224,676,543 |
-| pkraft | Netherlands | China | 1,354,264 | 174,638,767 |
-| pmixed | Japan | China | 1,122,189 | 149,109,730 |
-| pkraft | Italy | China | 821,008 | 103,270,741 |
+| pkraft | United States | China | 6,089,157 | 695,092,651 |
+| pmech | United States | China | 3,753,393 | 374,228,662 |
+| pkraft | Japan | China | 2,193,377 | 224,440,590 |
+| pkraft | United Kingdom | China | 1,765,665 | 170,265,395 |
+| pkraft | Netherlands | China | 1,354,264 | 132,345,541 |
+| pmixed | Japan | China | 1,122,189 | 110,271,733 |
+| pkraft | Italy | China | 821,008 | 78,261,100 |
 | pmech | United States | Canada | 819,353 | 78,365,818 |
-| pmixed | United States | China | 788,248 | 104,933,251 |
-| pmech | Japan | China | 757,889 | 113,104,536 |
-| pmixed | United States | India | 723,759 | 140,697,667 |
-| pmech | United Kingdom | China | 631,123 | 79,230,044 |
-| pkraft | Spain | China | 576,783 | 74,771,523 |
-| pmixed | Germany | Netherlands | 525,231 | 108,171,028 |
-| pkraft | Germany | China | 517,080 | 66,120,046 |
+| pmixed | United States | China | 788,248 | 77,601,719 |
+| pmech | Japan | China | 757,889 | 79,149,905 |
+| pmixed | United States | India | 723,759 | 104,050,725 |
+| pmech | United Kingdom | China | 631,123 | 55,444,730 |
+| pkraft | Spain | China | 576,783 | 56,663,694 |
+| pmixed | Germany | Netherlands | 525,231 | 79,996,166 |
+| pkraft | Germany | China | 517,080 | 50,107,392 |
 
 ## Paper and card: streams
 
@@ -55,7 +67,9 @@ Whole stream tonnes, code by code.
 
 | Stream | HS | Exporters' reports, t | Importers' reports, t | Cleaned A / B / D / C |
 |---|---|---:|---:|---|
-| pkraft | 470710 | 22,062,643 | 23,090,853 | 13 / 27 / 27 / 83 |
-| pbleach | 470720 | 4,223,898 | 2,413,456 | 6 / 14 / 12 / 52 |
-| pmech | 470730 | 12,231,092 | 13,993,850 | 21 / 72 / 82 / 195 |
-| pmixed | 470790 | 16,777,438 | 11,931,809 | 13 / 15 / 23 / 65 |
+| pkraft | 470710 | 22,062,724 | 23,090,463 | 1 / 27 / 35 / 85 |
+| pbleach | 470720 | 4,223,897 | 2,413,455 | 0 / 16 / 16 / 52 |
+| pmech | 470730 | 12,228,746 | 13,996,477 | 2 / 75 / 89 / 198 |
+| pmixed | 470790 | 16,777,438 | 11,925,645 | 0 / 16 / 32 / 65 |
+
+Importers' values, records: 115 own FOB value, 3,069 CIF divided by each code's median CIF/FOB ratio, 137 already FOB, 0 left CIF.
