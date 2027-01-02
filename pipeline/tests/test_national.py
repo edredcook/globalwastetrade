@@ -1,4 +1,5 @@
 import datetime as dt
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -19,6 +20,31 @@ class JsonStat(unittest.TestCase):
         self.assertIn(({"partner": "MY", "indicators": "KG"}, 10), cells)
         self.assertIn(({"partner": "TR", "indicators": "EUR"}, 40), cells)
         self.assertEqual(len(cells), 2)
+
+
+class Retries(unittest.TestCase):
+    @staticmethod
+    def http(code):
+        return n.urllib.error.HTTPError("https://api.census.gov/x", code, "", {}, io.BytesIO(b"{}"))
+
+    def test_cloudflare_time_out_is_asked_again(self):
+        answer = mock.MagicMock()
+        answer.__enter__.return_value.read.return_value = b"[1]"
+        with mock.patch.object(n.urllib.request, "urlopen", side_effect=[self.http(524), answer]), \
+                mock.patch.object(n.time, "sleep"):
+            self.assertEqual(n.get("https://api.census.gov/x"), [1])
+
+    def test_census_month_ends_at_the_first_request_that_fails_for_good(self):
+        with mock.patch.dict(n.os.environ, CENSUS_API_KEY="k"), \
+                mock.patch.object(n, "get", side_effect=RuntimeError("HTTP 524")) as get:
+            with self.assertRaises(RuntimeError):
+                n.census("2026-06")
+        self.assertEqual(get.call_count, 1)
+
+    def test_turkstat_connection_is_tried_again(self):
+        with mock.patch.object(n, "tuik_session", side_effect=[TimeoutError(), "session"]), \
+                mock.patch.object(n.time, "sleep"):
+            self.assertEqual(n.tuik_connect(), "session")
 
 
 class Rows(unittest.TestCase):
