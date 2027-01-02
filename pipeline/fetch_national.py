@@ -111,7 +111,8 @@ def wanted(code):
     return str(code).startswith(tuple(HS4))
 
 
-def get(url, headers=None, tries=4, raw=False, wait=10, retry=(429, 500, 502, 503, 504)):
+# 520 to 524: Cloudflare, in front of the US Census API, had no answer from it in time
+def get(url, headers=None, tries=4, raw=False, wait=10, retry=(429, 500, 502, 503, 504, 520, 521, 522, 523, 524)):
     h = {"User-Agent": "globalwastetrade-pipeline", "Accept": "application/json"}
     h.update(headers or {})
     for i in range(tries):
@@ -264,24 +265,20 @@ def census(month):
     acc = {}
     specs = (("exports", "X", "E_COMMODITY", "ALL_VAL_MO", "QTY_1_MO"),
              ("imports", "M", "I_COMMODITY", "GEN_VAL_MO", "GEN_QY1_MO"))
-    errors = []
     for path, flow, comm, val, qty in specs:
         for h in prefixes():
             # Quantities are only given at the 10-digit level, so ask for HS10 lines.
             params = {"get": f"CTY_CODE,CTY_NAME,{comm},{val},{qty},UNIT_QY1",
                       "COMM_LVL": "HS10", comm: h + "*", "time": month, "key": key}
-            try:
-                body = get(f"{CENSUS}/{path}/hs?" + urllib.parse.urlencode(params, safe=",*"), raw=True)
-            except RuntimeError as e:
-                errors.append(str(e))
-                continue
+            # A month with some codes missing would read as no trade in them, so the first
+            # request that fails for good ends the month.
+            body = get(f"{CENSUS}/{path}/hs?" + urllib.parse.urlencode(params, safe=",*"), raw=True)
             if not body.strip():
                 continue  # the API answers an empty body when the month is not out yet
             try:
                 res = json.loads(body)
             except json.JSONDecodeError:
-                errors.append("non-JSON answer: " + body[:200].decode("utf-8", "replace").replace("\n", " "))
-                continue
+                raise RuntimeError("non-JSON answer: " + body[:200].decode("utf-8", "replace").replace("\n", " "))
             head, rows = res[0], res[1:]
             ix = {c: i for i, c in enumerate(head)}
             for r in rows:
@@ -292,8 +289,6 @@ def census(month):
                 kg = float(r[ix[qty]] or 0) * {"KG": 1, "T": 1000}.get(unit, 0)
                 add(acc, "census", "USA", iso3_from_name(name), name, flow, r[ix[comm]], period,
                     kg, r[ix[val]], "USD")
-    if errors:   # a month with some codes missing would read as no trade in them
-        raise RuntimeError(errors[0])
     return rows_from(acc)
 
 
@@ -1083,7 +1078,18 @@ class QlikEngine:
                 return msg["result"]
 
 
-def tuik_connect():
+def tuik_connect(tries=3):
+    """Open an anonymous session, trying again when the connection times out."""
+    for i in range(tries):
+        try:
+            return tuik_session()
+        except OSError:  # covers time-outs, TLS handshakes and urllib's own errors
+            if i == tries - 1:
+                raise
+            time.sleep(20 * (i + 1))
+
+
+def tuik_session():
     """Open an anonymous session the way the public query page does."""
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
